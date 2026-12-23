@@ -107,7 +107,8 @@ export async function loginAction(_prev: AuthFormState, formData: FormData): Pro
     return { error: `Trop de tentatives pour ce compte. Réessayez dans ${Math.ceil(accountLimit.retryAfterSeconds / 60)} min.` };
   }
 
-  if (!isValidEmail(email) || !password) return { error: GENERIC_LOGIN_ERROR };
+  if (!email || !isValidEmail(email)) return { error: 'Indiquez une adresse e-mail valide.' };
+  if (!password) return { error: 'Saisissez votre mot de passe.' };
 
   // Supabase Auth vérifie le mot de passe (aucun hachage stocké par Clairmark)
   // et renvoie le même message générique pour un e-mail inconnu ou un mauvais mot de passe.

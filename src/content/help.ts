@@ -71,7 +71,7 @@ export const HELP_ARTICLES: Article[] = [
         paragraphs: [
           'Les six piliers sont pondérés (Crédibilité de l’éditeur 22, Témoignages et avis 24, Qualité du service 22, Cookies et vie privée 14, Sécurité et données 16, Mise en page secondaire 2) : le détail des vingt-six critères et de leurs points est public sur la page /methode.',
           'Un critère impossible à mesurer sur les pages lues est marqué « non mesuré » : il vaut 0 point expliqué et sort du potentiel récupérable. Aucun score n’est gonflé.',
-          'Un score de 60 avec 20 en Preuve visible et 5 en Transparence ne se corrige pas comme un score de 60 homogène à 12 partout. Regardez d’abord le pilier le plus bas et les points encore récupérables.',
+          'Un score de 60 avec 20 sur 24 en Témoignages et avis et 5 sur 16 en Sécurité et données ne se corrige pas comme un score de 60 homogène à 12 partout. Regardez d’abord le pilier le plus bas et les points encore récupérables.',
         ],
       },
       {

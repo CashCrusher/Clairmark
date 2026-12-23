@@ -1,9 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { buttonClass } from '@/components/Button';
-import { ContactForm } from '@/components/ContactForm';
 import { JsonLd } from '@/components/JsonLd';
-import { ScoreBadge } from '@/components/ScoreBadge';
 import { SiteShell } from '@/components/SiteHeader';
 import { CRITERIA, GRID_LABEL, PILLARS } from '@/lib/clairmark/grid-v3';
 import { AGENCE_FEATURES, PRO_FEATURES } from '@/lib/clairmark/plans';
@@ -16,8 +14,6 @@ import {
   jsonLdWebSite,
   pageMetadata,
   SITE_DESCRIPTION,
-  SITE_UPDATED,
-  SITE_UPDATED_FR,
 } from '@/lib/seo';
 
 export const metadata: Metadata = pageMetadata({
@@ -34,7 +30,7 @@ const STEPS = [
   },
   {
     title: 'La grille v3 analyse vos preuves',
-    body: 'Jusqu’à trois pages utiles sans compte (accueil, tarifs, confidentialité ou mentions), quatre avec un compte gratuit. Chaque point s’appuie sur un extrait cité.',
+    body: 'Jusqu’à trois pages utiles sans compte (accueil, tarifs, confidentialité ou mentions), quatre avec un compte gratuit.',
   },
   {
     title: 'Vous obtenez un score et trois priorités',
@@ -72,13 +68,6 @@ const FAQ_ITEMS = [
     answer:
       'Oui. Chaque audit est conservé dans l’historique de votre espace, avec les points gagnés pilier par pilier et le plan d’action coché. Le badge public affiche toujours la date de l’audit et indique « à actualiser » après 90 jours.',
   },
-];
-
-const STATS = [
-  { value: '26', label: 'critères vérifiés', note: 'Grille v3 publique' },
-  { value: '6', label: 'piliers pondérés', note: '22 / 24 / 22 / 14 / 16 / 2' },
-  { value: '100', label: 'points au total', note: 'Aucun critère bloquant' },
-  { value: '0 €', label: 'pour le rapport complet', note: 'Sans compte, sans carte' },
 ];
 
 function Check() {
@@ -150,19 +139,6 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
                 Gratuit, sans compte · 3 pages analysées (4 avec un compte) · Résultat daté
               </p>
             </form>
-
-            <div className="cm-lp-hero__actions">
-              <Link href="/exemple-de-rapport" className={buttonClass('secondary')}>
-                Voir un exemple de rapport
-              </Link>
-              <Link href="/methode" className={buttonClass('ghost')}>
-                Lire la méthode →
-              </Link>
-            </div>
-            <p className="cm-small cm-muted">
-              Dernière mise à jour : <time dateTime={SITE_UPDATED}>{SITE_UPDATED_FR.replace(/ /g, '\u00a0')}</time> ·{' '}
-              <Link href="/tarifs">Tarifs</Link> · <Link href="/a-propos">À&nbsp;propos</Link>
-            </p>
           </div>
 
           <aside className="cm-lp-report" aria-label="Exemple d’audit réel — site tiers, pas un client Clairmark">
@@ -210,40 +186,103 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
               <p>{REAL_AUDIT.brake.note}</p>
             </div>
 
-            <Link href={REAL_AUDIT.reportUrl} className="cm-lp-report__link">
-              Voir le rapport public de {REAL_AUDIT.domain} →
-            </Link>
             <p className="cm-lp-report__disclaimer">
               Site tiers public, sans lien avec Clairmark : ce n’est pas un client ni un témoignage.
             </p>
           </aside>
         </div>
+      </section>
 
+      {/* ---------------------------- La preuve d'abord ---------------------------- */}
+      <section className="cm-section" aria-labelledby="preuve-titre">
         <div className="cm-container">
-          <ul className="cm-lp-stats">
-            {STATS.map((stat) => (
-              <li key={stat.label}>
-                <span className="cm-lp-stats__value cm-tnum">{stat.value}</span>
-                <span className="cm-lp-stats__label">{stat.label}</span>
-                <span className="cm-lp-stats__note">{stat.note}</span>
-              </li>
-            ))}
-          </ul>
+          <div className="cm-lp-head">
+            <span className="cm-eyebrow">Le rapport public</span>
+            <h2 id="preuve-titre" className="cm-lp-h2">
+              Un score sur 100. Chaque point a une source.
+            </h2>
+            <p className="cm-lp-head__lede">
+              Le rapport de {REAL_AUDIT.domain}, audité le <span className="cm-tnum">{REAL_AUDIT.observationDateFr}</span> avec la{' '}
+              {REAL_AUDIT.gridLabel} : six piliers, 26 critères, et pour chacun un extrait, un en-tête HTTP ou une balise
+              réellement observés.
+            </p>
+          </div>
+
+          <div className="cm-lp-showcase">
+            <figure className="cm-lp-browser">
+              <div className="cm-lp-browser__bar" aria-hidden="true">
+                <span className="cm-lp-browser__dots">
+                  <span />
+                  <span />
+                  <span />
+                </span>
+                <span className="cm-lp-browser__url">clairmark · rapport de {REAL_AUDIT.domain}</span>
+              </div>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={REAL_AUDIT.reportImage.src}
+                alt={REAL_AUDIT.reportImage.alt}
+                width={1280}
+                height={800}
+                loading="lazy"
+              />
+              <figcaption>Capture réelle du rapport public de {REAL_AUDIT.domain} pendant l’audit.</figcaption>
+            </figure>
+
+            <div className="cm-lp-showcase__side">
+              <blockquote className="cm-lp-quote">
+                <span className="cm-lp-quote__label">
+                  Extrait cité — critère « {REAL_AUDIT.evidence.criterion} », {REAL_AUDIT.evidence.score}
+                </span>
+                <p>{REAL_AUDIT.evidence.extract}</p>
+                <footer className="cm-small cm-muted">
+                  {REAL_AUDIT.evidence.position} · relevé le <span className="cm-tnum">{REAL_AUDIT.observationDateFr}</span> ·{' '}
+                  <a href={REAL_AUDIT.evidence.sourceUrl} target="_blank" rel="noopener noreferrer">
+                    Vérifier la source sur linear.app
+                  </a>
+                </footer>
+              </blockquote>
+
+              <div className="cm-lp-fix">
+                <span className="cm-lp-fix__label">
+                  Le frein : {REAL_AUDIT.brake.label} · {REAL_AUDIT.brake.pillarLabel}
+                </span>
+                <p>
+                  <strong className="cm-tnum">+{REAL_AUDIT.brake.gain} points</strong> à gagner, effort faible.
+                </p>
+                <p className="cm-small">{REAL_AUDIT.brake.fix}.</p>
+              </div>
+            </div>
+          </div>
+
+          <article className="cm-lp-case cm-lp-case--wide">
+            <div className="cm-lp-case__top">
+              <span className="cm-lp-case__domain">{SECOND_REAL_AUDIT.domain}</span>
+              <span className="cm-lp-case__score cm-tnum">{SECOND_REAL_AUDIT.score}/100</span>
+            </div>
+            <p className="cm-lp-case__band">
+              <span className="cm-dot cm-dot--warning" aria-hidden="true" />
+              {SECOND_REAL_AUDIT.bandLabel} · audité le <span className="cm-tnum">{SECOND_REAL_AUDIT.observationDateFr}</span> ·{' '}
+              {SECOND_REAL_AUDIT.brake.pillarLabel}
+            </p>
+            <p className="cm-small cm-muted">
+              Frein principal : {SECOND_REAL_AUDIT.brake.label} (<strong className="cm-tnum">+{SECOND_REAL_AUDIT.brake.gain} pts</strong>).{' '}
+              {SECOND_REAL_AUDIT.brake.note}
+            </p>
+          </article>
+          <p className="cm-small cm-muted cm-lp-fineprint">
+            Ces deux exemples sont des audits réels de sites publics, sans lien avec Clairmark : ce ne sont ni des clients ni
+            des témoignages. Ils sont datés et rejoués avec la même grille que votre site.
+          </p>
         </div>
       </section>
 
-      {/* ---------------------------- Comment ça marche ---------------------------- */}
-      <section className="cm-section" aria-labelledby="etapes-titre">
+      {/* ------------------------------- La méthode ------------------------------- */}
+      <section className="cm-section cm-lp-section--alt" aria-labelledby="methode-titre">
         <div className="cm-container">
           <div className="cm-lp-head">
             <span className="cm-eyebrow">Comment ça marche</span>
-            <h2 id="etapes-titre" className="cm-lp-h2">
-              Trois étapes, aucun compte
-            </h2>
-            <p className="cm-lp-head__lede">
-              De l’adresse du site au plan d’action : l’audit se lance en quelques secondes et chaque constat s’appuie sur une
-              preuve lisible.
-            </p>
+            <h2 className="cm-lp-h2">De l’adresse au score, en trois étapes</h2>
           </div>
           <ol className="cm-lp-steps">
             {STEPS.map((step, index) => (
@@ -254,23 +293,10 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
               </li>
             ))}
           </ol>
-          <div className="cm-lp-actions">
-            <Link href="/audit" className={buttonClass('primary', 'lg')}>
-              Auditer mon site
-            </Link>
-            <Link href="/aide/lancer-un-audit" className={buttonClass('ghost')}>
-              Comment lancer un audit →
-            </Link>
-          </div>
-        </div>
-      </section>
 
-      {/* --------------------------- Ce que nous mesurons --------------------------- */}
-      <section className="cm-section cm-lp-section--alt" aria-labelledby="piliers-titre">
-        <div className="cm-container">
-          <div className="cm-lp-head">
+          <div className="cm-lp-head cm-lp-methodhead">
             <span className="cm-eyebrow">{GRID_LABEL}</span>
-            <h2 id="piliers-titre" className="cm-lp-h2">
+            <h2 id="methode-titre" className="cm-lp-h2">
               Six piliers pondérés, 26 critères, 100 points
             </h2>
             <p className="cm-lp-head__lede">
@@ -304,154 +330,8 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
           </div>
           <div className="cm-lp-actions">
             <Link href="/methode" className={buttonClass('secondary')}>
-              Lire la méthode et les 26 critères
+              Lire la méthode →
             </Link>
-            <Link href="/fonctionnalites/score" className={buttonClass('ghost')}>
-              Comment lire le score →
-            </Link>
-          </div>
-        </div>
-      </section>
-
-      {/* ------------------------------ Exemple de rapport ------------------------------ */}
-      <section className="cm-section" aria-labelledby="exemple-titre">
-        <div className="cm-container">
-          <div className="cm-lp-head">
-            <span className="cm-eyebrow">Exemple de rapport</span>
-            <h2 id="exemple-titre" className="cm-lp-h2">
-              Un constat, son extrait, sa capture
-            </h2>
-            <p className="cm-lp-head__lede">
-              Chaque point repose sur une preuve lisible sur le site audité. Voici le constat qui coûte le plus de points à{' '}
-              {REAL_AUDIT.domain} lors de l’audit réel du <span className="cm-tnum">{REAL_AUDIT.dateFr}</span>.
-            </p>
-          </div>
-
-          <div className="cm-lp-showcase">
-            <figure className="cm-lp-browser">
-              <div className="cm-lp-browser__bar" aria-hidden="true">
-                <span className="cm-lp-browser__dots">
-                  <span />
-                  <span />
-                  <span />
-                </span>
-                <span className="cm-lp-browser__url">clairmark · rapport de {REAL_AUDIT.domain}</span>
-              </div>
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src={REAL_AUDIT.reportImage.src}
-                alt={REAL_AUDIT.reportImage.alt}
-                width={1280}
-                height={800}
-                loading="lazy"
-              />
-              <figcaption>Capture réelle du rapport public de {REAL_AUDIT.domain} pendant l’audit.</figcaption>
-            </figure>
-
-            <div className="cm-lp-showcase__side">
-              <blockquote className="cm-lp-quote">
-                <span className="cm-lp-quote__label">Extrait cité — exemple d’audit, pas un client</span>
-                <p>{REAL_AUDIT.evidence.extract}</p>
-                <footer className="cm-small cm-muted">
-                  {REAL_AUDIT.evidence.position} · relevé le <span className="cm-tnum">{REAL_AUDIT.observationDateFr}</span> ·{' '}
-                  <a href={REAL_AUDIT.evidence.sourceUrl} target="_blank" rel="noopener noreferrer">
-                    Vérifier la source sur linear.app
-                  </a>
-                </footer>
-              </blockquote>
-
-              <div className="cm-lp-fix">
-                <span className="cm-lp-fix__label">Le frein : {REAL_AUDIT.brake.label}</span>
-                <p>
-                  <strong className="cm-tnum">+{REAL_AUDIT.brake.gain} points</strong> à gagner, effort faible.
-                </p>
-                <p className="cm-small">{REAL_AUDIT.brake.fix}.</p>
-              </div>
-
-              <div className="cm-lp-actions">
-                <Link href="/exemple-de-rapport" className={buttonClass('primary')}>
-                  Voir un exemple de rapport
-                </Link>
-                <Link href={REAL_AUDIT.reportUrl} className={buttonClass('secondary')}>
-                  Rapport public de {REAL_AUDIT.domain}
-                </Link>
-              </div>
-            </div>
-          </div>
-
-          <div className="cm-lp-cases">
-            <article className="cm-lp-case">
-              <div className="cm-lp-case__top">
-                <span className="cm-lp-case__domain">{REAL_AUDIT.domain}</span>
-                <span className="cm-lp-case__score cm-tnum">{REAL_AUDIT.score}/100</span>
-              </div>
-              <p className="cm-lp-case__band">
-                <span className={`cm-dot cm-dot--${REAL_AUDIT.bandTone}`} aria-hidden="true" />
-                {REAL_AUDIT.bandLabel} · audité le <span className="cm-tnum">{REAL_AUDIT.observationDateFr}</span>
-              </p>
-              <p className="cm-small cm-muted">
-                Preuve visible : <strong className="cm-tnum">23 points sur 29</strong>, soit 79 % du pilier. Preuves réelles : 17
-                points sur 26. Il reste 35 points récupérables, dont 6 sur « Preuve vérifiable ».
-              </p>
-              <Link href={REAL_AUDIT.reportUrl} className="cm-lp-case__link">
-                Lire le rapport public de {REAL_AUDIT.domain} →
-              </Link>
-            </article>
-            <article className="cm-lp-case">
-              <div className="cm-lp-case__top">
-                <span className="cm-lp-case__domain">{SECOND_REAL_AUDIT.domain}</span>
-                <span className="cm-lp-case__score cm-tnum">{SECOND_REAL_AUDIT.score}/100</span>
-              </div>
-              <p className="cm-lp-case__band">
-                <span className="cm-dot cm-dot--critical" aria-hidden="true" />
-                {SECOND_REAL_AUDIT.bandLabel} · audité le <span className="cm-tnum">{SECOND_REAL_AUDIT.observationDateFr}</span>
-              </p>
-              <p className="cm-small cm-muted">
-                Preuve visible : <strong className="cm-tnum">12 points sur 29</strong>, soit 41 % du pilier. Preuves réelles : 0
-                point sur 26. Il reste 64 points récupérables, dont 6 sur « Preuve vérifiable ».
-              </p>
-              <Link href={SECOND_REAL_AUDIT.reportUrl} className="cm-lp-case__link">
-                Lire le rapport public de {SECOND_REAL_AUDIT.domain} →
-              </Link>
-            </article>
-          </div>
-          <p className="cm-small cm-muted cm-lp-fineprint">
-            Ces deux exemples sont des audits réels de sites publics, sans lien avec Clairmark : ce ne sont ni des clients ni
-            des témoignages. Chaque rapport est daté et consultable en entier, avec ses extraits et ses captures.
-          </p>
-        </div>
-      </section>
-
-      {/* ------------------------------- Badge public ------------------------------- */}
-      <section className="cm-section cm-lp-section--tight" aria-labelledby="badge-titre">
-        <div className="cm-container">
-          <div className="cm-lp-badgeband">
-            <div className="cm-lp-badgeband__copy">
-              <span className="cm-eyebrow cm-lp-eyebrow--dark">Badge public</span>
-              <h2 id="badge-titre" className="cm-lp-h2 cm-lp-h2--dark">
-                Un badge daté, qui renvoie vers votre rapport
-              </h2>
-              <p className="cm-lp-badgeband__text">
-                Le score est le chiffre le plus gros. La date d’audit est toujours visible, et le badge indique « à actualiser »
-                après 90 jours. Le client ne peut pas modifier le score.
-              </p>
-              <div className="cm-lp-actions">
-                <Link href="/fonctionnalites/badge" className={buttonClass('primary')}>
-                  Installer le badge
-                </Link>
-                <Link href="/exemple-de-rapport" className={buttonClass('ghost', 'md', false, 'cm-lp-btn--onink')}>
-                  Voir le rapport d’exemple
-                </Link>
-              </div>
-            </div>
-            <div className="cm-lp-badgeband__preview">
-              <div className="cm-lp-badgeframe">
-                <ScoreBadge score={REAL_AUDIT.score} date={REAL_AUDIT.dateFr} />
-              </div>
-              <p className="cm-lp-badgeband__caption">
-                Exemple réel : « Clairmark · Audité le {REAL_AUDIT.dateFr} · {REAL_AUDIT.score}/100 · Calculer le vôtre → »
-              </p>
-            </div>
           </div>
         </div>
       </section>
@@ -573,7 +453,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
 
           <p className="cm-small cm-muted cm-lp-fineprint cm-lp-fineprint--center">
             Le rapport complet reste gratuit sur toutes les offres. Détail des limites et questions avant de payer :{' '}
-            <Link href="/tarifs">voir les tarifs complets</Link> · <Link href="/agences">offre agences</Link>.
+            <Link href="/tarifs">voir les tarifs complets</Link>.
           </p>
         </div>
       </section>
@@ -589,14 +469,6 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
             <p className="cm-lp-head__lede">
               Tout ce qu’il faut savoir avant de lancer un audit ou de choisir une offre.
             </p>
-            <div className="cm-lp-actions">
-              <Link href="/aide" className={buttonClass('secondary', 'sm')}>
-                Centre d’aide
-              </Link>
-              <Link href="/contact" className={buttonClass('ghost', 'sm')}>
-                Poser une question →
-              </Link>
-            </div>
           </div>
           <div className="cm-lp-faq">
             {FAQ_ITEMS.map((item) => (
@@ -617,46 +489,18 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
       {/* ---------------------------------- Contact ---------------------------------- */}
       <section className="cm-section cm-lp-section--tight" aria-labelledby="contact-accueil-titre">
         <div className="cm-container">
-          <div className="cm-lp-contact">
-            <div className="cm-lp-contact__intro">
-              <span className="cm-eyebrow">Contact</span>
+          <div className="cm-lp-contactline">
+            <div>
               <h2 id="contact-accueil-titre" className="cm-lp-h2">
                 Une question ou un constat à contester ?
               </h2>
               <p className="cm-muted">
-                Écrivez directement à Clairmark : la demande est enregistrée et nous répondons en général sous deux jours
-                ouvrés. Aucun e-mail automatique n’est envoyé pour l’instant.
-              </p>
-              <p className="cm-small cm-muted">
-                Vous pouvez aussi lire la <Link href="/methode">méthode complète</Link>, la page{' '}
-                <Link href="/contact">contact</Link> ou la <Link href="/legal/retrait">procédure de contestation et retrait</Link>.
+                Le formulaire de contact est sur la page dédiée. Nous répondons en général sous deux jours ouvrés.
               </p>
             </div>
-            <div className="cm-lp-contact__form cm-contact-home">
-              <ContactForm />
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* ------------------------------- Dernier appel ------------------------------- */}
-      <section className="cm-section cm-lp-section--tight" aria-labelledby="cta-final-titre">
-        <div className="cm-container">
-          <div className="cm-lp-cta">
-            <div>
-              <h2 id="cta-final-titre" className="cm-lp-h2">
-                Voyez ce que votre site prouve vraiment.
-              </h2>
-              <p className="cm-lp-cta__text">Un score sur 100, daté, et trois priorités concrètes. Sans compte, en quelques secondes.</p>
-            </div>
-            <div className="cm-lp-actions">
-              <Link href="/audit" className={buttonClass('primary', 'lg')}>
-                Auditer mon site
-              </Link>
-              <Link href="/exemple-de-rapport" className={buttonClass('secondary', 'lg')}>
-                Voir un exemple de rapport
-              </Link>
-            </div>
+            <Link href="/contact" className={buttonClass('secondary')}>
+              Écrire à Clairmark
+            </Link>
           </div>
         </div>
       </section>

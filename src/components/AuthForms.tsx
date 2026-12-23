@@ -1,6 +1,6 @@
 'use client';
 
-import { useActionState, useEffect } from 'react';
+import { useActionState, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { Button } from './Button';
@@ -35,29 +35,77 @@ function FormNotice({ state }: { state: AuthFormState }) {
 
 export function LoginForm({ csrf, next }: { csrf: string; next: string }) {
   const [state, action, pending] = useActionState(loginAction, initialState);
+  const [showPassword, setShowPassword] = useState(false);
   return (
     <form action={action} className="cm-stack" noValidate>
       <input type="hidden" name="csrf" value={csrf} />
       <input type="hidden" name="next" value={next} />
       <FormNotice state={state} />
-      <Field id="login-email" name="email" type="email" label="E-mail" autoComplete="email" required placeholder="vous@exemple.fr" />
+      <Field
+        id="login-email"
+        name="email"
+        type="email"
+        label="E-mail"
+        autoComplete="email"
+        required
+        placeholder="vous@exemple.fr"
+        error={
+          state.error === 'Indiquez une adresse e-mail valide.' ? 'Vérifiez l’adresse e-mail : il manque par exemple le @ ou le domaine.' : null
+        }
+      />
       <Field
         id="login-password"
         name="password"
-        type="password"
+        type={showPassword ? 'text' : 'password'}
         label="Mot de passe"
         autoComplete="current-password"
         required
+        labelAction={
+          <Link href="/mot-de-passe-oublie" className="cm-field__label-action">
+            Mot de passe oublié ?
+          </Link>
+        }
+        action={
+          <button
+            type="button"
+            className="cm-pw-toggle"
+            aria-label={showPassword ? 'Masquer le mot de passe' : 'Afficher le mot de passe'}
+            aria-pressed={showPassword}
+            aria-controls="login-password"
+            onClick={() => setShowPassword((value) => !value)}
+          >
+            {showPassword ? (
+              <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true" focusable="false">
+                <path
+                  d="M2.5 2.5l15 15M8.2 5.4A8.6 8.6 0 0 1 10 5.2c4 0 7 3.2 8 4.8-.4.7-1.3 2-2.7 3.1M12.4 14.4c-.8.3-1.6.4-2.4.4-4 0-7-3.2-8-4.8.5-.8 1.6-2.3 3.2-3.4"
+                  stroke="currentColor"
+                  strokeWidth="1.5"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  transform="scale(0.9) translate(1 1)"
+                />
+                <circle cx="10" cy="10" r="2.1" stroke="currentColor" strokeWidth="1.5" />
+              </svg>
+            ) : (
+              <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true" focusable="false">
+                <path
+                  d="M2 10c1-1.6 4-4.8 8-4.8s7 3.2 8 4.8c-1 1.6-4 4.8-8 4.8S3 11.6 2 10Z"
+                  stroke="currentColor"
+                  strokeWidth="1.5"
+                  strokeLinejoin="round"
+                />
+                <circle cx="10" cy="10" r="2.1" stroke="currentColor" strokeWidth="1.5" />
+              </svg>
+            )}
+          </button>
+        }
       />
       <Button type="submit" block disabled={pending} data-testid="login-submit">
         {pending ? 'Connexion…' : 'Se connecter'}
       </Button>
-      <div className="cm-between cm-small">
-        <Link href="/mot-de-passe-oublie">Mot de passe oublié ?</Link>
-        <span className="cm-muted">
-          Pas de compte ? <Link href="/inscription">Créer un compte</Link>
-        </span>
-      </div>
+      <p className="cm-small cm-muted cm-authx__alt">
+        Pas de compte ? <Link href="/inscription">Créer un compte</Link>
+      </p>
     </form>
   );
 }

@@ -77,7 +77,7 @@ export default async function GuidePage({ params }: { params: Promise<{ guide: s
             <h2 className="cm-h3">Passez du guide au score</h2>
             <p>
               Appliquez le guide, puis lancez un audit : la grille v3 mesure précisément les critères cités dans ces pages
-              (preuve visible, authenticité, autorité, transparence, fraîcheur).
+              (crédibilité de l’éditeur, témoignages et avis, qualité du service, cookies et vie privée, sécurité et données).
             </p>
             <div className="cm-row">
               <Link href="/audit" className={buttonClass('primary')}>

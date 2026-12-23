@@ -30,7 +30,6 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
         </div>
 
         <div className="cm-authx__brandbody">
-          <span className="cm-authx__eyebrow">Espace client</span>
           <p className="cm-authx__pitch">Suivez vos sites, corrigez vos freins, prouvez vos progrès.</p>
           <p className="cm-authx__sub">
             Un score sur 100, daté, avec les preuves citées et un plan d’action à suivre.
@@ -38,7 +37,7 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
 
           <div className="cm-authx__mock" aria-hidden="true">
             <div className="cm-authx__mockhead">
-              <span className="cm-authx__mocktag">Exemple d’audit réel</span>
+              <span className="cm-authx__mocktag">Exemple d’audit réel · grille v3</span>
               <span className="cm-authx__mockdate cm-tnum">{REAL_AUDIT.dateFr}</span>
             </div>
             <div className="cm-authx__mockscore">
@@ -49,7 +48,7 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
               </span>
             </div>
             <ul className="cm-authx__mockbars">
-              {REAL_AUDIT.pillars.slice(0, 4).map((pillar) => (
+              {REAL_AUDIT.pillars.map((pillar) => (
                 <li key={pillar.label}>
                   <span>{pillar.label}</span>
                   <span className="cm-authx__mocktrack">
@@ -75,7 +74,7 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
           </ul>
         </div>
 
-        <p className="cm-authx__foot">Offres Pro et Agence : paiement sécurisé par Whop, résiliable, sans engagement.</p>
+        <p className="cm-authx__foot">Clairmark, service indépendant édité en France. Aucun score n’est modifiable par le site audité.</p>
       </aside>
 
       <div className="cm-authx__side">

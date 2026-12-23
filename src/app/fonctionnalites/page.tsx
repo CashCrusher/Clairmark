@@ -117,7 +117,7 @@ export default function FeaturesPage() {
               </div>
             </div>
             <div className="cm-stack" style={{ gap: 14, alignItems: 'center' }}>
-              <DemoTag>Exemple réel : {REAL_AUDIT.domain}, audité le {REAL_AUDIT.dateFr} · grille v2</DemoTag>
+              <DemoTag>Exemple réel : {REAL_AUDIT.domain}, audité le {REAL_AUDIT.dateFr} · grille v3</DemoTag>
               <ScoreRing score={REAL_AUDIT.score} band={REAL_AUDIT.bandId} date={REAL_AUDIT.dateFr} />
               <ScoreBadge score={REAL_AUDIT.score} date={REAL_AUDIT.dateFr} />
             </div>

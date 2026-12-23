@@ -30,7 +30,6 @@ export default async function ConnexionPage({
   return (
     <div className="cm-authx__content">
       <div className="cm-authx__head">
-        <span className="cm-eyebrow">Espace client</span>
         <h1 className="cm-authx__title">Connexion à Clairmark</h1>
         <p className="cm-authx__lede">Retrouvez vos sites, votre plan d’action et l’historique de vos audits.</p>
       </div>

@@ -7,6 +7,8 @@ export interface FieldProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 
   error?: string | null;
   /** Bouton ou contenu affiché à droite du champ (ex. « Auditer mon site »). */
   action?: ReactNode;
+  /** Lien ou mention aligné à droite du libellé (ex. « Mot de passe oublié ? »). */
+  labelAction?: ReactNode;
 }
 
 export interface FieldShellProps {
@@ -48,15 +50,24 @@ export function FieldShell({ id, label, hint, error, required, children }: Field
  * Champ accessible : libellé associé, aide et erreur liées par aria-describedby,
  * police 16 px minimum sur mobile, cible tactile de 52 px.
  */
-export function Field({ id, label, hint, error, action, ...rest }: FieldProps) {
+export function Field({ id, label, hint, error, action, labelAction, ...rest }: FieldProps) {
   const hintId = hint ? `${id}-hint` : undefined;
   const errorId = error ? `${id}-error` : undefined;
   const describedBy = [hintId, errorId].filter(Boolean).join(' ') || undefined;
   return (
     <div className="cm-field">
-      <label className="cm-field__label" htmlFor={id}>
-        {label}
-      </label>
+      {labelAction ? (
+        <div className="cm-field__top">
+          <label className="cm-field__label" htmlFor={id}>
+            {label}
+          </label>
+          {labelAction}
+        </div>
+      ) : (
+        <label className="cm-field__label" htmlFor={id}>
+          {label}
+        </label>
+      )}
       <div className="cm-field__row">
         <input
           id={id}

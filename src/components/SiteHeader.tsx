@@ -46,22 +46,26 @@ export function SiteHeader() {
         <Logo href="/" size="md" />
 
         <nav className="cm-header__desktop" aria-label="Navigation principale">
-          {PRIMARY_NAV.map((item) => (
-            <Link
-              key={item.href}
-              href={item.href}
-              className="cm-nav-link"
-              aria-current={isCurrent(item.href) ? 'page' : undefined}
-            >
-              {item.label}
+          <div className="cm-navpill">
+            {PRIMARY_NAV.map((item) => (
+              <Link
+                key={item.href}
+                href={item.href}
+                className="cm-nav-link"
+                aria-current={isCurrent(item.href) ? 'page' : undefined}
+              >
+                {item.label}
+              </Link>
+            ))}
+          </div>
+          <div className="cm-header__actions">
+            <Link href="/connexion" className={buttonClass('soft', 'sm')} aria-current={isCurrent('/connexion') ? 'page' : undefined}>
+              Connexion
             </Link>
-          ))}
-          <Link href="/connexion" className="cm-nav-link" aria-current={isCurrent('/connexion') ? 'page' : undefined}>
-            Connexion
-          </Link>
-          <Link href="/audit" className={buttonClass('primary', 'sm')} style={{ marginLeft: 8 }}>
-            Auditer mon site
-          </Link>
+            <Link href="/audit" className={buttonClass('primary', 'sm')}>
+              Auditer mon site
+            </Link>
+          </div>
         </nav>
 
         <button
@@ -69,39 +73,42 @@ export function SiteHeader() {
           className="cm-nav-toggle"
           aria-expanded={open}
           aria-controls="menu-mobile"
+          aria-label={open ? 'Fermer le menu' : 'Ouvrir le menu'}
           onClick={() => setOpen((value) => !value)}
         >
-          <span className="cm-nav-toggle__bars" aria-hidden="true">
+          <span className={`cm-nav-toggle__bars${open ? ' is-open' : ''}`} aria-hidden="true">
             <span />
             <span />
             <span />
           </span>
-          Menu
+          <span className="cm-nav-toggle__label">Menu</span>
         </button>
       </div>
 
       {open ? (
-        <div id="menu-mobile" className="cm-container cm-mobile-panel">
-          <nav className="cm-mobile-nav" aria-label="Navigation mobile">
-            {PRIMARY_NAV.map((item) => (
-              <Link key={item.href} href={item.href} aria-current={isCurrent(item.href) ? 'page' : undefined}>
-                {item.label}
-              </Link>
-            ))}
-            <Link href="/connexion" aria-current={isCurrent('/connexion') ? 'page' : undefined}>
-              Connexion
-            </Link>
-            <Link href="/audit" className={buttonClass('primary', 'md')} style={{ marginTop: 10 }}>
-              Auditer mon site
-            </Link>
-            <div className="cm-mobile-nav__group">
-              {SECONDARY_NAV.map((item) => (
-                <Link key={item.href} href={item.href}>
+        <div id="menu-mobile" className="cm-mobile-panel">
+          <div className="cm-container">
+            <nav className="cm-mobile-nav" aria-label="Navigation mobile">
+              {PRIMARY_NAV.map((item) => (
+                <Link key={item.href} href={item.href} aria-current={isCurrent(item.href) ? 'page' : undefined}>
                   {item.label}
                 </Link>
               ))}
-            </div>
-          </nav>
+              <Link href="/connexion" aria-current={isCurrent('/connexion') ? 'page' : undefined}>
+                Connexion
+              </Link>
+              <Link href="/audit" className={buttonClass('primary', 'md', true, 'cm-mobile-nav__cta')}>
+                Auditer mon site
+              </Link>
+              <div className="cm-mobile-nav__group">
+                {SECONDARY_NAV.map((item) => (
+                  <Link key={item.href} href={item.href} aria-current={isCurrent(item.href) ? 'page' : undefined}>
+                    {item.label}
+                  </Link>
+                ))}
+              </div>
+            </nav>
+          </div>
         </div>
       ) : null}
     </header>
@@ -162,22 +169,26 @@ export function SiteFooter() {
   return (
     <footer className="cm-footer">
       <div className="cm-container">
-        <div className="cm-footer__grid">
-          <div className="cm-stack" style={{ gap: 8, maxWidth: 300 }}>
-            <Logo href="/" size="sm" />
-            <p>Voyez ce qui freine la confiance, puis prouvez vos progrès. Chaque constat cite sa source.</p>
-            <p className="cm-tnum">Grille v3 · 23.12.2026</p>
+        <div className="cm-footer__top">
+          <div className="cm-footer__brand">
+            <Logo href="/" size="md" />
+            <p className="cm-footer__tagline">
+              Voyez ce qui freine la confiance, puis prouvez vos progrès. Chaque constat cite sa source.
+            </p>
+            <p className="cm-footer__meta cm-tnum">Grille v3 · 23.12.2026</p>
           </div>
-          {FOOTER_COLUMNS.map((column) => (
-            <nav key={column.title} className="cm-footer__col" aria-label={column.title}>
-              <span className="cm-footer__title">{column.title}</span>
-              {column.links.map((link) => (
-                <Link key={link.href} href={link.href}>
-                  {link.label}
-                </Link>
-              ))}
-            </nav>
-          ))}
+          <div className="cm-footer__cols">
+            {FOOTER_COLUMNS.map((column) => (
+              <nav key={column.title} className="cm-footer__col" aria-label={column.title}>
+                <span className="cm-footer__title">{column.title}</span>
+                {column.links.map((link) => (
+                  <Link key={link.href} href={link.href}>
+                    {link.label}
+                  </Link>
+                ))}
+              </nav>
+            ))}
+          </div>
         </div>
         <div className="cm-footer__bottom">
           <p>

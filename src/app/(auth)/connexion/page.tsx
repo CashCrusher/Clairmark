@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { LoginForm } from '@/components/AuthForms';
 import { GoogleButton } from '@/components/GoogleButton';
@@ -27,14 +28,11 @@ export default async function ConnexionPage({
   const csrf = await getCsrfToken();
 
   return (
-    <div className="cm-stack cm-stack--lg">
-      <div className="cm-stack" style={{ gap: 8 }}>
-        <h1 className="cm-h1" style={{ fontSize: 'clamp(1.9rem, 4.5vw, 2.5rem)' }}>
-          Connexion
-        </h1>
-        <p className="cm-lede" style={{ fontSize: '1.0625rem' }}>
-          Retrouvez vos sites, votre plan d’action et l’historique de vos audits.
-        </p>
+    <div className="cm-authx__content">
+      <div className="cm-authx__head">
+        <span className="cm-eyebrow">Espace client</span>
+        <h1 className="cm-authx__title">Connexion à Clairmark</h1>
+        <p className="cm-authx__lede">Retrouvez vos sites, votre plan d’action et l’historique de vos audits.</p>
       </div>
       {params.deconnecte ? (
         <p className="cm-notice cm-notice--success" role="status">
@@ -58,6 +56,10 @@ export default async function ConnexionPage({
       ) : null}
       <GoogleButton next={next} />
       <LoginForm csrf={csrf} next={next} />
+      <p className="cm-authx__legal">
+        En continuant, vous acceptez les <Link href="/legal/cgu">conditions d’utilisation</Link> et la{' '}
+        <Link href="/legal/confidentialite">politique de confidentialité</Link>.
+      </p>
     </div>
   );
 }

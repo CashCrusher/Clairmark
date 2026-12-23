@@ -158,6 +158,12 @@ export const EXAMPLE_OUTCOME: AuditOutcome = {
     { url: `${EXAMPLE_URL}/mentions-legales`, role: 'mentions-legales', httpStatus: 200, title: 'Mentions légales — Exemple SaaS', wordCount: 340 },
     { url: `${EXAMPLE_URL}/tarifs`, role: 'tarifs', httpStatus: 200, title: 'Tarifs — Exemple SaaS', wordCount: 290 },
   ],
+  render: {
+    mode: 'navigateur',
+    partial: false,
+    devices: ['mobile', 'desktop'],
+    confidence: 'haute',
+  },
   links: [
     { url: `${EXAMPLE_URL}/clients`, status: 200 },
     { url: `${EXAMPLE_URL}/mentions-legales`, status: 200 },

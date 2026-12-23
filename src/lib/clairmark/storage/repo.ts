@@ -300,6 +300,7 @@ export async function saveAuditResult(
     const completedAt = new Date().toISOString();
     audit.completedAt = completedAt;
     audit.durationMs = extra.durationMs;
+    audit.render = result.ok ? result.outcome.render : undefined;
     if (extra.captures) audit.captures = extra.captures;
 
     // Remplace les constats précédents (relance éventuelle).
@@ -352,6 +353,10 @@ export async function saveAuditResult(
           type: item.type,
           sourceUrl: item.sourceUrl,
           extract: item.extract,
+          selector: item.selector,
+          position: item.position,
+          image: item.image,
+          device: item.device,
           createdAt: completedAt,
         });
       }

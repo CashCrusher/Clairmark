@@ -27,9 +27,12 @@ export interface AppEnv {
   flags: FeatureFlags;
 }
 
-function num(value: string | undefined, fallback: number): number {
+function num(value: string | undefined, fallback: number, allowZero = false): number {
+  if (value === undefined || value === '') return fallback;
   const n = Number(value);
-  return Number.isFinite(n) && n > 0 ? n : fallback;
+  if (!Number.isFinite(n)) return fallback;
+  if (n > 0) return n;
+  return allowZero && n === 0 ? 0 : fallback;
 }
 
 function filled(value: string | undefined): boolean {
@@ -42,7 +45,7 @@ export function getEnv(): AppEnv {
     dataDir: process.env.CLAIRMARK_DATA_DIR || './data',
     rateLimit: {
       ipPerHour: num(process.env.CLAIRMARK_RATE_LIMIT_IP_PER_HOUR, 5),
-      domainCooldownMinutes: num(process.env.CLAIRMARK_RATE_LIMIT_DOMAIN_COOLDOWN_MIN, 30),
+      domainCooldownMinutes: num(process.env.CLAIRMARK_RATE_LIMIT_DOMAIN_COOLDOWN_MIN, 30, true),
       trustProxy: process.env.CLAIRMARK_TRUST_PROXY === '1',
     },
     maxPages: Math.min(10, num(process.env.CLAIRMARK_MAX_PAGES, 4)),

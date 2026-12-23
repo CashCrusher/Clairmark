@@ -52,7 +52,7 @@ export interface GridVersion {
   criteria: GridCriterion[];
 }
 
-export type CriterionState = 'conforme' | 'partiel' | 'absent';
+export type CriterionState = 'conforme' | 'partiel' | 'absent' | 'non_verifiable';
 
 export interface CriterionResult {
   criterionId: string;
@@ -69,6 +69,14 @@ export interface EvidenceDraft {
   type: 'texte' | 'url' | 'capture';
   sourceUrl: string;
   extract: string;
+  /** Sélecteur CSS ou position dans le DOM rendu (preuve localisable). */
+  selector?: string;
+  /** Position lisible, ex. « écran d'accueil, 1er écran, mobile 390 px ». */
+  position?: string;
+  /** Capture d'écran réelle recadrée sur l'élément, servie depuis /captures/… */
+  image?: string;
+  /** Appareil de rendu de la preuve. */
+  device?: 'mobile' | 'desktop';
 }
 
 /* ------------------------------------------------------------------ */
@@ -107,6 +115,20 @@ export interface AnalyzedPage {
   httpStatus: number;
   title: string;
   wordCount: number;
+  /** Mode de lecture de la page : navigateur (DOM rendu) ou HTML brut (repli). */
+  render?: 'navigateur' | 'html_brut';
+  /** Appareils utilisés pour cette page. */
+  devices?: Array<'mobile' | 'desktop'>;
+}
+
+/** Résumé du mode de lecture d'un audit (affiché dans le rapport). */
+export interface RenderSummary {
+  mode: 'navigateur' | 'html_brut' | 'mixte';
+  /** Vrai si au moins une page n'a pas été rendue dans le navigateur. */
+  partial: boolean;
+  partialReason?: string;
+  devices: Array<'mobile' | 'desktop'>;
+  confidence: 'haute' | 'moyenne' | 'basse';
 }
 
 export interface PillarScore {
@@ -141,6 +163,8 @@ export interface AuditOutcome {
   pages: AnalyzedPage[];
   /** Liens internes vérifiés (diagnostic). */
   links: { url: string; status: number | 'erreur' | 'robots' }[];
+  /** Mode de lecture (navigateur ou repli HTML brut). */
+  render?: RenderSummary;
 }
 
 /* ------------------------------------------------------------------ */
@@ -219,6 +243,8 @@ export interface Audit {
   ipHash?: string;
   /** Captures d'écran facultatives (si Playwright est disponible). */
   captures?: AuditCapture[];
+  /** Mode de lecture de l'audit (navigateur ou repli). */
+  render?: RenderSummary;
 }
 
 export interface AuditCapture {
@@ -249,6 +275,10 @@ export interface Evidence {
   type: 'texte' | 'url' | 'capture';
   sourceUrl: string;
   extract: string;
+  selector?: string;
+  position?: string;
+  image?: string;
+  device?: 'mobile' | 'desktop';
   createdAt: ISODate;
 }
 

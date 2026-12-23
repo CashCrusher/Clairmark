@@ -6,6 +6,7 @@ import { BrakeCard } from '@/components/BrakeCard';
 import { Button, buttonClass } from '@/components/Button';
 import { Card } from '@/components/Card';
 import { LockedPreview } from '@/components/LockedPreview';
+import { RenderNotice } from '@/components/RenderNotice';
 import { ScoreBadge } from '@/components/ScoreBadge';
 import { ScoreRing } from '@/components/ScoreRing';
 import { SiteShell } from '@/components/SiteHeader';
@@ -157,6 +158,8 @@ export default async function AuditResultPage({ params }: { params: Promise<{ id
             </div>
           </Card>
 
+          <RenderNotice render={outcome.render} />
+
           {/* Trois freins prioritaires */}
           <section className="cm-stack" aria-labelledby="freins-titre">
             <div className="cm-stack" style={{ gap: 6 }}>
@@ -258,6 +261,11 @@ export default async function AuditResultPage({ params }: { params: Promise<{ id
                       <br />
                       <span className="cm-small cm-muted cm-tnum">
                         {page.url} · HTTP {page.httpStatus} · {page.wordCount} mots
+                        {page.render === 'html_brut'
+                          ? ' · lecture HTML brut (repli)'
+                          : page.render === 'navigateur'
+                            ? ` · navigateur${page.devices?.length ? ` (${page.devices.map((d) => (d === 'mobile' ? 'mobile' : 'bureau')).join(' + ')})` : ''}`
+                            : ''}
                       </span>
                     </span>
                   </li>
@@ -284,12 +292,13 @@ export default async function AuditResultPage({ params }: { params: Promise<{ id
                 </div>
               ) : (
                 <p className="cm-small cm-muted">
-                  Aucune capture d’écran pour cet audit : l’option est désactivée (CLAIRMARK_SCREENSHOTS=1 pour l’activer).
-                  L’analyse s’est appuyée sur le HTML seul.
+                  Les captures réelles recadrées sur chaque preuve (témoignage, logos, note, étude de cas, premier écran) sont
+                  jointes aux constats des freins ci-dessus et au rapport public.
                 </p>
               )}
               <p className="cm-small cm-muted">
-                {GRID_LABEL} · analyse par règles, sans IA · contenu des pages traité comme non fiable.
+                {GRID_LABEL} · analyse par règles, sans IA · contenu des pages traité comme non fiable · chaque preuve cite le DOM
+                rendu, sa position et sa capture.
               </p>
             </div>
           </details>

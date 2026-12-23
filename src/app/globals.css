@@ -1076,6 +1076,40 @@ a.cm-logo--dark:hover {
   word-break: break-all;
 }
 
+.cm-state--non_verifiable {
+  border-color: rgba(90, 110, 120, 0.5);
+  background: rgba(90, 110, 120, 0.1);
+}
+
+.cm-evidence__meta {
+  font-size: 0.75rem;
+  color: var(--cm-slate);
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.cm-evidence__meta code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.72rem;
+}
+
+.cm-evidence__figure {
+  margin: 6px 0 0;
+}
+
+.cm-evidence__image {
+  display: block;
+  max-width: 100%;
+  max-height: 420px;
+  width: auto;
+  height: auto;
+  border-radius: 8px;
+  border: 1px solid var(--cm-line);
+  background: var(--cm-white);
+  object-fit: contain;
+  object-position: left top;
+}
+
 .cm-fix {
   background: var(--cm-mint);
   border-radius: 10px;

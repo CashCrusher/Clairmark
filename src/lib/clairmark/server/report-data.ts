@@ -17,7 +17,15 @@ export function outcomeFromDetails(details: AuditDetails): AuditOutcome | null {
       max: def.points,
       recoverable: def.points - earned,
       note: finding?.note ?? 'Critère non évalué.',
-      evidence: (finding?.evidence ?? []).map((e) => ({ type: e.type, sourceUrl: e.sourceUrl, extract: e.extract })),
+      evidence: (finding?.evidence ?? []).map((e) => ({
+        type: e.type,
+        sourceUrl: e.sourceUrl,
+        extract: e.extract,
+        selector: e.selector,
+        position: e.position,
+        image: e.image,
+        device: e.device,
+      })),
     };
   });
   return {
@@ -29,6 +37,7 @@ export function outcomeFromDetails(details: AuditDetails): AuditOutcome | null {
     topBrakes: audit.topBrakes,
     pages: audit.pages,
     links: [],
+    render: audit.render,
   };
 }
 

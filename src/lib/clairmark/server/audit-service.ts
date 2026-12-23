@@ -1,8 +1,7 @@
-import type { Audit } from '../domain';
 import { getEnv } from '../env';
 import { runAudit } from '../engine/engine';
-import { capturePages } from '../engine/screenshots';
 import { validatePublicUrl } from '../engine/url';
+import path from 'node:path';
 import {
   createAuditWithLimit,
   hashIp,
@@ -56,28 +55,18 @@ export async function runAuditJob(auditId: string, url: string): Promise<void> {
   const startedAt = Date.now();
   await markAuditStarted(auditId);
 
+  // Rendu réel dans Chromium (mobile + bureau) et captures de preuve recadrées.
   const result = await runAudit({
     url,
     maxPages: env.maxPages,
+    auditId,
+    publicDir: path.resolve(process.cwd(), 'public'),
     onProgress: (progress) => {
       void updateAuditProgress(auditId, progress).catch(() => undefined);
     },
   });
 
-  let captures: Audit['captures'];
-  if (result.ok && env.flags.screenshots) {
-    try {
-      const done = await capturePages(
-        result.outcome.pages.map((p) => ({ url: p.url, label: p.role })),
-        { auditId, maxPages: 2 },
-      );
-      if (done.length > 0) captures = done;
-    } catch {
-      captures = undefined;
-    }
-  }
-
-  await saveAuditResult(auditId, result, { durationMs: Date.now() - startedAt, captures });
+  await saveAuditResult(auditId, result, { durationMs: Date.now() - startedAt });
 }
 
 /** Extrait l'IP cliente : uniquement via un proxy de confiance explicitement activé. */

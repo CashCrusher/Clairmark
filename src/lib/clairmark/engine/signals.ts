@@ -1,6 +1,6 @@
 import type { Element } from 'domhandler';
 import { excerpt, normalizeWhitespace, parsePage, resolveHref, truncate } from './html';
-import type { CheerioAPI, PageDoc } from './html';
+import type { CheerioAPI, PageDoc, RenderDevice } from './html';
 
 /**
  * Détection par règles des signaux de preuve sociale dans une page HTML.
@@ -9,6 +9,8 @@ import type { CheerioAPI, PageDoc } from './html';
 
 export interface TestimonialSignals {
   pageUrl: string;
+  /** Appareil de la variante rendue (mobile ou bureau). */
+  device?: RenderDevice;
   quote: string;
   author: string | null;
   role: string | null;
@@ -28,11 +30,13 @@ export interface LogosSignals {
   name: string;
   href: string | null;
   pageUrl: string;
+  device?: RenderDevice;
 }
 
 export interface RatingSignals {
   text: string;
   pageUrl: string;
+  device?: RenderDevice;
 }
 
 export interface PageSignals {
@@ -236,12 +240,20 @@ export function extractTestimonials(
     }
   }
   // Un <blockquote> est rattaché à son encadré (figure, carte témoignage) pour récupérer l'attribution.
+  // On cherche un ancêtre (jamais le blockquote lui-même, dont la classe contient souvent « quote »).
   const mapped: Element[] = [];
   for (const el of rawCandidates) {
     let target: Element = el;
     if (el.tagName?.toLowerCase() === 'blockquote') {
-      const wrapper = $(el).closest('figure, [class*="testimonial" i], [class*="temoignage" i], [class*="review" i], [class*="quote" i], [class*="citation" i]');
-      if (wrapper.length) target = wrapper[0] as Element;
+      const wrapper = $(el)
+        .parent()
+        .closest('figure, [class*="testimonial" i], [class*="temoignage" i], [class*="review" i], [class*="quote" i], [class*="citation" i], [class*="card" i]');
+      if (wrapper.length) {
+        const wrapperText = normalizeWhitespace(wrapper.text());
+        const quoteText = normalizeWhitespace($(el).text());
+        // Garde-fou : ne pas avaler une section entière autour de la citation.
+        if (wrapperText.length <= quoteText.length + 300) target = wrapper[0] as Element;
+      }
     }
     if (!mapped.includes(target)) mapped.push(target);
   }
@@ -268,6 +280,10 @@ export function extractTestimonials(
       quote = firstP.length ? normalizeWhitespace(firstP.text()) : fullText;
     }
     if (quote.length > 700) quote = truncate(quote, 700);
+    // Données techniques (JSON/JS embarqué dans un widget) : ce n'est pas un texte lisible par le visiteur.
+    if (/^[\[{<]/.test(quote) || /\?"[a-z_][\w-]*\?"\s*:/.test(quote)) continue;
+    const letters = (quote.match(/[A-Za-zÀ-ÖØ-öø-ÿ]/g) ?? []).length;
+    if (quote.length > 20 && letters / quote.length < 0.45) continue;
 
     // Attribution : champs explicites, sinon figcaption / cite / footer / strong.
     const nameEl = node.find('[class*="author" i], [class*="name" i], [class*="nom" i]').not('img').first();
@@ -278,6 +294,28 @@ export function extractTestimonials(
     else {
       const strong = node.find('strong, b').last();
       if (strong.length && strong.text().trim() !== quote) attributionText = normalizeWhitespace(strong.parent().text());
+    }
+    // Repli générique : feuilles de texte hors citation et hors logo (nom, société, poste…).
+    // Ex. carte Linear : « Chintan Turakhia » + « Coinbase » concaténés dans le DOM mais dans deux éléments distincts.
+    if (!attributionText) {
+      const leafParts: string[] = [];
+      node.find('*').each((_, child) => {
+        if (leafParts.length >= 6) return;
+        if ($(child).closest('blockquote, svg, script, style, figure img').length > 0) return;
+        let direct = '';
+        for (const n of child.children ?? []) {
+          if (n.type === 'text') direct += ` ${n.data ?? ''}`;
+        }
+        const clean = normalizeWhitespace(direct);
+        if (clean.length < 2 || clean.length > 80) return;
+        if (quote.includes(clean)) return;
+        if (!leafParts.includes(clean)) leafParts.push(clean);
+      });
+      if (leafParts.length > 0) {
+        // Le nom et la société se suivent souvent sans séparateur dans le texte agrégé.
+        const joined = leafParts.join(', ');
+        if (looksLikeName(leafParts[0]) || leafParts.some((p) => looksLikeName(p))) attributionText = joined;
+      }
     }
 
     let author: string | null = null;
@@ -293,6 +331,14 @@ export function extractTestimonials(
       const parsed = splitAttribution(attributionText || (nameEl.length ? '' : fullText.slice(Math.max(0, fullText.length - 90))));
       author = author ?? parsed.name;
       role = role ?? parsed.role;
+      // Société seule après le nom : « Chintan Turakhia, Coinbase ».
+      if (author && !role && attributionText) {
+        const rest = attributionText
+          .split(/\s*[,—–|·]\s*/)
+          .map((p) => p.trim())
+          .filter((p) => p && p.toLowerCase() !== author!.toLowerCase());
+        if (rest.length === 1 && rest[0].length >= 2 && rest[0].length <= 80) role = rest[0];
+      }
     }
     // Un nom ne doit pas être un fragment de la citation elle-même.
     if (author && quote.toLowerCase().includes(author.toLowerCase()) && !attributionText) author = author;
@@ -331,6 +377,7 @@ export function extractTestimonials(
 
     results.push({
       pageUrl: page.url,
+      device: page.render?.device,
       quote: truncate(quote, 400),
       author,
       role,
@@ -351,55 +398,62 @@ export function extractTestimonials(
 
 /* ---------------------------------- Logos ---------------------------------- */
 
-const LOGO_CONTAINER_TOKEN_RE = /(?:^|[-_])(logos?|logo-wall|clients?|partenaires?|partners?|trusted|trust|brands?|references|rejoints)(?:[-_]|$)/i;
-const LOGO_HEADING_RE = /(ils nous font confiance|rejoints par|partenaires?|trusted by|clients?|brands?|marques)/i;
+const LOGO_CONTAINER_TOKEN_RE = /(?:^|[-_])(logos?|logo-wall|clients?|customers?|partenaires?|partners?|trusted|trust|brands?|references|rejoints)(?:[-_]|$)/i;
+const LOGO_HEADING_RE =
+  /(ils nous font confiance|rejoints par|partenaires?|trusted by|powering|world.?s best|companies like|used by|teams at|join .* teams|loved by|they trust us|font confiance|nos clients|our (?:customers|clients)|clients? (?:love|worldwide)|marques? partenaires)/i;
+const PHOTO_ALT_RE = /(portrait|headshot|avatar|profile picture|photo de|screenshot|capture d|team member|visage|personne)/i;
+const LOGO_ALT_RE = /(?:^|\s)logos?(?:\s|$)|logo$/i;
 
-function countLogos($: CheerioAPI, container: Element): number {
-  return $(container).find('img, svg').length;
+/** Taille rendue annotée par le navigateur (data-cm-w / data-cm-h), sinon null (HTML brut). */
+function mediaSize($: CheerioAPI, el: Element): { w: number; h: number } | null {
+  const w = Number($(el).attr('data-cm-w'));
+  const h = Number($(el).attr('data-cm-h'));
+  if (Number.isFinite(w) && Number.isFinite(h) && w > 0 && h > 0) return { w, h };
+  return null;
 }
 
-export function extractLogos(page: PageDoc): LogosSignals[] {
-  const $ = page.$;
-  const all = $('body *').toArray();
-  const candidates = all.filter((el) => {
-    const tag = el.tagName?.toLowerCase();
-    if (tag !== 'section' && tag !== 'div' && tag !== 'ul' && tag !== 'aside') return false;
-    if ($(el).closest('nav, footer').length > 0) return false;
-    const tokens = `${$(el).attr('class') ?? ''} ${$(el).attr('id') ?? ''}`.split(/\s+/);
-    const byClass = tokens.some((t) => t && LOGO_CONTAINER_TOKEN_RE.test(t));
-    const heading = $(el).find('h2, h3, p, span').first().text();
-    const byHeading = LOGO_HEADING_RE.test(heading);
-    if (!byClass && !byHeading) return false;
-    const count = countLogos($, el);
-    const imgCount = $(el).find('img').length + $(el).find('svg').length;
-    return imgCount >= 2 && count >= 2;
-  });
-  if (candidates.length === 0) return [];
-
-  // Conteneurs les plus profonds uniquement.
-  const deepest = candidates.filter((el) => !candidates.some((other) => other !== el && $.contains(el, other)));
-  const scored = deepest
-    .map((el, order) => ({ el, order, count: countLogos($, el) }))
-    .sort((a, b) => b.count - a.count || a.order - b.order);
-  const container = scored[0].el;
-
-  const items: Element[] = [];
-  const listItems = $(container).find('li').toArray();
-  if (listItems.length >= 2) {
-    for (const li of listItems) {
-      if ($(li).find('img, svg').length > 0) items.push(li);
+/** Un média ressemble-t-il à un logo client (taille, alt, pas une photo ni une icône) ? */
+function isLogoish($: CheerioAPI, el: Element, strict: boolean): boolean {
+  const tag = el.tagName?.toLowerCase();
+  if (tag !== 'img' && tag !== 'svg') return false;
+  if (tag === 'svg' && $(el).parent().closest('svg').length > 0) return false;
+  const alt = normalizeWhitespace(
+    $(el).attr('alt') ?? $(el).attr('aria-label') ?? $(el).find('title').first().text() ?? '',
+  );
+  const src = `${$(el).attr('src') ?? ''} ${$(el).attr('class') ?? ''}`;
+  if (PHOTO_ALT_RE.test(alt) && !/logo/i.test(alt)) return false;
+  if (/(?:^|[-_/])(icon|ico|arrow|chevron|check|star|flag|emoji|badge|sprite)(?:[-_./]|$)/i.test(src) && !/logo/i.test(alt)) return false;
+  const size = mediaSize($, el);
+  if (size) {
+    if (size.h < 10 || size.h > 110) return false;
+    if (size.w < 12 || size.w > 320) return false;
+    if (size.h > size.w * 1.8) return false;
+    const looksLikeLogo = LOGO_ALT_RE.test(alt);
+    if (!looksLikeLogo) {
+      // Sans mention « logo » : écarter les carrés (avatars, icônes) et les vignettes très plates.
+      if (size.h < 14 || size.h > 72) return false;
+      if (size.w < size.h * 1.15) return false;
+      if (strict) return false;
     }
+    return true;
   }
-  if (items.length < 2) {
-    const direct = $(container).find('img, svg').toArray();
-    for (const node of direct) {
-      if (node.tagName?.toLowerCase() === 'img') items.push(node);
-    }
-  }
+  // HTML brut (pas de taille rendue) : heuristique sur l'alt.
+  if (strict) return LOGO_ALT_RE.test(alt) && alt.length <= 60;
+  if (alt && alt.length > 60) return false;
+  return true;
+}
 
+function countLogos($: CheerioAPI, container: Element, strict: boolean): number {
+  return $(container)
+    .find('img, svg')
+    .toArray()
+    .filter((el) => isLogoish($, el, strict)).length;
+}
+
+/** Collecte les éléments logos d'un ensemble (img directe ou li contenant un logo). */
+function logosFromItems($: CheerioAPI, page: PageDoc, items: Element[], seen: Set<string>): LogosSignals[] {
   const host = new URL(page.url).hostname.replace(/^www\./, '');
   const logos: LogosSignals[] = [];
-  const seen = new Set<string>();
   for (const item of items) {
     const $item = $(item);
     let name = '';
@@ -408,8 +462,16 @@ export function extractLogos(page: PageDoc): LogosSignals[] {
     } else {
       const img = $item.find('img').first();
       const svgTitle = $item.find('svg title').first().text();
-      name = normalizeWhitespace(img.attr('alt') ?? '') || normalizeWhitespace(svgTitle) || normalizeWhitespace($item.attr('aria-label') ?? '') || normalizeWhitespace($item.text());
+      name =
+        normalizeWhitespace(img.attr('alt') ?? '') ||
+        normalizeWhitespace(svgTitle) ||
+        normalizeWhitespace($item.attr('aria-label') ?? '') ||
+        normalizeWhitespace($item.text());
     }
+    name = name.replace(/^logo\s+(?:de\s+|of\s+)?/i, '').replace(/\s+logo$/i, '').trim();
+    // « Logo » seul = logo du site, pas un logo client.
+    if (/^(?:site\s+|the\s+)?logo$/i.test(name)) continue;
+    if (name.length > 40) name = truncate(name, 40);
     const anchor = $item.closest('a[href]');
     const anchorEl = anchor.length ? anchor : $item.find('a[href]').first();
     let href: string | null = null;
@@ -423,9 +485,86 @@ export function extractLogos(page: PageDoc): LogosSignals[] {
     const key = `${name}|${href ?? ''}`;
     if (seen.has(key)) continue;
     seen.add(key);
-    logos.push({ name: name || 'logo client', href, pageUrl: page.url });
+    logos.push({ name: name || 'logo client', href, pageUrl: page.url, device: page.render?.device });
   }
   return logos;
+}
+
+export function extractLogos(page: PageDoc): LogosSignals[] {
+  const $ = page.$;
+  const all = $('body *').toArray();
+
+  // 1. Conteneurs de logos : classe, id ou titre de section (« trusted by », « powering … teams »…).
+  const candidates = all.filter((el) => {
+    const tag = el.tagName?.toLowerCase();
+    if (tag !== 'section' && tag !== 'div' && tag !== 'ul' && tag !== 'aside') return false;
+    if ($(el).closest('nav, footer').length > 0) return false;
+    // Un conteneur qui englobe la navigation ou l'en-tête est la page entière, pas un mur de logos.
+    if ($(el).find('nav, header').length > 0) return false;
+    const tokens = `${$(el).attr('class') ?? ''} ${$(el).attr('id') ?? ''}`.split(/\s+/);
+    const byClass = tokens.some((t) => t && LOGO_CONTAINER_TOKEN_RE.test(t));
+    const texts = $(el)
+      .find('h2, h3, p, span')
+      .toArray()
+      .slice(0, 3)
+      .map((n) => normalizeWhitespace($(n).text()))
+      .filter((t) => t.length > 0 && t.length <= 160);
+    const byHeading = texts.some((t) => LOGO_HEADING_RE.test(t));
+    if (!byClass && !byHeading) return false;
+    const minCount = byClass ? 2 : 3;
+    if (countLogos($, el, !byClass) < minCount) return false;
+    // Un conteneur de logos reste raisonnable : pas la page entière.
+    const imgs = $(el).find('img, svg').length;
+    return imgs <= 40;
+  });
+
+  let best: { logos: LogosSignals[]; count: number; order: number } | null = null;
+  if (candidates.length > 0) {
+    const deepest = candidates.filter((el) => !candidates.some((other) => other !== el && $.contains(el, other)));
+    const scored = deepest
+      .map((el, order) => ({ el, order, count: countLogos($, el, false) }))
+      .sort((a, b) => b.count - a.count || a.order - b.order);
+    const container = scored[0].el;
+    const items: Element[] = [];
+    const listItems = $(container).find('li').toArray();
+    if (listItems.length >= 2) {
+      for (const li of listItems) {
+        const media = $(li).find('img, svg').toArray().filter((m) => isLogoish($, m, false));
+        if (media.length > 0) items.push(li);
+      }
+    }
+    const direct = $(container)
+      .find('img, svg')
+      .toArray()
+      .filter((m) => isLogoish($, m, false));
+    if (direct.length >= 2) {
+      const existing = new Set<Element>();
+      for (const it of items) for (const m of $(it).find('img, svg').toArray()) existing.add(m);
+      for (const m of direct) if (!existing.has(m)) items.push(m);
+    }
+    const logos = logosFromItems($, page, items, new Set());
+    if (logos.length >= 2) best = { logos, count: logos.length, order: 0 };
+  }
+
+  // 2. Détection par attribution explicite : images/svg dont l'alt dit « X logo » (ex. /customers de Linear).
+  const altItems = all.filter((el) => {
+    const tag = el.tagName?.toLowerCase();
+    if (tag !== 'img' && tag !== 'svg') return false;
+    if (tag === 'svg' && $(el).parent().closest('svg').length > 0) return false;
+    if ($(el).closest('nav, footer, figure, blockquote, [class*="testimonial" i], [class*="review" i]').length > 0) return false;
+    const alt = normalizeWhitespace($(el).attr('alt') ?? $(el).attr('aria-label') ?? '');
+    if (!LOGO_ALT_RE.test(alt) || alt.length > 60) return false;
+    if (/^(?:site\s+|the\s+)?logo$/i.test(alt)) return false;
+    return isLogoish($, el, false);
+  });
+  if (altItems.length >= 2) {
+    const altLogos = logosFromItems($, page, altItems, new Set());
+    if (altLogos.length >= 2 && (!best || altLogos.length > best.count)) {
+      best = { logos: altLogos, count: altLogos.length, order: 1 };
+    }
+  }
+
+  return best ? best.logos : [];
 }
 
 /* --------------------------------- Notes ----------------------------------- */
@@ -439,7 +578,7 @@ export function extractRatings(page: PageDoc): RatingSignals[] {
   let match: RegExpExecArray | null;
   RATING_RE.lastIndex = 0;
   while ((match = RATING_RE.exec(text)) !== null) {
-    found.push({ text: excerpt(text, match.index, 80), pageUrl: page.url });
+    found.push({ text: excerpt(text, match.index, 80), pageUrl: page.url, device: page.render?.device });
     if (found.length >= 8) break;
   }
   return found;

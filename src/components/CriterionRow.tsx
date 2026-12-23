@@ -5,12 +5,14 @@ const STATE_LABEL: Record<CriterionState, string> = {
   conforme: 'Conforme',
   partiel: 'Partiel',
   absent: 'Absent',
+  non_verifiable: 'Non vérifiable',
 };
 
 const STATE_SYMBOL: Record<CriterionState, string> = {
   conforme: '✓',
   partiel: '◐',
   absent: '○',
+  non_verifiable: '?',
 };
 
 export interface CriterionView {

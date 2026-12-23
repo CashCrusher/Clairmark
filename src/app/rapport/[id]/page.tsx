@@ -106,6 +106,11 @@ export default async function PublicReportPage({ params }: { params: Promise<{ i
                     <br />
                     <span className="cm-small cm-muted cm-tnum">
                       {page.url} · HTTP {page.httpStatus} · {page.wordCount} mots
+                      {page.render === 'html_brut'
+                        ? ' · lecture HTML brut (repli)'
+                        : page.render === 'navigateur'
+                          ? ` · navigateur${page.devices?.length ? ` (${page.devices.map((d) => (d === 'mobile' ? 'mobile' : 'bureau')).join(' + ')})` : ''}`
+                          : ''}
                     </span>
                   </span>
                 </li>

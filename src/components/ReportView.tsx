@@ -3,10 +3,13 @@ import { CRITERIA, CRITERIA_BY_ID, PILLARS } from '@/lib/clairmark/grid';
 import { bandForScore } from '@/lib/clairmark/scoring';
 import { CriterionRow } from './CriterionRow';
 import type { CriterionView } from './CriterionRow';
+import { RenderNotice } from './RenderNotice';
 import { SubscoreBars } from './SubscoreBars';
 
 export interface ReportViewProps {
-  outcome: Pick<AuditOutcome, 'score' | 'band' | 'criteria' | 'subscores' | 'pages' | 'topBrakes'>;
+  outcome: Pick<AuditOutcome, 'score' | 'band' | 'criteria' | 'subscores' | 'pages' | 'topBrakes'> & {
+    render?: AuditOutcome['render'];
+  };
   /** Fournit l'exemple de correction d'un critère (grille v1). */
   fixFor?: (criterionId: string) => string;
   /** Affiche les 5 sous-scores au-dessus du détail par pilier. */
@@ -30,6 +33,7 @@ export function ReportView({ outcome, fixFor, showSubscores = true }: ReportView
   const byId = new Map(outcome.criteria.map((c) => [c.criterionId, c]));
   return (
     <div className="cm-stack--lg cm-stack">
+      <RenderNotice render={outcome.render} />
       {showSubscores ? (
         <section className="cm-stack" aria-labelledby="sous-scores-titre">
           <h2 id="sous-scores-titre" className="cm-h2">

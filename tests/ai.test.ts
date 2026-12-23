@@ -10,7 +10,7 @@ process.env.DATABASE_URL = '';
 process.env.CLAIRMARK_RATE_LIMIT_IP_PER_HOUR = '999';
 process.env.CLAIRMARK_RATE_LIMIT_DOMAIN_COOLDOWN_MIN = '0';
 
-import { analyzeOutcomeWithAi, AI_ANALYSIS_SCHEMA, rankLostCriteria } from '@/lib/clairmark/ai/analysis';
+import { analyzeOutcomeWithAi, AI_ANALYSIS_SCHEMA, buildAnalysisMessages, rankLostCriteria } from '@/lib/clairmark/ai/analysis';
 import { activeProviders, isProviderEnabled, PROVIDERS_BY_ID } from '@/lib/clairmark/ai/providers';
 import { generateJson, chatCompletion } from '@/lib/clairmark/ai/router';
 import { extractJsonObject, validateJsonSchema, type JsonSchema } from '@/lib/clairmark/ai/schema';
@@ -385,6 +385,23 @@ describe('Analyse IA et garde-fous', () => {
     }) as never;
     const analysis = await analyzeOutcomeWithAi(EXAMPLE_OUTCOME, { generate });
     expect(analysis.status).toBe('rules_only');
+  });
+
+  it('compacte le paquet de preuves sous la limite Pollinations de 16 000 caractères', () => {
+    const dense = {
+      ...EXAMPLE_OUTCOME,
+      criteria: EXAMPLE_OUTCOME.criteria.map((c) => ({
+        ...c,
+        note: 'Constat détaillé avec de nombreux mots pour simuler un rapport réel très bavard. '.repeat(4),
+        evidence: [
+          { type: 'texte' as const, sourceUrl: 'https://exemple-saas.fr/accueil', extract: 'Extrait observé très long sur la page d’accueil. '.repeat(5) },
+          { type: 'texte' as const, sourceUrl: 'https://exemple-saas.fr/tarifs', extract: 'Deuxième extrait encore plus long pour saturer le prompt. '.repeat(5) },
+        ],
+      })),
+    };
+    const messages = buildAnalysisMessages(dense, rankLostCriteria(dense));
+    const totalChars = messages.reduce((sum, m) => sum + m.content.length, 0);
+    expect(totalChars).toBeLessThanOrEqual(15_000);
   });
 
   it('repli rules_only quand aucun fournisseur n’est configuré (mode off)', async () => {

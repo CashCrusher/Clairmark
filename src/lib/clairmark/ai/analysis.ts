@@ -115,65 +115,85 @@ function clip(text: string, max: number): string {
   return clean.length > max ? `${clean.slice(0, max - 1)}…` : clean;
 }
 
-function buildEvidencePacket(outcome: AuditOutcome, lost: LostCriterion[]): string {
+function buildEvidencePacket(outcome: AuditOutcome, lost: LostCriterion[], level: number): string {
   const grid = gridForVersion(outcome.gridVersion);
   const byId = new Map(outcome.criteria.map((c) => [c.criterionId, c]));
+  const noteMax = level === 0 ? 130 : level === 1 ? 90 : 55;
+  const extractMax = level === 0 ? 100 : level === 1 ? 70 : 0;
   const criteria = grid.criteria.map((def) => {
     const result = byId.get(def.id);
     if (!result) return null;
-    const evidence = result.evidence
-      .filter((e) => e.type !== 'capture')
-      .slice(0, 2)
-      .map((e) => ({
-        type: e.type,
-        sourceUrl: clip(e.sourceUrl, 180),
-        position: e.position ? clip(e.position, 100) : undefined,
-        extract: clip(e.extract, 220),
-      }));
+    const firstEvidence = result.evidence.find((e) => e.type !== 'capture' && e.extract.trim());
+    const extrait = extractMax > 0 && firstEvidence ? clip(firstEvidence.extract, extractMax) : undefined;
     return {
-      criterionId: def.id,
-      label: def.label,
-      pillar: def.pillarId,
+      id: def.id,
+      label: clip(def.label, 45),
       points: def.points,
       earned: result.earned,
       state: result.state,
-      note: clip(result.note, 240),
-      evidence,
+      note: clip(result.note, noteMax),
+      ...(extrait ? { extrait } : {}),
     };
   });
-  const pages = outcome.pages.map((page) => ({
-    url: clip(page.url, 180),
+  const pages = outcome.pages.slice(0, 5).map((page) => ({
+    url: clip(page.url, 100),
     role: page.role,
-    title: clip(page.title || '', 120),
-    wordCount: page.wordCount,
-    httpStatus: page.httpStatus,
+    title: clip(page.title || '', 70),
   }));
-  return JSON.stringify(
-    {
-      domaine: outcome.pages[0]?.url ? new URL(outcome.pages[0].url).hostname : undefined,
-      grille: grid.label,
-      score_moteur: `${outcome.score}/100`,
-      bande: outcome.band,
-      pages,
-      criteres: criteria.filter(Boolean),
-      criteres_perdus_ordenances: lost.map((l) => ({
-        criterionId: l.criterionId,
-        label: l.label,
-        pillar: l.pillarLabel,
-        gain: l.gain,
-        effort: l.effort,
-        note: clip(l.note, 200),
-        piste_regle: clip(l.fixExample, 200),
-      })),
-    },
-    null,
-    1,
-  );
+  return JSON.stringify({
+    domaine: outcome.pages[0]?.url ? new URL(outcome.pages[0].url).hostname : undefined,
+    grille: grid.label,
+    score_moteur: `${outcome.score}/100`,
+    bande: outcome.band,
+    pages,
+    criteres: criteria.filter(Boolean),
+    criteres_perdus_ordonnes: lost.map((l) => ({
+      id: l.criterionId,
+      gain: l.gain,
+      effort: l.effort,
+    })),
+  });
 }
 
 export function buildAnalysisMessages(outcome: AuditOutcome, lost: LostCriterion[]) {
-  const packet = buildEvidencePacket(outcome, lost);
   const lostIds = lost.map((l) => l.criterionId);
+  // Pollinations Classic plafonne le prompt total à 16 000 caractères : le paquet
+  // de preuves est compacté par paliers jusqu'à tenir sous 14 500 caractères.
+  let packet = buildEvidencePacket(outcome, lost, 0);
+  const buildUser = (p: string): string =>
+    [
+      'Analyse le rapport ci-dessous et renvoie UNIQUEMENT un objet JSON valide, sans texte avant ni après, conforme exactement à ce schéma :',
+      '{',
+      '  "homepage": {',
+      '    "promise": {"text": "...", "refs": ["id"]},',
+      '    "clarity10s": {"text": "...", "refs": ["id"]},',
+      '    "jargon": {"text": "...", "refs": ["id"]},',
+      '    "clichesIA": {"text": "...", "refs": ["id"]},',
+      '    "missingToBelieve": {"text": "...", "refs": ["id"]}',
+      '  },',
+      '  "summary": [{"text": "...", "refs": ["id"]}, {"text": "...", "refs": ["id"]}, {"text": "...", "refs": ["id"]}],',
+      '  "actionPlan": [{"criterionId": "id_perdu", "text": "...", "refs": ["id_perdu"]}]',
+      '}',
+      '',
+      'Consignes :',
+      '- homepage.promise : promesse de la page d’accueil claire ou non, d’après les preuves.',
+      '- homepage.clarity10s : ce qu’un acheteur comprend en dix secondes.',
+      '- homepage.jargon : jargon présent ou absent, avec les mots réellement observés dans les preuves.',
+      '- homepage.clichesIA : clichés de site fait par IA réellement observés (formules vagues, superlatifs, design générique) ou leur absence.',
+      '- homepage.missingToBelieve : ce qui manque concrètement pour croire la promesse, uniquement parmi les critères et preuves fournis.',
+      '- summary : exactement 3 phrases de synthèse en français simple.',
+      '- actionPlan : reprend TOUS les critères réellement perdus de "criteres_perdus_ordonnes", dans cet ordre (du plus rentable au moins rentable), avec le même id dans criterionId et dans refs ; texte = action concrète et personnalisée, sans inventer de fait.',
+      '- Chaque "refs" ne contient que des ids présents dans "criteres". Pour un critère non mesuré (state "non_verifiable"), précise "non mesuré" dans le texte.',
+      '',
+      `Ids perdus dans l’ordre imposé : ${lostIds.join(', ') || 'aucun'}`,
+      '',
+      'PAQUET DE PREUVES MESURÉES :',
+      p,
+    ].join('\n');
+  for (let level = 1; level <= 2; level += 1) {
+    if (buildUser(packet).length <= 14_500) break;
+    packet = buildEvidencePacket(outcome, lost, level);
+  }
   const system = [
     'Tu es le relecteur qualitatif de Clairmark, un audit de preuve sociale.',
     'RÈGLE ABSOLUE : tu ne notes pas et tu ne modifies jamais le score. Tu commentes uniquement les faits déjà mesurés dans le paquet de preuves.',
@@ -182,38 +202,9 @@ export function buildAnalysisMessages(outcome: AuditOutcome, lost: LostCriterion
     'N’utilise jamais un score différent de score_moteur. Tu peux dire "le score moteur est de X/100" uniquement avec la valeur fournie.',
     'Français simple, phrases courtes, ton professionnel et direct, sans jargon inutile.',
   ].join(' ');
-  const user = [
-    'Analyse le rapport ci-dessous et renvoie UNIQUEMENT un objet JSON valide, sans texte avant ni après, conforme exactement à ce schéma :',
-    '{',
-    '  "homepage": {',
-    '    "promise": {"text": "...", "refs": ["criterionId"]},',
-    '    "clarity10s": {"text": "...", "refs": ["criterionId"]},',
-    '    "jargon": {"text": "...", "refs": ["criterionId"]},',
-    '    "clichesIA": {"text": "...", "refs": ["criterionId"]},',
-    '    "missingToBelieve": {"text": "...", "refs": ["criterionId"]}',
-    '  },',
-    '  "summary": [{"text": "...", "refs": ["criterionId"]}, {"text": "...", "refs": ["criterionId"]}, {"text": "...", "refs": ["criterionId"]}],',
-    '  "actionPlan": [{"criterionId": "criterionId_perdu", "text": "...", "refs": ["criterionId_perdu"]}]',
-    '}',
-    '',
-    'Consignes de contenu :',
-    '- homepage.promise : la promesse de la page d’accueil est-elle claire ou non, d’après les preuves ?',
-    '- homepage.clarity10s : ce qu’un acheteur comprend en dix secondes.',
-    '- homepage.jargon : le jargon présent ou absent, avec les mots réellement observés dans les preuves.',
-    '- homepage.clichesIA : les clichés de site fait par IA réellement observés (formules vagues, superlatifs, design générique) ou leur absence.',
-    '- homepage.missingToBelieve : ce qui manque concrètement pour croire la promesse, uniquement parmi les critères et preuves fournis.',
-    '- summary : exactement 3 phrases de synthèse en français simple.',
-    '- actionPlan : reprend TOUS les critères réellement perdus listés dans "criteres_perdus_ordenances", dans cet ordre (du plus rentable au moins rentable), avec le même criterionId ; texte = action concrète et personnalisée, sans inventer de fait. Si un critère n’a pas de preuve exploitable, dis-le et rattache quand même son criterionId.',
-    '- Tous les "refs" doivent être des criterionId présents dans "criteres". Pour un critère non mesuré (state "non_verifiable"), précise "non mesuré" dans le texte.',
-    '',
-    `Critères perdus à traiter (ids dans l’ordre imposé) : ${lostIds.join(', ') || 'aucun'}`,
-    '',
-    'PAQUET DE PREUVES MESURÉES :',
-    packet,
-  ].join('\n');
   return [
     { role: 'system' as const, content: system },
-    { role: 'user' as const, content: user },
+    { role: 'user' as const, content: buildUser(packet) },
   ];
 }
 

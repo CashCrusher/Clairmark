@@ -661,7 +661,11 @@ async function runBrowserAudit(input: RunAuditInput, preparedCore: AuditCore): P
     session = input.openSession ? await input.openSession() : await openBrowserSession();
   } catch (error) {
     console.error('[clairmark] navigateur indisponible', error);
-    return runHtmlAudit(input, 'Le navigateur d’analyse n’a pas pu démarrer : lecture partielle du HTML brut, contenu dynamique non rendu.');
+    const detail = (error instanceof Error ? error.message : String(error || 'erreur inconnue')).replace(/\s+/g, ' ').slice(0, 180);
+    return runHtmlAudit(
+      input,
+      `Le navigateur d’analyse n’a pas pu démarrer (${detail}) : lecture partielle du HTML brut, contenu dynamique non rendu.`,
+    );
   }
 
   try {

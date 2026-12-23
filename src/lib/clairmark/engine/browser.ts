@@ -94,9 +94,17 @@ const LAUNCH_TIMEOUT_MS = 90_000;
 /** Lance Chromium avec les options adaptées à l'environnement, avec garde-fou de temps. */
 export async function launchBrowser(): Promise<PwBrowserLike> {
   const launch = (async () => {
-    const pw = await loadPlaywrightCore();
-    const options = await browserLaunchOptions();
-    return pw.chromium.launch(options);
+    let stage = 'chargement de playwright-core';
+    try {
+      const pw = await loadPlaywrightCore();
+      stage = 'chargement de @sparticuz/chromium';
+      const options = await browserLaunchOptions();
+      stage = 'extraction / lancement de Chromium';
+      return await pw.chromium.launch(options);
+    } catch (error) {
+      const message = error instanceof Error ? error.message : String(error);
+      throw new Error(`${stage} : ${message}`);
+    }
   })();
   let timer: ReturnType<typeof setTimeout> | undefined;
   let timedOut = false;

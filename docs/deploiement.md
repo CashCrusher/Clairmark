@@ -64,11 +64,82 @@ Rien d'autre n'est requis ni codé en dur.
    `SUPABASE_SECRET_KEY`, `DATABASE_URL`, `CLAIRMARK_ADMIN_EMAIL`, et au besoin
    `CLAIRMARK_RATE_LIMIT_*`, `CLAIRMARK_MAX_PAGES`, `CLAIRMARK_AUDIT_CONCURRENCY`,
    `CLAIRMARK_TRUST_PROXY=1`.
-3. Build : `npm run build` (par défaut). Les audits Playwright tournent dans la fonction
-   serveur : vérifier que Chromium est disponible dans l'environnement d'exécution
-   (sinon les captures et le moteur échouent ; préférer un hébergement conteneur pour
-   les audits réels). Le rapport et les pages publiques fonctionnent sans Chromium.
+3. Build : `npm run build` (par défaut). Le navigateur d'audit est décrit ci-dessous.
 4. Mettre à jour les Redirect URLs Supabase avec le domaine Vercel.
+
+## Vercel : fonction serverless et navigateur d'audit
+
+### Limites réelles du plan Hobby (vérifiées en décembre 2026)
+
+- **Durée** : 300 s par défaut et maximum sur le plan Hobby (Fluid compute).
+  Au-delà, Vercel coupe la fonction et renvoie `504 FUNCTION_INVOCATION_TIMEOUT`.
+- **Mémoire** : 2 Go et 1 vCPU, **fixes sur Hobby**. La mémoire ne se règle pas dans
+  `vercel.json` avec Fluid compute (Vercel affiche un avertissement et ignore la
+  valeur) ; seuls Pro/Enterprise peuvent la changer dans le tableau de bord.
+- **Taille du bundle** : 250 Mo non compressés au maximum par fonction (limite AWS).
+
+### Ce qui est en place
+
+- `vercel.json` : `maxDuration: 300` pour les routes qui lancent un audit
+  (`src/app/api/audit/route.ts`, `src/app/api/app/sites/[id]/audits/route.ts`,
+  `src/app/api/admin/audits/[id]/relaunch/route.ts`) et les pages qui portent les
+  actions serveur de lancement (`src/app/app/page.tsx` ajout d'un site,
+  `src/app/admin/contestations/[id]/page.tsx` re-audit). Les mêmes fichiers exportent
+  `export const maxDuration = 300`. La mémoire n'est pas listée : elle est fixée à 2 Go
+  par le plan Hobby.
+- `src/lib/clairmark/engine/browser.ts` : sélection du navigateur.
+  - **Local** : Chromium Playwright (`playwright-core`, `npx playwright install chromium`).
+  - **Vercel** (`process.env.VERCEL`) : `@sparticuz/chromium`, binaire Chromium pour
+    fonctions serverless, extrait dans `/tmp`, args headless + `--no-sandbox` +
+    `--disable-dev-shm-usage`. Viewports inchangés (mobile 390×844, bureau 1280×800).
+  - `CLAIRMARK_CHROMIUM=sparticuz` (ou `local`) force le mode pour tester en local.
+    `CLAIRMARK_CHROMIUM_PATH` pointe un binaire Chromium local précis.
+  - `next.config.ts` déclare `serverExternalPackages: ['playwright-core', '@sparticuz/chromium']`
+    (paquets chargés à l'exécution, non empaquetés par webpack).
+  - `playwright` (complet) reste une dépendance de développement (scripts, tests) ;
+    `playwright-core` et `@sparticuz/chromium` sont des dépendances de production.
+- **Exécution dans la requête sur Vercel** : une fonction serverless s'arrête dès que
+  la réponse est partie ; `runsAuditInline()` (dans `audit-service.ts`) exécute donc
+  l'audit avant la réponse (route ou action serveur). En local, l'audit reste lancé en
+  arrière-plan pour ne pas bloquer l'interface. `CLAIRMARK_INLINE_AUDIT=1` force le mode
+  requête (utilisé pour le test de fumée).
+- **Budget de temps** : sur Vercel, l'audit s'arrête de lui-même à **240 s**
+  (`CLAIRMARK_AUDIT_TIME_BUDGET_MS` pour surcharger), avec **3 pages au plus** et
+  **15 s par page** (au lieu de 4 pages / 20 s). Le moteur vérifie l'échéance avant
+  chaque page, chaque lot de liens et chaque vérification externe : ce qui reste est
+  omis et le rapport porte la mention « Limite de temps de l'analyse atteinte… ».
+  Le navigateur est toujours fermé (`finally`) et le lancement a un garde-fou de 60 s.
+- **Repli** : si le navigateur ne démarre pas (ou dépasse 60 s), l'audit bascule en
+  HTML brut et le rapport indique « Lecture partielle : … ». Rien n'est inventé.
+
+### Vérifié en local (bac à sable Linux, 23.12.2026)
+
+- Binaire `@sparticuz/chromium` 158.0.1 extrait dans `/tmp` (~211 Mo) et lancé avec
+  `playwright-core` 1.66.1 : rendu d'une fixture HTML en mobile 390×844 et bureau
+  1280×800, lecture du DOM, capture PNG (> 5 Ko) — test `tests/render.test.ts`
+  (activé par `CLAIRMARK_TEST_SPARTICUZ=1 npx vitest run tests/render.test.ts`).
+  Les bibliothèques système (`LD_LIBRARY_PATH`) et les polices ont été fournies par le
+  bac à sable ; l'image Vercel fournit les équivalents.
+- Parcours complet `scripts/verify-app.mjs` avec le serveur lancé en
+  `CLAIRMARK_CHROMIUM=sparticuz CLAIRMARK_INLINE_AUDIT=1` (même chemin que sur Vercel :
+  binaire sparticuz + audit exécuté dans la requête) : inscription, site, audit réel,
+  rapport, captures servies depuis Storage, relance, historique, suppression de compte.
+- Test « budget de temps » : échéance atteinte → 1 page, rapport partiel, mention
+  affichée.
+- `npx tsc --noEmit`, `npm run lint`, `npm run build` : OK.
+
+### Reste à vérifier après déploiement sur Vercel
+
+- Taille réelle du bundle de chaque fonction (limite 250 Mo) : `@sparticuz/chromium`
+  (paquet ~74 Mo) + `playwright-core` (~14 Mo) + Next.js ; le build affiche le
+  dépassement éventuel.
+- Extraction du binaire dans `/tmp` et présence des bibliothèques système dans
+  l'image Vercel (non reproduites à l'identique ici).
+- Cold start et durée réelle d'un audit dans la fonction (maxDuration 300 s), y compris
+  l'envoi des captures vers Supabase Storage avant la coupure.
+- Comportement de Fluid compute et de la limite de 2 Go avec Chromium en mémoire.
+- Les actions serveur (ajout de site, re-audit d'une contestation) sur la page
+  déployée : durée de la requête et absence de 504.
 
 ## Lancer avec Docker Compose
 

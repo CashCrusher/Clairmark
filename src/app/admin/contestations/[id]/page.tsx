@@ -9,6 +9,9 @@ import { formatAuditDate } from '@/lib/clairmark/scoring';
 import { getDisputeDetail } from '@/lib/clairmark/storage/admin-repo';
 
 export const metadata: Metadata = { title: 'Contestation' };
+// Le re-audit d'une contestation s'exécute pendant la requête sur Vercel
+// (300 s maximum sur le plan Hobby, budget interne 240 s).
+export const maxDuration = 300;
 
 const STATUS_LABEL: Record<string, string> = {
   ouverte: 'Ouverte — bandeau affiché sur le rapport',

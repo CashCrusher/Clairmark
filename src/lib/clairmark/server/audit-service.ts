@@ -20,6 +20,46 @@ export type StartAuditResult =
   | { ok: true; auditId: string }
   | { ok: false; kind: 'validation' | 'limite'; message: string; retryAfterMinutes?: number };
 
+/**
+ * Sur Vercel (fonction serverless), le travail en arrière-plan s'arrête dès que
+ * la réponse est envoyée : l'audit est donc exécuté dans la requête, avant la
+ * réponse (dans la limite maxDuration de 300 s). En local (serveur Node long),
+ * il reste lancé en arrière-plan pour ne pas bloquer l'interface.
+ * `CLAIRMARK_INLINE_AUDIT=1` force le mode requête (tests).
+ */
+export function runsAuditInline(): boolean {
+  return Boolean(process.env.VERCEL) || process.env.CLAIRMARK_INLINE_AUDIT === '1';
+}
+
+/** Enregistre l'échec d'un job (même contrat que l'ancien lancement en arrière-plan). */
+async function markJobFailed(auditId: string, error: unknown): Promise<void> {
+  await saveAuditResult(
+    auditId,
+    { ok: false, error: { code: 'erreur_interne', message: 'L’analyse a rencontré un problème inattendu. Réessayez dans un instant.' } },
+    { durationMs: 0 },
+  ).catch(() => undefined);
+  console.error('[clairmark] audit job failed', error);
+}
+
+/**
+ * Démarre l'audit : en arrière-plan en local, ou de façon bloquante (await)
+ * dans la requête sur Vercel. À attendre avec `await` partout : en local la
+ * promesse se résout immédiatement, sur Vercel elle se résout à la fin de l'audit.
+ */
+export async function scheduleAuditJob(auditId: string, url: string): Promise<void> {
+  if (runsAuditInline()) {
+    try {
+      await runAuditJob(auditId, url);
+    } catch (error) {
+      await markJobFailed(auditId, error);
+    }
+    return;
+  }
+  void runAuditJob(auditId, url).catch((error) => {
+    void markJobFailed(auditId, error);
+  });
+}
+
 export async function startAuditJob(params: { rawUrl: string; ip: string }): Promise<StartAuditResult> {
   const checked = validatePublicUrl(params.rawUrl);
   if (!checked.ok) {
@@ -38,15 +78,8 @@ export async function startAuditJob(params: { rawUrl: string; ip: string }): Pro
   }
 
   const auditId = created.created.audit.id;
-  // Analyse en arrière-plan (le serveur Node garde le processus actif).
-  void runAuditJob(auditId, checked.url.toString()).catch(async (error) => {
-    await saveAuditResult(
-      auditId,
-      { ok: false, error: { code: 'erreur_interne', message: 'L’analyse a rencontré un problème inattendu. Réessayez dans un instant.' } },
-      { durationMs: 0 },
-    ).catch(() => undefined);
-    console.error('[clairmark] audit job failed', error);
-  });
+  // En local : lancement en arrière-plan. Sur Vercel : attend la fin dans la requête.
+  await scheduleAuditJob(auditId, checked.url.toString());
 
   return { ok: true, auditId };
 }
@@ -81,6 +114,17 @@ export async function runAuditJob(auditId: string, url: string): Promise<void> {
   const release = await acquireAuditSlot();
   try {
     const startedAt = Date.now();
+    const inline = runsAuditInline();
+    // Budget de temps : sur Vercel, la fonction est coupée à 300 s (limite Hobby).
+    // L'audit s'arrête de lui-même à 240 s (pages et liens restants omis, rapport
+    // partiel honnête) pour laisser le temps d'envoyer les captures et d'écrire
+    // le résultat. Surcharge possible : CLAIRMARK_AUDIT_TIME_BUDGET_MS.
+    const budgetEnv = Number(process.env.CLAIRMARK_AUDIT_TIME_BUDGET_MS);
+    const budgetMs = Number.isFinite(budgetEnv) && budgetEnv > 0 ? budgetEnv : inline ? 240_000 : 0;
+    const deadlineAt = budgetMs > 0 ? startedAt + budgetMs : undefined;
+    // Sur Vercel : 3 pages au plus et 15 s par page (au lieu de 4 et 20 s) pour
+    // tenir largement dans les 300 s, même sur un site lent.
+    const maxPages = inline ? Math.min(env.maxPages, 3) : env.maxPages;
     await markAuditStarted(auditId);
 
     // Rendu réel dans Chromium (mobile + bureau) et captures de preuve recadrées.
@@ -92,9 +136,11 @@ export async function runAuditJob(auditId: string, url: string): Promise<void> {
     let lastProgressAt = 0;
     const result = await runAudit({
       url,
-      maxPages: env.maxPages,
+      maxPages,
       auditId,
       publicDir: dataDir(),
+      deadlineAt,
+      pageTimeoutMs: inline ? 15_000 : undefined,
       onProgress: (progress) => {
         const now = Date.now();
         const isFinalStep = progress.step === 'score' || progress.stepIndex >= progress.stepCount - 1;

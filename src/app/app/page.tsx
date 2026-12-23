@@ -9,6 +9,9 @@ import { bandForScore, formatAuditDate } from '@/lib/clairmark/scoring';
 import { getOrgPlan, listSitesForOrg, type SiteSummary } from '@/lib/clairmark/storage/account-repo';
 
 export const metadata: Metadata = { title: 'Mes sites' };
+// L'ajout d'un site lance un audit (serveur action). Sur Vercel, l'audit s'exécute
+// pendant la requête : 300 s maximum sur le plan Hobby (budget interne 240 s).
+export const maxDuration = 300;
 
 const BAND_LABEL = { solide: 'Solide', 'a-renforcer': 'À renforcer', critique: 'Critique' } as const;
 

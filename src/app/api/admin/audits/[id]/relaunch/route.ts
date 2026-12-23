@@ -2,10 +2,12 @@ import { NextResponse } from 'next/server';
 import { verifyCsrfFromRequest } from '@/lib/clairmark/auth/csrf';
 import { getAuthContext } from '@/lib/clairmark/auth/session';
 import { relaunchAuditAsAdmin } from '@/lib/clairmark/storage/admin-repo';
-import { runAuditJob } from '@/lib/clairmark/server/audit-service';
+import { scheduleAuditJob } from '@/lib/clairmark/server/audit-service';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
+// Limite Hobby Vercel : 300 s. L'audit s'arrête de lui-même à 240 s (budget interne).
+export const maxDuration = 300;
 
 /** Relance admin d'un audit (nouvelle version). Réservé au rôle admin ; 404 sinon. */
 export async function POST(request: Request, context: { params: Promise<{ id: string }> }) {
@@ -21,8 +23,6 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
   if (!started.ok) {
     return NextResponse.json({ error: started.message }, { status: started.reason === 'en_cours' ? 409 : 404 });
   }
-  void runAuditJob(started.audit.id, started.site.url).catch((error) => {
-    console.error('[clairmark] audit job (admin relance) failed', error);
-  });
+  await scheduleAuditJob(started.audit.id, started.site.url);
   return NextResponse.json({ auditId: started.audit.id }, { status: 202 });
 }

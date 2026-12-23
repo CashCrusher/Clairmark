@@ -3,6 +3,9 @@ import { clientIpFromHeaders, startAuditJob } from '@/lib/clairmark/server/audit
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
+// Limite Hobby Vercel : 300 s. Sur Vercel l'audit s'exécute avant la réponse,
+// avec un budget interne de 240 s (voir audit-service.ts).
+export const maxDuration = 300;
 
 /** Démarre un audit : { url } → { id }. Renvoie 400 (validation) ou 429 (limite). */
 export async function POST(request: Request) {

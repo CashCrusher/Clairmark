@@ -76,6 +76,12 @@ export interface RunAuditInput {
   fixture?: RenderFixture;
   /** Fabrique de session navigateur (tests). */
   openSession?: () => Promise<BrowserSession>;
+  /**
+   * Échéance absolue (epoch ms) : au-delà, l'audit arrête d'ouvrir des pages
+   * et de vérifier des liens, puis rend un résultat partiel honnête. Utilisé
+   * sur Vercel pour rendre la main avant la limite de 300 s de la fonction.
+   */
+  deadlineAt?: number;
 }
 
 function fail(code: AuditErrorCode, message: string): AuditRunResult {
@@ -112,6 +118,8 @@ interface ProgressFn {
 interface AuditCore {
   now: Date;
   maxPages: number;
+  deadlineAt: number;
+  budgetExceeded: boolean;
   entryUrl: URL;
   rules: RobotsRules;
   fetchOpts: (extra?: Partial<SafeFetchOptions>) => SafeFetchOptions;
@@ -179,6 +187,8 @@ async function prepareCore(input: RunAuditInput): Promise<{ ok: true; core: Audi
   const core: AuditCore = {
     now,
     maxPages,
+    deadlineAt: input.deadlineAt ?? Number.POSITIVE_INFINITY,
+    budgetExceeded: false,
     entryUrl,
     rules,
     fetchOpts,
@@ -221,6 +231,11 @@ async function checkLinks(
   knownByUrl: Map<string, LinkCheck['status']>,
   skipHomeCanonical?: string,
 ): Promise<{ links: LinkCheck[]; allAnchors: ReturnType<typeof collectAnchors> }> {
+  const outOfTime = (): boolean => {
+    if (Date.now() < core.deadlineAt) return false;
+    core.budgetExceeded = true;
+    return true;
+  };
   const allAnchors = collectAnchors(docs);
   const linkCandidates: string[] = [];
   const linkSeen = new Set<string>();
@@ -267,6 +282,7 @@ async function checkLinks(
     }
   };
   for (let i = 0; i < toCheck.length; i += CONCURRENCY) {
+    if (outOfTime()) break;
     const chunk = toCheck.slice(i, i + CONCURRENCY);
     const statuses = await Promise.all(chunk.map((url) => checkOne(url)));
     chunk.forEach((url, idx) => linkResults.set(url, statuses[idx]));
@@ -292,6 +308,10 @@ async function checkExternalProofLinks(
 ): Promise<Map<string, number | 'erreur'>> {
   const result = new Map<string, number | 'erreur'>();
   if (skip) return result;
+  if (Date.now() >= core.deadlineAt) {
+    core.budgetExceeded = true;
+    return result;
+  }
   const PROOF_HOST_RE = /(trustpilot\.com|g2\.com|capterra\.com|producthunt\.com|linkedin\.com|crunchbase\.com|societe\.com|app\.apple\.com|play\.google\.com|reviews\.io|feefo\.com|pappers\.fr)/i;
   const PRESS_RE = /(ils parlent de nous|ils en parlent|presse|press|vu dans|dans les m[ée]dias|m[ée]dias)/i;
   const SKIP_HOST_RE = /(twitter\.com|x\.com|facebook\.com|instagram\.com|share|addtoany|linkedin\.com\/share|wa\.me|pinterest\.)/i;
@@ -331,6 +351,10 @@ async function checkExternalProofLinks(
     }
   };
   for (let i = 0; i < picked.length; i += CONCURRENCY) {
+    if (Date.now() >= core.deadlineAt) {
+      core.budgetExceeded = true;
+      break;
+    }
     const chunk = picked.slice(i, i + CONCURRENCY);
     const statuses = await Promise.all(chunk.map((url) => checkOne(url)));
     chunk.forEach((url, idx) => result.set(url, statuses[idx]));
@@ -465,6 +489,10 @@ async function runHtmlAudit(input: RunAuditInput, partialReason: string): Promis
   let fetchedSubPages = 0;
   for (const role of ROLE_PRIORITY) {
     if (fetchedSubPages >= subPagesBudget) break;
+    if (Date.now() >= core.deadlineAt) {
+      core.budgetExceeded = true;
+      break;
+    }
     const roleCandidates = candidates.filter((c) => c.role === role).sort((a, b) => a.order - b.order);
     let attempts = 0;
     for (const candidate of roleCandidates) {
@@ -479,7 +507,12 @@ async function runHtmlAudit(input: RunAuditInput, partialReason: string): Promis
       }
       emit('pages', 3, `Page ${collected.length + 1} sur ${maxPages} : ${target.pathname}`);
       try {
-        const res = await safeFetch(candidate.url, core.fetchOpts({ timeoutMs: 7_000 }));
+        const remaining = core.deadlineAt - Date.now();
+        if (remaining <= 1_000) {
+          core.budgetExceeded = true;
+          break;
+        }
+        const res = await safeFetch(candidate.url, core.fetchOpts({ timeoutMs: Math.min(7_000, remaining - 500) }));
         if (res.status >= 200 && res.status < 300) {
           const page = parsePage(res.url, role, res.status, res.body);
           if (!SOFT_BLOCK_RE.test(page.title)) {
@@ -507,7 +540,9 @@ async function runHtmlAudit(input: RunAuditInput, partialReason: string): Promis
   const render: RenderSummary = {
     mode: 'html_brut',
     partial: true,
-    partialReason,
+    partialReason: core.budgetExceeded
+      ? `${partialReason} Limite de temps atteinte : certaines pages ou vérifications ont été omises.`
+      : partialReason,
     devices: [],
     confidence: 'basse',
   };
@@ -718,11 +753,16 @@ async function runBrowserAudit(input: RunAuditInput, preparedCore: AuditCore): P
     const subFallbackCount: { count: number } = { count: 0 };
 
     for (const role of ROLE_PRIORITY) {
-      if (fetchedSubPages >= subPagesBudget) break;
+      if (fetchedSubPages >= subPagesBudget || core.budgetExceeded) break;
       const roleCandidates = candidates.filter((c) => c.role === role).sort((a, b) => a.order - b.order);
       let attempts = 0;
       for (const candidate of roleCandidates) {
-        if (fetchedSubPages >= subPagesBudget || attempts >= MAX_ATTEMPTS_PER_ROLE) break;
+        if (fetchedSubPages >= subPagesBudget || attempts >= MAX_ATTEMPTS_PER_ROLE || core.budgetExceeded) break;
+        const remainingMs = core.deadlineAt - Date.now();
+        if (remainingMs <= 3_000) {
+          core.budgetExceeded = true;
+          break;
+        }
         if (tried.has(candidate.url)) continue;
         tried.add(candidate.url);
         attempts += 1;
@@ -732,7 +772,8 @@ async function runBrowserAudit(input: RunAuditInput, preparedCore: AuditCore): P
           continue;
         }
         emit('pages', 3, `Page ${collected.length + 1} sur ${maxPages} : ${target.pathname}`);
-        const rendered = await renderBoth(opts, core, candidate.url, role, collected.length);
+        const subOpts: RenderOptions = { ...opts, pageTimeoutMs: Math.max(3_000, Math.min(pageTimeoutMs, remainingMs - 1_000)) };
+        const rendered = await renderBoth(subOpts, core, candidate.url, role, collected.length);
         if (rendered.variants.length > 0) {
           const page = collectPageFromVariants(role, rendered.variants);
           collected.push(page);
@@ -797,7 +838,7 @@ async function runBrowserAudit(input: RunAuditInput, preparedCore: AuditCore): P
     for (const c of collected) for (const d of c.devices) devicesSet.add(d);
     const devices = RENDER_DEVICES.filter((d) => devicesSet.has(d));
     const mobileMissing = renderedCount > 0 && !mobileMetrics;
-    const partial = mode !== 'navigateur' || mobileMissing;
+    const partial = mode !== 'navigateur' || mobileMissing || core.budgetExceeded;
     const reasons: string[] = [];
     if (homeFallbackPartial) {
       reasons.push(
@@ -809,6 +850,11 @@ async function runBrowserAudit(input: RunAuditInput, preparedCore: AuditCore): P
       );
     }
     if (mobileMissing) reasons.push('La version mobile (390×844) n’a pas pu être rendue : les mesures de lisibilité mobiles ne sont pas vérifiables.');
+    if (core.budgetExceeded) {
+      reasons.push(
+        'Limite de temps de l’analyse atteinte : certaines pages ou vérifications de liens ont été omises pour rendre le rapport à temps.',
+      );
+    }
     const confidence: RenderSummary['confidence'] = !partial && devices.includes('mobile') && devices.includes('desktop') ? 'haute' : renderedCount > 0 ? 'moyenne' : 'basse';
     const render: RenderSummary = {
       mode,

@@ -3,7 +3,7 @@
 import { verifyCsrfFromFormData } from '../auth/csrf';
 import { getAuthContext } from '../auth/session';
 import { closeDispute, reauditDispute } from '../storage/admin-repo';
-import { runAuditJob } from './audit-service';
+import { scheduleAuditJob } from './audit-service';
 
 export interface AdminActionState {
   error?: string;
@@ -39,9 +39,7 @@ export async function reauditDisputeAction(_prev: AdminActionState, formData: Fo
   const id = String(formData.get('disputeId') ?? '');
   const result = await reauditDispute({ id, adminEmail: admin.email });
   if (!result.ok) return { error: result.message };
-  // Nouvel audit (nouvelle version du rapport) lancé en arrière-plan.
-  void runAuditJob(result.audit.id, result.site.url).catch((error) => {
-    console.error('[clairmark] audit job (contestation) failed', error);
-  });
+  // Nouvel audit (nouvelle version du rapport) : arrière-plan en local, dans la requête sur Vercel.
+  await scheduleAuditJob(result.audit.id, result.site.url);
   return { notice: 'Re-audit lancé.', redirectTo: `/admin/contestations/${id}?reaudit=1` };
 }

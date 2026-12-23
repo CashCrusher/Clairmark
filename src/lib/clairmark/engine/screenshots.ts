@@ -1,6 +1,7 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import type { AuditCapture } from '../domain';
+import { launchBrowser } from './browser';
 
 /**
  * Captures d'écran facultatives (mobile 390 px + ordinateur 1280 px).
@@ -19,12 +20,6 @@ interface PageLike {
   screenshot(options: { path: string; fullPage: boolean }): Promise<unknown>;
   close(): Promise<void>;
 }
-interface PlaywrightLike {
-  chromium: { launch(options: { headless: boolean }): Promise<BrowserLike> };
-}
-
-const dynamicImport = new Function('specifier', 'return import(specifier)') as (specifier: string) => Promise<PlaywrightLike>;
-
 const DEVICES = [
   { device: 'mobile' as const, width: 390, height: 844 },
   { device: 'desktop' as const, width: 1280, height: 800 },
@@ -45,13 +40,6 @@ export async function capturePages(
   pages: { url: string; label: string }[],
   options: { auditId: string; publicDir?: string; maxPages?: number },
 ): Promise<AuditCapture[]> {
-  let playwright: PlaywrightLike;
-  try {
-    playwright = await dynamicImport('playwright');
-  } catch {
-    return [];
-  }
-
   const publicDir = options.publicDir ?? path.resolve(process.cwd(), 'public');
   const relDir = path.posix.join('captures', options.auditId);
   const outDir = path.join(publicDir, relDir);
@@ -60,7 +48,7 @@ export async function capturePages(
 
   try {
     await fs.mkdir(outDir, { recursive: true });
-    browser = await playwright.chromium.launch({ headless: true });
+    browser = (await launchBrowser()) as unknown as BrowserLike;
     for (const [index, target] of pages.slice(0, options.maxPages ?? 2).entries()) {
       for (const device of DEVICES) {
         const page = await browser.newPage({ viewport: { width: device.width, height: device.height } });

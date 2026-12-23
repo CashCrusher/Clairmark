@@ -1,8 +1,8 @@
 import crypto from 'node:crypto';
 import fs from 'node:fs/promises';
-import { createRequire } from 'node:module';
 import path from 'node:path';
 import type { AuditErrorCode } from '../domain';
+import { launchBrowser } from './browser';
 import { parsePage, type PageDoc, type RenderDevice, type RenderMetrics } from './html';
 import { assertPublicDns, SafeFetchError } from './safe-fetch';
 import type { LookupFn } from './safe-fetch';
@@ -93,32 +93,6 @@ interface PwBrowser {
   newContext(options: Record<string, unknown>): Promise<PwContext>;
   close(): Promise<void>;
 }
-interface PwPlaywright {
-  chromium: { launch(options: { headless: boolean; args?: string[] }): Promise<PwBrowser> };
-}
-
-const dynamicImport = new Function('specifier', 'return import(specifier)') as (specifier: string) => Promise<PwPlaywright>;
-
-let playwrightPromise: Promise<PwPlaywright> | null = null;
-
-/** Charge Playwright sans le lier au bundler (require natif, repli import dynamique). */
-async function loadPlaywright(): Promise<PwPlaywright> {
-  if (!playwrightPromise) {
-    playwrightPromise = (async () => {
-      try {
-        const req = createRequire(path.join(process.cwd(), 'package.json'));
-        return req('playwright') as PwPlaywright;
-      } catch {
-        return dynamicImport('playwright');
-      }
-    })();
-    playwrightPromise.catch(() => {
-      playwrightPromise = null;
-    });
-  }
-  return playwrightPromise;
-}
-
 /* --------------------------------- Session -------------------------------- */
 
 export interface BrowserSession {
@@ -141,8 +115,8 @@ export interface BrowserSession {
 }
 
 export async function openBrowserSession(): Promise<BrowserSession> {
-  const pw = await loadPlaywright();
-  const browser = await pw.chromium.launch({ headless: true, args: ['--disable-dev-shm-usage', '--disable-gpu'] });
+  // Chromium local ou @sparticuz/chromium sur Vercel (voir browser.ts).
+  const browser = (await launchBrowser()) as unknown as PwBrowser;
   let closed = false;
   const dnsCache = new Map<string, Promise<void>>();
 

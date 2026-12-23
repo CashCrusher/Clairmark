@@ -166,7 +166,10 @@ function jsFixture(): Record<string, string> {
   };
 }
 
-async function auditFixture(pages: Record<string, string>, extra: { auditId?: string; publicDir?: string } = {}) {
+async function auditFixture(
+  pages: Record<string, string>,
+  extra: { auditId?: string; publicDir?: string; deadlineAt?: number; maxPages?: number } = {},
+) {
   const transport = fakeSiteTransport(ORIGIN, pages);
   return runAudit({
     url: ORIGIN,
@@ -177,7 +180,8 @@ async function auditFixture(pages: Record<string, string>, extra: { auditId?: st
     lookup: async () => [{ address: '93.184.216.34', family: 4 }],
     auditId: extra.auditId,
     publicDir: extra.publicDir,
-    maxPages: 4,
+    deadlineAt: extra.deadlineAt,
+    maxPages: extra.maxPages ?? 4,
   });
 }
 
@@ -278,6 +282,46 @@ describe('Rendu navigateur — pages HTML de référence', () => {
     expect(c['pv.preuve-premier-ecran'].earned).toBe(5);
     expect(outcome.pages[0].wordCount).toBeGreaterThan(20);
   }, 180_000);
+});
+
+describe('Budget de temps (fonction serverless)', () => {
+  it('s\u2019arrête proprement quand l\u2019échéance est atteinte : rapport partiel, raison affichée', async () => {
+    const pages = goodFixture();
+    // Échéance déjà passée après le rendu de la page d'accueil : les pages
+    // suivantes et les liens ne sont pas vérifiés, le rapport le dit.
+    const res = await auditFixture(pages, { deadlineAt: Date.now() + 1 });
+    if (!res.ok) throw new Error(res.error.message);
+    const { outcome } = res;
+    expect(outcome.render?.partial).toBe(true);
+    expect(outcome.render?.partialReason).toMatch(/Limite de temps/i);
+    expect(outcome.render?.mode).toBe('navigateur');
+    expect(outcome.pages.length).toBe(1);
+    expect(outcome.score).toBeGreaterThan(0);
+  }, 60_000);
+});
+
+describe('Navigateur serverless (@sparticuz/chromium)', () => {
+  const sparticuzIt = process.env.CLAIRMARK_TEST_SPARTICUZ === '1' ? it : it.skip;
+  sparticuzIt(
+    'lance le binaire sparticuz et rend une fixture mobile + bureau',
+    async () => {
+      const previous = process.env.CLAIRMARK_CHROMIUM;
+      process.env.CLAIRMARK_CHROMIUM = 'sparticuz';
+      try {
+        const res = await auditFixture(jsFixture());
+        if (!res.ok) throw new Error(res.error.message);
+        const { outcome } = res;
+        expect(outcome.render?.mode).toBe('navigateur');
+        expect(outcome.render?.partial).toBe(false);
+        expect(outcome.render?.devices).toEqual(['mobile', 'desktop']);
+        expect(byId(outcome)['pr.temoignages-nominatifs'].evidence[0].extract).toContain('Léa Moreau');
+      } finally {
+        if (previous === undefined) delete process.env.CLAIRMARK_CHROMIUM;
+        else process.env.CLAIRMARK_CHROMIUM = previous;
+      }
+    },
+    180_000,
+  );
 });
 
 describe('Repli honnête quand le rendu échoue', () => {

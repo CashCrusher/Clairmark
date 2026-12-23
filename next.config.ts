@@ -3,6 +3,9 @@ import type { NextConfig } from 'next';
 const nextConfig: NextConfig = {
   poweredByHeader: false,
   reactStrictMode: true,
+  // Navigateur d'audit : paquets chargés à l'exécution, jamais empaquetés par webpack.
+  // (@sparticuz/chromium contient le binaire Chromium pour Vercel ; playwright-core le pilote.)
+  serverExternalPackages: ['playwright-core', '@sparticuz/chromium'],
   async headers() {
     return [
       {

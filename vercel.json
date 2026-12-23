@@ -1,0 +1,10 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "functions": {
+    "src/app/api/audit/route.ts": { "maxDuration": 300 },
+    "src/app/api/app/sites/[id]/audits/route.ts": { "maxDuration": 300 },
+    "src/app/api/admin/audits/[id]/relaunch/route.ts": { "maxDuration": 300 },
+    "src/app/app/page.tsx": { "maxDuration": 300 },
+    "src/app/admin/contestations/[id]/page.tsx": { "maxDuration": 300 }
+  }
+}

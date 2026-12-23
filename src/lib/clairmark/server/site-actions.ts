@@ -4,7 +4,7 @@ import { redirect } from 'next/navigation';
 import { verifyCsrfFromFormData } from '../auth/csrf';
 import { getAuthContext } from '../auth/session';
 import { addSiteForOrg, startSiteAudit } from '../storage/account-repo';
-import { runAuditJob } from './audit-service';
+import { scheduleAuditJob } from './audit-service';
 
 export interface SiteFormState {
   error?: string;
@@ -20,9 +20,8 @@ export async function addSiteAction(_prev: SiteFormState, formData: FormData): P
 
   const started = await startSiteAudit({ orgId: auth.organization.id, siteId: added.site.id });
   if (started.ok) {
-    void runAuditJob(started.audit.id, added.site.url).catch((error) => {
-      console.error('[clairmark] audit job (site) failed', error);
-    });
+    // En local : arrière-plan. Sur Vercel : attend la fin dans la requête (maxDuration 300 s).
+    await scheduleAuditJob(started.audit.id, added.site.url);
   }
   redirect(`/app/sites/${added.site.id}`);
 }

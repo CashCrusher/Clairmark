@@ -57,8 +57,12 @@ rapport public en 404) et écrit `shots/final-*.png` ainsi que `shots/step7-poli
 - `Dockerfile` : Node 22, Chromium Playwright et dépendances système, `PLAYWRIGHT_BROWSERS_PATH=/ms-playwright`,
   utilisateur non root (uid 10001), `next start` sur `$PORT`, volume `/app/data`.
 - `docker-compose.yml` : build local, port `3001`, volume nommé `clairmark-data`, limite 2 Go, redémarrage auto.
-- `docs/deploiement.md` : variables d'environnement Supabase, configuration du projet, déploiement Vercel,
+- `docs/deploiement.md` : variables d'environnement Supabase, configuration du projet, déploiement Vercel
+  (limites Hobby 300 s / 2 Go / 250 Mo, `@sparticuz/chromium`, budget de temps, vérifié / reste à vérifier),
   import JSON, sauvegarde/restauration, limites connues.
+- `vercel.json` : `maxDuration: 300` sur les routes qui lancent un audit et les pages à action serveur
+  (la mémoire est fixée à 2 Go par le plan Hobby, non configurable). Sur Vercel, l'audit s'exécute dans la
+  requête (240 s de budget, 3 pages max) ; en local il reste en arrière-plan.
 - Les données vivent dans Supabase : Auth (comptes, cookies httpOnly), Postgres (`DATABASE_URL`, pooler 6543,
   `prepare: false`), Storage (bucket public `captures`, chemin `auditId/fichier.png`). `/captures/[...path]` redirige
   vers l'URL publique du bucket. `CLAIRMARK_DATA_DIR` ne sert que de cache local / repli de test.
@@ -109,8 +113,9 @@ src/lib/clairmark/
   real-example.ts            Audit réel affiché sur l'accueil (linear.app, 74/100, frein et capture réels)
   env.ts                     Drapeaux d'intégration (toutes désactivées par défaut)
   steps.ts                   Étapes d'analyse (client-sûr)
-  engine/
-    engine.ts                runAudit(url) : orchestration, 4 pages max, erreurs claires
+    engine/engine.ts                runAudit(url) : orchestration, 4 pages max, erreurs claires, budget de temps (deadlineAt)
+  engine/browser.ts              Lancement du navigateur : Chromium Playwright en local, @sparticuz/chromium sur Vercel
+  engine/render.ts               Rendu mobile 390×844 + bureau 1280×800, SSRF, captures de preuve
     rules.ts                 Les 18 règles (preuve, exemple de correction, preuve attendue)
     signals.ts               Détection HTML : témoignages, logos, notes, vidéos, dates, CTA
     html.ts                  Parsing (cheerio), texte visible, résolution de liens

@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from 'next';
 import localFont from 'next/font/local';
 import './globals.css';
 import './vitrine.css';
+import './landing.css';
 
 const inter = localFont({
   src: [{ path: '../fonts/InterVariable.woff2', weight: '100 900', style: 'normal' }],

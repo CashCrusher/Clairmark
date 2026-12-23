@@ -83,7 +83,7 @@ export function LegalDraftBanner() {
     <div className="cm-legal-banner" role="note">
       <span className="cm-dot cm-dot--warning" aria-hidden="true" />
       <p>
-        <strong>Éditeur particulier.</strong> Clairmark est édité par Lucas Ferreira-Costa, particulier, sans société
+        <strong>Éditeur particulier.</strong> Clairmark est édité par Paul Dumas, particulier, sans société
         constituée. Ces textes décrivent le service tel qu’il fonctionne aujourd’hui ; ils ne remplacent pas l’avis d’un
         juriste pour une situation particulière.
       </p>

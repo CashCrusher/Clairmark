@@ -211,17 +211,17 @@ export function HomeOg(): ReactElement {
       </div>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
         <div style={{ display: 'flex', fontSize: 23, color: COLORS.teal, fontWeight: 700, letterSpacing: '1.5px', textTransform: 'uppercase' }}>
-          Audit de preuve sociale pour SaaS
+          Audit de crédibilité pour SaaS B2B
         </div>
-        <div style={{ display: 'flex', fontSize: 68, fontWeight: 700, lineHeight: 1.03, letterSpacing: '-2.6px', maxWidth: 1000 }}>
-          Voyez ce qui freine la confiance, puis prouvez vos progrès.
+        <div style={{ display: 'flex', fontSize: 76, fontWeight: 700, lineHeight: 1.03, letterSpacing: '-2.8px', maxWidth: 1040 }}>
+          Vos visiteurs vous croient-ils ?
         </div>
-        <div style={{ display: 'flex', fontSize: 27, color: COLORS.slate, fontWeight: 500, maxWidth: 880 }}>
-          Un score sur 100, daté, avec les preuves citées et l’action concrète à mener en premier.
+        <div style={{ display: 'flex', fontSize: 27, color: COLORS.slate, fontWeight: 500, maxWidth: 900 }}>
+          Clairmark note la crédibilité de votre site SaaS sur 100 et vous montre quoi corriger en premier.
         </div>
       </div>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: 20, color: COLORS.slate }}>
-        <span>26 critères · rapport complet gratuit · sans compte</span>
+        <span>Rapport complet gratuit · sans compte ni carte bancaire</span>
         <Watermark />
       </div>
     </div>

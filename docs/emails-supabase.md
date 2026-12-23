@@ -37,7 +37,7 @@
     </p>
     <p style="margin:0 0 14px;font-size:13px;line-height:1.6;color:#4C6560;">Ce lien est personnel et à usage unique. Si vous n’avez pas créé de compte Clairmark, ignorez cet e-mail : aucune inscription ne sera activée.</p>
     <p style="margin:18px 0 0;font-size:13px;line-height:1.6;color:#4C6560;">Une question ? Écrivez à <a href="mailto:fcostalulu@gmail.com" style="color:#0E6B5C;">fcostalulu@gmail.com</a>.</p>
-    <p style="margin:18px 0 0;padding-top:14px;border-top:1px solid #D8E8E4;font-size:12px;line-height:1.6;color:#607A75;">Clairmark, service édité en France par Lucas Ferreira-Costa, particulier.</p>
+    <p style="margin:18px 0 0;padding-top:14px;border-top:1px solid #D8E8E4;font-size:12px;line-height:1.6;color:#607A75;">Clairmark, service édité en France par Paul Dumas, particulier.</p>
   </div>
 </div>
 ```
@@ -56,7 +56,7 @@
     <p style="margin:22px 0;text-align:center;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:30px;font-weight:700;letter-spacing:0.25em;color:#12312C;">{{ .Token }}</p>
     <p style="margin:0 0 14px;font-size:13px;line-height:1.6;color:#4C6560;">Ce code est personnel et à usage unique. Si vous n’avez pas créé de compte Clairmark, ignorez cet e-mail.</p>
     <p style="margin:18px 0 0;font-size:13px;line-height:1.6;color:#4C6560;">Une question ? Écrivez à <a href="mailto:fcostalulu@gmail.com" style="color:#0E6B5C;">fcostalulu@gmail.com</a>.</p>
-    <p style="margin:18px 0 0;padding-top:14px;border-top:1px solid #D8E8E4;font-size:12px;line-height:1.6;color:#607A75;">Clairmark, service édité en France par Lucas Ferreira-Costa, particulier.</p>
+    <p style="margin:18px 0 0;padding-top:14px;border-top:1px solid #D8E8E4;font-size:12px;line-height:1.6;color:#607A75;">Clairmark, service édité en France par Paul Dumas, particulier.</p>
   </div>
 </div>
 ```
@@ -81,7 +81,7 @@
     </p>
     <p style="margin:0 0 14px;font-size:13px;line-height:1.6;color:#4C6560;">Ce lien est personnel, expire rapidement et ne peut servir qu’une fois. Si vous n’êtes pas à l’origine de cette demande, ignorez cet e-mail : votre mot de passe reste inchangé.</p>
     <p style="margin:18px 0 0;font-size:13px;line-height:1.6;color:#4C6560;">Une question ? Écrivez à <a href="mailto:fcostalulu@gmail.com" style="color:#0E6B5C;">fcostalulu@gmail.com</a>.</p>
-    <p style="margin:18px 0 0;padding-top:14px;border-top:1px solid #D8E8E4;font-size:12px;line-height:1.6;color:#607A75;">Clairmark, service édité en France par Lucas Ferreira-Costa, particulier.</p>
+    <p style="margin:18px 0 0;padding-top:14px;border-top:1px solid #D8E8E4;font-size:12px;line-height:1.6;color:#607A75;">Clairmark, service édité en France par Paul Dumas, particulier.</p>
   </div>
 </div>
 ```
@@ -100,7 +100,7 @@
     <p style="margin:22px 0;text-align:center;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:30px;font-weight:700;letter-spacing:0.25em;color:#12312C;">{{ .Token }}</p>
     <p style="margin:0 0 14px;font-size:13px;line-height:1.6;color:#4C6560;">Ce code expire rapidement. Si vous n’êtes pas à l’origine de cette demande, ignorez cet e-mail : votre mot de passe reste inchangé.</p>
     <p style="margin:18px 0 0;font-size:13px;line-height:1.6;color:#4C6560;">Une question ? Écrivez à <a href="mailto:fcostalulu@gmail.com" style="color:#0E6B5C;">fcostalulu@gmail.com</a>.</p>
-    <p style="margin:18px 0 0;padding-top:14px;border-top:1px solid #D8E8E4;font-size:12px;line-height:1.6;color:#607A75;">Clairmark, service édité en France par Lucas Ferreira-Costa, particulier.</p>
+    <p style="margin:18px 0 0;padding-top:14px;border-top:1px solid #D8E8E4;font-size:12px;line-height:1.6;color:#607A75;">Clairmark, service édité en France par Paul Dumas, particulier.</p>
   </div>
 </div>
 ```
@@ -125,7 +125,7 @@
     </p>
     <p style="margin:0 0 14px;font-size:13px;line-height:1.6;color:#4C6560;">Si vous n’êtes pas à l’origine de cette demande, ignorez cet e-mail et écrivez-nous à fcostalulu@gmail.com : l’adresse actuelle reste inchangée.</p>
     <p style="margin:18px 0 0;font-size:13px;line-height:1.6;color:#4C6560;">Une question ? Écrivez à <a href="mailto:fcostalulu@gmail.com" style="color:#0E6B5C;">fcostalulu@gmail.com</a>.</p>
-    <p style="margin:18px 0 0;padding-top:14px;border-top:1px solid #D8E8E4;font-size:12px;line-height:1.6;color:#607A75;">Clairmark, service édité en France par Lucas Ferreira-Costa, particulier.</p>
+    <p style="margin:18px 0 0;padding-top:14px;border-top:1px solid #D8E8E4;font-size:12px;line-height:1.6;color:#607A75;">Clairmark, service édité en France par Paul Dumas, particulier.</p>
   </div>
 </div>
 ```
@@ -144,7 +144,7 @@
     <p style="margin:22px 0;text-align:center;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:30px;font-weight:700;letter-spacing:0.25em;color:#12312C;">{{ .Token }}</p>
     <p style="margin:0 0 14px;font-size:13px;line-height:1.6;color:#4C6560;">Ce code expire rapidement. Si vous n’êtes pas à l’origine de cette demande, ignorez cet e-mail et écrivez-nous à fcostalulu@gmail.com.</p>
     <p style="margin:18px 0 0;font-size:13px;line-height:1.6;color:#4C6560;">Une question ? Écrivez à <a href="mailto:fcostalulu@gmail.com" style="color:#0E6B5C;">fcostalulu@gmail.com</a>.</p>
-    <p style="margin:18px 0 0;padding-top:14px;border-top:1px solid #D8E8E4;font-size:12px;line-height:1.6;color:#607A75;">Clairmark, service édité en France par Lucas Ferreira-Costa, particulier.</p>
+    <p style="margin:18px 0 0;padding-top:14px;border-top:1px solid #D8E8E4;font-size:12px;line-height:1.6;color:#607A75;">Clairmark, service édité en France par Paul Dumas, particulier.</p>
   </div>
 </div>
 ```

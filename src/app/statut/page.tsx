@@ -50,7 +50,7 @@ export default function StatusPage() {
             </Link>
           </div>
           <p className="cm-small cm-muted" style={{ marginTop: 12 }}>
-            Service édité en France par Lucas Ferreira-Costa, particulier. Contact :{' '}
+            Service édité en France par Paul Dumas, particulier. Contact :{' '}
             <a href="mailto:fcostalulu@gmail.com">fcostalulu@gmail.com</a> ·{' '}
             <Link href="/legal/mentions">Mentions légales</Link> · <Link href="/legal/sous-traitants">Sous-traitants</Link>.
           </p>
@@ -137,7 +137,7 @@ export default function StatusPage() {
               <p className="cm-muted">
                 Vous constatez une panne, un audit bloqué ou un rapport incohérent ? Envoyez-nous la référence de l’audit ou
                 l’adresse du site via le formulaire de contact, sujet « Question générale » ou « Contestation d’un score ».
-                Chaque demande est enregistrée et lue par Lucas Ferreira-Costa, éditeur de Clairmark. Vous pouvez aussi écrire à{' '}
+                Chaque demande est enregistrée et lue par Paul Dumas, éditeur de Clairmark. Vous pouvez aussi écrire à{' '}
                 <a href="mailto:fcostalulu@gmail.com">fcostalulu@gmail.com</a>.
               </p>
               <p className="cm-muted">

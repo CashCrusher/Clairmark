@@ -187,7 +187,7 @@ export function GET(): Response {
   lines.push(`- Grille en vigueur : ${GRID_LABEL} (${GRID_VERSION}), ${PILLARS.length} piliers pondérés (${PILLARS.map((p) => p.points).join('/')}), ${CRITERIA.length} critères, 100 points. La v2 (23.12.2026) et la v1 (22.12.2026) restent archivées sur /methode/historique.`);
   lines.push('- Chaque critère cite sa preuve réelle (extrait, en-tête HTTP, balise ou requête observée) ou indique « non mesuré » ; aucun point n’est deviné.');
   lines.push('- Seuils de lecture : Solide, À renforcer, Critique — détail et bornes sur /methode.');
-  lines.push('- Service édité en France par Lucas Ferreira-Costa, particulier (aucune société constituée) ; offres Pro et Agence payables via Whop (paiement sécurisé, résiliable, sans engagement).');
+  lines.push('- Service édité en France par Paul Dumas, particulier (aucune société constituée) ; offres Pro et Agence payables via Whop (paiement sécurisé, résiliable, sans engagement).');
   lines.push('- Les exemples d’audits réels citent le site, la date et l’extrait ; les exemples chiffrés d’illustration sont signalés comme fictifs.');
   lines.push('');
 

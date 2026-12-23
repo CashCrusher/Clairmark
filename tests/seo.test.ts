@@ -115,7 +115,7 @@ describe('Identité éditeur et pages légales', () => {
   ].join('\n')).join('\n');
 
   it('nomme l’éditeur réel, l’e-mail de contact et les hébergeurs avec leurs liens', () => {
-    expect(allText).toContain('Lucas Ferreira-Costa');
+    expect(allText).toContain('Paul Dumas');
     expect(allText).toContain('particulier');
     expect(allText).toContain('fcostalulu@gmail.com');
     expect(allText).toContain('Vercel Inc.');

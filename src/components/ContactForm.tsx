@@ -76,7 +76,7 @@ export function ContactForm({ defaultSubject = 'question-generale', defaultSite 
         <strong>Demande enregistrée.</strong>
         <p>
           Référence : <code>{reference}</code>. Votre message est bien stocké côté Clairmark avec l’adresse e-mail indiquée
-          pour la réponse. Aucun e-mail de confirmation n’est envoyé pour l’instant : Lucas Ferreira-Costa lit la demande
+          pour la réponse. Aucun e-mail de confirmation n’est envoyé pour l’instant : Paul Dumas lit la demande
           directement et répond en général sous deux jours ouvrés.
         </p>
         <p className="cm-small">

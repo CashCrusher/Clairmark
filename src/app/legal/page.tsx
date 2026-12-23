@@ -24,7 +24,7 @@ export default function LegalHubPage() {
           path="/legal"
           eyebrow="Informations légales"
           title="Les règles du jeu, sans petites lignes cachées"
-          lede="Sept documents courts et lisibles : qui édite Clairmark (Lucas Ferreira-Costa, particulier), ce que vous acceptez en utilisant le site, les conditions des offres payantes et comment vos données sont traitées. Chaque texte est daté de sa dernière mise à jour."
+          lede="Sept documents courts et lisibles : qui édite Clairmark (Paul Dumas, particulier), ce que vous acceptez en utilisant le site, les conditions des offres payantes et comment vos données sont traitées. Chaque texte est daté de sa dernière mise à jour."
           compact
         />
       </div>

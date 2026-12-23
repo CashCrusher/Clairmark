@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import type { AuditProgress, AuditStatus } from '@/lib/clairmark/domain';
 import { AUDIT_STEPS } from '@/lib/clairmark/steps';
+import { track } from '@/lib/clairmark/track';
 import { Button } from './Button';
 import { Card } from './Card';
 import { Field } from './Field';
@@ -64,6 +65,7 @@ export function AuditLauncher({ initialUrl = '', resumeAuditId }: AuditLauncherP
           return;
         }
         setAuditId(data.id);
+        track('audit_lance', { emplacement: 'audit' });
         setProgress({ step: 'validation', stepIndex: 0, stepCount: AUDIT_STEPS.length, detail: 'Audit en file d’attente' });
         setPhase('running');
       } catch {
@@ -104,6 +106,7 @@ export function AuditLauncher({ initialUrl = '', resumeAuditId }: AuditLauncherP
           const data = (await res.json()) as AuditStateResponse;
           if (data.progress) setProgress(data.progress);
           if (data.status === 'termine' || data.status === 'erreur') {
+            track('audit_termine', { statut: data.status === 'termine' ? 'termine' : 'erreur' });
             router.push(`/audit/${auditId}`);
             return;
           }

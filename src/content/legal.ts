@@ -16,8 +16,8 @@ export const LEGAL_DOCS: LegalDocument[] = [
       {
         title: 'Éditeur du site',
         paragraphs: [
-          'Clairmark est un service édité en France par Lucas Ferreira-Costa, particulier.',
-          'Aucune société n’est constituée : Clairmark n’a ni forme sociale, ni capital social, ni numéro d’immatriculation. Lucas Ferreira-Costa est le directeur de la publication.',
+          'Clairmark est un service édité en France par Paul Dumas, particulier.',
+          'Aucune société n’est constituée : Clairmark n’a ni forme sociale, ni capital social, ni numéro d’immatriculation. Paul Dumas est le directeur de la publication.',
           'Contact : fcostalulu@gmail.com, ou le formulaire de la page /contact.',
         ],
         note: 'Clairmark ne collecte pas la TVA. Les offres payantes sont indiquées hors taxes ; la TVA applicable est ajoutée par Whop au moment du paiement.',
@@ -71,7 +71,7 @@ export const LEGAL_DOCS: LegalDocument[] = [
       {
         title: 'Objet et définition du service',
         paragraphs: [
-          'Clairmark est édité par Lucas Ferreira-Costa, particulier (voir les mentions légales sur /legal/mentions). Il analyse des pages web publiques et produit un score sur 100, des constats accompagnés de preuves et des pistes de correction. Le service accessible sans compte est désigné ci-après « essai gratuit ».',
+          'Clairmark est édité par Paul Dumas, particulier (voir les mentions légales sur /legal/mentions). Il analyse des pages web publiques et produit un score sur 100, des constats accompagnés de preuves et des pistes de correction. Le service accessible sans compte est désigné ci-après « essai gratuit ».',
           'Le service est fourni « en l’état ». Les scores ont une valeur informative : ils décrivent la preuve sociale détectée sur les pages lues à une date donnée, pas la qualité réelle de l’entreprise.',
         ],
       },
@@ -176,8 +176,8 @@ export const LEGAL_DOCS: LegalDocument[] = [
       {
         title: 'Responsable du traitement',
         paragraphs: [
-          'Le responsable de traitement est Lucas Ferreira-Costa, éditeur particulier de Clairmark. Pour toute question relative à vos données, écrivez à fcostalulu@gmail.com ou utilisez le formulaire de la page /contact.',
-          'Aucun délégué à la protection des données (DPO) n’a été désigné : les demandes sont traitées par Lucas Ferreira-Costa.',
+          'Le responsable de traitement est Paul Dumas, éditeur particulier de Clairmark. Pour toute question relative à vos données, écrivez à fcostalulu@gmail.com ou utilisez le formulaire de la page /contact.',
+          'Aucun délégué à la protection des données (DPO) n’a été désigné : les demandes sont traitées par Paul Dumas.',
         ],
       },
       {
@@ -205,7 +205,7 @@ export const LEGAL_DOCS: LegalDocument[] = [
       {
         title: 'Destinataires et transferts',
         paragraphs: [
-          'Les données sont traitées par Lucas Ferreira-Costa et par les prestataires techniques listés sur la page /legal/sous-traitants : Vercel Inc. (application), Supabase (base de données, authentification et stockage), Whop (paiements et abonnements) et, si vous le choisissez, Google (connexion Google). Elles ne sont ni vendues ni louées.',
+          'Les données sont traitées par Paul Dumas et par les prestataires techniques listés sur la page /legal/sous-traitants : Vercel Inc. (application), Supabase (base de données, authentification et stockage), Whop (paiements et abonnements) et, si vous le choisissez, Google (connexion Google). Elles ne sont ni vendues ni louées.',
           'La base Supabase utilisée pour Clairmark est hébergée dans la région eu-west-1 (Union européenne). Vercel Inc., Whop et Google sont établis aux États-Unis et peuvent traiter des données hors de l’Union européenne ; leurs politiques et engagements de transfert sont accessibles depuis la page /legal/sous-traitants.',
         ],
       },
@@ -281,7 +281,7 @@ export const LEGAL_DOCS: LegalDocument[] = [
       {
         title: 'Destinataires internes',
         paragraphs: [
-          'L’éditeur, Lucas Ferreira-Costa, accède aux données strictement nécessaires à l’exploitation du service et au traitement des demandes de contact, de retrait ou d’exercice des droits. Aucune autre personne n’a accès aux données des comptes clients.',
+          'L’éditeur, Paul Dumas, accède aux données strictement nécessaires à l’exploitation du service et au traitement des demandes de contact, de retrait ou d’exercice des droits. Aucune autre personne n’a accès aux données des comptes clients.',
         ],
       },
       {

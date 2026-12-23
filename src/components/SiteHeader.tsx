@@ -192,7 +192,7 @@ export function SiteFooter() {
         </div>
         <div className="cm-footer__bottom">
           <p>
-            © {new Date().getFullYear()} Clairmark, service édité en France par Lucas Ferreira-Costa, particulier. Scores
+            © {new Date().getFullYear()} Clairmark, service édité en France par Paul Dumas, particulier. Scores
             indicatifs, datés et non modifiables par les sites audités. Clairmark n’est ni un organisme de certification ni
             un cabinet d’audit légal. Contact :{' '}
             <a href="mailto:fcostalulu@gmail.com">fcostalulu@gmail.com</a>.

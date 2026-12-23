@@ -31,7 +31,7 @@ export default async function ContactPage({
           path="/contact"
           eyebrow="Contact"
           title="Écrivez-nous, on vous répond"
-          lede="Une question sur un score, l’offre agence, vos données ou les offres Pro et Agence ? Remplissez ce formulaire ou écrivez directement à fcostalulu@gmail.com. Votre demande est enregistrée, et Lucas Ferreira-Costa, éditeur de Clairmark, y répond en général sous deux jours ouvrés."
+          lede="Une question sur un score, l’offre agence, vos données ou les offres Pro et Agence ? Remplissez ce formulaire ou écrivez directement à fcostalulu@gmail.com. Votre demande est enregistrée, et Paul Dumas, éditeur de Clairmark, y répond en général sous deux jours ouvrés."
           compact
         />
       </div>
@@ -65,7 +65,7 @@ export default async function ContactPage({
                   </li>
                   <li>
                     <span>
-                      <strong>Lucas Ferreira-Costa lit la demande directement</strong> et répond à l’adresse e-mail indiquée, en
+                      <strong>Paul Dumas lit la demande directement</strong> et répond à l’adresse e-mail indiquée, en
                       général sous deux jours ouvrés (jours fériés exclus).
                     </span>
                   </li>

@@ -1,24 +1,41 @@
 /**
  * Seed du compte de démonstration (exécuté par `npm run seed:demo`).
- * Crée si absent demo@clairmark.fr (rôle membre, jamais admin), deux sites réels
- * et un audit terminé pour chacun, pour que l'espace client ne soit pas vide.
+ * Crée si absent demo@clairmark.fr via Supabase Auth (rôle membre, jamais admin),
+ * deux sites réels et un audit terminé pour chacun. Nécessite les variables
+ * Supabase (NEXT_PUBLIC_SUPABASE_URL, NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY,
+ * SUPABASE_SECRET_KEY, DATABASE_URL).
  * Ne s'exécute jamais automatiquement : script manuel uniquement.
  */
-import { hashPassword } from '../src/lib/clairmark/auth/password';
-import {
-  addSiteForOrg,
-  createAccount,
-  findUserByEmail,
-  listSitesForOrg,
-  startSiteAudit,
-} from '../src/lib/clairmark/storage/account-repo';
+for (const file of ['.env.local', '.env']) {
+  try {
+    process.loadEnvFile(file);
+  } catch {
+    // fichier absent
+  }
+}
+import { getEnv } from '../src/lib/clairmark/env';
+import { ensureAccountForAuthUser, listSitesForOrg, addSiteForOrg, startSiteAudit } from '../src/lib/clairmark/storage/account-repo';
 import { readDb } from '../src/lib/clairmark/storage/json-store';
+import { createSupabaseAdmin } from '../src/lib/clairmark/supabase/server';
 import { runAuditJob } from '../src/lib/clairmark/server/audit-service';
 
 const DEMO_EMAIL = 'demo@clairmark.fr';
 const DEMO_PASSWORD = 'Demo-Clairmark-2026!';
 const DEMO_NAME = 'Demo Clairmark';
 const DEMO_SITES = ['https://linear.app', 'https://plausible.io'];
+
+async function findAuthUserByEmail(email: string): Promise<string | null> {
+  const admin = createSupabaseAdmin();
+  let page = 1;
+  for (;;) {
+    const { data, error } = await admin.auth.admin.listUsers({ page, perPage: 1000 });
+    if (error) throw new Error(error.message);
+    const found = data.users.find((u) => (u.email ?? '').toLowerCase() === email.toLowerCase());
+    if (found) return found.id;
+    if (data.users.length < 1000) return null;
+    page += 1;
+  }
+}
 
 async function main() {
   if (process.env.NODE_ENV === 'production' && process.env.CLAIRMARK_SEED_DEMO !== '1') {
@@ -27,34 +44,43 @@ async function main() {
     );
     process.exit(1);
   }
-
-  const existing = await findUserByEmail(DEMO_EMAIL);
-  if (existing) {
-    console.log(`Compte de démonstration déjà présent : ${DEMO_EMAIL}`);
-  } else {
-    const passwordHash = await hashPassword(DEMO_PASSWORD);
-    const created = await createAccount({ name: DEMO_NAME, email: DEMO_EMAIL, passwordHash });
-    if (!created.ok) {
-      console.error(`Création impossible : ${created.message}`);
-      process.exit(1);
-    }
-    console.log(`Compte créé : ${DEMO_EMAIL} (rôle ${created.account.user.role})`);
+  if (!getEnv().supabaseUrl || !getEnv().supabaseSecretKey) {
+    console.error('Supabase non configuré : renseignez NEXT_PUBLIC_SUPABASE_URL, NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY et SUPABASE_SECRET_KEY.');
+    process.exit(1);
   }
-
-  const db = await readDb();
-  const user = db.users.find((u) => u.email === DEMO_EMAIL);
-  const org = db.organizations.find((o) => o.ownerUserId === user?.id);
-  if (!user || !org) {
-    console.error('Compte de démonstration introuvable après création.');
+  if (!getEnv().databaseUrl) {
+    console.error('DATABASE_URL manquant : le seed écrit dans Postgres Supabase.');
     process.exit(1);
   }
 
+  let authUserId = await findAuthUserByEmail(DEMO_EMAIL);
+  if (authUserId) {
+    console.log(`Compte de démonstration déjà présent : ${DEMO_EMAIL}`);
+  } else {
+    const admin = createSupabaseAdmin();
+    const { data, error } = await admin.auth.admin.createUser({
+      email: DEMO_EMAIL,
+      password: DEMO_PASSWORD,
+      email_confirm: true,
+      user_metadata: { name: DEMO_NAME },
+    });
+    if (error || !data.user) {
+      console.error(`Création du compte Supabase Auth impossible : ${error?.message ?? 'inconnu'}`);
+      process.exit(1);
+    }
+    authUserId = data.user.id;
+    console.log(`Compte Auth créé : ${DEMO_EMAIL}`);
+  }
+
+  const account = await ensureAccountForAuthUser({ id: authUserId, email: DEMO_EMAIL, name: DEMO_NAME });
+  console.log(`Profil applicatif : ${account.user.email} (rôle ${account.user.role})`);
+
   for (const url of DEMO_SITES) {
-    let sites = await listSitesForOrg(org.id);
     const domain = new URL(url).hostname.replace(/^www\./, '');
+    let sites = await listSitesForOrg(account.organization.id);
     let site = sites.find((s) => s.site.domain === domain)?.site;
     if (!site) {
-      const added = await addSiteForOrg({ orgId: org.id, rawUrl: url });
+      const added = await addSiteForOrg({ orgId: account.organization.id, rawUrl: url });
       if (!added.ok) {
         console.error(`Ajout du site ${url} impossible : ${added.message}`);
         process.exit(1);
@@ -64,26 +90,19 @@ async function main() {
     }
 
     const current = await readDb();
-    const done = current.audits.find(
-      (a) => a.siteId === site!.id && a.status === 'termine' && a.score !== null,
-    );
+    const done = current.audits.find((a) => a.siteId === site!.id && a.status === 'termine' && a.score !== null);
     if (done) {
       console.log(`Audit déjà terminé pour ${domain} : ${done.score}/100 (${done.id})`);
       continue;
     }
 
-    // Un audit en attente/en cours a pu rester d'une exécution interrompue : on le relance.
-    sites = await listSitesForOrg(org.id);
-    void sites;
-    const active = current.audits.find(
-      (a) => a.siteId === site!.id && (a.status === 'en_attente' || a.status === 'en_cours'),
-    );
+    const active = current.audits.find((a) => a.siteId === site!.id && (a.status === 'en_attente' || a.status === 'en_cours'));
     let auditId: string;
     if (active) {
       auditId = active.id;
       console.log(`Reprise de l'audit ${auditId} pour ${domain}…`);
     } else {
-      const started = await startSiteAudit({ orgId: org.id, siteId: site.id });
+      const started = await startSiteAudit({ orgId: account.organization.id, siteId: site.id });
       if (!started.ok) {
         console.error(`Démarrage de l'audit impossible pour ${domain} : ${started.message}`);
         process.exit(1);

@@ -2,9 +2,10 @@
 
 > Voyez ce qui freine la confiance, puis prouvez vos progrès.
 
-Socle du SaaS Clairmark : Next.js 15 (App Router) + TypeScript, sans service payant ni compte externe.
-Il contient le design system, la grille de score v1, le moteur d'audit d'URL par règles, le parcours d'essai
-(`/audit` → `/audit/[id]`), l'exemple de rapport, le rapport public et le badge SVG daté.
+SaaS Clairmark : Next.js 15 (App Router) + TypeScript, avec **Supabase** pour l'authentification, la base
+Postgres et le stockage des captures. Il contient le design system, la grille de score v2, le moteur d'audit
+d'URL par règles, le parcours d'essai (`/audit` → `/audit/[id]`), l'exemple de rapport, le rapport public et
+le badge SVG daté.
 
 ## Commandes
 
@@ -15,7 +16,9 @@ npm run dev                     # http://localhost:3001
 npm run build && npm run start  # production locale
 npm run lint
 npm run typecheck
-npm test                        # Vitest : grille, moteur (3 sites HTML), SSRF, robots.txt, auth/sessions/quotas/RGPD
+npm test                        # Vitest : grille, moteur (3 sites HTML), SSRF, robots.txt, auth/quotas/RGPD (stockage JSON local)
+npm run db:import-json -- fichier.json  # importe un ancien clairmark-db.json dans Postgres
+npm run test:cleanup            # supprime les comptes et demandes de contact de test (Supabase)
 npm run verify:ui               # Playwright : captures 390/1280 px + parcours complet (serveur lancé)
 node scripts/verify-app.mjs     # Playwright : parcours réel de l'espace client /app (serveur lancé, voir ci-dessous)
 node scripts/verify-public.mjs  # Playwright : crawl des pages publiques, 404, débordements, contact
@@ -54,10 +57,12 @@ rapport public en 404) et écrit `shots/final-*.png` ainsi que `shots/step7-poli
 - `Dockerfile` : Node 22, Chromium Playwright et dépendances système, `PLAYWRIGHT_BROWSERS_PATH=/ms-playwright`,
   utilisateur non root (uid 10001), `next start` sur `$PORT`, volume `/app/data`.
 - `docker-compose.yml` : build local, port `3001`, volume nommé `clairmark-data`, limite 2 Go, redémarrage auto.
-- `docs/deploiement.md` : variables d'environnement, lancement, sauvegarde/restauration, limites connues
-  (base JSON mono-instance → PostgreSQL avant toute montée en charge).
-- Le runtime n'écrit que dans `CLAIRMARK_DATA_DIR` : `clairmark-db.json` et `captures/` (servies par `/captures/...`).
-  `public/` reste en lecture seule dans l'image.
+- `docs/deploiement.md` : variables d'environnement Supabase, configuration du projet, déploiement Vercel,
+  import JSON, sauvegarde/restauration, limites connues.
+- Les données vivent dans Supabase : Auth (comptes, cookies httpOnly), Postgres (`DATABASE_URL`, pooler 6543,
+  `prepare: false`), Storage (bucket public `captures`, chemin `auditId/fichier.png`). `/captures/[...path]` redirige
+  vers l'URL publique du bucket. `CLAIRMARK_DATA_DIR` ne sert que de cache local / repli de test.
+- Schéma : `supabase/migrations/0001_init.sql` (15 tables + bucket `captures`).
 - Après un build local, lancer `docker compose up --build` (non exécuté dans l'environnement de développement sans Docker).
 
 ## Structure
@@ -88,7 +93,8 @@ src/app/                     Pages et routes (App Router)
   badge/[id]/svg/route.ts    Image SVG du badge (neutre, datée, « à actualiser » après 90 jours)
   api/audit/route.ts         POST { url } → { id } (interne au parcours, pas une API publique)
   api/audit/[id]/route.ts    GET état + progression pour l'écran d'analyse
-  captures/[...path]/route.ts  Sert les captures PNG stockées dans CLAIRMARK_DATA_DIR/captures (volume)
+  auth/callback/route.ts     Échange code/OTP Supabase (réinitialisation de mot de passe) puis redirige `next`
+  captures/[...path]/route.ts  Redirige (307) vers l'URL publique Storage ; repli disque local en mode test
   globals.css                Design system (tokens couleur, typo, composants ; Inter Display + JetBrains Mono pour les données)
 src/components/              Logo, Button, Card, Field, ScoreRing, ScoreBadge, EvidenceList,
                              ProgressBar, AuditLauncher, CriterionRow, SubscoreBars, BrakeCard,
@@ -116,15 +122,18 @@ src/lib/clairmark/
   history.ts                 Comparaison honnête de deux audits (critères communs à la grille seulement) + série de scores
   share.ts                   Message LinkedIn court construit depuis le score, le libellé et le premier frein réel
   og.tsx                     Gabarits JSX de l'image Open Graph / Twitter (rapport et accueil)
-  auth/password.ts           Hachage scrypt Node (sel aléatoire, comparaison à temps constant), 8 caractères minimum
-  auth/session.ts            Sessions serveur : jeton aléatoire en cookie httpOnly/secure/lax, empreinte HMAC-SHA256
-                             (CLAIRMARK_SESSION_SECRET) ou SHA-256 en dev, expiration glissante 30 jours, rotation à la
-                             connexion, révocation par session ou toutes
+  auth/password.ts           Règles de mot de passe uniquement (8 caractères minimum) : aucun mot de passe stocké
+  auth/session.ts            Contexte Supabase Auth (getAuthContext), rattachement profil/organisation
   auth/csrf.ts               Jeton CSRF double soumission (cookie cm_csrf posé par middleware.ts + champ/en-tête)
   auth/rate-limit.ts         Limitation de débit en mémoire (inscription, connexion, mot de passe oublié : IP et compte)
-  storage/json-store.ts      Fichier JSON unique, écriture atomique, accès sérialisés (migration douce des cases du plan)
+  supabase/server.ts         Clients Supabase serveur (session cookies httpOnly) et admin (clé secrète)
+  supabase/middleware.ts     Rafraîchissement de session Supabase (@supabase/ssr) appelé par middleware.ts
+  storage/pg.ts              Pool postgres.js (prepare: false, pool limité, ssl) + transaction
+  storage/json-store.ts      Postgres en production (une requête json_agg en lecture, transaction verrouillée et upserts
+                             groupés par table en écriture) ; repli fichier JSON local pour les tests uniquement
+  storage/supabase-storage.ts Envoi/suppression/liste des captures dans le bucket Supabase Storage `captures`
   storage/repo.ts            Dépôt : audits, constats, preuves, rapports, badges, limites
-  storage/account-repo.ts    Comptes (rôle admin via CLAIRMARK_ADMIN_EMAIL), sessions, réinitialisation, sites (quota,
+  storage/account-repo.ts    Comptes (profil Supabase, rôle admin via CLAIRMARK_ADMIN_EMAIL), sites (quota,
                              normalisation), relance d'audit, rattachement d'audit anonyme, plan d'action rattaché au site
                              (reporté sur les relances, date de cochage conservée), suppression de compte en cascade (RGPD)
   storage/admin-repo.ts      Statistiques admin, liste/filtres d'audits, relance/suppression admin, sites, demandes,
@@ -142,7 +151,8 @@ scripts/verify-step6.mjs     Vérification Playwright de l'étape 6 (admin, cont
 scripts/verify-polish.mjs    Vérification Playwright de l'étape 7 (design 390/1280, perf, audit en échec, captures)
 scripts/seed-demo.ts/.mjs    Compte de démonstration (npm run seed:demo)
 Dockerfile, docker-compose.yml, docs/deploiement.md  Déploiement mono-instance et sauvegarde
-data/                        Base JSON et captures locales (créées au 1er audit, ignorées par git)
+supabase/migrations/         0001_init.sql : 15 tables + bucket `captures` (RLS sans policy, accès Postgres serveur)
+data/                        Cache local / repli de test uniquement (ignoré par git)
 ```
 
 ## Points de branchement pour la suite
@@ -163,18 +173,17 @@ data/                        Base JSON et captures locales (créées au 1er audi
   avec un webhook qui passe `Organization.plan` à `pro` et crée un `Subscription`.
 - **E-mails** : `env.ts` (`flags.email`, `RESEND_API_KEY`, `EMAIL_FROM`). Appeler l'envoi à la fin de
   `runAuditJob` (`src/lib/clairmark/server/audit-service.ts`).
-- **Auth / Supabase** : `env.ts` (`flags.supabase`). Remplacer `clientIpFromHeaders` par la session utilisateur,
-  rattacher `Audit.organizationId` et `Site.organizationId`.
-- **Captures** : `engine/screenshots.ts`, activer avec `CLAIRMARK_SCREENSHOTS=1`. Les images vont dans
-  `public/captures/<auditId>/` et sont listées dans le rapport ; à déplacer vers Supabase Storage en production.
+- **Auth / Supabase** : en place (`@supabase/ssr`, `auth/session.ts`). Le rôle admin vient de `CLAIRMARK_ADMIN_EMAIL`.
+- **Captures** : envoyées dans le bucket Supabase `captures` après chaque audit (`audit-service.ts`) et servies via
+  `/captures/...` → URL publique. `CLAIRMARK_SCREENSHOTS=1` ajoute des captures pleine page.
 
 ## Limites connues
 
-- Stockage JSON local : un seul processus, non partagé entre instances (à remplacer par Supabase pour un déploiement multi-instances).
-  Les sessions, jetons de réinitialisation et cases du plan d'action vivent dans ce même fichier ; la limitation de débit
-  des formulaires d'authentification est en mémoire de processus (à déplacer dans un stockage partagé en multi-instances).
-- **E-mail non branché** : aucun e-mail réel n'est envoyé (mot de passe oublié, rapport prêt). Le lien de réinitialisation
-  (valable 30 min, usage unique) est stocké en base (`PasswordResetToken.resetPath`) et attend le branchement d'un fournisseur.
+- **Supabase** : Auth (cookies httpOnly rafraîchis par le middleware), Postgres (pooler transaction 6543, `prepare: false`),
+  Storage (bucket public `captures`). La limitation de débit applicative reste en mémoire de processus ; les limites
+  Supabase Auth s'y ajoutent. Les tests unitaires utilisent le repli JSON local (`CLAIRMARK_STORAGE=json`).
+- **E-mail** : « Mot de passe oublié » envoie un e-mail via Supabase Auth (SMTP intégré limité ; brancher un SMTP
+  dédié pour la production). Les autres e-mails (rapport prêt…) ne sont pas branchés.
 - **Paiement non branché** : le champ `Organization.plan` et les quotas (`plans.ts`) sont en place (gratuit = 3 sites),
   mais aucune souscription ni débit n'est possible : les limites Pro (plus de 3 sites, audits illimités, suivi
   automatique, comparatif concurrents, export PDF) sont affichées « prévu sur l'offre Pro » / « paiement bientôt

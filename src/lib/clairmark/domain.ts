@@ -179,37 +179,24 @@ export interface AuditOutcome {
 export type UserRole = 'user' | 'admin';
 
 export interface User {
+  /** Identifiant Supabase Auth (auth.users.id). Aucun mot de passe n'est stocké ici. */
   id: ID;
   email: string;
   name: string;
-  /** Mot de passe haché (scrypt Node), jamais en clair. */
-  passwordHash: string;
-  /** Rôle admin : attribué uniquement à la création si l'e-mail figure dans CLAIRMARK_ADMIN_EMAIL. */
+  /** Rôle admin : attribué uniquement si l'e-mail figure dans CLAIRMARK_ADMIN_EMAIL. */
   role: UserRole;
   createdAt: ISODate;
   updatedAt: ISODate;
 }
 
-export interface Session {
+export interface AdminLogEntry {
   id: ID;
-  userId: ID;
-  /** Empreinte SHA-256 du jeton de session (le jeton brut n'est que dans le cookie). */
-  tokenHash: string;
+  adminEmail: string | null;
+  action: string;
+  targetType: string | null;
+  targetId: string | null;
+  details: Record<string, unknown> | null;
   createdAt: ISODate;
-  lastSeenAt: ISODate;
-  expiresAt: ISODate;
-  ipHash?: string;
-}
-
-export interface PasswordResetToken {
-  id: ID;
-  userId: ID;
-  tokenHash: string;
-  /** Lien local de réinitialisation (aucun e-mail n'est envoyé à ce stade). */
-  resetPath: string;
-  createdAt: ISODate;
-  expiresAt: ISODate;
-  usedAt: ISODate | null;
 }
 
 /**
@@ -437,7 +424,6 @@ export interface Database {
   disputes: Dispute[];
   contactRequests: ContactRequest[];
   rateLimitEvents: RateLimitEvent[];
-  sessions: Session[];
-  passwordResetTokens: PasswordResetToken[];
   checklistItems: ChecklistItem[];
+  adminLog: AdminLogEntry[];
 }

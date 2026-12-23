@@ -1,5 +1,4 @@
 import { cookies } from 'next/headers';
-import { CSRF_COOKIE } from './session';
 import { safeEqual } from './tokens';
 
 /**
@@ -9,6 +8,7 @@ import { safeEqual } from './tokens';
  * et le serveur vérifie l'égalité avant tout effet de bord.
  */
 
+export const CSRF_COOKIE = 'cm_csrf';
 export const CSRF_HEADER = 'x-csrf-token';
 
 export async function getCsrfToken(): Promise<string> {

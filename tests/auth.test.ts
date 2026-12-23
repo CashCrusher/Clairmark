@@ -1,53 +1,49 @@
+import crypto from 'node:crypto';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { NextRequest } from 'next/server';
 
-// Base JSON isolée pour les tests (jamais la base de dev).
+// Test unitaire : stockage JSON local isolé (le stockage Postgres Supabase est
+// vérifié en vrai par scripts/verify-app.mjs et scripts/verify-step6.mjs).
 const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'clairmark-auth-test-'));
 process.env.CLAIRMARK_DATA_DIR = tmpDir;
+process.env.CLAIRMARK_STORAGE = 'json';
 process.env.CLAIRMARK_RATE_LIMIT_IP_PER_HOUR = '999';
 process.env.CLAIRMARK_RATE_LIMIT_DOMAIN_COOLDOWN_MIN = '0';
+delete process.env.NEXT_PUBLIC_SUPABASE_URL;
+delete process.env.DATABASE_URL;
 
 import { middleware } from '@/middleware';
-import { hashPassword, validatePassword, verifyPassword } from '@/lib/clairmark/auth/password';
+import { validatePassword } from '@/lib/clairmark/auth/password';
 import { AUTH_RATE_RULES, checkMemoryRateLimit, resetMemoryRateLimits } from '@/lib/clairmark/auth/rate-limit';
-import {
-  SESSION_COOKIE,
-  SESSION_TTL_MS,
-  createSession,
-  revokeAllSessions,
-  revokeSessionByToken,
-  validateSessionToken,
-} from '@/lib/clairmark/auth/session';
 import { sha256Hex } from '@/lib/clairmark/auth/tokens';
 import { compareAuditFindings } from '@/lib/clairmark/history';
 import {
   addSiteForOrg,
   claimAuditForOrg,
   createAccount,
-  createPasswordReset,
   deleteAccount,
-  findValidPasswordReset,
+  ensureAccountForAuthUser,
   getSiteDetailForOrg,
   listSitesForOrg,
   setChecklistItem,
   startSiteAudit,
-  updatePasswordHash,
+  type AccountWithOrg,
 } from '@/lib/clairmark/storage/account-repo';
 import { readDb, updateDb } from '@/lib/clairmark/storage/json-store';
 import { createAuditWithLimit } from '@/lib/clairmark/storage/repo';
 import type { Finding } from '@/lib/clairmark/domain';
 
-import type { AccountWithOrg } from '@/lib/clairmark/storage/account-repo';
-
 let accountA: AccountWithOrg;
 let accountB: AccountWithOrg;
 
+const uuid = () => crypto.randomUUID();
+
 beforeAll(async () => {
-  const a = await createAccount({ name: 'Camille A', email: 'camille@example.fr', passwordHash: await hashPassword('motdepasse1') });
-  const b = await createAccount({ name: 'Bruno B', email: 'bruno@example.fr', passwordHash: await hashPassword('motdepasse2') });
+  const a = await createAccount({ id: uuid(), name: 'Camille A', email: 'camille@example.fr' });
+  const b = await createAccount({ id: uuid(), name: 'Bruno B', email: 'bruno@example.fr' });
   if (!a.ok || !b.ok) throw new Error('création des comptes de test impossible');
   accountA = a.account;
   accountB = b.account;
@@ -62,79 +58,35 @@ afterAll(async () => {
   fs.rmSync(tmpDir, { recursive: true, force: true });
 });
 
-describe('Mots de passe — scrypt', () => {
-  it('hache avec scrypt, sans jamais stocker le mot de passe en clair', async () => {
-    const hash = await hashPassword('secret-tres-long');
-    expect(hash.startsWith('scrypt$')).toBe(true);
-    expect(hash).not.toContain('secret-tres-long');
-    expect(await verifyPassword('secret-tres-long', hash)).toBe(true);
-    expect(await verifyPassword('secret-tres-long2', hash)).toBe(false);
-  });
-
-  it('donne un sel différent à chaque hachage', async () => {
-    const a = await hashPassword('meme-mot-de-passe');
-    const b = await hashPassword('meme-mot-de-passe');
-    expect(a).not.toBe(b);
-    expect(await verifyPassword('meme-mot-de-passe', b)).toBe(true);
-  });
-
+describe('Règles de mot de passe (hachage délégué à Supabase Auth)', () => {
   it('refuse moins de 8 caractères et accepte 8', () => {
     expect(validatePassword('1234567')).toMatch(/8 caractères/);
     expect(validatePassword('12345678')).toBeNull();
   });
 
-  it('refuse un hash corrompu sans lever', async () => {
-    expect(await verifyPassword('x', 'pas-un-hash')).toBe(false);
+  it('refuse un mot de passe trop long (limite Supabase Auth)', () => {
+    expect(validatePassword('a'.repeat(73))).toMatch(/72 caractères/);
   });
-});
 
-describe('Sessions serveur', () => {
-  it('stocke seulement l’empreinte du jeton, avec expiration 30 jours', async () => {
-    const now = new Date();
-    const { token, session } = await createSession(accountA.user.id, { now });
-    expect(token.length).toBeGreaterThan(30);
+  it('aucun mot de passe n’est stocké dans le profil applicatif', async () => {
     const db = await readDb();
-    const stored = db.sessions.find((s) => s.id === session.id);
-    expect(stored).toBeTruthy();
-    expect(stored!.tokenHash).toBe(sha256Hex(token));
-    expect(stored!.tokenHash).not.toBe(token);
-    expect(JSON.stringify(db.sessions)).not.toContain(`"${token}"`);
-    const ttl = new Date(stored!.expiresAt).getTime() - now.getTime();
-    expect(ttl).toBe(SESSION_TTL_MS);
-    expect(ttl).toBe(30 * 24 * 60 * 60 * 1000);
+    const user = db.users.find((u) => u.id === accountA.user.id)!;
+    expect(user).toBeTruthy();
+    expect(JSON.stringify(user)).not.toMatch(/passwordHash|scrypt/);
+    expect(Object.keys(user).sort()).toEqual(['createdAt', 'email', 'id', 'name', 'role', 'updatedAt']);
   });
 
-  it('valide le jeton et applique l’expiration glissante', async () => {
-    const t0 = new Date('2026-12-01T10:00:00.000Z');
-    const { token, session } = await createSession(accountA.user.id, { now: t0 });
-    // 20 jours plus tard, la session est encore valide et repoussée à +30 jours.
-    const t1 = new Date(t0.getTime() + 20 * 24 * 3600_000);
-    const ctx = await validateSessionToken(token, t1);
-    expect(ctx?.user.id).toBe(accountA.user.id);
-    expect(ctx?.organization.id).toBe(accountA.organization.id);
+  it('crée le profil et son organisation au premier accès Supabase, sans doublon', async () => {
+    const authId = uuid();
+    const first = await ensureAccountForAuthUser({ id: authId, email: 'Nouveau@Example.fr', name: 'Nouvelle' });
+    expect(first.user.id).toBe(authId);
+    expect(first.user.email).toBe('nouveau@example.fr');
+    expect(first.user.role).toBe('user');
+    const second = await ensureAccountForAuthUser({ id: authId, email: 'nouveau@example.fr', name: 'Nouvelle' });
+    expect(second.organization.id).toBe(first.organization.id);
     const db = await readDb();
-    const stored = db.sessions.find((s) => s.id === session.id)!;
-    expect(new Date(stored.expiresAt).getTime()).toBe(t1.getTime() + SESSION_TTL_MS);
-    // 31 jours après ce dernier passage : expirée, supprimée.
-    const t2 = new Date(t1.getTime() + 31 * 24 * 3600_000);
-    expect(await validateSessionToken(token, t2)).toBeNull();
-    expect((await readDb()).sessions.find((s) => s.id === session.id)).toBeUndefined();
-  });
-
-  it('révoque une session à la déconnexion et toutes les sessions sur demande', async () => {
-    const s1 = await createSession(accountA.user.id);
-    const s2 = await createSession(accountA.user.id);
-    const other = await createSession(accountB.user.id);
-    await revokeSessionByToken(s1.token);
-    expect(await validateSessionToken(s1.token)).toBeNull();
-    expect(await validateSessionToken(s2.token)).toBeTruthy();
-    await revokeAllSessions(accountA.user.id);
-    expect(await validateSessionToken(s2.token)).toBeNull();
-    expect(await validateSessionToken(other.token)).toBeTruthy();
-  });
-
-  it('invalide un jeton inconnu', async () => {
-    expect(await validateSessionToken('jeton-inexistant')).toBeNull();
+    expect(db.users.filter((u) => u.email === 'nouveau@example.fr').length).toBe(1);
+    expect(db.organizations.filter((o) => o.ownerUserId === authId).length).toBe(1);
   });
 });
 
@@ -164,10 +116,10 @@ describe('Limitation de débit en mémoire', () => {
   });
 });
 
-describe('CSRF et protection des routes', () => {
-  it('redirige /app vers /connexion avec retour à la page demandée, sans session', () => {
+describe('Protection des routes et jeton CSRF', () => {
+  it('redirige /app vers /connexion avec retour à la page demandée, sans session Supabase', async () => {
     const req = new NextRequest('http://localhost:3001/app/compte?onglet=securite');
-    const res = middleware(req);
+    const res = await middleware(req);
     expect(res.status).toBe(307);
     const location = res.headers.get('location') ?? '';
     expect(location).toContain('/connexion?next=');
@@ -175,9 +127,9 @@ describe('CSRF et protection des routes', () => {
     expect(res.cookies.get('cm_csrf')?.value).toBeTruthy();
   });
 
-  it('laisse passer /app avec un cookie de session et pose le jeton CSRF', () => {
-    const req = new NextRequest('http://localhost:3001/app', { headers: { cookie: `${SESSION_COOKIE}=jeton-quelconque` } });
-    const res = middleware(req);
+  it('pose un jeton CSRF httpOnly, sameSite=lax, secure sur les pages publiques', async () => {
+    const req = new NextRequest('http://localhost:3001/connexion');
+    const res = await middleware(req);
     expect(res.headers.get('location')).toBeNull();
     const csrf = res.cookies.get('cm_csrf');
     expect(csrf?.httpOnly).toBe(true);
@@ -186,9 +138,9 @@ describe('CSRF et protection des routes', () => {
     expect(csrf?.value.length).toBeGreaterThanOrEqual(32);
   });
 
-  it('ne redirige pas les pages publiques et conserve le jeton CSRF existant', () => {
+  it('ne redirige pas les pages publiques et conserve le jeton CSRF existant', async () => {
     const req = new NextRequest('http://localhost:3001/connexion', { headers: { cookie: 'cm_csrf=jeton-existant' } });
-    const res = middleware(req);
+    const res = await middleware(req);
     expect(res.headers.get('location')).toBeNull();
     expect(res.cookies.get('cm_csrf')).toBeUndefined();
   });
@@ -297,7 +249,7 @@ describe('Rattachement d’un audit anonyme', () => {
   });
 
   it('refuse le rattachement au-delà du quota de 3 sites', async () => {
-    const fresh = await createAccount({ name: 'Quota Plein', email: 'quota@example.fr', passwordHash: await hashPassword('motdepasse3') });
+    const fresh = await createAccount({ id: uuid(), name: 'Quota Plein', email: 'quota@example.fr' });
     if (!fresh.ok) throw new Error('compte de test impossible');
     const orgId = fresh.account.organization.id;
     for (const url of ['q1.example.fr', 'q2.example.fr', 'q3.example.fr']) {
@@ -492,39 +444,9 @@ describe('Comparaison d’audits — aucun chiffre inventé', () => {
   });
 });
 
-describe('Réinitialisation du mot de passe', () => {
-  it('jeton à durée limitée, à usage unique, qui révoque les sessions', async () => {
-    const token = 'jeton-reset-test';
-    const hash = sha256Hex(token);
-    await createPasswordReset({ userId: accountA.user.id, tokenHash: hash, resetPath: `/reinitialiser-mot-de-passe?token=${token}` });
-    expect(await findValidPasswordReset(hash)).toBeTruthy();
-    // Jeton expiré : refusé.
-    await updateDb((db) => {
-      const row = db.passwordResetTokens.find((t) => t.tokenHash === hash);
-      if (row) row.expiresAt = new Date(Date.now() - 1000).toISOString();
-    });
-    expect(await findValidPasswordReset(hash)).toBeNull();
-
-    // Nouveau jeton valide, puis mot de passe changé.
-    const token2 = 'jeton-reset-test-2';
-    const hash2 = sha256Hex(token2);
-    await createPasswordReset({ userId: accountA.user.id, tokenHash: hash2, resetPath: `/reinitialiser-mot-de-passe?token=${token2}` });
-    const s = await createSession(accountA.user.id);
-    expect(await findValidPasswordReset(hash2)).toBeTruthy();
-    await updatePasswordHash(accountA.user.id, await hashPassword('nouveau-mdp-123'));
-    await revokeAllSessions(accountA.user.id);
-    expect(await validateSessionToken(s.token)).toBeNull();
-    const user = (await readDb()).users.find((u) => u.id === accountA.user.id)!;
-    expect(user.passwordHash).not.toContain('nouveau-mdp-123');
-    expect(await verifyPassword('nouveau-mdp-123', user.passwordHash)).toBe(true);
-  });
-});
-
 describe('Suppression de compte (RGPD)', () => {
-  it('efface compte, organisation, sites, audits, constats, rapports, badges, plan, sessions et demandes liées', async () => {
-    // Compte dédié avec données liées.
-    const pwd = await hashPassword('suppression-123');
-    const created = await createAccount({ name: 'Zoé Suppr', email: 'zoe@example.fr', passwordHash: pwd, now: new Date() });
+  it('efface profil, organisation, sites, audits, constats, preuves, rapports, badges, plan et demandes liées', async () => {
+    const created = await createAccount({ id: uuid(), name: 'Zoé Suppr', email: 'zoe@example.fr', now: new Date() });
     expect(created.ok).toBe(true);
     if (!created.ok) return;
     const { user, organization } = created.account;
@@ -574,9 +496,6 @@ describe('Suppression de compte (RGPD)', () => {
       });
     });
     await setChecklistItem({ orgId: organization.id, auditId, criterionId: 'pv.lisibilite-mobile', done: true });
-    const session = await createSession(user.id);
-    const resetHash = sha256Hex('reset-suppr');
-    await createPasswordReset({ userId: user.id, tokenHash: resetHash, resetPath: '/x' });
 
     // Témoin : un autre compte ne doit pas être touché.
     const witnessBefore = (await readDb()).audits.filter((a) => a.organizationId === accountA.organization.id).length;
@@ -584,6 +503,7 @@ describe('Suppression de compte (RGPD)', () => {
     const deleted = await deleteAccount(user.id);
     expect(deleted.deletedSites).toBe(1);
     expect(deleted.deletedAudits).toBe(1);
+    expect(deleted.auditIds).toContain(auditId);
 
     const db = await readDb();
     expect(db.users.some((u) => u.id === user.id)).toBe(false);
@@ -596,10 +516,7 @@ describe('Suppression de compte (RGPD)', () => {
     expect(db.badges.some((b) => b.auditId === auditId)).toBe(false);
     expect(db.checklistItems.some((c) => c.siteId === added.site.id)).toBe(false);
     expect(db.contactRequests.some((c) => c.id === 'dem_suppr')).toBe(false);
-    expect(db.sessions.some((s) => s.userId === user.id)).toBe(false);
-    expect(db.passwordResetTokens.some((t) => t.userId === user.id)).toBe(false);
-    // La session est invalidée et les données des autres comptes restent intactes.
-    expect(await validateSessionToken(session.token)).toBeNull();
+    // Les données des autres comptes restent intactes.
     expect((await readDb()).audits.filter((a) => a.organizationId === accountA.organization.id).length).toBe(witnessBefore);
   });
 });

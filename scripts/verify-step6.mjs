@@ -83,22 +83,45 @@ let demandeId = '';
   const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 } });
   const p = await ctx.newPage();
   try {
-    await p.goto(`${BASE}/contact?objet=agence&site=exemple-agence.fr`, { waitUntil: 'networkidle' });
+    await p.goto(`${BASE}/contact?objet=agence&site=exemple-agence.fr`, { waitUntil: 'domcontentloaded' });
+await page.waitForLoadState('networkidle', { timeout: 8000 }).catch(() => {});
     await p.fill('#contact-name', 'Camille Martin');
     await p.fill('#contact-email', `camille-${stamp}@exemple.fr`);
     await p.fill('#contact-message', `Demande de test étape 6. Référence : ${contactMarker}`);
     await p.check('#contact-consent');
     await p.locator('form button[type="submit"]').click();
-    await p.waitForSelector('.cm-notice--success', { timeout: 6000 });
+    await p.waitForSelector('.cm-notice--success', { timeout: 20000 });
     const successText = await p.locator('.cm-notice--success').innerText();
     demandeId = /dem_[a-z0-9]+/.exec(successText)?.[0] ?? '';
     steps.contactRequest = { created: true, reference: demandeId, marker: contactMarker };
   } catch {
     // Limitation de débit du formulaire de contact (tests répétés) : on réutilise
     // la dernière demande réellement stockée en base pour vérifier /admin/demandes.
-    const dbRaw = await fs.readFile(path.resolve('data/clairmark-db.json'), 'utf8').catch(() => '{}');
-    const db = JSON.parse(dbRaw);
-    const last = (db.contactRequests ?? []).slice().sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt))[0];
+    try {
+      process.loadEnvFile('.env.local');
+    } catch {
+      // pas de fichier .env.local : on utilise les variables déjà présentes
+    }
+    let last = null;
+    if (process.env.DATABASE_URL) {
+      const { default: postgres } = await import('postgres');
+      const sql = postgres(process.env.DATABASE_URL, {
+        prepare: false,
+        max: 1,
+        connect_timeout: 15,
+        ssl: /sslmode=disable/.test(process.env.DATABASE_URL) ? false : { rejectUnauthorized: false },
+      });
+      try {
+        const rows = await sql`select id from contact_requests order by created_at desc limit 1`;
+        last = rows[0] ?? null;
+      } finally {
+        await sql.end();
+      }
+    } else {
+      const dbRaw = await fs.readFile(path.resolve('data/clairmark-db.json'), 'utf8').catch(() => '{}');
+      const db = JSON.parse(dbRaw);
+      last = (db.contactRequests ?? []).slice().sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt))[0];
+    }
     steps.contactRequest = { created: false, reused: last?.id ?? null, note: 'Limite de débit du formulaire de contact : demande existante réutilisée.' };
     demandeId = last?.id ?? '';
   }
@@ -124,7 +147,8 @@ let criterionId = '';
 let doneAtTextBefore = '';
 let scoreText = '';
 
-await page.goto(`${BASE}/inscription`, { waitUntil: 'networkidle' });
+await page.goto(`${BASE}/inscription`, { waitUntil: 'domcontentloaded' });
+await page.waitForLoadState('networkidle', { timeout: 8000 }).catch(() => {});
 await page.fill('#signup-name', name);
 await page.fill('#signup-email', email);
 await page.fill('#signup-password', password);
@@ -141,7 +165,8 @@ for (const route of ['/admin', '/admin/audits', '/admin/contestations']) {
 }
 steps.adminNormalUser = normalAdminStatus;
 if (Object.values(normalAdminStatus).some((s) => s !== 404)) throw new Error(`/admin accessible à un compte normal : ${JSON.stringify(normalAdminStatus)}`);
-await page.goto(`${BASE}/app`, { waitUntil: 'networkidle' });
+await page.goto(`${BASE}/app`, { waitUntil: 'domcontentloaded' });
+await page.waitForLoadState('networkidle', { timeout: 8000 }).catch(() => {});
 
 // Ajout du site + audit
 await page.fill('#add-site-url', SITE);
@@ -168,8 +193,21 @@ steps.clientReportCoverage = { brakesCount, historyRows: await page.locator('[da
 const firstCheck = page.locator('input[type="checkbox"][data-testid^="check-"]').first();
 checkTestId = await firstCheck.getAttribute('data-testid');
 criterionId = checkTestId.replace(/^check-/, '');
+// Attendre l'écriture Postgres Supabase et l'affichage de la date de cochage.
+const checkResponse = page.waitForResponse((r) => r.url().includes('/checklist') && r.request().method() === 'POST', { timeout: 15000 });
 await firstCheck.check();
-await page.waitForTimeout(800);
+await checkResponse;
+await page
+  .waitForFunction(
+    (tid) => {
+      const input = document.querySelector(`input[data-testid="${tid}"]`);
+      const label = input?.closest('label');
+      return Boolean(label && /fait le/.test(label.textContent ?? ''));
+    },
+    checkTestId,
+    { timeout: 10000 },
+  )
+  .catch(() => {});
 const checkLabel = page.locator(`label:has(input[data-testid="${checkTestId}"])`);
 doneAtTextBefore = (await checkLabel.innerText()).replace(/\s+/g, ' ').trim();
 
@@ -231,7 +269,8 @@ if (!linkedInText.includes(`${BASE}/rapport/${reportId}`)) throw new Error(`Mess
 const reportHtml = await (await userContext.request.get(`${BASE}${reportPath}`)).text();
 const publicReportText = await page.evaluate(async (p) => (await fetch(p)).text(), `${BASE}${reportPath}`);
 void publicReportText;
-await page.goto(`${BASE}${reportPath}`, { waitUntil: 'networkidle' });
+await page.goto(`${BASE}${reportPath}`, { waitUntil: 'domcontentloaded' });
+await page.waitForLoadState('networkidle', { timeout: 8000 }).catch(() => {});
 const reportBody = await page.locator('body').innerText();
 const reportLockedWords = /verrouill|débloque[rz]? le rapport|rapport unique/i.test(reportBody);
 const reportHasCriteria = /Témoignages nominatifs|Lisibilité mobile|Logos|·\s*\d+\s*pts/i.test(reportBody);
@@ -313,12 +352,14 @@ if (!/constat contesté/i.test(bannerTextOpen) || !/en cours d.examen/i.test(ban
 await shot(page, 'step6-rapport-bandeau-contestation-1280');
 
 /* --------------------------- 4. Compte admin (rôle attribué par CLAIRMARK_ADMIN_EMAIL) */
-await page.goto(`${BASE}/app`, { waitUntil: 'networkidle' });
+await page.goto(`${BASE}/app`, { waitUntil: 'domcontentloaded' });
+await page.waitForLoadState('networkidle', { timeout: 8000 }).catch(() => {});
 await page.locator('.cm-sidebar button[type="submit"]').click();
 await page.waitForURL(`${BASE}/`, { timeout: 15000 });
 
 async function loginAdmin() {
-  await page.goto(`${BASE}/inscription`, { waitUntil: 'networkidle' });
+  await page.goto(`${BASE}/inscription`, { waitUntil: 'domcontentloaded' });
+await page.waitForLoadState('networkidle', { timeout: 8000 }).catch(() => {});
   await page.fill('#signup-name', 'Admin Étape6');
   await page.fill('#signup-email', ADMIN_EMAIL);
   await page.fill('#signup-password', ADMIN_PASSWORD);
@@ -326,13 +367,15 @@ async function loginAdmin() {
   await page.click('[data-testid="signup-submit"]');
   const signedUp = await page.waitForURL(/\/app\/?$/, { timeout: 8000 }).then(() => true).catch(() => false);
   if (!signedUp) {
-    await page.goto(`${BASE}/connexion`, { waitUntil: 'networkidle' });
+    await page.goto(`${BASE}/connexion`, { waitUntil: 'domcontentloaded' });
+await page.waitForLoadState('networkidle', { timeout: 8000 }).catch(() => {});
     await page.fill('#login-email', ADMIN_EMAIL);
     await page.fill('#login-password', ADMIN_PASSWORD);
     await page.click('[data-testid="login-submit"]');
     await page.waitForURL(/\/app\/?$/, { timeout: 20000 });
   }
-  await page.goto(`${BASE}/admin`, { waitUntil: 'networkidle' });
+  await page.goto(`${BASE}/admin`, { waitUntil: 'domcontentloaded' });
+await page.waitForLoadState('networkidle', { timeout: 8000 }).catch(() => {});
   return page.url().endsWith('/admin');
 }
 const adminReached = await loginAdmin();
@@ -361,30 +404,40 @@ await shot(page, 'step6-admin-dashboard-1280');
 // /admin/audits : filtres, relance, suppression avec confirmation
 const todayUtc = new Date().toISOString().slice(0, 10);
 const auditsView = {};
-await page.goto(`${BASE}/admin/audits?domaine=example.com&statut=termine&min=0&max=100&date=${todayUtc}`, { waitUntil: 'networkidle' });
+await page.goto(`${BASE}/admin/audits?domaine=example.com&statut=termine&min=0&max=100&date=${todayUtc}`, { waitUntil: 'domcontentloaded' });
+await page.waitForLoadState('networkidle', { timeout: 8000 }).catch(() => {});
 auditsView.filteredRows = await page.locator('[data-testid="admin-audits-table"] tbody tr').count();
 auditsView.filteredHasOurAudit = (await page.locator('[data-testid="admin-audits-table"]').innerText()).includes(auditId);
-await page.goto(`${BASE}/admin/audits?domaine=domaine-absent-xyz.example`, { waitUntil: 'networkidle' });
+await page.goto(`${BASE}/admin/audits?domaine=domaine-absent-xyz.example`, { waitUntil: 'domcontentloaded' });
+await page.waitForLoadState('networkidle', { timeout: 8000 }).catch(() => {});
 auditsView.emptyFilterText = await page.locator('.cm-notice').first().innerText();
-await page.goto(`${BASE}/admin/audits?domaine=example.com`, { waitUntil: 'networkidle' });
+await page.goto(`${BASE}/admin/audits?domaine=example.com`, { waitUntil: 'domcontentloaded' });
+await page.waitForLoadState('networkidle', { timeout: 8000 }).catch(() => {});
 if (!auditsView.filteredHasOurAudit || auditsView.filteredRows < 1) throw new Error(`Filtre /admin/audits ne retrouve pas l'audit : ${JSON.stringify(auditsView)}`);
 
-// Relance admin depuis la liste
+// Relance admin depuis la liste (attendre la réponse réelle de l'API Supabase/Postgres).
 const relaunchAdminBtn = page.locator(`[data-testid="admin-relaunch-${auditId}"]`);
+const rowsBeforeAdminRelaunch = await page.locator('[data-testid^="admin-delete-"]').count();
+const adminRelaunchResponse = page.waitForResponse(
+  (r) => r.url().includes('/relaunch') && r.request().method() === 'POST',
+  { timeout: 20000 },
+);
 await relaunchAdminBtn.click();
-await page.waitForTimeout(500);
+const adminRelaunchRes = await adminRelaunchResponse.catch(() => null);
+auditsView.relaunchApiStatus = adminRelaunchRes?.status() ?? null;
+await page.waitForTimeout(300);
 auditsView.relaunchDisabledDuringAudit = await relaunchAdminBtn.isDisabled().catch(() => false);
 // Attendre la fin de l'audit relancé en relisant la liste (la page se recharge à la fin).
 let relaunched = false;
-for (let i = 0; i < 90; i += 1) {
+for (let i = 0; i < 120; i += 1) {
   await page.goto(`${BASE}/admin/audits?domaine=example.com`, { waitUntil: 'domcontentloaded' });
   const rowsText = await page.locator('[data-testid="admin-audits-table"]').innerText().catch(() => '');
   const rowsNow = await page.locator('[data-testid^="admin-delete-"]').count();
-  if (rowsNow >= 2 && !/En cours|En attente/.test(rowsText)) {
+  if (rowsNow > rowsBeforeAdminRelaunch && !/En cours|En attente/.test(rowsText)) {
     relaunched = true;
     break;
   }
-  await page.waitForTimeout(1500);
+  await page.waitForTimeout(1200);
 }
 if (!relaunched) throw new Error('La relance admin ne s’est pas terminée');
 await page.waitForLoadState('networkidle');
@@ -412,7 +465,8 @@ if (!auditsView.deletedRowGone) throw new Error('Audit supprimé toujours listé
 await shot(page, 'step6-admin-audits-1280');
 
 // /admin/sites
-await page.goto(`${BASE}/admin/sites`, { waitUntil: 'networkidle' });
+await page.goto(`${BASE}/admin/sites`, { waitUntil: 'domcontentloaded' });
+await page.waitForLoadState('networkidle', { timeout: 8000 }).catch(() => {});
 const multiText = await page.locator('[data-testid="admin-sites-multi"]').innerText().catch(() => '');
 steps.adminSites = {
   multiAuditedHasExample: multiText.includes(SITE),
@@ -423,7 +477,8 @@ steps.adminSites = {
 await shot(page, 'step6-admin-sites-1280');
 
 // /admin/demandes : marquer lue puis traitée
-await page.goto(`${BASE}/admin/demandes`, { waitUntil: 'networkidle' });
+await page.goto(`${BASE}/admin/demandes`, { waitUntil: 'domcontentloaded' });
+await page.waitForLoadState('networkidle', { timeout: 8000 }).catch(() => {});
 const requestCard = page.locator(`[data-testid="demande-${demandeId}"]`).first();
 await requestCard.waitFor({ timeout: 10000 });
 steps.adminDemandes = { foundRequest: true, id: demandeId, statusInitial: (await requestCard.locator('.cm-status').innerText()).trim() };
@@ -447,7 +502,8 @@ if (steps.adminDemandes.statusAfterDone !== 'Traitée') {
 }
 
 // /admin/grille : lecture seule
-await page.goto(`${BASE}/admin/grille`, { waitUntil: 'networkidle' });
+await page.goto(`${BASE}/admin/grille`, { waitUntil: 'domcontentloaded' });
+await page.waitForLoadState('networkidle', { timeout: 8000 }).catch(() => {});
 const grilleMain = page.locator('#contenu-admin');
 steps.adminGrille = {
   hasVersion: /Grille v2/i.test(await grilleMain.innerText()),
@@ -460,7 +516,8 @@ if (steps.adminGrille.criteriaRows !== 21) throw new Error(`Grille admin : ${ste
 if (steps.adminGrille.inputsInMain !== 0) throw new Error('La grille admin ne doit pas être éditable en ligne');
 
 // /admin/contestations : liste, détail, preuve, actions
-await page.goto(`${BASE}/admin/contestations`, { waitUntil: 'networkidle' });
+await page.goto(`${BASE}/admin/contestations`, { waitUntil: 'domcontentloaded' });
+await page.waitForLoadState('networkidle', { timeout: 8000 }).catch(() => {});
 const disputesTable = page.locator('[data-testid="admin-disputes-table"]');
 const disputeRow = disputesTable.locator('tbody tr', { hasText: SITE }).first();
 await disputeRow.waitFor({ timeout: 10000 });
@@ -505,7 +562,8 @@ steps.disputeReaudit = {
 if (!/En cours d.examen/i.test(statusAfterReaudit)) throw new Error(`Statut après re-audit inattendu : ${statusAfterReaudit}`);
 
 // Le bandeau reste affiché sur l'ancien rapport pendant l'examen
-await page.goto(`${BASE}${reportPath}`, { waitUntil: 'networkidle' });
+await page.goto(`${BASE}${reportPath}`, { waitUntil: 'domcontentloaded' });
+await page.waitForLoadState('networkidle', { timeout: 8000 }).catch(() => {});
 const bannerDuring = await page.getByTestId('dispute-banner').innerText().catch(() => '');
 steps.disputeBannerDuring = { shown: await page.getByTestId('dispute-banner').isVisible(), text: bannerDuring.replace(/\s+/g, ' ').trim() };
 if (!/en cours d.examen/i.test(bannerDuring)) throw new Error('Bandeau non maintenu pendant le re-audit');
@@ -524,7 +582,8 @@ for (let i = 0; i < 90; i += 1) {
 if (!reauditDone) throw new Error('Le re-audit de la contestation ne s’est pas terminé');
 
 // Retour sur la contestation puis clôture « corrigée »
-await page.goto(`${BASE}${steps.disputeDetail.path}`, { waitUntil: 'networkidle' });
+await page.goto(`${BASE}${steps.disputeDetail.path}`, { waitUntil: 'domcontentloaded' });
+await page.waitForLoadState('networkidle', { timeout: 8000 }).catch(() => {});
 const journalTextBefore = await page.locator('#contenu-admin').innerText();
 steps.disputeJournal = {
   handledByShown: journalTextBefore.includes(ADMIN_EMAIL),
@@ -542,7 +601,8 @@ if (!/Corrigée/.test(steps.disputeClosed.status)) throw new Error(`Statut final
 await shot(page, 'step6-admin-contestation-traitee-1280');
 
 // Rapport public après clôture : bandeau disparu, nouvelle version signalée, ancien score conservé
-await page.goto(`${BASE}${reportPath}`, { waitUntil: 'networkidle' });
+await page.goto(`${BASE}${reportPath}`, { waitUntil: 'domcontentloaded' });
+await page.waitForLoadState('networkidle', { timeout: 8000 }).catch(() => {});
 const bannerAfter = await page.locator('[data-testid="dispute-banner"]').count();
 const newerVersion = await page.getByTestId('newer-version').innerText().catch(() => '');
 const originalScoreAfter = (await page.locator('.cm-score__num').first().innerText().catch(() => '')).trim();
@@ -558,10 +618,12 @@ await shot(page, 'step6-rapport-cloture-nouvelle-version-1280');
 
 // Contestations : vue mobile admin (débordement)
 await page.setViewportSize({ width: 390, height: 844 });
-await page.goto(`${BASE}/admin`, { waitUntil: 'networkidle' });
+await page.goto(`${BASE}/admin`, { waitUntil: 'domcontentloaded' });
+await page.waitForLoadState('networkidle', { timeout: 8000 }).catch(() => {});
 steps.adminMobile = { overflow: await overflowOf(page), tabsVisible: await page.locator('.cm-admin-tabs').isVisible() };
 await shot(page, 'step6-admin-dashboard-390');
-await page.goto(`${BASE}/admin/contestations`, { waitUntil: 'networkidle' });
+await page.goto(`${BASE}/admin/contestations`, { waitUntil: 'domcontentloaded' });
+await page.waitForLoadState('networkidle', { timeout: 8000 }).catch(() => {});
 steps.adminMobile.disputesOverflow = await overflowOf(page);
 await shot(page, 'step6-admin-contestations-390');
 

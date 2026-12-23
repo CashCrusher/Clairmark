@@ -2,6 +2,7 @@ import { getEnv } from '../env';
 import { runAudit } from '../engine/engine';
 import { validatePublicUrl } from '../engine/url';
 import { dataDir } from '../storage/json-store';
+import { uploadAuditCaptures } from '../storage/supabase-storage';
 import {
   createAuditWithLimit,
   hashIp,
@@ -85,15 +86,32 @@ export async function runAuditJob(auditId: string, url: string): Promise<void> {
     // Rendu réel dans Chromium (mobile + bureau) et captures de preuve recadrées.
     // Les captures sont écrites dans le volume de données (dataDir/captures), pas
     // dans public/ : rien ne dépend d'un dossier hors volume en production.
+    // Les mises à jour de progression sont limitées à une écriture par seconde
+    // (le client interroge toutes les 800 ms) : moins d'écritures Postgres, et
+    // la sauvegarde finale n'attend pas une longue file de transactions.
+    let lastProgressAt = 0;
     const result = await runAudit({
       url,
       maxPages: env.maxPages,
       auditId,
       publicDir: dataDir(),
       onProgress: (progress) => {
+        const now = Date.now();
+        const isFinalStep = progress.step === 'score' || progress.stepIndex >= progress.stepCount - 1;
+        if (!isFinalStep && now - lastProgressAt < 1000) return;
+        lastProgressAt = now;
         void updateAuditProgress(auditId, progress).catch(() => undefined);
       },
     });
+
+    // Les captures de preuve quittent le disque local vers le bucket Supabase
+    // « captures » (chemin <auditId>/<fichier>.png). En repli local, elles restent
+    // dans data/captures/<auditId>/.
+    if (result.ok) {
+      await uploadAuditCaptures(auditId).catch((error) => {
+        console.error('[clairmark] envoi des captures Supabase échoué', error);
+      });
+    }
 
     await saveAuditResult(auditId, result, { durationMs: Date.now() - startedAt });
   } finally {

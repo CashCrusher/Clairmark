@@ -14,6 +14,23 @@ import { CRITERIA_BY_ID, GRID_DATE, GRID_VERSION } from '../grid';
 import { getEnv } from '../env';
 import { refreshDate } from '../scoring';
 import { newId, readDb, updateDb } from './json-store';
+import { deleteAuditCaptures } from './supabase-storage';
+
+/** Journal admin : trace chaque action d'administration (table admin_log). */
+function logAdmin(
+  db: Database,
+  entry: { adminEmail: string | null; action: string; targetType: string | null; targetId: string | null; details?: Record<string, unknown> | null; nowIso: string },
+): void {
+  db.adminLog.push({
+    id: newId('log'),
+    adminEmail: entry.adminEmail,
+    action: entry.action,
+    targetType: entry.targetType,
+    targetId: entry.targetId,
+    details: entry.details ?? null,
+    createdAt: entry.nowIso,
+  });
+}
 
 /* ------------------------------ Statistiques ------------------------------ */
 
@@ -237,13 +254,14 @@ export async function relaunchAuditAsAdmin(params: { auditId: string; now?: Date
     const active = db.audits.find((a) => a.siteId === site.id && (a.status === 'en_attente' || a.status === 'en_cours'));
     if (active) return { ok: false, reason: 'en_cours', message: 'Un audit est déjà en cours pour ce site.' };
     const audit = createAuditRecord(db, site, nowIso);
+    logAdmin(db, { adminEmail: null, action: 'audit.relaunch', targetType: 'audit', targetId: params.auditId, details: { newAuditId: audit.id }, nowIso });
     return { ok: true, audit, site };
   });
 }
 
 /** Suppression admin d'un audit et de tout ce qui lui est rattaché (constats, preuves, rapport, badge, contestations). */
-export async function deleteAuditAsAdmin(auditId: string): Promise<{ ok: boolean; message?: string }> {
-  return updateDb((db) => {
+export async function deleteAuditAsAdmin(auditId: string, adminEmail: string | null = null): Promise<{ ok: boolean; message?: string }> {
+  const result = await updateDb((db) => {
     const audit = db.audits.find((a) => a.id === auditId);
     if (!audit) return { ok: false, message: 'Audit introuvable.' };
     const site = db.sites.find((s) => s.id === audit.siteId);
@@ -257,8 +275,11 @@ export async function deleteAuditAsAdmin(auditId: string): Promise<{ ok: boolean
     if (site && !site.organizationId && !db.audits.some((a) => a.siteId === site.id)) {
       db.sites = db.sites.filter((s) => s.id !== site.id);
     }
+    logAdmin(db, { adminEmail, action: 'audit.delete', targetType: 'audit', targetId: auditId, details: { domain: audit.domain }, nowIso: new Date().toISOString() });
     return { ok: true };
   });
+  if (result.ok) await deleteAuditCaptures(auditId).catch(() => undefined);
+  return result;
 }
 
 /* ------------------------------ Sites (admin) ----------------------------- */
@@ -500,6 +521,7 @@ export async function closeDispute(params: {
     dispute.handledBy = params.adminEmail;
     dispute.handledAt = nowIso;
     dispute.resolvedAt = nowIso;
+    logAdmin(db, { adminEmail: params.adminEmail, action: `dispute.${params.action}`, targetType: 'dispute', targetId: dispute.id, nowIso });
     return { ok: true };
   });
 }
@@ -536,6 +558,7 @@ export async function reauditDispute(params: {
     dispute.resolutionNote = (params.note ?? '').trim() || dispute.resolutionNote;
     dispute.handledBy = params.adminEmail;
     dispute.handledAt = nowIso;
+    logAdmin(db, { adminEmail: params.adminEmail, action: 'dispute.reaudit', targetType: 'dispute', targetId: dispute.id, details: { newAuditId: audit.id }, nowIso });
     return { ok: true as const, audit, site, dispute };
   });
 }

@@ -1,15 +1,28 @@
 'use server';
 
-import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { verifyCsrfFromFormData } from '../auth/csrf';
-import { hashPassword, validatePassword, verifyPassword } from '../auth/password';
-import { SESSION_COOKIE, getAuthContext } from '../auth/session';
-import { deleteAccount, findUserById, updateAccountName, updatePasswordHash } from '../storage/account-repo';
+import { validatePassword } from '../auth/password';
+import { getAuthContext } from '../auth/session';
+import { deleteAccount, updateAccountName } from '../storage/account-repo';
+import { deleteAuditCaptures } from '../storage/supabase-storage';
+import { createSupabaseAdmin, createSupabasePasswordCheck, createSupabaseServer } from '../supabase/server';
 
 export interface AccountFormState {
   error?: string;
   notice?: string;
+}
+
+/** Vérifie le mot de passe actuel auprès de Supabase Auth sans toucher la session courante. */
+async function verifyCurrentPassword(email: string, password: string): Promise<boolean> {
+  if (!password) return false;
+  try {
+    const checker = createSupabasePasswordCheck();
+    const { error } = await checker.auth.signInWithPassword({ email, password });
+    return !error;
+  } catch {
+    return false;
+  }
 }
 
 export async function updateNameAction(_prev: AccountFormState, formData: FormData): Promise<AccountFormState> {
@@ -19,6 +32,13 @@ export async function updateNameAction(_prev: AccountFormState, formData: FormDa
   const name = String(formData.get('name') ?? '').trim();
   if (name.length < 2 || name.length > 80) return { error: 'Indiquez votre nom (2 caractères minimum).' };
   await updateAccountName(auth.user.id, name);
+  // Le nom affiché dans l'e-mail Supabase Auth suit aussi le profil.
+  try {
+    const supabase = await createSupabaseServer();
+    await supabase.auth.updateUser({ data: { name } });
+  } catch {
+    // Le profil applicatif est déjà enregistré.
+  }
   return { notice: 'Nom enregistré.' };
 }
 
@@ -29,14 +49,15 @@ export async function changePasswordAction(_prev: AccountFormState, formData: Fo
   const current = String(formData.get('current') ?? '');
   const password = String(formData.get('password') ?? '');
   const confirm = String(formData.get('confirm') ?? '');
-  const user = await findUserById(auth.user.id);
-  if (!user) return { error: 'Compte introuvable.' };
-  const ok = await verifyPassword(current, user.passwordHash);
-  if (!ok) return { error: 'Le mot de passe actuel est incorrect.' };
+  if (!(await verifyCurrentPassword(auth.user.email, current))) {
+    return { error: 'Le mot de passe actuel est incorrect.' };
+  }
   const pwdError = validatePassword(password);
   if (pwdError) return { error: pwdError };
   if (password !== confirm) return { error: 'Les deux nouveaux mots de passe ne correspondent pas.' };
-  await updatePasswordHash(user.id, await hashPassword(password));
+  const supabase = await createSupabaseServer();
+  const { error } = await supabase.auth.updateUser({ password });
+  if (error) return { error: 'Le mot de passe n’a pas pu être mis à jour. Réessayez dans un instant.' };
   return { notice: 'Mot de passe mis à jour. Les autres sessions restent actives ; utilisez « Déconnecter toutes les sessions » si besoin.' };
 }
 
@@ -49,11 +70,23 @@ export async function deleteAccountAction(_prev: AccountFormState, formData: For
   if (confirmText !== 'SUPPRIMER') {
     return { error: 'Saisissez SUPPRIMER pour confirmer la suppression définitive.' };
   }
-  const ok = await verifyPassword(password, auth.user.passwordHash);
+  const ok = await verifyCurrentPassword(auth.user.email, password);
   if (!ok) return { error: 'Mot de passe incorrect : la suppression n’a pas été effectuée.' };
 
-  await deleteAccount(auth.user.id);
-  const jar = await cookies();
-  jar.delete(SESSION_COOKIE);
+  // 1. Données applicatives (profil, organisation, sites, audits, constats, preuves, rapports, badges…).
+  const deleted = await deleteAccount(auth.user.id);
+  // 2. Captures de preuve dans Supabase Storage.
+  for (const auditId of deleted.auditIds) {
+    await deleteAuditCaptures(auditId).catch(() => undefined);
+  }
+  // 3. Compte Supabase Auth (clé secrète, jamais côté navigateur).
+  try {
+    const admin = createSupabaseAdmin();
+    await admin.auth.admin.deleteUser(auth.user.id);
+  } catch (error) {
+    console.error('[clairmark] suppression du compte Supabase Auth', error);
+  }
+  // Le compte Supabase Auth est supprimé : la session en cours devient invalide.
+  // On redirige directement (inutile d'appeler signOut sur un utilisateur supprimé).
   redirect('/?compte=supprime');
 }

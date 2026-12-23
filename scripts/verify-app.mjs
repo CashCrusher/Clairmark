@@ -109,8 +109,11 @@ try {
     return all.includes(pwd);
   }, password);
   steps.signup.passwordLeakedInDomOrStorage = leaked;
-  steps.signup.cookieHttpOnly = (await context.cookies(BASE)).find((c) => c.name === 'cm_session')?.httpOnly ?? false;
-  steps.signup.cookieSecure = (await context.cookies(BASE)).find((c) => c.name === 'cm_session')?.secure ?? false;
+  // Session gérée par Supabase Auth (@supabase/ssr) : cookies httpOnly nommés sb-…-auth-token(.N).
+  const authCookies = (await context.cookies(BASE)).filter((c) => c.name.startsWith('sb-') && c.name.includes('-auth-token'));
+  steps.signup.authCookieNames = authCookies.map((c) => c.name);
+  steps.signup.cookieHttpOnly = authCookies.length > 0 && authCookies.every((c) => c.httpOnly);
+  steps.signup.cookieSecure = authCookies.length > 0 && authCookies.every((c) => c.secure);
 
   // 3. Ajout d'un site + audit
   await page.fill('#add-site-url', SITE);
@@ -172,8 +175,21 @@ try {
   const firstCheck = page.locator('input[type="checkbox"][data-testid^="check-"]').first();
   const checkTestId = await firstCheck.getAttribute('data-testid');
   const brakesCount = await page.locator('input[type="checkbox"][data-testid^="check-"]').count();
+  // Attendre la réponse serveur (écriture Postgres Supabase) et la mise à jour du compteur.
+  const checkResponse = page.waitForResponse((r) => r.url().includes('/checklist') && r.request().method() === 'POST', { timeout: 15000 });
   await firstCheck.check();
-  await page.waitForTimeout(700);
+  const checkRes = await checkResponse;
+  steps.checklistApiStatus = checkRes.status();
+  await page
+    .waitForFunction(
+      () => {
+        const el = document.querySelector('[data-testid="plan-progress"]');
+        return el && !/^\s*0\s*\//.test(el.textContent ?? '');
+      },
+      null,
+      { timeout: 10000 },
+    )
+    .catch(() => {});
   const progressAfterCheck = await page.locator('[data-testid="plan-progress"]').innerText();
   await page.reload({ waitUntil: 'networkidle' });
   await page.waitForSelector('.cm-score__num', { timeout: 20000 });
@@ -316,7 +332,8 @@ try {
   await page.fill('#delete-confirm', 'SUPPRIMER');
   await page.fill('#delete-password', password);
   await page.click('[data-testid="delete-account-submit"]');
-  await page.waitForURL(/\/\?compte=supprime/, { timeout: 20000 });
+  // Suppression réelle : Postgres + Supabase Storage + Supabase Auth (clé secrète).
+  await page.waitForURL(/\/\?compte=supprime/, { timeout: 60000 });
   steps.deleteAccount = { landedOn: page.url().replace(BASE, '') };
 
   // Plus aucun accès : /app redirige, la page site redirige, l'ancien compte ne peut plus se connecter

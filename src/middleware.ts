@@ -1,29 +1,31 @@
 import { NextResponse, type NextRequest } from 'next/server';
+import { updateSupabaseSession } from '@/lib/clairmark/supabase/middleware';
 
 const CSRF_COOKIE = 'cm_csrf';
-const SESSION_COOKIE = 'cm_session';
 
 /**
- * Middleware léger :
- * 1. pose un jeton CSRF (cookie httpOnly, sameSite=lax, secure) s'il manque ;
- * 2. redirige /app vers /connexion (avec retour à la page demandée) si aucun
- *    cookie de session n'est présent. La validité réelle du jeton est vérifiée
- *    côté serveur (base JSON) dans le layout de /app.
+ * Middleware :
+ * 1. rafraîchit la session Supabase (@supabase/ssr) et pose les cookies httpOnly ;
+ * 2. pose un jeton CSRF (cookie httpOnly, sameSite=lax, secure) s'il manque ;
+ * 3. redirige /app vers /connexion (avec retour à la page demandée) si aucun
+ *    utilisateur Supabase n'est authentifié. La validité réelle est revérifiée
+ *    côté serveur dans les layouts et chaque action.
  */
-export function middleware(request: NextRequest) {
+export async function middleware(request: NextRequest) {
   const { pathname, search } = request.nextUrl;
-  const hasSession = Boolean(request.cookies.get(SESSION_COOKIE)?.value);
+  const { response, user } = await updateSupabaseSession(request);
 
-  if (pathname.startsWith('/app') && !hasSession) {
+  if (pathname.startsWith('/app') && !user) {
     const url = request.nextUrl.clone();
     url.pathname = '/connexion';
     url.search = `?next=${encodeURIComponent(pathname + search)}`;
-    const response = NextResponse.redirect(url);
-    ensureCsrfCookie(request, response);
-    return response;
+    const redirect = NextResponse.redirect(url);
+    // Recopie le jeton CSRF éventuel posé par la réponse Supabase.
+    for (const cookie of response.cookies.getAll()) redirect.cookies.set(cookie);
+    ensureCsrfCookie(request, redirect);
+    return redirect;
   }
 
-  const response = NextResponse.next();
   ensureCsrfCookie(request, response);
   return response;
 }

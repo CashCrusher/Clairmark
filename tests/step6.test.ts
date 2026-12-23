@@ -6,11 +6,11 @@ import { afterAll, describe, expect, it } from 'vitest';
 // Base JSON isolée + e-mail admin déclaré par variable d'environnement.
 const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'clairmark-step6-test-'));
 process.env.CLAIRMARK_DATA_DIR = tmpDir;
+process.env.CLAIRMARK_STORAGE = 'json';
 process.env.CLAIRMARK_RATE_LIMIT_IP_PER_HOUR = '999';
 process.env.CLAIRMARK_RATE_LIMIT_DOMAIN_COOLDOWN_MIN = '30';
 process.env.CLAIRMARK_ADMIN_EMAIL = 'Admin@Example.fr';
 
-import { hashPassword } from '@/lib/clairmark/auth/password';
 import { buildLinkedInMessage } from '@/lib/clairmark/share';
 import {
   addSiteForOrg,
@@ -93,8 +93,8 @@ let userAccount: AccountWithOrg;
 
 describe('Rôle admin et statistiques', () => {
   it('attribue le rôle admin uniquement à l’e-mail de CLAIRMARK_ADMIN_EMAIL', async () => {
-    const admin = await createAccount({ name: 'Admin', email: 'admin@example.fr', passwordHash: await hashPassword('adminpass1') });
-    const user = await createAccount({ name: 'Client', email: 'client@example.fr', passwordHash: await hashPassword('clientpass1') });
+    const admin = await createAccount({ id: '00000000-0000-4000-8000-000000000001', name: 'Admin', email: 'admin@example.fr' });
+    const user = await createAccount({ id: '00000000-0000-4000-8000-000000000002', name: 'Client', email: 'client@example.fr' });
     expect(admin.ok && user.ok).toBe(true);
     if (!admin.ok || !user.ok) return;
     adminAccount = admin.account;

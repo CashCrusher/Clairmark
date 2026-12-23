@@ -16,7 +16,7 @@ export async function DELETE(request: Request, context: { params: Promise<{ id: 
     return NextResponse.json({ error: 'Jeton de sécurité manquant ou invalide.' }, { status: 403 });
   }
   const { id } = await context.params;
-  const result = await deleteAuditAsAdmin(id);
+  const result = await deleteAuditAsAdmin(id, auth.user.email);
   if (!result.ok) return NextResponse.json({ error: 'Audit introuvable.' }, { status: 404 });
   return NextResponse.json({ ok: true });
 }

@@ -2,20 +2,33 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { ResetForm } from '@/components/AuthForms';
 import { getCsrfToken } from '@/lib/clairmark/auth/csrf';
+import { getEnv } from '@/lib/clairmark/env';
+import { createSupabaseServer } from '@/lib/clairmark/supabase/server';
 
 export const metadata: Metadata = {
   title: 'Nouveau mot de passe',
   robots: { index: false, follow: false },
 };
 
-export default async function ReinitialiserMotDePassePage({
-  searchParams,
-}: {
-  searchParams: Promise<{ token?: string }>;
-}) {
-  const params = await searchParams;
-  const token = typeof params.token === 'string' ? params.token : '';
+export const dynamic = 'force-dynamic';
+
+/**
+ * Page atteinte depuis le lien envoyé par Supabase Auth (/auth/callback ouvre
+ * une session de récupération puis redirige ici). Sans session de récupération
+ * valide, on invite à demander un nouveau lien.
+ */
+export default async function ReinitialiserMotDePassePage() {
   const csrf = await getCsrfToken();
+  let hasRecoverySession = false;
+  try {
+    if (getEnv().supabaseUrl) {
+      const supabase = await createSupabaseServer();
+      const { data } = await supabase.auth.getUser();
+      hasRecoverySession = Boolean(data.user);
+    }
+  } catch {
+    hasRecoverySession = false;
+  }
 
   return (
     <div className="cm-stack cm-stack--lg">
@@ -27,11 +40,11 @@ export default async function ReinitialiserMotDePassePage({
           Choisissez un mot de passe de 8 caractères minimum. Toutes les sessions existantes seront déconnectées.
         </p>
       </div>
-      {token ? (
-        <ResetForm csrf={csrf} token={token} />
+      {hasRecoverySession ? (
+        <ResetForm csrf={csrf} />
       ) : (
         <div className="cm-notice cm-notice--error" role="alert">
-          Ce lien ne contient pas de jeton valable. Demandez un nouveau lien depuis la page{' '}
+          Ce lien ne contient pas de session valable, ou il a expiré. Demandez un nouveau lien depuis la page{' '}
           <Link href="/mot-de-passe-oublie">Mot de passe oublié</Link>.
         </div>
       )}

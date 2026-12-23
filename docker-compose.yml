@@ -1,8 +1,8 @@
 # Lancement local de Clairmark en production :
-#   cp .env.example .env   (renseigner au minimum CLAIRMARK_BASE_URL et CLAIRMARK_SESSION_SECRET)
+#   cp .env.example .env   (renseigner CLAIRMARK_BASE_URL, les variables Supabase et CLAIRMARK_ADMIN_EMAIL)
 #   docker compose up --build
-# L'application écoute sur http://localhost:3001. Les données (base JSON + captures)
-# vivent dans le volume nommé clairmark-data monté sur /app/data.
+# L'application écoute sur http://localhost:3001. Les données vivent dans Supabase
+# (Auth, Postgres, Storage) ; le volume clairmark-data ne sert que de cache local.
 services:
   clairmark:
     build: .
@@ -13,7 +13,10 @@ services:
       CLAIRMARK_DATA_DIR: /app/data
       CLAIRMARK_BASE_URL: ${CLAIRMARK_BASE_URL:-http://localhost:3001}
       CLAIRMARK_ADMIN_EMAIL: ${CLAIRMARK_ADMIN_EMAIL:-}
-      CLAIRMARK_SESSION_SECRET: ${CLAIRMARK_SESSION_SECRET:-}
+      NEXT_PUBLIC_SUPABASE_URL: ${NEXT_PUBLIC_SUPABASE_URL:-}
+      NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ${NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY:-}
+      SUPABASE_SECRET_KEY: ${SUPABASE_SECRET_KEY:-}
+      DATABASE_URL: ${DATABASE_URL:-}
       CLAIRMARK_AUDIT_CONCURRENCY: ${CLAIRMARK_AUDIT_CONCURRENCY:-1}
       CLAIRMARK_MAX_PAGES: ${CLAIRMARK_MAX_PAGES:-4}
       CLAIRMARK_TRUST_PROXY: ${CLAIRMARK_TRUST_PROXY:-0}

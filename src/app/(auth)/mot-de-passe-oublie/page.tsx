@@ -16,12 +16,14 @@ export default async function MotDePasseOubliePage() {
           Mot de passe oublié
         </h1>
         <p className="cm-lede" style={{ fontSize: '1.0625rem' }}>
-          Saisissez l’adresse de votre compte. Le lien de réinitialisation est valable 30 minutes et ne peut servir qu’une fois.
+          Saisissez l’adresse de votre compte. Le lien de réinitialisation est envoyé par e-mail et ne peut servir qu’une
+          fois.
         </p>
       </div>
       <ForgotForm csrf={csrf} />
       <p className="cm-small cm-muted">
-        L’envoi d’e-mails n’est pas encore branché : le lien est stocké côté serveur et l’adresse du compte n’est jamais révélée.
+        L’e-mail part via Supabase Auth : le service d’envoi intégré est limité à quelques messages par heure, c’est normal.
+        L’adresse du compte n’est jamais révélée.
       </p>
     </div>
   );

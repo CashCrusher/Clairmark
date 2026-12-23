@@ -15,7 +15,8 @@ import { getEnv } from '../env';
 import { DEFAULT_PLAN, siteQuotaFor } from '../plans';
 import { refreshDate } from '../scoring';
 import { normalizePageUrl, validatePublicUrl } from '../engine/url';
-import { newId, readDb, updateDb } from './json-store';
+import { newId, parseJsonRow, readDb, updateDb, usesPostgres } from './json-store';
+import { getSql } from './pg';
 
 /* ------------------------------- Comptes ---------------------------------- */
 
@@ -34,47 +35,106 @@ export async function findUserById(id: string): Promise<User | null> {
   return db.users.find((u) => u.id === id) ?? null;
 }
 
+/**
+ * Profil applicatif d'un utilisateur Supabase Auth (id = auth.users.id).
+ * Crée le profil et son organisation (plan gratuit) au premier accès, met à
+ * jour l'e-mail et le rôle admin (CLAIRMARK_ADMIN_EMAIL). Aucun mot de passe
+ * n'est stocké ici : Supabase Auth s'en charge.
+ */
+export async function ensureAccountForAuthUser(params: {
+  id: string;
+  email: string;
+  name?: string | null;
+  now?: Date;
+}): Promise<AccountWithOrg> {
+  const now = params.now ?? new Date();
+  const nowIso = now.toISOString();
+  const email = params.email.trim().toLowerCase();
+  const name = (params.name ?? '').trim() || email.split('@')[0] || email;
+  const isAdmin = getEnv().adminEmails.includes(email);
+  // Chemin rapide Postgres : deux lectures ciblées, aucune écriture si le profil
+  // et son organisation existent déjà (évite une transaction à chaque page).
+  if (usesPostgres()) {
+    try {
+      const sql = getSql();
+      const rows = await sql`select
+        (select data from profiles where id = ${params.id}::uuid limit 1) as profile,
+        (select data from organizations where owner_user_id = ${params.id} limit 1) as org`;
+      const profile = rows[0] ? parseJsonRow(rows[0].profile) : null;
+      const org = rows[0] ? parseJsonRow(rows[0].org) : null;
+      if (profile && org && profile.email === email && !(isAdmin && profile.role !== 'admin')) {
+        return { user: profile as unknown as User, organization: org as unknown as Organization };
+      }
+    } catch (error) {
+      console.error('[clairmark] lecture rapide du profil', error);
+    }
+  }
+  return updateDb((db) => {
+    let user = db.users.find((u) => u.id === params.id);
+    if (!user) {
+      // Ancien profil créé avec un autre identifiant pour le même e-mail : on le rattache.
+      user = db.users.find((u) => u.email.toLowerCase() === email);
+    }
+    if (!user) {
+      user = {
+        id: params.id,
+        email,
+        name,
+        role: isAdmin ? 'admin' : 'user',
+        createdAt: nowIso,
+        updatedAt: nowIso,
+      };
+      db.users.push(user);
+    } else {
+      if (user.id !== params.id) {
+        const oldId = user.id;
+        user.id = params.id;
+        for (const org of db.organizations) if (org.ownerUserId === oldId) org.ownerUserId = params.id;
+      }
+      if (user.email !== email) user.email = email;
+      if (isAdmin && user.role !== 'admin') user.role = 'admin';
+      user.updatedAt = nowIso;
+    }
+    let organization = db.organizations.find((o) => o.ownerUserId === params.id);
+    if (!organization) {
+      organization = {
+        id: newId('org'),
+        name: user.name || email,
+        slug: newId('org').toLowerCase(),
+        ownerUserId: params.id,
+        plan: DEFAULT_PLAN,
+        createdAt: nowIso,
+        updatedAt: nowIso,
+      };
+      db.organizations.push(organization);
+    }
+    return { user, organization };
+  });
+}
+
 export type CreateAccountResult =
   | { ok: true; account: AccountWithOrg }
   | { ok: false; reason: 'email'; message: string };
 
-/** Crée l'utilisateur et son organisation (plan gratuit par défaut, champ plan prêt pour le paiement). */
+/** Crée le profil et l'organisation d'un utilisateur Supabase Auth déjà créé. */
 export async function createAccount(params: {
+  id: string;
   name: string;
   email: string;
-  passwordHash: string;
   now?: Date;
 }): Promise<CreateAccountResult> {
-  const now = params.now ?? new Date();
-  const nowIso = now.toISOString();
-  return updateDb((db): CreateAccountResult => {
-    if (db.users.some((u) => u.email === params.email)) {
-      return { ok: false, reason: 'email', message: 'Ce compte n’a pas pu être créé. Si vous avez déjà un compte, connectez-vous ou réinitialisez votre mot de passe.' };
-    }
-    const user: User = {
-      id: newId('usr'),
-      email: params.email,
-      name: params.name,
-      passwordHash: params.passwordHash,
-      // Rôle admin uniquement si l'e-mail est déclaré dans CLAIRMARK_ADMIN_EMAIL.
-      // Aucune interface ne permet de s'auto-promouvoir.
-      role: getEnv().adminEmails.includes(params.email.toLowerCase()) ? 'admin' : 'user',
-      createdAt: nowIso,
-      updatedAt: nowIso,
+  const email = params.email.trim().toLowerCase();
+  const existing = await findUserByEmail(email);
+  const existingById = await findUserById(params.id);
+  if ((existing && existing.id !== params.id) || existingById) {
+    return {
+      ok: false,
+      reason: 'email',
+      message: 'Ce compte n’a pas pu être créé. Si vous avez déjà un compte, connectez-vous ou réinitialisez votre mot de passe.',
     };
-    const organization: Organization = {
-      id: newId('org'),
-      name: params.name ? `${params.name}` : params.email,
-      slug: newId('org').toLowerCase(),
-      ownerUserId: user.id,
-      plan: DEFAULT_PLAN,
-      createdAt: nowIso,
-      updatedAt: nowIso,
-    };
-    db.users.push(user);
-    db.organizations.push(organization);
-    return { ok: true, account: { user, organization } };
-  });
+  }
+  const account = await ensureAccountForAuthUser({ id: params.id, email, name: params.name, now: params.now });
+  return { ok: true, account };
 }
 
 export async function updateAccountName(userId: string, name: string): Promise<void> {
@@ -86,73 +146,16 @@ export async function updateAccountName(userId: string, name: string): Promise<v
   });
 }
 
-export async function updatePasswordHash(userId: string, passwordHash: string): Promise<void> {
-  await updateDb((db) => {
-    const user = db.users.find((u) => u.id === userId);
-    if (!user) return;
-    user.passwordHash = passwordHash;
-    user.updatedAt = new Date().toISOString();
-  });
-}
-
-export async function createPasswordReset(params: {
-  userId: string;
-  tokenHash: string;
-  resetPath: string;
-  now?: Date;
-  ttlMs?: number;
-}): Promise<{ expiresAt: string }> {
-  const now = params.now ?? new Date();
-  const ttl = params.ttlMs ?? 30 * 60_000;
-  const expiresAt = new Date(now.getTime() + ttl).toISOString();
-  await updateDb((db) => {
-    // Un seul jeton actif par utilisateur.
-    db.passwordResetTokens = db.passwordResetTokens.filter((t) => t.userId !== params.userId || t.usedAt);
-    db.passwordResetTokens.push({
-      id: newId('rst'),
-      userId: params.userId,
-      tokenHash: params.tokenHash,
-      resetPath: params.resetPath,
-      createdAt: now.toISOString(),
-      expiresAt,
-      usedAt: null,
-    });
-  });
-  return { expiresAt };
-}
-
-export async function findValidPasswordReset(tokenHash: string, now = new Date()): Promise<{ userId: string; id: string } | null> {
-  const db = await readDb();
-  const row = db.passwordResetTokens.find((t) => t.tokenHash === tokenHash);
-  if (!row || row.usedAt) return null;
-  if (new Date(row.expiresAt).getTime() <= now.getTime()) return null;
-  return { userId: row.userId, id: row.id };
-}
-
-export async function consumePasswordReset(tokenHash: string, newPasswordHash: string, now = new Date()): Promise<string | null> {
-  return updateDb((db) => {
-    const row = db.passwordResetTokens.find((t) => t.tokenHash === tokenHash);
-    if (!row || row.usedAt || new Date(row.expiresAt).getTime() <= now.getTime()) return null;
-    const user = db.users.find((u) => u.id === row.userId);
-    if (!user) return null;
-    row.usedAt = now.toISOString();
-    user.passwordHash = newPasswordHash;
-    user.updatedAt = now.toISOString();
-    // Tous les jetons de cet utilisateur deviennent inutilisables.
-    for (const t of db.passwordResetTokens) if (t.userId === user.id && !t.usedAt) t.usedAt = now.toISOString();
-    return user.id;
-  });
-}
-
 /**
  * Suppression de compte (RGPD) : efface l'utilisateur, son organisation, ses
- * sites, tous les audits, constats, preuves, rapports, badges, plan d'action,
- * sessions, jetons de réinitialisation et demandes de contact liées.
+ * sites, tous les audits, constats, preuves, rapports, badges, plan d'action
+ * et demandes de contact liées. Le compte Supabase Auth est supprimé par
+ * l'appelant (auth.admin.deleteUser).
  */
-export async function deleteAccount(userId: string): Promise<{ deletedAudits: number; deletedSites: number }> {
+export async function deleteAccount(userId: string): Promise<{ deletedAudits: number; deletedSites: number; auditIds: string[] }> {
   return updateDb((db) => {
     const user = db.users.find((u) => u.id === userId);
-    if (!user) return { deletedAudits: 0, deletedSites: 0 };
+    if (!user) return { deletedAudits: 0, deletedSites: 0, auditIds: [] };
     const email = user.email;
     const orgIds = new Set(db.organizations.filter((o) => o.ownerUserId === userId).map((o) => o.id));
     const siteIds = new Set(db.sites.filter((s) => s.organizationId && orgIds.has(s.organizationId)).map((s) => s.id));
@@ -176,11 +179,9 @@ export async function deleteAccount(userId: string): Promise<{ deletedAudits: nu
       (d) => !auditIds.has(d.auditId) && !siteIds.has(d.siteId) && !(d.organizationId && orgIds.has(d.organizationId)),
     );
     db.organizations = db.organizations.filter((o) => !orgIds.has(o.id));
-    db.sessions = db.sessions.filter((s) => s.userId !== userId);
-    db.passwordResetTokens = db.passwordResetTokens.filter((t) => t.userId !== userId);
     db.contactRequests = db.contactRequests.filter((c) => c.email.toLowerCase() !== email.toLowerCase());
     db.users = db.users.filter((u) => u.id !== userId);
-    return { deletedAudits, deletedSites };
+    return { deletedAudits, deletedSites, auditIds: Array.from(auditIds) };
   });
 }
 

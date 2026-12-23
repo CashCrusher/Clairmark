@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { ChangePasswordForm, DeleteAccountForm, UpdateNameForm } from '@/components/AppForms';
 import { getCsrfToken } from '@/lib/clairmark/auth/csrf';
-import { getAuthContext, countActiveSessions } from '@/lib/clairmark/auth/session';
+import { getAuthContext } from '@/lib/clairmark/auth/session';
 import { logoutAllAction } from '@/lib/clairmark/server/auth-actions';
 import { planFor } from '@/lib/clairmark/plans';
 import { formatAuditDate } from '@/lib/clairmark/scoring';
@@ -13,12 +13,13 @@ export const metadata: Metadata = { title: 'Mon compte' };
 export default async function AppComptePage() {
   const auth = await getAuthContext();
   if (!auth) return null;
-  const [csrf, summaries, planInfo, sessionsCount] = await Promise.all([
+  const [csrf, summaries, planInfo] = await Promise.all([
     getCsrfToken(),
     listSitesForOrg(auth.organization.id),
     getOrgPlan(auth.organization.id),
-    countActiveSessions(auth.user.id),
   ]);
+  // Les sessions sont gérées par Supabase Auth : la session en cours est active.
+  const sessionsCount = 1;
   const plan = planFor(planInfo.plan);
   const used = summaries.length;
 
@@ -109,15 +110,15 @@ export default async function AppComptePage() {
             Mot de passe
           </h2>
           <p className="cm-small cm-muted">
-            Haché avec scrypt (Node), jamais stocké ni journalisé en clair. 8 caractères minimum.
+            Géré par Supabase Auth : jamais stocké ni journalisé en clair par Clairmark. 8 caractères minimum.
           </p>
           <ChangePasswordForm csrf={csrf} />
           <hr className="cm-divider" />
           <div className="cm-stack" style={{ gap: 8 }}>
             <h3 className="cm-caption">Sessions</h3>
             <p className="cm-small cm-muted">
-              {sessionsCount} session{sessionsCount > 1 ? 's' : ''} active{sessionsCount > 1 ? 's' : ''}. La déconnexion de toutes
-              les sessions révoque chaque jeton côté serveur, y compris sur vos autres appareils.
+              Session en cours sur cet appareil. « Déconnecter toutes les sessions » révoque tous les jetons Supabase
+              Auth, y compris sur vos autres appareils.
             </p>
             <form action={logoutAllAction}>
               <input type="hidden" name="csrf" value={csrf} />

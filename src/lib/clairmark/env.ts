@@ -18,8 +18,12 @@ export interface FeatureFlags {
 export interface AppEnv {
   appUrl: string;
   dataDir: string;
-  /** Secret de signature des sessions (vide en développement : repli SHA-256). */
-  sessionSecret: string;
+  /** Supabase (auth, stockage). La clé secrète ne doit jamais atteindre le navigateur. */
+  supabaseUrl: string;
+  supabasePublishableKey: string;
+  supabaseSecretKey: string;
+  /** Connexion Postgres Supabase (pooler transaction port 6543). */
+  databaseUrl: string;
   /** Nombre maximal d'audits exécutés en même temps (défaut 1 sur petite instance). */
   auditConcurrency: number;
   /** E-mails (séparés par des virgules) qui deviennent admin à la création du compte. */
@@ -46,10 +50,17 @@ function filled(value: string | undefined): boolean {
 }
 
 export function getEnv(): AppEnv {
+  const supabaseUrl = (process.env.NEXT_PUBLIC_SUPABASE_URL || '').replace(/\/+$/, '');
+  const supabasePublishableKey =
+    process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || '';
+  const supabaseSecretKey = process.env.SUPABASE_SECRET_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY || '';
   return {
     appUrl: (process.env.CLAIRMARK_BASE_URL || process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3001').replace(/\/+$/, ''),
     dataDir: process.env.CLAIRMARK_DATA_DIR || './data',
-    sessionSecret: process.env.CLAIRMARK_SESSION_SECRET || '',
+    supabaseUrl,
+    supabasePublishableKey,
+    supabaseSecretKey,
+    databaseUrl: process.env.DATABASE_URL || '',
     auditConcurrency: Math.max(1, Math.min(4, Math.trunc(num(process.env.CLAIRMARK_AUDIT_CONCURRENCY, 1)))),
     adminEmails: (process.env.CLAIRMARK_ADMIN_EMAIL || '')
       .split(',')
@@ -62,7 +73,7 @@ export function getEnv(): AppEnv {
     },
     maxPages: Math.min(10, num(process.env.CLAIRMARK_MAX_PAGES, 4)),
     flags: {
-      supabase: filled(process.env.NEXT_PUBLIC_SUPABASE_URL) && filled(process.env.SUPABASE_SERVICE_ROLE_KEY),
+      supabase: filled(supabaseUrl) && filled(supabasePublishableKey) && filled(supabaseSecretKey),
       stripe: filled(process.env.STRIPE_SECRET_KEY),
       email: filled(process.env.RESEND_API_KEY),
       screenshots: process.env.CLAIRMARK_SCREENSHOTS === '1',

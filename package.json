@@ -12,11 +12,16 @@
     "test": "vitest run",
     "verify:ui": "node scripts/verify-ui.mjs",
     "verify:step6": "node scripts/verify-step6.mjs",
-    "seed:demo": "node scripts/seed-demo.mjs"
+    "seed:demo": "node scripts/seed-demo.mjs",
+    "db:import-json": "node scripts/db-import-json.mjs",
+    "test:cleanup": "node scripts/cleanup-test-accounts.mjs"
   },
   "dependencies": {
+    "@supabase/ssr": "^0.12.7",
+    "@supabase/supabase-js": "^2.121.0",
     "cheerio": "^1.1.2",
     "next": "15.5.31",
+    "postgres": "^4.3.0",
     "react": "^19.1.0",
     "react-dom": "^19.1.0"
   },

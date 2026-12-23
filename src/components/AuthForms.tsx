@@ -76,7 +76,7 @@ export function SignupForm({ csrf, next, rattacher }: { csrf: string; next: stri
         name="password"
         type="password"
         label="Mot de passe"
-        hint="8 caractères minimum. Stocké haché (scrypt), jamais en clair."
+        hint="8 caractères minimum. Géré par Supabase Auth, jamais stocké en clair par Clairmark."
         autoComplete="new-password"
         required
         minLength={8}
@@ -108,7 +108,7 @@ export function ForgotForm({ csrf }: { csrf: string }) {
       <FormNotice state={state} />
       <Field id="forgot-email" name="email" type="email" label="E-mail du compte" autoComplete="email" required placeholder="vous@exemple.fr" />
       <Button type="submit" block disabled={pending}>
-        {pending ? 'Envoi…' : 'Créer un lien de réinitialisation'}
+        {pending ? 'Envoi…' : 'Envoyer le lien de réinitialisation'}
       </Button>
       <p className="cm-small cm-muted">
         <Link href="/connexion">Revenir à la connexion</Link>
@@ -117,12 +117,11 @@ export function ForgotForm({ csrf }: { csrf: string }) {
   );
 }
 
-export function ResetForm({ csrf, token }: { csrf: string; token: string }) {
+export function ResetForm({ csrf }: { csrf: string }) {
   const [state, action, pending] = useActionState(resetPasswordAction, initialState);
   return (
     <form action={action} className="cm-stack" noValidate>
       <input type="hidden" name="csrf" value={csrf} />
-      <input type="hidden" name="token" value={token} />
       <FormNotice state={state} />
       <Field
         id="reset-password"

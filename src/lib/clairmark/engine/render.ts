@@ -223,11 +223,12 @@ export async function openBrowserSession(): Promise<BrowserSession> {
       } catch (error) {
         const msg = (error as Error)?.message ?? '';
         const timedOut = /timeout/i.test(msg);
+        const detail = msg.replace(/\s+/g, ' ').slice(0, 180);
         return {
           ok: false,
           error: timedOut
-            ? { code: 'timeout', message: 'Le site met trop de temps à répondre dans le navigateur.' }
-            : { code: 'inaccessible', message: 'Le site est inaccessible dans le navigateur.' },
+            ? { code: 'timeout', message: `Le site met trop de temps à répondre dans le navigateur (${detail}).` }
+            : { code: 'inaccessible', message: `Le site est inaccessible dans le navigateur (${detail}).` },
         };
       }
       if (!response) {
@@ -352,13 +353,14 @@ export async function openBrowserSession(): Promise<BrowserSession> {
       if (/timeout/i.test(name) || /timeout/i.test(msg)) {
         return { ok: false, error: { code: 'timeout', message: 'Le rendu de la page a dépassé le délai autorisé.' } };
       }
+      const detail = `${name ? `${name} : ` : ''}${msg}`.replace(/\s+/g, ' ').slice(0, 180);
       return {
         ok: false,
         error: {
           code: 'inaccessible',
           message: abortedPrivate > 0
             ? 'Le navigateur a été bloqué : la page charge des ressources internes ou privées.'
-            : 'Le rendu de la page a échoué dans le navigateur.',
+            : `Le rendu de la page a échoué dans le navigateur (${detail}).`,
         },
       };
     } finally {

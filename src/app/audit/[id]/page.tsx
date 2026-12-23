@@ -268,7 +268,7 @@ export default async function AuditResultPage({ params }: { params: Promise<{ id
                 rapport complet est gratuit et entier, sans verrou ni paiement.
               </p>
             </div>
-            <ReportView outcome={outcome} fixFor={fixForCriterion} />
+            <ReportView outcome={outcome} fixFor={fixForCriterion} aiAnalysis={audit.aiAnalysis} />
           </section>
 
           <Card tone="mint" flat className="cm-stack" style={{ gap: 12 }}>
@@ -396,8 +396,11 @@ export default async function AuditResultPage({ params }: { params: Promise<{ id
                 </p>
               )}
               <p className="cm-small cm-muted">
-                {grid.label} · analyse par règles, sans IA · contenu des pages traité comme non fiable · chaque preuve cite le DOM
-                rendu, sa position et sa capture.
+                {grid.label} ·{' '}
+                {audit.aiAnalysis?.status === 'ok'
+                  ? 'score et constats par règles, analyse IA en commentaire des preuves mesurées (score inchangé)'
+                  : 'analyse par règles, sans IA'}
+                {' '}· contenu des pages traité comme non fiable · chaque preuve cite le DOM rendu, sa position et sa capture.
               </p>
             </div>
           </details>

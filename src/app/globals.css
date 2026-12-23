@@ -3599,3 +3599,186 @@ textarea.cm-input {
   outline: 3px solid var(--cm-focus);
   outline-offset: 2px;
 }
+
+/* ---- Analyse IA du rapport (étape 15) ---- */
+.cm-ai-rules,
+.cm-ai-panel {
+  border: 1px solid var(--cm-line);
+  border-radius: var(--cm-radius-sm);
+  background: var(--cm-white);
+  padding: 16px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+
+.cm-ai-rules {
+  background: var(--cm-paper);
+  gap: 8px;
+}
+
+.cm-ai-panel {
+  background: linear-gradient(180deg, rgba(221, 244, 239, 0.45), var(--cm-white) 160px);
+}
+
+.cm-ai-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+  min-width: 0;
+}
+
+.cm-ai-head code {
+  font-family: var(--cm-font-mono);
+  font-size: 0.78em;
+  overflow-wrap: anywhere;
+}
+
+.cm-ai-badge {
+  display: inline-flex;
+  align-items: center;
+  border-radius: var(--cm-radius-pill);
+  padding: 4px 12px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  border: 1px solid transparent;
+}
+
+.cm-ai-badge--ia {
+  background: var(--cm-mint);
+  border-color: rgba(14, 140, 135, 0.45);
+  color: var(--cm-teal-deep);
+}
+
+.cm-ai-badge--rules {
+  background: #eef3f3;
+  border-color: var(--cm-line);
+  color: var(--cm-ink-soft);
+}
+
+.cm-ai-subtitle {
+  font-family: var(--cm-font-display);
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.cm-ai-grid {
+  display: grid;
+  gap: 10px;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+@media (min-width: 780px) {
+  .cm-ai-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.cm-ai-item {
+  border: 1px solid var(--cm-line);
+  border-radius: 10px;
+  background: var(--cm-white);
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.cm-ai-item__label {
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--cm-slate);
+  overflow-wrap: anywhere;
+}
+
+.cm-ai-statement {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.cm-ai-text {
+  font-size: 0.9375rem;
+  overflow-wrap: anywhere;
+}
+
+.cm-ai-refs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px 8px;
+  min-width: 0;
+}
+
+.cm-ai-ref {
+  display: inline-flex;
+  align-items: center;
+  max-width: 100%;
+  border: 1px solid var(--cm-line);
+  border-radius: var(--cm-radius-pill);
+  padding: 2px 9px;
+  background: var(--cm-paper);
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--cm-teal-strong);
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+.cm-ai-ref:hover,
+.cm-ai-ref:focus-visible {
+  text-decoration: underline;
+  background: var(--cm-mint);
+}
+
+.cm-ai-summary,
+.cm-ai-plan {
+  margin: 0;
+  padding-left: 1.35rem;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.cm-ai-summary > li::marker,
+.cm-ai-plan > li::marker {
+  font-weight: 700;
+  color: var(--cm-teal-strong);
+}
+
+.cm-ai-plan__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 10px;
+}
+
+.cm-ai-plan__title {
+  font-weight: 700;
+  font-family: var(--cm-font-display);
+  overflow-wrap: anywhere;
+}
+
+.cm-ai-gain {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--cm-teal-deep);
+  background: var(--cm-mint);
+  border-radius: var(--cm-radius-pill);
+  padding: 2px 9px;
+  white-space: nowrap;
+}
+
+.cm-ai-source {
+  font-size: 0.75rem;
+  color: var(--cm-slate);
+  font-style: italic;
+}

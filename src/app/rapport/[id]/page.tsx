@@ -173,7 +173,7 @@ export default async function PublicReportPage({
             </div>
           </Card>
 
-          <ReportView outcome={outcome} fixFor={fixForCriterion} />
+          <ReportView outcome={outcome} fixFor={fixForCriterion} aiAnalysis={audit.aiAnalysis} />
 
           <Card tone="mint" flat className="cm-stack" style={{ gap: 10 }}>
             <h2 className="cm-h3">Pages analysées</h2>
@@ -199,8 +199,10 @@ export default async function PublicReportPage({
               ))}
             </ul>
             <p className="cm-small cm-muted">
-              Méthode : analyse par règles de la {grid.label}, sans IA. Chaque constat cite un extrait, une URL source ou une
-              capture. Le score n’est pas modifiable par le site audité.
+              {audit.aiAnalysis?.status === 'ok'
+                ? `Méthode : score et constats calculés par les règles de la ${grid.label} ; l’analyse IA commente uniquement les preuves mesurées, sans modifier le score.`
+                : `Méthode : analyse par règles de la ${grid.label}, sans IA.`}{' '}
+              Chaque constat cite un extrait, une URL source ou une capture. Le score n’est pas modifiable par le site audité.
             </p>
           </Card>
 

@@ -1,6 +1,7 @@
-import type { AuditOutcome, CriterionResult } from '@/lib/clairmark/domain';
+import type { AiAnalysis, AuditOutcome, CriterionResult } from '@/lib/clairmark/domain';
 import { ALL_CRITERIA_BY_ID, gridForVersion } from '@/lib/clairmark/grid-registry';
 import { bandForScore } from '@/lib/clairmark/scoring';
+import { AiAnalysisPanel } from './AiAnalysisPanel';
 import { CriterionRow } from './CriterionRow';
 import type { CriterionView } from './CriterionRow';
 import { RenderNotice } from './RenderNotice';
@@ -14,6 +15,8 @@ export interface ReportViewProps {
   fixFor?: (criterionId: string) => string;
   /** Affiche les 5 sous-scores au-dessus du détail par pilier. */
   showSubscores?: boolean;
+  /** Analyse IA enregistrée pour l'audit ; absente ou rules_only = analyse par règles. */
+  aiAnalysis?: AiAnalysis;
 }
 
 function toView(result: CriterionResult, fixFor?: (id: string) => string): CriterionView {
@@ -29,7 +32,7 @@ function toView(result: CriterionResult, fixFor?: (id: string) => string): Crite
 }
 
 /** Rapport complet : sous-scores, puis les critères de la grille de l'audit regroupés par pilier. */
-export function ReportView({ outcome, fixFor, showSubscores = true }: ReportViewProps) {
+export function ReportView({ outcome, fixFor, showSubscores = true, aiAnalysis }: ReportViewProps) {
   const grid = gridForVersion(outcome.gridVersion);
   const pillarCountLabel = grid.pillars.length === 6 ? 'Six' : 'Cinq';
   const byId = new Map(outcome.criteria.map((c) => [c.criterionId, c]));
@@ -40,6 +43,7 @@ export function ReportView({ outcome, fixFor, showSubscores = true }: ReportView
   return (
     <div className="cm-stack--lg cm-stack">
       <RenderNotice render={outcome.render} />
+      <AiAnalysisPanel analysis={aiAnalysis} />
       {showSubscores ? (
         <section className="cm-stack" aria-labelledby="sous-scores-titre">
           <h2 id="sous-scores-titre" className="cm-h2">

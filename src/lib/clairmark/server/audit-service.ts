@@ -1,4 +1,6 @@
 import { getEnv } from '../env';
+import { analyzeOutcomeWithAi, rulesOnlyAnalysis } from '../ai/analysis';
+import type { AiAnalysis } from '../domain';
 import { runAudit } from '../engine/engine';
 import { validatePublicUrl } from '../engine/url';
 import { capturePublicDir, uploadAuditCaptures } from '../storage/supabase-storage';
@@ -159,7 +161,28 @@ export async function runAuditJob(auditId: string, url: string): Promise<void> {
       });
     }
 
-    await saveAuditResult(auditId, result, { durationMs: Date.now() - startedAt });
+    // Analyse qualitative par IA : uniquement si l'audit a produit un score. Elle
+    // commente les preuves mesurées et ne touche jamais au score ; si aucun
+    // fournisseur ne répond, le rapport garde les règles seules (rules_only).
+    let aiAnalysis: AiAnalysis | undefined;
+    const ruleDurationMs = Date.now() - startedAt;
+    if (result.ok) {
+      const aiStartedAt = Date.now();
+      try {
+        aiAnalysis = await analyzeOutcomeWithAi(result.outcome);
+      } catch (error) {
+        aiAnalysis = rulesOnlyAnalysis(
+          `Erreur interne pendant l’analyse IA : ${error instanceof Error ? error.message : String(error)}`,
+          Date.now() - aiStartedAt,
+        );
+      }
+    }
+
+    await saveAuditResult(auditId, result, {
+      durationMs: Date.now() - startedAt,
+      ruleDurationMs,
+      aiAnalysis,
+    });
   } finally {
     release();
   }

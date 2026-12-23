@@ -286,7 +286,60 @@ export interface Audit {
   captures?: AuditCapture[];
   /** Mode de lecture de l'audit (navigateur ou repli). */
   render?: RenderSummary;
+  /** Durée du moteur de règles seul (hors analyse IA), en ms. */
+  ruleDurationMs?: number;
+  /** Analyse qualitative par IA (commentaire uniquement, ne modifie jamais le score). */
+  aiAnalysis?: AiAnalysis;
 }
+
+/* ------------------------------ Analyse IA -------------------------------- */
+
+export interface AiCitation {
+  /** Phrase de l'IA. */
+  text: string;
+  /** Critères (ids) qui justifient la phrase. */
+  refs: string[];
+}
+
+export interface AiHomepageReading {
+  promise: AiCitation;
+  clarity10s: AiCitation;
+  jargon: AiCitation;
+  clichesIA: AiCitation;
+  missingToBelieve: AiCitation;
+}
+
+export interface AiActionItem {
+  criterionId: string;
+  label: string;
+  gain: number;
+  action: string;
+  refs: string[];
+  /** `ia` si la formulation vient du modèle, `regles` si complétée par la règle du critère. */
+  source: 'ia' | 'regles';
+}
+
+export interface AiAnalysisOk {
+  status: 'ok';
+  provider: string;
+  providerLabel: string;
+  model: string;
+  generatedAt: ISODate;
+  /** Temps ajouté par l'analyse IA, en ms. */
+  durationMs: number;
+  homepage: AiHomepageReading;
+  summary: AiCitation[];
+  actionPlan: AiActionItem[];
+}
+
+export interface AiAnalysisRulesOnly {
+  status: 'rules_only';
+  generatedAt: ISODate;
+  durationMs: number;
+  reason: string;
+}
+
+export type AiAnalysis = AiAnalysisOk | AiAnalysisRulesOnly;
 
 export interface AuditCapture {
   device: 'mobile' | 'desktop';

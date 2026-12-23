@@ -1,5 +1,5 @@
 import crypto from 'node:crypto';
-import type { Audit, AuditProgress, Badge, ContactRequest, Database, Evidence, Finding, Report, Site } from '../domain';
+import type { AiAnalysis, Audit, AuditProgress, Badge, ContactRequest, Database, Evidence, Finding, Report, Site } from '../domain';
 import type { AuditRunResult } from '../engine/engine';
 import { GRID_DATE, GRID_VERSION } from '../grid-v3';
 import { ALL_CRITERIA_BY_ID as CRITERIA_BY_ID } from '../grid-registry';
@@ -293,7 +293,7 @@ export async function updateAuditProgress(id: string, progress: AuditProgress): 
 export async function saveAuditResult(
   id: string,
   result: AuditRunResult,
-  extra: { durationMs: number; captures?: Audit['captures'] },
+  extra: { durationMs: number; captures?: Audit['captures']; ruleDurationMs?: number; aiAnalysis?: AiAnalysis },
 ): Promise<void> {
   await updateDb((db) => {
     const audit = db.audits.find((a) => a.id === id);
@@ -301,6 +301,8 @@ export async function saveAuditResult(
     const completedAt = new Date().toISOString();
     audit.completedAt = completedAt;
     audit.durationMs = extra.durationMs;
+    audit.ruleDurationMs = extra.ruleDurationMs;
+    audit.aiAnalysis = result.ok ? extra.aiAnalysis : undefined;
     audit.render = result.ok ? result.outcome.render : undefined;
     if (extra.captures) audit.captures = extra.captures;
 

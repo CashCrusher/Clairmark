@@ -17,10 +17,11 @@ const outputFileTracingIncludes = Object.fromEntries(
   AUDIT_ROUTES.map((route) => [
     route,
     [
-      // Binaire Chromium + polices + libs AL2023 (swiftshader inutile : WebGL désactivé).
+      // Binaire Chromium + polices + libs AL2023 + swiftshader (extrait par @sparticuz/chromium 158).
       './node_modules/@sparticuz/chromium/bin/chromium.br',
       './node_modules/@sparticuz/chromium/bin/fonts.tar.br',
       './node_modules/@sparticuz/chromium/bin/al2023.tar.br',
+      './node_modules/@sparticuz/chromium/bin/swiftshader.tar.br',
       './node_modules/@sparticuz/chromium/build/**',
       './node_modules/@sparticuz/chromium/package.json',
       './node_modules/playwright-core/package.json',

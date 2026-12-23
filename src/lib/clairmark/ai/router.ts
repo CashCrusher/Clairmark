@@ -96,12 +96,12 @@ export type GenerateJsonResult<T> =
 
 function defaultProviderTimeoutMs(): number {
   const n = Number(process.env.CLAIRMARK_AI_PROVIDER_TIMEOUT_MS);
-  return Number.isFinite(n) && n >= 1000 ? n : 14_000;
+  return Number.isFinite(n) && n >= 1000 ? n : 28_000;
 }
 
 function defaultTotalTimeoutMs(): number {
   const n = Number(process.env.CLAIRMARK_AI_TOTAL_TIMEOUT_MS);
-  return Number.isFinite(n) && n >= 1000 ? n : 22_000;
+  return Number.isFinite(n) && n >= 1000 ? n : 50_000;
 }
 
 function refreshCounters(state: ProviderState, now: Date): ProviderState {

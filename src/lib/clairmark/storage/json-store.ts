@@ -35,6 +35,7 @@ export function emptyDb(): Database {
     badges: [],
     subscriptions: [],
     disputes: [],
+    contactRequests: [],
     rateLimitEvents: [],
   };
 }
@@ -69,6 +70,7 @@ async function readDbFile(): Promise<Database> {
     ...base,
     ...parsed,
     schemaVersion: 1,
+    contactRequests: parsed.contactRequests ?? [],
     gridVersions: parsed.gridVersions?.length ? parsed.gridVersions : base.gridVersions,
   };
 }

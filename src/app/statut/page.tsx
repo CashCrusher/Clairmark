@@ -1,0 +1,146 @@
+import type { Metadata } from 'next';
+import Link from 'next/link';
+import { buttonClass } from '@/components/Button';
+import { Card } from '@/components/Card';
+import { PageHead } from '@/components/PageHead';
+import { SiteShell } from '@/components/SiteHeader';
+import { GRID_LABEL } from '@/lib/clairmark/grid';
+
+export const metadata: Metadata = {
+  title: 'Statut du service',
+  description:
+    'État simple et honnête de Clairmark : ce qui fonctionne, ce qui n’est pas encore ouvert, et les limites connues du service.',
+};
+
+const COMPONENTS = [
+  { name: 'Site public (pages, méthode, ressources, aide)', state: 'operational', detail: 'Disponible en permanence.' },
+  { name: 'Moteur d’audit et calcul du score', state: 'operational', detail: 'Disponible, limité à 5 audits par heure et par adresse IP.' },
+  { name: 'Rapports publics et badges SVG', state: 'operational', detail: 'Disponible. Un badge signale « à actualiser » après 90 jours.' },
+  { name: 'Formulaire de contact', state: 'operational', detail: 'Les demandes sont enregistrées. Aucun e-mail automatique n’est envoyé.' },
+  { name: 'Comptes et espaces clients', state: 'soon', detail: 'Pas encore ouverts. La page d’inscription explique l’ouverture prochaine.' },
+  { name: 'Paiement en ligne et abonnements', state: 'soon', detail: 'Pas encore branchés. Aucun montant n’est débité.' },
+  { name: 'Suivi des progrès et comparaison concurrents', state: 'soon', detail: 'Annoncés avec l’offre Pro. Voir les pages dédiées.' },
+  { name: 'Offre agence (multi-sites, marque blanche)', state: 'soon', detail: 'Prévue pour la version 3.' },
+  { name: 'API publique', state: 'soon', detail: 'À l’étude. Aucune clé ni endpoint public n’est disponible.' },
+];
+
+export default function StatusPage() {
+  return (
+    <SiteShell>
+      <div className="cm-container">
+        <PageHead
+          breadcrumb={[{ href: '/', label: 'Accueil' }, { label: 'Statut' }]}
+          eyebrow="Statut du service"
+          title="Ce qui marche, ce qui n’est pas encore ouvert"
+          lede="Cette page est mise à jour à la main, à chaque changement notable. Ce n’est pas une supervision en temps réel : elle dit l’état prévu du service, pas la latence d’une requête à l’instant où vous lisez."
+          compact
+        >
+          <div className="cm-row">
+            <Link href="/contact?objet=question-generale" className={buttonClass('secondary')}>
+              Signaler un problème
+            </Link>
+            <Link href="/ressources/nouveautes" className={buttonClass('ghost')}>
+              Voir les nouveautés →
+            </Link>
+          </div>
+        </PageHead>
+      </div>
+
+      <section className="cm-section cm-section--tight" aria-label="État des composants">
+        <div className="cm-container cm-stack--lg cm-stack">
+          <Card className="cm-stack" style={{ gap: 0, padding: 0, overflow: 'hidden' }}>
+            <div className="cm-table-wrap">
+              <table className="cm-table">
+                <caption className="cm-visually-hidden">État des composants de Clairmark</caption>
+                <thead>
+                  <tr>
+                    <th scope="col">Composant</th>
+                    <th scope="col">État</th>
+                    <th scope="col">Détail</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {COMPONENTS.map((item) => (
+                    <tr key={item.name}>
+                      <td>
+                        <strong>{item.name}</strong>
+                      </td>
+                      <td>
+                        <span className={`cm-pill ${item.state === 'operational' ? 'cm-pill--ok' : 'cm-pill--outline'}`}>
+                          {item.state === 'operational' ? 'Opérationnel' : 'Pas encore ouvert'}
+                        </span>
+                      </td>
+                      <td>{item.detail}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </Card>
+
+          <div className="cm-grid cm-grid--2">
+            <Card className="cm-stack" style={{ gap: 8 }}>
+              <h2 className="cm-h3">Limites connues</h2>
+              <ul className="cm-list">
+                <li className="cm-list__item">
+                  <span className="cm-list__dash" aria-hidden="true">
+                    —
+                  </span>
+                  <span>
+                    Un audit peut échouer : site inaccessible, robots.txt qui interdit la lecture, délai dépassé ou page trop
+                    lourde. La raison est toujours affichée, et la <Link href="/audit-impossible">page d’aide dédiée</Link>{' '}
+                    explique quoi faire.
+                  </span>
+                </li>
+                <li className="cm-list__item">
+                  <span className="cm-list__dash" aria-hidden="true">
+                    —
+                  </span>
+                  <span>
+                    Les limites par défaut sont de 5 audits par heure et par adresse IP, et d’un audit par domaine toutes les
+                    30 minutes. Elles protègent le service et évitent de solliciter les sites audités.
+                  </span>
+                </li>
+                <li className="cm-list__item">
+                  <span className="cm-list__dash" aria-hidden="true">
+                    —
+                  </span>
+                  <span>
+                    Les libellés et textes du rapport sont en français uniquement, et le moteur lit le HTML public sans exécuter
+                    le JavaScript des pages.
+                  </span>
+                </li>
+                <li className="cm-list__item">
+                  <span className="cm-list__dash" aria-hidden="true">
+                    —
+                  </span>
+                  <span>
+                    La grille en vigueur est {GRID_LABEL}. Les audits plus anciens restent attachés à la version qui les a
+                    produits.
+                  </span>
+                </li>
+              </ul>
+            </Card>
+            <Card className="cm-stack" style={{ gap: 8 }}>
+              <h2 className="cm-h3">Comment nous prévenir</h2>
+              <p className="cm-muted">
+                Vous constatez une panne, un audit bloqué ou un rapport incohérent ? Envoyez-nous la référence de l’audit ou
+                l’adresse du site via le formulaire de contact, sujet « Question générale » ou « Contestation d’un score ».
+                Chaque demande est enregistrée et lue par l’équipe.
+              </p>
+              <p className="cm-muted">
+                Pour un problème de score précis, la procédure de contestation et de retrait est décrite dans{' '}
+                <Link href="/legal/retrait">Contestation et retrait</Link>.
+              </p>
+              <div className="cm-row">
+                <Link href="/contact" className={buttonClass('primary')}>
+                  Écrire à Clairmark
+                </Link>
+              </div>
+            </Card>
+          </div>
+        </div>
+      </section>
+    </SiteShell>
+  );
+}

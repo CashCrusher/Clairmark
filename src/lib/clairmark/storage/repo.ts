@@ -1,5 +1,5 @@
 import crypto from 'node:crypto';
-import type { Audit, AuditProgress, Badge, Database, Evidence, Finding, Report, Site } from '../domain';
+import type { Audit, AuditProgress, Badge, ContactRequest, Database, Evidence, Finding, Report, Site } from '../domain';
 import type { AuditRunResult } from '../engine/engine';
 import { CRITERIA_BY_ID, GRID_DATE, GRID_VERSION } from '../grid';
 import { refreshDate } from '../scoring';
@@ -94,6 +94,50 @@ export async function checkRateLimit(ipHash: string, domain: string, now = new D
     };
   }
   return { allowed: true };
+}
+
+/* ------------------------------ Demandes de contact ------------------------ */
+
+export type CreateContactResult =
+  | { ok: true; request: ContactRequest }
+  | { ok: false; reason: 'limite'; message: string };
+
+/** Enregistre une demande de contact (5 par heure et par empreinte d'IP). */
+export async function createContactRequest(params: {
+  name: string;
+  email: string;
+  subject: string;
+  message: string;
+  site: string | null;
+  ipHash: string;
+  now?: Date;
+}): Promise<CreateContactResult> {
+  const now = params.now ?? new Date();
+  const nowIso = now.toISOString();
+  const since = now.getTime() - HOUR_MS;
+  return updateDb((db): CreateContactResult => {
+    const recent = db.contactRequests.filter((c) => c.ipHash === params.ipHash && new Date(c.createdAt).getTime() >= since);
+    if (recent.length >= 5) {
+      return {
+        ok: false,
+        reason: 'limite',
+        message: 'Vous avez déjà envoyé plusieurs demandes dans l’heure. Réessayez dans un moment ou attendez notre réponse.',
+      };
+    }
+    const request: ContactRequest = {
+      id: newId('dem'),
+      name: params.name,
+      email: params.email,
+      subject: params.subject,
+      message: params.message,
+      site: params.site,
+      ipHash: params.ipHash,
+      status: 'nouvelle',
+      createdAt: nowIso,
+    };
+    db.contactRequests.push(request);
+    return { ok: true, request };
+  });
 }
 
 /* ------------------------------ Création d'audit --------------------------- */

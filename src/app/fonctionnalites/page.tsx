@@ -1,0 +1,122 @@
+import type { Metadata } from 'next';
+import Link from 'next/link';
+import { Card } from '@/components/Card';
+import { DemoTag } from '@/components/DemoTag';
+import { PageHead } from '@/components/PageHead';
+import { ScoreBadge } from '@/components/ScoreBadge';
+import { ScoreRing } from '@/components/ScoreRing';
+import { SiteShell } from '@/components/SiteHeader';
+import { buttonClass } from '@/components/Button';
+import { EXAMPLE_DATE_FR, EXAMPLE_OUTCOME } from '@/lib/clairmark/example';
+import { GRID_DATE_FR } from '@/lib/clairmark/grid';
+
+export const metadata: Metadata = {
+  title: 'Fonctionnalités',
+  description:
+    'Les briques de Clairmark : score sur 100, badge public daté, suivi des progrès et comparaison avec les concurrents.',
+};
+
+const FEATURES = [
+  {
+    href: '/fonctionnalites/score',
+    title: 'Score sur 100',
+    status: 'Disponible',
+    body: 'Un score global, cinq sous-scores de 20 points et dix-huit critères publics. Chaque constat cite sa source. Les trois freins prioritaires sont montrés gratuitement.',
+  },
+  {
+    href: '/fonctionnalites/badge',
+    title: 'Badge public daté',
+    status: 'Disponible',
+    body: 'Une image SVG neutre avec le score, la date d’audit et un lien vers le rapport public. Le score n’est pas modifiable, et le badge affiche « à actualiser » après 90 jours.',
+  },
+  {
+    href: '/fonctionnalites/suivi',
+    title: 'Suivi des progrès',
+    status: 'À venir — offre Pro',
+    body: 'Plusieurs audits datés sur un même site, l’évolution de chaque pilier et les corrections qui ont fait bouger le score. Annoncé dans l’offre Pro.',
+  },
+  {
+    href: '/fonctionnalites/concurrents',
+    title: 'Concurrents',
+    status: 'À venir — offre Pro',
+    body: 'Comparez votre preuve sociale à celle de concurrents publics sur la même grille, sans classement inventé ni note de notoriété.',
+  },
+  {
+    href: '/methode',
+    title: 'Méthode et grille v1',
+    status: 'Disponible',
+    body: 'La grille complète, datée, avec les points, les seuils et ce que le score ne mesure pas. Toute évolution donne lieu à une nouvelle version.',
+  },
+];
+
+export default function FeaturesPage() {
+  return (
+    <SiteShell>
+      <div className="cm-container">
+        <PageHead
+          breadcrumb={[{ href: '/', label: 'Accueil' }, { label: 'Fonctionnalités' }]}
+          eyebrow="Fonctionnalités"
+          title="Ce que Clairmark fait, brique par brique"
+          lede="Clairmark tient en quatre briques : un score daté et expliqué, un badge public qui prouve vos progrès, un suivi dans le temps et une comparaison avec vos concurrents. Deux sont disponibles aujourd’hui, deux arrivent avec l’offre Pro."
+        >
+          <div className="cm-row">
+            <Link href="/audit" className={buttonClass('primary', 'lg')}>
+              Auditer mon site
+            </Link>
+            <Link href="/tarifs" className={buttonClass('secondary')}>
+              Voir les tarifs
+            </Link>
+          </div>
+        </PageHead>
+      </div>
+
+      <section className="cm-section cm-section--tight" aria-label="Les briques de Clairmark">
+        <div className="cm-container cm-grid cm-grid--2">
+          {FEATURES.map((feature) => (
+            <Card key={feature.href} className="cm-link-card">
+              <Link href={feature.href} className="cm-link-card" style={{ boxShadow: 'none', border: 0, padding: 0, background: 'transparent' }}>
+                <div className="cm-between" style={{ gap: 8 }}>
+                  <h2 className="cm-h3">{feature.title}</h2>
+                  <span className="cm-pill cm-pill--outline">{feature.status}</span>
+                </div>
+                <p className="cm-muted">{feature.body}</p>
+                <span className="cm-link-card__more">Découvrir →</span>
+              </Link>
+            </Card>
+          ))}
+        </div>
+      </section>
+
+      <section className="cm-section cm-section--tight" aria-labelledby="apercu-titre">
+        <div className="cm-container">
+          <Card tone="mint" flat className="cm-grid cm-grid--2" style={{ gap: 28, alignItems: 'center' }}>
+            <div className="cm-stack" style={{ gap: 12 }}>
+              <span className="cm-eyebrow">Aperçu</span>
+              <h2 id="apercu-titre" className="cm-h2">
+                Du score au badge, en passant par les preuves
+              </h2>
+              <p>
+                Un audit terminé donne un score daté, lisible avec son libellé. Le badge reprend ce score sans le changer et
+                pointe vers le rapport public. Le rapport complet détaille les 18 critères, preuve et piste de correction à
+                l’appui.
+              </p>
+              <div className="cm-row">
+                <Link href="/exemple-de-rapport" className={buttonClass('secondary')}>
+                  Voir un exemple de rapport complet
+                </Link>
+                <Link href="/fonctionnalites/score" className={buttonClass('ghost')}>
+                  Comment lire le score →
+                </Link>
+              </div>
+            </div>
+            <div className="cm-stack" style={{ gap: 14, alignItems: 'center' }}>
+              <DemoTag>score et badge fictifs, grille v1 · {GRID_DATE_FR}</DemoTag>
+              <ScoreRing score={EXAMPLE_OUTCOME.score} band={EXAMPLE_OUTCOME.band} date={EXAMPLE_DATE_FR} />
+              <ScoreBadge score={EXAMPLE_OUTCOME.score} date={EXAMPLE_DATE_FR} />
+            </div>
+          </Card>
+        </div>
+      </section>
+    </SiteShell>
+  );
+}

@@ -305,6 +305,19 @@ export interface Dispute {
   resolutionNote: string | null;
 }
 
+export interface ContactRequest {
+  id: ID;
+  name: string;
+  email: string;
+  subject: string;
+  message: string;
+  site: string | null;
+  /** Empreinte de l'IP (jamais l'IP en clair). */
+  ipHash: string;
+  status: 'nouvelle' | 'traitee';
+  createdAt: ISODate;
+}
+
 export interface RateLimitEvent {
   id: ID;
   scope: 'ip' | 'domaine';
@@ -329,5 +342,6 @@ export interface Database {
   badges: Badge[];
   subscriptions: Subscription[];
   disputes: Dispute[];
+  contactRequests: ContactRequest[];
   rateLimitEvents: RateLimitEvent[];
 }

@@ -1,0 +1,136 @@
+import type { Metadata } from 'next';
+import Link from 'next/link';
+import { buttonClass } from '@/components/Button';
+import { Card } from '@/components/Card';
+import { PageHead } from '@/components/PageHead';
+import { SiteShell } from '@/components/SiteHeader';
+import { GRID_LABEL } from '@/lib/clairmark/grid';
+
+export const metadata: Metadata = {
+  title: 'À propos',
+  description:
+    'Clairmark est un service indépendant édité en France qui note la preuve sociale des sites SaaS avec une grille publique, datée et contestable.',
+};
+
+export default function AboutPage() {
+  return (
+    <SiteShell>
+      <div className="cm-container">
+        <PageHead
+          breadcrumb={[{ href: '/', label: 'Accueil' }, { label: 'À propos' }]}
+          eyebrow="À propos"
+          title="Une mesure simple de la confiance affichée"
+          lede="Clairmark part d’un constat banal : beaucoup de sites demandent à leurs visiteurs de leur faire confiance, sans montrer grand-chose de vérifiable. Nous avons écrit une grille publique pour le mesurer, et nous publions le résultat tel qu’il sort."
+        >
+          <div className="cm-row">
+            <Link href="/methode" className={buttonClass('primary')}>
+              Lire la méthode
+            </Link>
+            <Link href="/contact" className={buttonClass('secondary')}>
+              Nous écrire
+            </Link>
+          </div>
+        </PageHead>
+      </div>
+
+      <section className="cm-section cm-section--tight" aria-labelledby="origine-titre">
+        <div className="cm-container cm-stack--lg cm-stack">
+          <div className="cm-grid cm-grid--2">
+            <Card className="cm-stack" style={{ gap: 10 }}>
+              <h2 id="origine-titre" className="cm-h2">
+                Pourquoi Clairmark existe
+              </h2>
+              <p>
+                Les agences et les fondateurs passent des heures à discuter de « la crédibilité » d’une page d’accueil. Sans
+                grille commune, ces discussions tournent souvent au goût personnel. Nous proposons une grille à 18 critères,
+                chacun avec ses points, pour que la conversation porte sur des faits : ce qui est affiché, où, et depuis quand.
+              </p>
+              <p>
+                Le principe est de rester modeste. Un score sur 100 ne dit pas si votre produit est bon, ni si votre entreprise
+                est honnête. Il dit ce que votre site montre de vérifiable sur la preuve sociale le jour de l’audit.
+              </p>
+            </Card>
+            <Card className="cm-stack" style={{ gap: 10 }}>
+              <h2 className="cm-h2">Un service indépendant, en cours de lancement</h2>
+              <p>
+                Clairmark est un projet indépendant édité en France. À ce jour, le service est en phase d’essai public : l’audit
+                gratuit, le rapport public et le badge fonctionnent ; les comptes, le paiement, le suivi dans le temps et
+                l’offre agence sont annoncés mais pas encore ouverts.
+              </p>
+              <p>
+                Nous préférons le dire clairement plutôt que d’afficher une boutique qui ne débite personne. Chaque page du site
+                indique ce qui est disponible, ce qui arrive, et ne promet rien d’autre.
+              </p>
+            </Card>
+          </div>
+        </div>
+      </section>
+
+      <section className="cm-section cm-section--tight" aria-labelledby="principes-titre">
+        <div className="cm-container cm-stack--lg cm-stack">
+          <h2 id="principes-titre" className="cm-h2">
+            Quatre principes qui tiennent le produit
+          </h2>
+          <div className="cm-grid cm-grid--2">
+            <Card className="cm-stack" style={{ gap: 8 }}>
+              <span className="cm-pill">Principe 1</span>
+              <h3 className="cm-h3">Un score qu’on ne peut pas acheter</h3>
+              <p className="cm-muted">
+                Personne ne peut payer pour relever son score, ni pour retirer un constat. La seule façon de monter est de
+                corriger son site, puis de relancer l’audit.
+              </p>
+            </Card>
+            <Card className="cm-stack" style={{ gap: 8 }}>
+              <span className="cm-pill">Principe 2</span>
+              <h3 className="cm-h3">Une grille publique et datée</h3>
+              <p className="cm-muted">
+                La grille {GRID_LABEL} est lisible par tous. Toute modification donne lieu à une nouvelle version, avec sa date
+                et l’historique des changements.
+              </p>
+            </Card>
+            <Card className="cm-stack" style={{ gap: 8 }}>
+              <span className="cm-pill">Principe 3</span>
+              <h3 className="cm-h3">Le droit de contester</h3>
+              <p className="cm-muted">
+                Un audit peut se tromper : un script mal lu, une page bloquée, un mauvais découpage. N’importe qui peut demander
+                une vérification ou le retrait d’un rapport, selon une procédure écrite.
+              </p>
+            </Card>
+            <Card className="cm-stack" style={{ gap: 8 }}>
+              <span className="cm-pill">Principe 4</span>
+              <h3 className="cm-h3">Pas de prospection automatique</h3>
+              <p className="cm-muted">
+                Clairmark n’envoie pas d’e-mails commerciaux aux sites audités sans leur accord. Nous ne vendons pas de liste
+                d’entreprises « mal notées ».
+              </p>
+            </Card>
+          </div>
+        </div>
+      </section>
+
+      <section className="cm-section cm-section--tight" aria-labelledby="limites-propos-titre">
+        <div className="cm-container">
+          <Card tone="mint" flat className="cm-stack" style={{ gap: 10 }}>
+            <h2 id="limites-propos-titre" className="cm-h3">
+              Ce que Clairmark n’est pas
+            </h2>
+            <p>
+              Clairmark n’est ni un organisme de certification, ni un cabinet d’audit légal, ni un outil de génération de
+              prospects. Nous ne délivrons pas de label de conformité et nous ne remplaçons ni un avocat pour vos mentions
+              légales, ni une étude de conversion pour vos ventes. Un score élevé est un indice de clarté, pas une garantie de
+              résultat.
+            </p>
+            <div className="cm-row">
+              <Link href="/methode" className={buttonClass('secondary')}>
+                Voir ce que le score ne mesure pas
+              </Link>
+              <Link href="/exemple-de-rapport" className={buttonClass('ghost')}>
+                Lire un rapport d’exemple →
+              </Link>
+            </div>
+          </Card>
+        </div>
+      </section>
+    </SiteShell>
+  );
+}

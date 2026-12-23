@@ -400,9 +400,12 @@ function canonicalizeRefs(raw: RawAiAnalysis, criteriaById: Map<string, GridCrit
     ? 'ed.coherence-promesse-offre'
     : Array.from(criteriaById.keys())[0] ?? '';
   const fixStatement = (statement: RawStatement, fillDefault = true): void => {
-    const refs = Array.isArray(statement.refs) ? statement.refs : [];
+    const isPageNoise = (ref: string): boolean =>
+      /^https?:\/\//i.test(ref) || /^(accueil|home|id|cgu|cgv|tarifs|mentions-legales|confidentialite|cookies|preuves|contact)$/i.test(ref);
+    const refs = Array.isArray(statement.refs) ? statement.refs.map((ref) => String(ref).trim()).filter((ref) => !isPageNoise(ref)) : [];
     // Une référence fournie mais inconnue reste telle quelle : le validateur la rejette (aucune invention tolérée).
-    statement.refs = [...new Set(refs.map((ref) => canonicalRef(String(ref), criteriaById)))];
+    // Seuls les noms de page ou URL recopiés par erreur par le modèle sont retirés.
+    statement.refs = [...new Set(refs.map((ref) => canonicalRef(ref, criteriaById)))];
     if (fillDefault && statement.refs.length === 0 && defaultRef) statement.refs = [defaultRef];
   };
   fixStatement(raw.homepage.promise);

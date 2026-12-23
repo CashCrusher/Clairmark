@@ -1,11 +1,42 @@
 import type { NextConfig } from 'next';
 
+// Routes qui lancent un audit (fonction serverless avec Chromium).
+// `outputFileTracingIncludes` embarque les fichiers binaires de @sparticuz/chromium
+// (lus à l'exécution, donc invisibles pour le traçage statique de Next.js).
+const AUDIT_ROUTES = [
+  '/api/audit',
+  '/api/app/sites/[id]/audits',
+  '/api/admin/audits/[id]/relaunch',
+  '/app',
+  '/app/sites/[id]',
+  '/admin/audits',
+  '/admin/contestations/[id]',
+];
+
+const outputFileTracingIncludes = Object.fromEntries(
+  AUDIT_ROUTES.map((route) => [
+    route,
+    [
+      // Binaire Chromium + polices + libs AL2023 (swiftshader inutile : WebGL désactivé).
+      './node_modules/@sparticuz/chromium/bin/chromium.br',
+      './node_modules/@sparticuz/chromium/bin/fonts.tar.br',
+      './node_modules/@sparticuz/chromium/bin/al2023.tar.br',
+      './node_modules/@sparticuz/chromium/build/**',
+      './node_modules/@sparticuz/chromium/package.json',
+      './node_modules/playwright-core/package.json',
+      './node_modules/playwright-core/index.js',
+      './node_modules/playwright-core/lib/**',
+    ],
+  ]),
+);
+
 const nextConfig: NextConfig = {
   poweredByHeader: false,
   reactStrictMode: true,
   // Navigateur d'audit : paquets chargés à l'exécution, jamais empaquetés par webpack.
   // (@sparticuz/chromium contient le binaire Chromium pour Vercel ; playwright-core le pilote.)
   serverExternalPackages: ['playwright-core', '@sparticuz/chromium'],
+  outputFileTracingIncludes,
   async headers() {
     return [
       {

@@ -1,5 +1,5 @@
-import { createRequire } from 'node:module';
-import path from 'node:path';
+import { chromium as playwrightChromium } from 'playwright-core';
+import sparticuzChromium from '@sparticuz/chromium';
 
 /**
  * Lancement du navigateur d'audit.
@@ -8,10 +8,15 @@ import path from 'node:path';
  *   (`playwright-core`), lancement classique.
  * - Sur Vercel (`process.env.VERCEL`) : binaire `@sparticuz/chromium`, conçu
  *   pour les fonctions serverless (extrait dans /tmp, arguments headless et
- *   `--no-sandbox`). Le paquet reste dans les dépendances de production ;
- *   Playwright complet (`playwright`) n'est qu'une dépendance de développement.
+ *   `--no-sandbox`).
  * - Pour reproduire les conditions Vercel en local : `CLAIRMARK_CHROMIUM=sparticuz`
  *   (test de fumée du binaire sparticuz sous Linux).
+ *
+ * IMPORTANT (Vercel) : les deux paquets sont importés statiquement pour que le
+ * traçage de fichiers de Next.js (`@vercel/nft`) les embarque dans la fonction
+ * serverless. `next.config.ts` ajoute en plus les fichiers binaires
+ * `node_modules/@sparticuz/chromium/bin/*` via `outputFileTracingIncludes`
+ * (ils sont lus à l'exécution, donc invisibles pour le traçage statique).
  */
 
 export interface PwLaunchOptions {
@@ -34,12 +39,6 @@ export interface PwPlaywrightLike {
 
 export type BrowserMode = 'local' | 'sparticuz';
 
-const dynamicImport = new Function('specifier', 'return import(specifier)') as (specifier: string) => Promise<unknown>;
-
-function projectRequire(): NodeRequire {
-  return createRequire(path.join(process.cwd(), 'package.json'));
-}
-
 export function browserMode(): BrowserMode {
   const forced = (process.env.CLAIRMARK_CHROMIUM || '').toLowerCase();
   if (forced === 'sparticuz') return 'sparticuz';
@@ -47,56 +46,23 @@ export function browserMode(): BrowserMode {
   return process.env.VERCEL ? 'sparticuz' : 'local';
 }
 
-let playwrightPromise: Promise<PwPlaywrightLike> | null = null;
-
-/** Charge playwright-core sans le lier au bundler (require natif, repli import dynamique). */
+/** playwright-core, chargé à l'exécution (paquet externe, jamais empaqueté). */
 export async function loadPlaywrightCore(): Promise<PwPlaywrightLike> {
-  if (!playwrightPromise) {
-    playwrightPromise = (async () => {
-      try {
-        return projectRequire()('playwright-core') as PwPlaywrightLike;
-      } catch {
-        return (await dynamicImport('playwright-core')) as PwPlaywrightLike;
-      }
-    })();
-    playwrightPromise.catch(() => {
-      playwrightPromise = null;
-    });
-  }
-  return playwrightPromise;
+  return { chromium: playwrightChromium as unknown as PwChromiumLike };
 }
 
 interface SparticuzChromium {
   executablePath(input?: string): Promise<string>;
   args: string[];
+  setGraphicsMode?: boolean;
 }
 
-let sparticuzPromise: Promise<SparticuzChromium> | null = null;
-
 async function loadSparticuz(): Promise<SparticuzChromium> {
-  if (!sparticuzPromise) {
-    sparticuzPromise = (async () => {
-      try {
-        const mod = projectRequire()('@sparticuz/chromium') as { default?: SparticuzChromium } & Partial<SparticuzChromium>;
-        const resolved = (mod.default ?? mod) as SparticuzChromium;
-        if (!resolved || typeof resolved.executablePath !== 'function') {
-          throw new Error('@sparticuz/chromium invalide');
-        }
-        return resolved;
-      } catch {
-        const mod = (await dynamicImport('@sparticuz/chromium')) as { default?: SparticuzChromium } & Partial<SparticuzChromium>;
-        const resolved = (mod.default ?? mod) as SparticuzChromium;
-        if (!resolved || typeof resolved.executablePath !== 'function') {
-          throw new Error('@sparticuz/chromium invalide');
-        }
-        return resolved;
-      }
-    })();
-    sparticuzPromise.catch(() => {
-      sparticuzPromise = null;
-    });
+  const resolved = sparticuzChromium as unknown as SparticuzChromium;
+  if (!resolved || typeof resolved.executablePath !== 'function') {
+    throw new Error('@sparticuz/chromium invalide');
   }
-  return sparticuzPromise;
+  return resolved;
 }
 
 /** Options de lancement selon l'environnement (local ou serverless Vercel). */
@@ -104,6 +70,12 @@ export async function browserLaunchOptions(): Promise<PwLaunchOptions> {
   const sandboxArgs = ['--no-sandbox', '--disable-setuid-sandbox', '--disable-dev-shm-usage', '--disable-gpu'];
   if (browserMode() === 'sparticuz') {
     const sparticuz = await loadSparticuz();
+    // Pas de WebGL : évite d'extraire swiftshader.tar.br dans /tmp (espace et temps).
+    try {
+      sparticuz.setGraphicsMode = false;
+    } catch {
+      // Ancienne version sans cette option : tant pis, comportement par défaut.
+    }
     const executablePath = await sparticuz.executablePath();
     const args = Array.from(new Set([...(sparticuz.args ?? []), ...sandboxArgs, '--hide-scrollbars']));
     return { executablePath, args, headless: true };
@@ -117,7 +89,7 @@ export async function browserLaunchOptions(): Promise<PwLaunchOptions> {
 }
 
 /** Délai maximal de lancement (extraction du binaire sparticuz comprise). */
-const LAUNCH_TIMEOUT_MS = 60_000;
+const LAUNCH_TIMEOUT_MS = 90_000;
 
 /** Lance Chromium avec les options adaptées à l'environnement, avec garde-fou de temps. */
 export async function launchBrowser(): Promise<PwBrowserLike> {
@@ -134,7 +106,7 @@ export async function launchBrowser(): Promise<PwBrowserLike> {
       new Promise<never>((_, reject) => {
         timer = setTimeout(() => {
           timedOut = true;
-          reject(new Error('Délai de lancement du navigateur dépassé (60 s).'));
+          reject(new Error('Délai de lancement du navigateur dépassé (90 s).'));
         }, LAUNCH_TIMEOUT_MS);
       }),
     ]);

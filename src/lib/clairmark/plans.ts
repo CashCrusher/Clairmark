@@ -1,13 +1,9 @@
 import type { Organization } from './domain';
 
 /**
- * Offres et quotas Clairmark. Le paiement n'est pas branché : le plan est un
- * champ persisté (Organization.plan) et les quotas s'appuient dessus, prêts pour
- * l'ajout d'un fournisseur de paiement sans refonte.
- *
- * Le rapport complet est toujours gratuit : ce qui reste payant plus tard, c'est
- * ce qui coûte de la ressource (plus de 3 sites, audits illimités, suivi
- * automatique, comparatif concurrents, export PDF).
+ * Offres et quotas Clairmark. Les abonnements Pro et Agence sont vendus via
+ * Whop (TVA 20 % ajoutée par Whop : 19 € HT = 22,80 € TTC, 79 € HT = 94,80 € TTC).
+ * Le rapport complet reste gratuit sur toutes les offres.
  */
 
 export type PlanId = Organization['plan'];
@@ -15,22 +11,29 @@ export type PlanId = Organization['plan'];
 export interface PlanLimits {
   id: PlanId;
   label: string;
+  /** Prix affiché, TTC pour les offres payantes. */
   priceLabel: string;
   maxSites: number;
   /** Nombre d'audits conservés par site dans l'historique (illimité en pratique ici). */
   historyDays: number | null;
   summary: string;
-  /** Ce qui est annoncé pour plus tard sur l'offre Pro. */
   proFeatures: string[];
 }
 
-/** Limites annoncées comme « prévu sur l'offre Pro » (jamais bloquantes pour un rapport). */
-export const PRO_LATER = [
+/** Fonctions listées dans les offres payantes (le rapport complet reste gratuit). */
+export const PRO_FEATURES = [
   'Plus de 3 sites suivis',
   'Audits illimités et enchaînés sans limite horaire',
   'Suivi automatique et relances planifiées',
   'Comparatif concurrents sur la même grille',
   'Export PDF du rapport',
+] as const;
+
+export const AGENCE_FEATURES = [
+  'Jusqu’à 10 sites clients',
+  'Rapports à la marque de l’agence',
+  'Vue d’ensemble multi-sites et historique par client',
+  'Suivi et comparaison concurrentielle inclus',
 ] as const;
 
 export const PLANS: Record<PlanId, PlanLimits> = {
@@ -42,16 +45,27 @@ export const PLANS: Record<PlanId, PlanLimits> = {
     historyDays: null,
     summary:
       'Jusqu’à 3 sites suivis : rapport complet (21 critères et preuves), plan d’action, historique, badge. Relance manuelle.',
-    proFeatures: [...PRO_LATER],
+    proFeatures: [...PRO_FEATURES],
   },
   pro: {
     id: 'pro',
     label: 'Pro',
-    priceLabel: '19 €/mois',
+    priceLabel: '22,80 €/mois TTC',
     maxSites: 10,
     historyDays: null,
-    summary: 'Prévu sur l’offre Pro : plus de 3 sites, audits illimités, suivi automatique, comparatif concurrents, export PDF.',
-    proFeatures: [...PRO_LATER],
+    summary:
+      'Offre Pro : plus de 3 sites (jusqu’à 10), audits illimités, suivi automatique, comparatif concurrents, export PDF. TVA incluse, 19 € HT.',
+    proFeatures: [...PRO_FEATURES],
+  },
+  agence: {
+    id: 'agence',
+    label: 'Agence',
+    priceLabel: '94,80 €/mois TTC',
+    maxSites: 10,
+    historyDays: null,
+    summary:
+      'Offre Agence : jusqu’à 10 sites clients, rapports à la marque de l’agence, vue multi-sites, suivi et comparaison. TVA incluse, 79 € HT.',
+    proFeatures: [...AGENCE_FEATURES],
   },
 };
 

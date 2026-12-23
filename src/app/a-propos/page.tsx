@@ -141,9 +141,9 @@ export default function AboutPage() {
             <Card className="cm-stack" style={{ gap: 10 }}>
               <h2 className="cm-h2">Un service indépendant, en cours de lancement</h2>
               <p>
-                Clairmark est un projet indépendant édité en France. À ce jour, le service est en phase d’essai public : l’audit
-                gratuit, le rapport public et le badge fonctionnent ; les comptes, le paiement, le suivi dans le temps et
-                l’offre agence sont annoncés mais pas encore ouverts.
+                Clairmark est un projet indépendant édité en France. L’audit gratuit, le rapport public, le badge, les comptes
+                clients et le paiement des offres Pro et Agence (via Whop) fonctionnent. Certaines fonctions annexes annoncées
+                sur /fonctionnalites restent en cours de développement.
               </p>
               <p>
                 Nous préférons le dire clairement plutôt que d’afficher une boutique qui ne débite personne. Chaque page du site

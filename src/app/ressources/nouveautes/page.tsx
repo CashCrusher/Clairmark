@@ -62,7 +62,7 @@ export default function ChangelogPage() {
             </Card>
           ))}
           <p className="cm-small cm-muted">
-            Les prochaines étapes (comptes, paiement, suivi, offre agence) seront ajoutées ici le jour où elles seront
+            Les prochaines étapes (fonctions de suivi avancées, API publique) seront ajoutées ici le jour où elles seront
             utilisables, pas avant.
           </p>
         </div>

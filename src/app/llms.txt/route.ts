@@ -60,12 +60,12 @@ const PAGES: Entry[] = [
   {
     path: '/tarifs',
     title: 'Tarifs',
-    description: 'Rapport complet gratuit ; Pro 19 € TTC par mois et Agence 79 € TTC par mois annoncés, paiement pas encore ouvert.',
+    description: 'Rapport complet gratuit ; Pro 22,80 € TTC/mois (TVA incluse, 19 € HT) et Agence 94,80 € TTC/mois (TVA incluse, 79 € HT), paiement sécurisé par Whop, résiliable, sans engagement.',
   },
   {
     path: '/agences',
     title: 'Offre agences',
-    description: 'Offre Agence prévue pour la version 3 : 10 sites clients, rapports à la marque de l’agence, suivi et comparaison.',
+    description: 'Offre Agence à 94,80 € TTC/mois (TVA incluse, 79 € HT) : jusqu’à 10 sites clients, rapports à la marque de l’agence, suivi et comparaison.',
   },
   {
     path: '/audit',
@@ -185,7 +185,7 @@ export function GET(): Response {
   lines.push('');
   lines.push('- Grille en vigueur : grille v2 datée du 23.12.2026, 5 piliers pondérés (29/26/15/16/14), 21 critères, 100 points.');
   lines.push('- Seuils de lecture : Solide, À renforcer, Critique — détail et bornes sur /methode.');
-  lines.push('- Service indépendant édité en France, en phase d’essai public ; paiement pas encore ouvert.');
+  lines.push('- Service indépendant édité en France ; offres Pro et Agence payables via Whop (paiement sécurisé, résiliable, sans engagement).');
   lines.push('- Les exemples d’audits réels citent le site, la date et l’extrait ; les exemples chiffrés d’illustration sont signalés comme fictifs.');
   lines.push('');
 

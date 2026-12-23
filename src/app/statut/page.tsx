@@ -21,10 +21,10 @@ const COMPONENTS = [
   { name: 'Moteur d’audit et calcul du score', state: 'operational', detail: 'Disponible, limité à 5 audits par heure et par adresse IP.' },
   { name: 'Rapports publics et badges SVG', state: 'operational', detail: 'Disponible. Un badge signale « à actualiser » après 90 jours.' },
   { name: 'Formulaire de contact', state: 'operational', detail: 'Les demandes sont enregistrées. Aucun e-mail automatique n’est envoyé.' },
-  { name: 'Comptes et espaces clients', state: 'soon', detail: 'Pas encore ouverts. La page d’inscription explique l’ouverture prochaine.' },
-  { name: 'Paiement en ligne et abonnements', state: 'soon', detail: 'Pas encore branchés. Aucun montant n’est débité.' },
-  { name: 'Suivi des progrès et comparaison concurrents', state: 'soon', detail: 'Annoncés avec l’offre Pro. Voir les pages dédiées.' },
-  { name: 'Offre agence (multi-sites, marque blanche)', state: 'soon', detail: 'Prévue pour la version 3.' },
+  { name: 'Comptes et espaces clients', state: 'operational', detail: 'Connexion e-mail et Google, espace client, plan d’action et historique disponibles.' },
+  { name: 'Paiement en ligne et abonnements', state: 'operational', detail: 'Offres Pro et Agence payables via Whop : 22,80 € et 94,80 € TTC par mois, résiliable, sans engagement.' },
+  { name: 'Suivi des progrès et comparaison concurrents', state: 'partial', detail: 'Historique et comparaison par pilier disponibles ; fonctions avancées en cours de déploiement.' },
+  { name: 'Offre agence (multi-sites, marque blanche)', state: 'partial', detail: 'Souscription Agence disponible sur /tarifs ; fonctions multi-sites et marque blanche en cours de déploiement.' },
   { name: 'API publique', state: 'soon', detail: 'À l’étude. Aucune clé ni endpoint public n’est disponible.' },
 ];
 
@@ -72,7 +72,7 @@ export default function StatusPage() {
                       </td>
                       <td>
                         <span className={`cm-pill ${item.state === 'operational' ? 'cm-pill--ok' : 'cm-pill--outline'}`}>
-                          {item.state === 'operational' ? 'Opérationnel' : 'Pas encore ouvert'}
+                          {item.state === 'operational' ? 'Opérationnel' : item.state === 'partial' ? 'Partiel' : 'Pas encore ouvert'}
                         </span>
                       </td>
                       <td>{item.detail}</td>

@@ -33,7 +33,7 @@ export default async function InscriptionPage({
           Créer un compte
         </h1>
         <p className="cm-lede" style={{ fontSize: '1.0625rem' }}>
-          Offre gratuite : 3 sites suivis, audits illimités, historique et plan d’action. Aucun paiement maintenant.
+          Offre gratuite : 3 sites suivis, audits illimités, historique et plan d’action. Aucune carte bancaire demandée.
         </p>
       </div>
       {rattacher && owned ? (

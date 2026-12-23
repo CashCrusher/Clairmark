@@ -194,9 +194,10 @@ export default function HomePage() {
               critères, comparer les offres ou parcourir le centre d’aide avant de soumettre votre site.
             </p>
             <p className="cm-small cm-muted">
-              Aujourd’hui : audit et rapport complet gratuits, sans compte (jusqu’à {REAL_AUDIT.checkedPages} pages analysées sans
-              compte, 4 avec un compte gratuit). L’offre Pro est annoncée à <strong>19 €/mois</strong>, paiement pas encore
-              ouvert : aucun débit aujourd’hui. <Link href="/tarifs">Voir les tarifs</Link>.
+              Audit et rapport complet gratuits, sans compte (jusqu’à {REAL_AUDIT.checkedPages} pages analysées sans compte, 4
+              avec un compte gratuit). Les offres payantes sont disponibles : <strong>Pro à 22,80 €/mois TTC</strong> (TVA
+              incluse, 19 € HT) et <strong>Agence à 94,80 €/mois TTC</strong> (TVA incluse, 79 € HT), paiement sécurisé par Whop,
+              résiliable, sans engagement. <Link href="/tarifs">Voir les tarifs</Link>.
             </p>
             <div className="cm-row">
               <Link href="/methode" className={buttonClass('secondary')}>

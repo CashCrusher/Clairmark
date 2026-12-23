@@ -15,7 +15,7 @@ import { badgeDownloadUrls, badgeIframeSnippet } from '@/lib/clairmark/badge-emb
 import type { PageRole } from '@/lib/clairmark/domain';
 import { getEnv } from '@/lib/clairmark/env';
 import { GRID_LABEL } from '@/lib/clairmark/grid';
-import { PRO_LATER } from '@/lib/clairmark/plans';
+import { PRO_FEATURES } from '@/lib/clairmark/plans';
 import { bandForScore, BADGE_REFRESH_DAYS, formatAuditDate } from '@/lib/clairmark/scoring';
 import { fixForCriterion, outcomeFromDetails } from '@/lib/clairmark/server/report-data';
 import { getAuditDetails } from '@/lib/clairmark/storage/repo';
@@ -214,7 +214,7 @@ export default async function AuditResultPage({ params }: { params: Promise<{ id
                 <h2 className="cm-h3">Suivez ce site dans votre espace</h2>
                 <p className="cm-small">
                   Créez un compte gratuit (3 sites maximum) pour rattacher cet audit : vous retrouvez ce rapport, le plan
-                  d’action et l’historique sans rien perdre. Aucun paiement maintenant.
+                  d’action et l’historique sans rien perdre. L’inscription gratuite suffit, sans carte bancaire.
                 </p>
               </div>
               <div className="cm-row">
@@ -270,13 +270,14 @@ export default async function AuditResultPage({ params }: { params: Promise<{ id
           </section>
 
           <Card tone="mint" flat className="cm-stack" style={{ gap: 12 }}>
-            <h2 className="cm-h3">Prévu sur l’offre Pro (plus tard)</h2>
+            <h2 className="cm-h3">Offres Pro et Agence</h2>
             <p className="cm-small">
-              Le rapport de cet audit reste complet et gratuit. Ce qui coûte de la ressource sera proposé sur l’offre Pro,
-              quand le paiement sera branché — aujourd’hui, aucun débit n’est possible :
+              Le rapport de cet audit reste complet et gratuit. Ce qui coûte de la ressource est proposé sur l’offre Pro
+              (22,80 €/mois TTC, TVA incluse, 19 € HT) et l’offre Agence (94,80 €/mois TTC, TVA incluse, 79 € HT), paiement
+              sécurisé par Whop, résiliable, sans engagement :
             </p>
             <ul className="cm-list">
-              {PRO_LATER.map((item) => (
+              {PRO_FEATURES.map((item) => (
                 <li key={item} className="cm-list__item">
                   <span className="cm-list__dash" aria-hidden="true">
                     —
@@ -286,6 +287,9 @@ export default async function AuditResultPage({ params }: { params: Promise<{ id
               ))}
             </ul>
             <div className="cm-row">
+              <Link href="/tarifs" className={buttonClass('primary', 'sm')}>
+                Voir les offres et tarifs
+              </Link>
               <Link href="/exemple-de-rapport" className={buttonClass('secondary', 'sm')}>
                 Voir un exemple de rapport
               </Link>

@@ -164,8 +164,8 @@ export const HELP_ARTICLES: Article[] = [
       {
         title: 'État actuel',
         paragraphs: [
-          'Les comptes et la revendication de domaine ne sont pas encore ouverts : le socle du produit est en place, l’authentification arrive dans une étape ultérieure.',
-          'En attendant, lancez un audit depuis /audit. Le site audité et son rapport public sont déjà créés et conservés localement. Aucune donnée n’est perdue quand les comptes ouvriront.',
+          'Les comptes sont ouverts (connexion e-mail ou Google) et permettent de suivre jusqu’à 3 sites et de rattacher un audit. La revendication de domaine par fichier ou DNS n’est pas encore disponible : la vérification de propriété du site n’est pas branchée.',
+          'En attendant, lancez un audit depuis /audit. Le site audité et son rapport public sont conservés ; aucune donnée n’est perdue.',
         ],
         note: 'Vérifiez dès maintenant que vous avez accès aux fichiers de votre site ou à sa zone DNS : c’est la seule condition pour revendiquer un domaine plus tard.',
       },
@@ -253,12 +253,12 @@ export const HELP_ARTICLES: Article[] = [
     slug: 'facturation',
     title: 'Facturation, paiement et abonnements',
     excerpt:
-      'Ce que coûteront les offres payantes, ce qui est gratuit aujourd’hui, et pourquoi aucun paiement n’est encore débité.',
+      'Ce que couvrent les offres Pro et Agence, leur prix TTC et HT, et comment le paiement sécurisé par Whop fonctionne.',
     category: 'Compte et domaine',
-    updated: '2026-12-22',
+    updated: '2026-12-23',
     readMinutes: 2,
     intro:
-      'Clairmark est en cours de construction. L’essai gratuit est réel et fonctionnel. Les offres payantes sont annoncées sur /tarifs mais le paiement n’est pas encore ouvert.',
+      'L’audit, le score et le rapport complet sont gratuits. Les offres Pro et Agence sont payantes, mensuelles, sans engagement, et réglées en ligne par Whop.',
     sections: [
       {
         title: 'Ce qui est gratuit aujourd’hui',
@@ -269,19 +269,19 @@ export const HELP_ARTICLES: Article[] = [
         ],
       },
       {
-        title: 'Ce qui est annoncé',
+        title: 'Les offres payantes',
         bullets: [
-          'Pro à 19 € par mois : plus de 3 sites, audits illimités, suivi automatique, comparatif concurrents, export PDF.',
-          'Agence à 79 € par mois : dix sites, des rapports à votre marque (offre prévue pour la version 3).',
+          'Pro — 22,80 € TTC par mois (TVA incluse, 19 € HT) : plus de 3 sites, audits illimités, suivi automatique, comparatif concurrents, export PDF.',
+          'Agence — 94,80 € TTC par mois (TVA incluse, 79 € HT) : jusqu’à 10 sites clients, rapports à la marque de l’agence, vue multi-sites, suivi et comparaison.',
         ],
       },
       {
-        title: 'Quand le paiement ouvrira',
+        title: 'Paiement et résiliation',
         paragraphs: [
-          'Le paiement sera opéré par un prestataire spécialisé (Stripe). Tant que ce branchement n’est pas fait, aucun bouton ne demande de carte bancaire et aucun montant n’est débité. Les boutons des offres mènent à la création de compte ou à l’audit, avec la mention « paiement bientôt disponible ».',
-          'Lorsque le paiement ouvrira, les conditions de vente (/legal/cgv) s’appliqueront : facturation mensuelle ou annuelle, résiliation possible à tout moment, droit de rétractation de 14 jours pour les particuliers.',
+          'Le paiement est opéré par Whop, prestataire de paiement sécurisé. Le bouton Pro ou Agence de la page /tarifs ouvre la page de paiement Whop ; Clairmark ne stocke aucune coordonnée bancaire.',
+          'L’abonnement est mensuel, sans engagement, et résiliable à tout moment. La résiliation prend effet à la fin de la période déjà réglée, sans remboursement au prorata. Les particuliers disposent de leur droit de rétractation de 14 jours. Le détail est dans les conditions de vente (/legal/cgv).',
         ],
-        note: 'Aucune carte bancaire n’est demandée sur ce site à ce jour. Si un écran vous demande vos coordonnées bancaires en dehors du futur espace de paiement officiel, ne les saisissez pas et signalez-le via /contact.',
+        note: 'Après le paiement, votre espace /app affiche l’offre active. Une question sur un prélèvement ? Écrivez via /contact, sujet « Facturation et offres payantes ».',
       },
     ],
   },

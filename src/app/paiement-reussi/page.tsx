@@ -4,10 +4,12 @@ import { buttonClass } from '@/components/Button';
 import { Card } from '@/components/Card';
 import { PageHead } from '@/components/PageHead';
 import { SiteShell } from '@/components/SiteHeader';
+import { WHOP_PAYMENT_MENTION } from '@/lib/clairmark/whop';
 
 export const metadata: Metadata = {
   title: 'Paiement',
-  description: 'Le paiement en ligne de Clairmark n’est pas encore ouvert : aucun montant n’a été débité.',
+  description:
+    'Paiement Clairmark opéré par Whop : retrouvez votre offre Pro ou Agence dans votre espace client après confirmation.',
   robots: { index: false, follow: true },
 };
 
@@ -17,8 +19,8 @@ export default function PaymentSuccessPage() {
       <div className="cm-container cm-narrow">
         <PageHead
           eyebrow="Paiement"
-          title="Le paiement n’est pas encore ouvert"
-          lede="Vous êtes arrivé sur la page de confirmation, mais aucune transaction n’a été effectuée : le paiement en ligne de Clairmark n’est pas branché. Aucun montant ne vous a été débité et aucune carte ne vous a été demandée."
+          title="Merci pour votre confiance"
+          lede="Le paiement des offres Clairmark est opéré par Whop. Après un paiement confirmé, l’offre Pro ou Agence active apparaît dans votre espace client."
         />
       </div>
       <section className="cm-section cm-section--tight">
@@ -30,15 +32,15 @@ export default function PaymentSuccessPage() {
                 <span className="cm-list__dash" aria-hidden="true">
                   —
                 </span>
-                <span>Aucun débit, aucun abonnement, aucun engagement n’a été créé.</span>
+                <span>{WHOP_PAYMENT_MENTION}</span>
               </li>
               <li className="cm-list__item">
                 <span className="cm-list__dash" aria-hidden="true">
                   —
                 </span>
                 <span>
-                  Les offres payantes (Pro, Agence) sont annoncées sur la page <Link href="/tarifs">Tarifs</Link>, avec la
-                  mention « paiement bientôt disponible ». Le rapport complet reste gratuit sur toutes les offres.
+                  Votre offre et votre quota de sites sont visibles dans <Link href="/app">votre espace client</Link>. Si vous
+                  venez de payer, ouvrez-le : la confirmation Whop y est prise en compte automatiquement.
                 </span>
               </li>
               <li className="cm-list__item">
@@ -46,14 +48,20 @@ export default function PaymentSuccessPage() {
                   —
                 </span>
                 <span>
-                  En attendant, l’audit, le score, le rapport complet (21 critères et preuves), le rapport public et le badge
-                  sont gratuits et fonctionnent sans compte.
+                  Les tarifs et le détail des offres sont sur la page <Link href="/tarifs">Tarifs</Link> : Pro 22,80 €/mois TTC
+                  (TVA incluse, 19 € HT), Agence 94,80 €/mois TTC (TVA incluse, 79 € HT).
                 </span>
+              </li>
+              <li className="cm-list__item">
+                <span className="cm-list__dash" aria-hidden="true">
+                  —
+                </span>
+                <span>Le rapport complet d’un audit reste gratuit sur toutes les offres.</span>
               </li>
             </ul>
             <div className="cm-row">
-              <Link href="/audit" className={buttonClass('primary')}>
-                Auditer mon site
+              <Link href="/app" className={buttonClass('primary')}>
+                Ouvrir mon espace
               </Link>
               <Link href="/tarifs" className={buttonClass('secondary')}>
                 Revoir les tarifs
@@ -64,8 +72,8 @@ export default function PaymentSuccessPage() {
             </div>
           </Card>
           <p className="cm-small cm-muted">
-            Si une page de paiement vous a demandé des informations bancaires en dehors de Clairmark, ne les saisissez pas et
-            signalez-le via la page contact.
+            Clairmark ne stocke aucune coordonnée bancaire : le paiement et la facture sont gérés par Whop. Pour toute question
+            sur un prélèvement, écrivez-nous via la page contact avec la date et le montant.
           </p>
         </div>
       </section>

@@ -5,13 +5,13 @@ import { Card } from '@/components/Card';
 import { PageHead } from '@/components/PageHead';
 import { SiteShell } from '@/components/SiteHeader';
 import { GRID_LABEL } from '@/lib/clairmark/grid';
-
+import { WHOP_CHECKOUT_URLS, WHOP_PAYMENT_MENTION } from '@/lib/clairmark/whop';
 import { pageMetadata } from '@/lib/seo';
 
 export const metadata: Metadata = pageMetadata({
   title: 'Offre agences',
   description:
-    'Clairmark pour les agences : 10 sites, rapports à votre marque, suivi des clients. Offre en cours de conception (version 3), sans promesse non tenue.',
+    'Clairmark pour les agences : 10 sites, rapports à votre marque, suivi des clients. Offre Agence à 94,80 € TTC/mois (TVA incluse, 79 € HT), paiement sécurisé par Whop, résiliable, sans engagement.',
   path: '/agences',
   updated: '2026-12-23',
 });
@@ -23,14 +23,20 @@ export default function AgenciesPage() {
         <PageHead
           breadcrumb={[{ href: '/', label: 'Accueil' }, { label: 'Agences' }]}
           path="/agences"
-          eyebrow="Offre agence · version 3"
+          eyebrow="Offre Agence"
           title="Un argument factuel pour vos recommandations"
           lede="Vous conseillez déjà vos clients sur leur site. Clairmark vous donne un score daté, des preuves citées et un langage commun pour dire ce qui freine la confiance, sans juger les équipes en place."
         >
           <div className="cm-row">
-            <Link href="/contact?objet=agence" className={buttonClass('primary', 'lg')}>
-              Parler de l’offre agence
-            </Link>
+            <a
+              href={WHOP_CHECKOUT_URLS.agence}
+              className={buttonClass('primary', 'lg')}
+              target="_blank"
+              rel="noopener noreferrer"
+              data-testid="checkout-agence"
+            >
+              Choisir Agence
+            </a>
             <Link href="/tarifs" className={buttonClass('secondary')}>
               Voir tous les tarifs
             </Link>
@@ -41,11 +47,11 @@ export default function AgenciesPage() {
       <section className="cm-section cm-section--tight" aria-label="Ce que comprend l’offre agence">
         <div className="cm-container cm-stack--lg cm-stack">
           <Card tone="mint" flat className="cm-stack" style={{ gap: 10 }}>
-            <h2 className="cm-h3">Soyons clairs sur l’état de l’offre</h2>
+            <h2 className="cm-h3">Soyons clairs sur l’offre</h2>
             <p>
-              L’offre Agence est annoncée pour la <strong>version 3</strong> de Clairmark. Elle n’est pas disponible aujourd’hui
-              et aucun paiement n’est ouvert. Ce qui fonctionne déjà — l’audit gratuit, le score, le rapport public et le badge
-              — reste utilisable sans limite d’offre pour regarder quelques sites clients.
+              L’offre Agence est disponible à <strong>94,80 € TTC par mois</strong> (TVA incluse, 79 € HT), sans engagement.
+              Le paiement est opéré par Whop. Ce qui reste gratuit — l’audit, le score, le rapport complet, le rapport public et
+              le badge — continue de fonctionner sans limite d’offre pour regarder quelques sites clients.
             </p>
           </Card>
 
@@ -133,18 +139,25 @@ export default function AgenciesPage() {
           </Card>
 
           <Card className="cm-stack" style={{ gap: 12 }}>
-            <h2 className="cm-h3">Tarif annoncé : 79 € par mois</h2>
+            <h2 className="cm-h3">Tarif : 94,80 € par mois TTC</h2>
             <p className="cm-muted">
-              Prix mensuel TTC prévu pour l’offre Agence (10 sites, rapports à votre marque, suivi et concurrents). Le paiement
-              ouvrira après la version 3, et le tarif définitif sera confirmé avant tout engagement. D’ici là, vous pouvez
-              tester la grille v2 ({GRID_LABEL}) gratuitement sur les sites de vos clients.
+              Prix mensuel de l’offre Agence : <strong>94,80 € TTC</strong>, soit 79 € HT (TVA 20 % incluse). {WHOP_PAYMENT_MENTION}
+              Vous pouvez tester la grille v2 ({GRID_LABEL}) gratuitement sur les sites de vos clients avant de souscrire.
             </p>
             <div className="cm-row">
-              <Link href="/contact?objet=agence" className={buttonClass('primary')}>
+              <a
+                href={WHOP_CHECKOUT_URLS.agence}
+                className={buttonClass('primary')}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Choisir Agence
+              </a>
+              <Link href="/contact?objet=agence" className={buttonClass('secondary')}>
                 Écrire à propos de l’offre agence
               </Link>
-              <Link href="/fonctionnalites/suivi" className={buttonClass('secondary')}>
-                Voir ce que couvrira le suivi
+              <Link href="/fonctionnalites/suivi" className={buttonClass('ghost')}>
+                Voir le suivi →
               </Link>
             </div>
           </Card>

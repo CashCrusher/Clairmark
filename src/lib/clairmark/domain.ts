@@ -217,7 +217,7 @@ export interface Organization {
   name: string;
   slug: string;
   ownerUserId: ID | null;
-  plan: 'gratuit' | 'pro';
+  plan: 'gratuit' | 'pro' | 'agence';
   createdAt: ISODate;
   updatedAt: ISODate;
 }
@@ -347,8 +347,8 @@ export type SubscriptionStatus =
 export interface Subscription {
   id: ID;
   organizationId: ID;
-  provider: 'stripe';
-  plan: 'rapport' | 'pro';
+  provider: 'stripe' | 'whop';
+  plan: 'rapport' | 'pro' | 'agence';
   status: SubscriptionStatus;
   externalCustomerId: string | null;
   externalSubscriptionId: string | null;

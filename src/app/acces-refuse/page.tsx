@@ -39,7 +39,10 @@ export default function AccessDeniedPage() {
                 <span className="cm-list__dash" aria-hidden="true">
                   —
                 </span>
-                <span>Si vous suiviez un lien de votre espace client, les comptes ne sont pas encore ouverts.</span>
+                <span>
+                  Si vous suiviez un lien de votre espace client, votre session a peut-être expiré :{' '}
+                  <Link href="/connexion">reconnectez-vous</Link>.
+                </span>
               </li>
               <li className="cm-list__item">
                 <span className="cm-list__dash" aria-hidden="true">

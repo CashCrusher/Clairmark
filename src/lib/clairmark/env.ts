@@ -7,8 +7,8 @@
 export interface FeatureFlags {
   /** Auth + base + stockage des captures via Supabase. */
   supabase: boolean;
-  /** Abonnements et déblocage du rapport complet via Stripe. */
-  stripe: boolean;
+  /** Paiement et abonnements via Whop (webhook signé + API serveur). */
+  whop: boolean;
   /** E-mails transactionnels (rapport prêt, badge à actualiser…). */
   email: boolean;
   /** Captures d'écran Playwright (facultatif). */
@@ -74,7 +74,7 @@ export function getEnv(): AppEnv {
     maxPages: Math.min(10, num(process.env.CLAIRMARK_MAX_PAGES, 4)),
     flags: {
       supabase: filled(supabaseUrl) && filled(supabasePublishableKey) && filled(supabaseSecretKey),
-      stripe: filled(process.env.STRIPE_SECRET_KEY),
+      whop: filled(process.env.WHOP_WEBHOOK_SECRET) && filled(process.env.WHOP_API_KEY),
       email: filled(process.env.RESEND_API_KEY),
       screenshots: process.env.CLAIRMARK_SCREENSHOTS === '1',
     },

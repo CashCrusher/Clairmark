@@ -48,7 +48,7 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
                 <span>Historique des audits, points gagnés pilier par pilier.</span>
               </li>
             </ul>
-            <p className="cm-small cm-muted">Paiement bientôt disponible : aucun débit, aucune carte demandée.</p>
+            <p className="cm-small cm-muted">Offres Pro et Agence : paiement sécurisé par Whop, résiliable, sans engagement.</p>
           </section>
           <section className="cm-auth__panel">{children}</section>
         </div>

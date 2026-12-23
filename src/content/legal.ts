@@ -55,7 +55,7 @@ export const LEGAL_DOCS: LegalDocument[] = [
   {
     slug: 'cgu',
     title: 'Conditions générales d’utilisation',
-    updated: '2026-12-22',
+    updated: '2026-12-23',
     intro:
       'Les présentes conditions encadrent l’utilisation du site Clairmark et de ses services gratuits : audit public d’une adresse, rapport, badge et pages d’information. En utilisant le site, vous acceptez ces conditions.',
     sections: [
@@ -70,7 +70,7 @@ export const LEGAL_DOCS: LegalDocument[] = [
         title: 'Accès au service',
         paragraphs: [
           'L’essai gratuit ne nécessite aucun compte. Il est soumis à des limites raisonnables, affichées sur la page /audit : nombre d’audits par heure et par adresse, et délai entre deux audits d’un même domaine. Ces limites peuvent évoluer pour préserver le service.',
-          'Le rapport complet d’un audit (score, piliers, 21 critères et preuves) est gratuit et sans verrou. Seules les offres payantes (plus de 3 sites, audits illimités, suivi automatique, comparatif concurrents, export PDF, offre Agence) ne sont pas encore ouvertes : aucun paiement n’est demandé tant que le dispositif de paiement ne l’indique pas explicitement.',
+          'Le rapport complet d’un audit (score, piliers, 21 critères et preuves) est gratuit et sans verrou. Les offres payantes (Pro : plus de 3 sites, audits illimités, suivi automatique, comparatif concurrents, export PDF ; Agence : 10 sites clients, rapports à la marque) sont souscrites via la page /tarifs et réglées en ligne par Whop.',
         ],
       },
       {
@@ -108,25 +108,24 @@ export const LEGAL_DOCS: LegalDocument[] = [
   {
     slug: 'cgv',
     title: 'Conditions générales de vente',
-    updated: '2026-12-22',
+    updated: '2026-12-23',
     intro:
-      'Les présentes conditions régiront les offres payantes de Clairmark lorsqu’elles seront ouvertes. À ce jour, aucun paiement n’est encaissé : les prix affichés sont des tarifs annoncés, soumis à la mise en service du paiement.',
+      'Les présentes conditions régissent les offres payantes de Clairmark (Pro et Agence), souscrites en ligne et réglées par Whop. Elles s’appliquent à tout abonnement mensuel souscrit sur /tarifs.',
     sections: [
       {
         title: 'Offres et prix',
         bullets: [
-          'Gratuit — 0 € : un audit, le score, les cinq sous-scores, trois freins prioritaires, le badge public et le rapport public.',
-          'Gratuit — 0 € : jusqu’à 3 sites suivis, rapport complet à chaque audit, plan d’action, historique, rapport public et badge.',
-          'Pro — 19 € TTC par mois : plus de 3 sites, audits illimités, suivi automatique et relances planifiées, comparatif concurrents, export PDF du rapport.',
-          'Agence — 79 € TTC par mois : dix sites et des rapports à la marque de l’agence. Cette offre est annoncée pour la version 3 et n’est pas encore disponible.',
+          'Gratuit — 0 € : jusqu’à 3 sites suivis, rapport complet à chaque audit (score, cinq sous-scores, 21 critères et preuves), plan d’action, historique, rapport public et badge.',
+          'Pro — 22,80 € TTC par mois (TVA incluse, 19 € HT) : plus de 3 sites, audits illimités, suivi automatique et relances planifiées, comparatif concurrents, export PDF du rapport.',
+          'Agence — 94,80 € TTC par mois (TVA incluse, 79 € HT) : jusqu’à 10 sites clients, rapports à la marque de l’agence, vue multi-sites, suivi et comparaison.',
         ],
-        note: 'Les prix sont indiqués toutes taxes comprises pour la France métropolitaine. La TVA applicable est celle du pays de consommation pour les particuliers de l’Union européenne. Ces montants seront confirmés avant l’ouverture du paiement.',
+        note: 'Les prix sont indiqués toutes taxes comprises pour la France métropolitaine ; la TVA applicable est celle du pays de consommation. Le paiement est opéré par Whop, qui ajoute la TVA de 20 % aux prix hors taxes indiqués.',
       },
       {
         title: 'Commande et paiement',
         paragraphs: [
-          'Le paiement sera réalisé en ligne par un prestataire de paiement sécurisé (Stripe). Aucune coordonnée bancaire n’est stockée par Clairmark. Tant que le paiement n’est pas ouvert, aucun bouton ne déclenche de débit.',
-          'Un abonnement est conclu pour une durée mensuelle, renouvelable par tacite reconduction. Il peut être résilié à tout moment depuis l’espace client ; la résiliation prend effet à la fin de la période déjà réglée, sans remboursement au prorata sauf disposition légale contraire.',
+          'Le paiement est réalisé en ligne par Whop, prestataire de paiement sécurisé. Aucune coordonnée bancaire n’est stockée par Clairmark. L’abonnement est activé après confirmation du paiement par Whop.',
+          'Un abonnement est conclu pour une durée mensuelle, sans engagement, renouvelable par tacite reconduction. Il peut être résilié à tout moment ; la résiliation prend effet à la fin de la période déjà réglée, sans remboursement au prorata sauf disposition légale contraire.',
         ],
       },
       {
@@ -261,18 +260,18 @@ export const LEGAL_DOCS: LegalDocument[] = [
       {
         title: 'Sous-traitants actifs',
         paragraphs: [
-          'Clairmark fonctionne aujourd’hui sans service externe : les audits, les rapports et les demandes de contact sont stockés dans un fichier local sur le serveur du projet. Aucun prestataire externe n’accède aux données tant que les branchements ci-dessous sont désactivés.',
-          'L’hébergement de production sera confié à un hébergeur situé dans l’Union européenne. Son identité et son adresse seront ajoutées ici avant la mise en ligne.',
+          'Clairmark fait appel à des prestataires techniques pour héberger le service et traiter les paiements. Les données nécessaires à chaque finalité leur sont transmises dans la limite de ce qui est nécessaire.',
         ],
       },
       {
-        title: 'Sous-traitants prévus (désactivés par défaut)',
+        title: 'Sous-traitants et services utilisés',
         bullets: [
-          'Supabase — hébergement de la base de données et authentification. Localisation prévue : Union européenne. Activé uniquement si les variables de configuration sont renseignées.',
-          'Stripe — traitement des paiements et gestion des abonnements. Société irlandaise pour les clients européens. Activé uniquement à l’ouverture du paiement.',
-          'Resend (ou prestataire équivalent) — envoi d’e-mails transactionnels (rapport prêt, badge à actualiser, réponse à une contestation). Activé uniquement si une clé d’envoi est configurée.',
+          'Supabase — hébergement de la base de données, authentification (e-mail et Google) et stockage des captures. Données hébergées dans l’Union européenne (région eu-west-1).',
+          'Vercel — hébergement et exécution du site Clairmark.',
+          'Whop — traitement des paiements et gestion des abonnements Pro et Agence. Whop reçoit les données de paiement et de facturation ; Clairmark ne stocke aucune coordonnée bancaire.',
+          'Google — fournisseur d’identité utilisé uniquement si vous choisissez « Continuer avec Google » (e-mail et nom du profil transmis par Google).',
         ],
-        note: 'Tant que ces services sont désactivés, aucune donnée ne leur est transmise. Chaque activation fera l’objet d’une mise à jour de cette page et, si nécessaire, d’une information des personnes concernées.',
+        note: 'Aucun prestataire d’envoi d’e-mails transactionnels n’est configuré à ce jour. Toute évolution fera l’objet d’une mise à jour de cette page et, si nécessaire, d’une information des personnes concernées.',
       },
       {
         title: 'Destinataires internes',

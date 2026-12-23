@@ -79,7 +79,7 @@ export default async function AppComptePage() {
                   </span>
                 ) : (
                   <span className="cm-pill cm-pill--outline" style={{ marginLeft: 8 }}>
-                    paiement bientôt disponible
+                    abonnement Whop actif
                   </span>
                 )}
               </dd>
@@ -92,16 +92,21 @@ export default async function AppComptePage() {
             </div>
             <div>
               <dt>Inclus</dt>
-              <dd>{plan.summary} Aucun débit n’est effectué à ce jour.</dd>
+              <dd>
+                {plan.summary}{' '}
+                {planInfo.plan === 'gratuit'
+                  ? 'Aucun paiement requis sur l’offre gratuite.'
+                  : 'Abonnement mensuel géré par Whop, résiliable, sans engagement.'}
+              </dd>
             </div>
           </dl>
           <div className="cm-quota__bar" aria-hidden="true">
             <span style={{ width: `${Math.min(100, (used / planInfo.maxSites) * 100)}%` }} />
           </div>
           <p className="cm-small cm-muted">
-            Le rapport complet est gratuit sur toutes les offres. Le champ « plan » est enregistré côté serveur : l’ouverture du
-            paiement activera l’offre Pro (plus de 3 sites, audits illimités, suivi automatique, comparatif concurrents, export
-            PDF) sans changer vos sites ni votre historique.
+            Le rapport complet est gratuit sur toutes les offres. Les offres Pro (22,80 €/mois TTC, TVA incluse, 19 € HT) et
+            Agence (94,80 €/mois TTC, TVA incluse, 79 € HT) sont payables en ligne via Whop, sans engagement ; le changement
+            d’offre conserve vos sites et votre historique. <Link href="/tarifs">Voir les tarifs</Link>.
           </p>
         </section>
 

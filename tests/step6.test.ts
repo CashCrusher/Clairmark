@@ -294,7 +294,10 @@ describe('Contestations', () => {
     if (!created.ok) return;
     const id = created.dispute.id;
 
-    const reaudit = await reauditDispute({ id, adminEmail, note: 'Refonte vérifiée, nouvel audit demandé.', now: new Date('2026-12-23T14:00:00.000Z') });
+    // Date relative à l'exécution : le nouvel audit doit être plus récent que
+    // les audits déjà créés pendant le test (l'horloge réelle avance).
+    const reauditNow = new Date(Date.now() + 60_000);
+    const reaudit = await reauditDispute({ id, adminEmail, note: 'Refonte vérifiée, nouvel audit demandé.', now: reauditNow });
     expect(reaudit.ok).toBe(true);
     if (!reaudit.ok) return;
     expect(reaudit.audit.id).not.toBe(auditId);
@@ -302,7 +305,7 @@ describe('Contestations', () => {
     expect(reaudit.dispute.status).toBe('en_cours');
     expect(reaudit.dispute.reauditAuditId).toBe(reaudit.audit.id);
     expect(reaudit.dispute.handledBy).toBe(adminEmail);
-    expect(reaudit.dispute.handledAt).toBe('2026-12-23T14:00:00.000Z');
+    expect(reaudit.dispute.handledAt).toBe(reauditNow.toISOString());
 
     // La contestation est toujours ouverte : le bandeau reste affiché sur le rapport publié.
     expect((await getOpenDisputesForAudit(auditId)).map((d) => d.id)).toContain(id);

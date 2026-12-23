@@ -6,13 +6,14 @@ import { JsonLd } from '@/components/JsonLd';
 import { PageHead } from '@/components/PageHead';
 import { SiteShell } from '@/components/SiteHeader';
 import { GRID_LABEL } from '@/lib/clairmark/grid';
-import { PRO_LATER } from '@/lib/clairmark/plans';
+import { AGENCE_FEATURES, PRO_FEATURES } from '@/lib/clairmark/plans';
+import { WHOP_CHECKOUT_URLS, WHOP_PAYMENT_MENTION } from '@/lib/clairmark/whop';
 import { jsonLdFaq, pageMetadata } from '@/lib/seo';
 
 export const metadata: Metadata = pageMetadata({
   title: 'Tarifs',
   description:
-    'Tarifs Clairmark : rapport complet gratuit (jusqu’à 3 sites), Pro 19 €/mois prévu (plus de 3 sites, audits illimités, suivi automatique, comparatif concurrents, export PDF), Agence 79 €/mois (V3). Paiement bientôt disponible, aucun débit aujourd’hui.',
+    'Tarifs Clairmark : rapport complet gratuit (jusqu’à 3 sites), Pro 22,80 €/mois TTC (TVA incluse, 19 € HT), Agence 94,80 €/mois TTC (TVA incluse, 79 € HT). Paiement sécurisé par Whop, résiliable, sans engagement.',
   path: '/tarifs',
   updated: '2026-12-23',
 });
@@ -20,13 +21,16 @@ export const metadata: Metadata = pageMetadata({
 /** Réponses de la FAQ affichée sur la page, reprises à l’identique dans le JSON-LD FAQPage. */
 const FAQ_ITEMS = [
   {
-    question: 'Est-ce que je paie quelque chose aujourd’hui ?',
-    answer:
-      'Non. Le paiement n’est pas encore branché. L’audit, le score, le rapport complet (les 21 critères et toutes les preuves), le rapport public et le badge sont gratuits et fonctionnent. Cliquer sur une offre payante vous mène à la page de création de compte, qui explique l’ouverture prochaine.',
+    question: 'Comment se passe le paiement ?',
+    answer: `${WHOP_PAYMENT_MENTION} Le bouton d’une offre payante ouvre la page de paiement Whop ; l’abonnement est mensuel et sans engagement. Aucune coordonnée bancaire n’est stockée par Clairmark.`,
   },
   {
-    question: 'Qu’est-ce qui sera payant plus tard ?',
-    answer: `Uniquement ce qui coûte de la ressource, sur l’offre Pro : ${PRO_LATER.join(' ; ')}.`,
+    question: 'Que comprend l’offre Pro ?',
+    answer: `Pro à 22,80 € TTC par mois (TVA incluse, 19 € HT) : ${PRO_FEATURES.join(' ; ')}. Le rapport complet reste gratuit sur toutes les offres.`,
+  },
+  {
+    question: 'Que comprend l’offre Agence ?',
+    answer: `Agence à 94,80 € TTC par mois (TVA incluse, 79 € HT) : ${AGENCE_FEATURES.join(' ; ')}.`,
   },
   {
     question: 'Le rapport sera-t-il tronqué un jour ?',
@@ -36,7 +40,7 @@ const FAQ_ITEMS = [
   {
     question: 'Puis-je résilier ou me faire rembourser ?',
     answer:
-      'Les abonnements seront mensuels et résiliables à tout moment, sans remboursement au prorata. Les particuliers disposeront de leur droit de rétractation de 14 jours. Le détail est dans les conditions de vente.',
+      'L’abonnement est mensuel, résiliable à tout moment et sans engagement. La résiliation prend effet à la fin de la période déjà réglée, sans remboursement au prorata. Les particuliers disposent de leur droit de rétractation de 14 jours. Le détail est dans les conditions de vente.',
   },
 ];
 
@@ -44,12 +48,14 @@ interface Plan {
   name: string;
   price: string;
   period?: string;
+  priceNote?: string;
   tagline: string;
   featured?: boolean;
   badge?: string;
   features: string[];
   ctaLabel: string;
   ctaHref: string;
+  external?: boolean;
   ctaNote: string;
 }
 
@@ -72,41 +78,54 @@ const PLANS: Plan[] = [
   },
   {
     name: 'Pro',
-    price: '19 €',
-    period: 'par mois',
+    price: '22,80 €',
+    period: 'par mois TTC',
+    priceNote: 'TVA incluse, 19 € HT',
     tagline: 'Pour celles et ceux qui suivent plusieurs sites dans la durée.',
     featured: true,
-    badge: 'Prévu sur l’offre Pro',
+    badge: 'Sans engagement',
     features: [
-      'Plus de 3 sites suivis',
-      'Audits illimités, enchaînés sans limite horaire',
-      'Suivi automatique et relances planifiées',
-      'Comparatif concurrents sur la même grille',
-      'Export PDF du rapport',
+      ...PRO_FEATURES,
       'Tout le gratuit, avec le rapport complet à chaque audit',
     ],
     ctaLabel: 'Choisir Pro',
-    ctaHref: '/inscription?offre=pro',
-    ctaNote: 'Paiement bientôt disponible. Aucun débit aujourd’hui.',
+    ctaHref: WHOP_CHECKOUT_URLS.pro,
+    external: true,
+    ctaNote: WHOP_PAYMENT_MENTION,
   },
   {
     name: 'Agence',
-    price: '79 €',
-    period: 'par mois',
+    price: '94,80 €',
+    period: 'par mois TTC',
+    priceNote: 'TVA incluse, 79 € HT',
     tagline: 'Pour plusieurs sites clients, à votre marque.',
-    badge: 'Prévu pour la version 3',
+    badge: 'Sans engagement',
     features: [
-      'Jusqu’à 10 sites clients',
-      'Rapports à la marque de l’agence',
-      'Vue d’ensemble multi-sites et historique par client',
-      'Suivi et comparaison concurrentielle inclus',
-      'Accès Pro pour l’équipe (places à préciser)',
+      ...AGENCE_FEATURES,
+      'Tout le gratuit, avec le rapport complet à chaque audit',
     ],
-    ctaLabel: 'Découvrir l’offre agence',
-    ctaHref: '/agences',
-    ctaNote: 'Paiement bientôt disponible. Offre en cours de conception.',
+    ctaLabel: 'Choisir Agence',
+    ctaHref: WHOP_CHECKOUT_URLS.agence,
+    external: true,
+    ctaNote: WHOP_PAYMENT_MENTION,
   },
 ];
+
+function PlanCta({ plan }: { plan: Plan }) {
+  const cls = buttonClass(plan.featured ? 'primary' : 'secondary', 'md', true);
+  if (plan.external) {
+    return (
+      <a href={plan.ctaHref} className={cls} target="_blank" rel="noopener noreferrer" data-testid={`checkout-${plan.name.toLowerCase()}`}>
+        {plan.ctaLabel}
+      </a>
+    );
+  }
+  return (
+    <Link href={plan.ctaHref} className={cls}>
+      {plan.ctaLabel}
+    </Link>
+  );
+}
 
 export default function PricingPage() {
   return (
@@ -118,15 +137,14 @@ export default function PricingPage() {
           eyebrow="Tarifs"
           path="/tarifs"
           updated="2026-12-23"
-          title="Le rapport complet est gratuit. Le paiement viendra pour ce qui coûte de la ressource."
-          lede="Clairmark se vend sur la confiance et des audits vrais : un rapport tronqué derrière un paiement non branché rendrait le produit inutile. Tous les audits affichent donc le rapport entier, sans verrou. Ce qui reste payant plus tard, c’est ce qui consomme des ressources : plus de 3 sites, audits illimités, suivi automatique, comparatif concurrents, export PDF. Le paiement n’est pas encore ouvert : aucun bouton ne demande de carte bancaire aujourd’hui."
+          title="Le rapport complet est gratuit. Les offres Pro et Agence sont disponibles."
+          lede="Clairmark se vend sur la confiance et des audits vrais : le rapport entier reste gratuit et sans verrou. Les offres payantes financent ce qui consomme des ressources : plus de 3 sites, audits illimités, suivi automatique, comparatif concurrents, export PDF, et l’offre Agence pour plusieurs sites clients. Le paiement est opéré par Whop, en euros TTC."
         >
           <div className="cm-legal-banner" role="note">
             <span className="cm-dot cm-dot--teal" aria-hidden="true" />
             <p>
-              <strong>Paiement bientôt disponible.</strong> Les prix affichés sont les tarifs annoncés, en euros TTC. Aucun
-              montant n’est débité tant que le paiement n’est pas ouvert. Les offres payantes mènent à la création de compte ou
-              à l’audit.
+              <strong>Paiement sécurisé par Whop.</strong> Pro : 22,80 € TTC/mois (TVA incluse, 19 € HT). Agence :
+              94,80 € TTC/mois (TVA incluse, 79 € HT). Abonnement mensuel, résiliable, sans engagement.
             </p>
           </div>
         </PageHead>
@@ -144,9 +162,12 @@ export default function PricingPage() {
                   </div>
                   <p className="cm-small cm-muted">{plan.tagline}</p>
                 </div>
-                <div className="cm-row" style={{ gap: 8, alignItems: 'baseline' }}>
-                  <span className="cm-price__amount cm-tnum">{plan.price}</span>
-                  {plan.period ? <span className="cm-price__period">{plan.period}</span> : null}
+                <div className="cm-stack" style={{ gap: 4 }}>
+                  <div className="cm-row" style={{ gap: 8, alignItems: 'baseline' }}>
+                    <span className="cm-price__amount cm-tnum">{plan.price}</span>
+                    {plan.period ? <span className="cm-price__period">{plan.period}</span> : null}
+                  </div>
+                  {plan.priceNote ? <p className="cm-small cm-muted">{plan.priceNote}</p> : null}
                 </div>
                 <ul className="cm-price__list">
                   {plan.features.map((feature) => (
@@ -159,9 +180,7 @@ export default function PricingPage() {
                   ))}
                 </ul>
                 <div className="cm-price-card__footer">
-                  <Link href={plan.ctaHref} className={buttonClass(plan.featured ? 'primary' : 'secondary', 'md', true)}>
-                    {plan.ctaLabel}
-                  </Link>
+                  <PlanCta plan={plan} />
                   <span className="cm-small cm-muted">{plan.ctaNote}</span>
                 </div>
               </Card>
@@ -176,44 +195,12 @@ export default function PricingPage() {
             Les questions qu’on se pose avant de payer
           </h2>
           <div className="cm-faq">
-            <div className="cm-faq__row">
-              <h3>Est-ce que je paie quelque chose aujourd’hui ?</h3>
-              <p>
-                Non. Le paiement n’est pas encore branché. L’audit, le score, le rapport complet (les 21 critères et toutes les
-                preuves), le rapport public et le badge sont gratuits et fonctionnent. Cliquer sur une offre payante vous mène
-                à la page de création de compte, qui explique l’ouverture prochaine.
-              </p>
-            </div>
-            <div className="cm-faq__row">
-              <h3>Qu’est-ce qui sera payant plus tard ?</h3>
-              <div className="cm-stack" style={{ gap: 8 }}>
-                <p>Uniquement ce qui coûte de la ressource, sur l’offre Pro :</p>
-                <ul className="cm-list">
-                  {PRO_LATER.map((item) => (
-                    <li key={item} className="cm-list__item">
-                      <span className="cm-list__dash" aria-hidden="true">
-                        —
-                      </span>
-                      <span>{item}</span>
-                    </li>
-                  ))}
-                </ul>
+            {FAQ_ITEMS.map((item) => (
+              <div key={item.question} className="cm-faq__row">
+                <h3>{item.question}</h3>
+                <p>{item.answer}</p>
               </div>
-            </div>
-            <div className="cm-faq__row">
-              <h3>Le rapport sera-t-il tronqué un jour ?</h3>
-              <p>
-                Non. Un audit lancé affiche toujours le rapport entier : score global, cinq piliers, 21 critères, preuves
-                citées, plan d’action, historique et badge. Aucun verrou n’est prévu sur le rapport d’un audit.
-              </p>
-            </div>
-            <div className="cm-faq__row">
-              <h3>Puis-je résilier ou me faire rembourser ?</h3>
-              <p>
-                Les abonnements seront mensuels et résiliables à tout moment, sans remboursement au prorata. Les particuliers
-                disposeront de leur droit de rétractation de 14 jours. Le détail est dans les conditions de vente.
-              </p>
-            </div>
+            ))}
           </div>
           <div className="cm-row">
             <Link href="/legal/cgv" className={buttonClass('secondary')}>
@@ -224,8 +211,9 @@ export default function PricingPage() {
             </Link>
           </div>
           <p className="cm-small cm-muted">
-            Tous les audits utilisent la même grille publique : {GRID_LABEL}. Les montants sont indiqués en euros TTC et
-            pourront être ajustés avant l’ouverture du paiement.
+            Tous les audits utilisent la même grille publique : {GRID_LABEL}. Les montants sont indiqués en euros TTC pour la
+            France métropolitaine ; la TVA applicable est celle du pays de consommation. Les conditions de vente
+            (/legal/cgv) s’appliquent à tout abonnement.
           </p>
         </div>
       </section>

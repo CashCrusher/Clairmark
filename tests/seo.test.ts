@@ -46,11 +46,11 @@ describe('SEO/GEO — JSON-LD', () => {
     expect(jsonLdWebSite()['@type']).toBe('WebSite');
   });
 
-  it('décrit les trois offres réelles : 0 €, 19 €, 79 €', () => {
+  it('décrit les trois offres réelles : 0 €, 22,80 € TTC, 94,80 € TTC', () => {
     const app = jsonLdSoftwareApplication();
     expect(app['@type']).toBe('SoftwareApplication');
     const offers = app.offers as { name: string; price: string; priceCurrency: string }[];
-    expect(offers.map((o) => o.price)).toEqual(['0', '19', '79']);
+    expect(offers.map((o) => o.price)).toEqual(['0', '22.80', '94.80']);
     expect(offers.every((o) => o.priceCurrency === 'EUR')).toBe(true);
     expect(SOFTWARE_OFFERS).toHaveLength(3);
   });

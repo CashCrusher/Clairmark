@@ -7,6 +7,7 @@ import { GRID_LABEL } from '@/lib/clairmark/grid';
 import { planFor } from '@/lib/clairmark/plans';
 import { bandForScore, formatAuditDate } from '@/lib/clairmark/scoring';
 import { getOrgPlan, listSitesForOrg, type SiteSummary } from '@/lib/clairmark/storage/account-repo';
+import { refreshWhopSubscriptionForOrg } from '@/lib/clairmark/whop-server';
 
 export const metadata: Metadata = { title: 'Mes sites' };
 // L'ajout d'un site lance un audit (serveur action). Sur Vercel, l'audit s'exécute
@@ -45,10 +46,19 @@ function Evolution({ value }: { value: number | null }) {
   );
 }
 
-export default async function AppDashboardPage({ searchParams }: { searchParams: Promise<{ rattache?: string }> }) {
+export default async function AppDashboardPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ rattache?: string; paiement?: string }>;
+}) {
   const auth = await getAuthContext();
   if (!auth) return null;
   const params = await searchParams;
+  // Retour du checkout Whop : relit l'abonnement côté serveur s'il existe déjà
+  // (sans attendre le webhook), puis affiche l'offre réelle du compte.
+  if (params.paiement === 'whop') {
+    await refreshWhopSubscriptionForOrg(auth.organization.id);
+  }
   const [summaries, planInfo, csrf] = await Promise.all([
     listSitesForOrg(auth.organization.id),
     getOrgPlan(auth.organization.id),
@@ -85,6 +95,14 @@ export default async function AppDashboardPage({ searchParams }: { searchParams:
         </div>
       </header>
 
+      {params.paiement === 'whop' ? (
+        <p className="cm-notice cm-notice--success" role="status" data-testid="whop-merci">
+          {planInfo.plan === 'gratuit'
+            ? 'Merci ! Votre paiement Whop est en cours de confirmation. Votre offre sera active dès réception de la confirmation Whop : rechargez cette page dans un instant.'
+            : `Merci ! Votre paiement a bien été pris en compte. Votre offre ${plan.label} (${plan.priceLabel}) est active.`}
+        </p>
+      ) : null}
+
       {params.rattache === 'echec' ? (
         <p className="cm-notice" role="status">
           Votre compte est créé, mais le résultat n’a pas pu être rattaché (limite de sites atteinte). Libérez un site puis
@@ -103,8 +121,10 @@ export default async function AppDashboardPage({ searchParams }: { searchParams:
           </p>
           <p className="cm-small cm-muted">{plan.summary}</p>
           <p className="cm-small cm-muted">
-            Prévu sur l’offre Pro (plus tard, paiement non branché) : plus de 3 sites, audits illimités, suivi automatique,
-            comparatif concurrents, export PDF.
+            {planInfo.plan === 'gratuit'
+              ? 'Offres payantes : Pro 22,80 €/mois TTC (TVA incluse, 19 € HT) et Agence 94,80 €/mois TTC (TVA incluse, 79 € HT). Paiement sécurisé par Whop, résiliable, sans engagement.'
+              : 'Abonnement géré par Whop, résiliable, sans engagement. TVA incluse dans le prix affiché.'}{' '}
+            <Link href="/tarifs">Voir les tarifs</Link>.
           </p>
           {lastAuditDate ? (
             <p className="cm-small cm-muted">
@@ -196,9 +216,10 @@ export default async function AppDashboardPage({ searchParams }: { searchParams:
           </div>
           {quotaReached ? (
             <p className="cm-notice" role="note">
-              Limite de {planInfo.maxSites} sites atteinte sur l’offre gratuite. Le bouton d’ajout est désactivé tant qu’un site
-              n’est pas supprimé. Plus de sites, les audits illimités, le suivi automatique, le comparatif concurrents et
-              l’export PDF sont prévus sur l’offre Pro (paiement bientôt disponible).
+              Limite de {planInfo.maxSites} sites atteinte sur votre offre {plan.label.toLowerCase()}. Le bouton d’ajout est
+              désactivé tant qu’un site n’est pas supprimé. Pour suivre plus de sites, passez à l’offre Pro (22,80 €/mois TTC,
+              TVA incluse, 19 € HT) ou Agence (94,80 €/mois TTC, TVA incluse, 79 € HT), paiement sécurisé par Whop :{' '}
+              <Link href="/tarifs">voir les tarifs</Link>.
             </p>
           ) : null}
         </section>

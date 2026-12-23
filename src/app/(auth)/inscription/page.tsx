@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { SignupForm } from '@/components/AuthForms';
+import { GoogleButton } from '@/components/GoogleButton';
 import { getCsrfToken } from '@/lib/clairmark/auth/csrf';
 import { findAuditOwner } from '@/lib/clairmark/storage/account-repo';
 
@@ -17,7 +18,7 @@ function safeNext(raw: string | undefined): string {
 export default async function InscriptionPage({
   searchParams,
 }: {
-  searchParams: Promise<{ next?: string; rattacher?: string }>;
+  searchParams: Promise<{ next?: string; rattacher?: string; oauth?: string }>;
 }) {
   const params = await searchParams;
   const next = safeNext(params.next);
@@ -41,6 +42,17 @@ export default async function InscriptionPage({
           vous ne perdez ni le score, ni le rapport, ni le badge.
         </div>
       ) : null}
+      {params.oauth === 'annule' ? (
+        <p className="cm-notice" role="status">
+          Connexion Google annulée. Vous pouvez réessayer ou créer un compte avec votre e-mail.
+        </p>
+      ) : null}
+      {params.oauth === 'erreur' ? (
+        <p className="cm-notice cm-notice--error" role="alert">
+          La connexion Google n’a pas abouti. Réessayez ou créez un compte avec votre e-mail.
+        </p>
+      ) : null}
+      <GoogleButton next={next} />
       <SignupForm csrf={csrf} next={next} rattacher={rattacher && owned ? rattacher : undefined} />
       <p className="cm-small cm-muted">
         Vous lancez un audit sans compte ? <Link href="/audit">Auditez un site</Link>, le résultat reste public et rattachable

@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { redirect } from 'next/navigation';
 import { LoginForm } from '@/components/AuthForms';
+import { GoogleButton } from '@/components/GoogleButton';
 import { getCsrfToken } from '@/lib/clairmark/auth/csrf';
 import { getAuthContext } from '@/lib/clairmark/auth/session';
 
@@ -17,7 +18,7 @@ function safeNext(raw: string | undefined): string {
 export default async function ConnexionPage({
   searchParams,
 }: {
-  searchParams: Promise<{ next?: string; deconnecte?: string; reinitialise?: string }>;
+  searchParams: Promise<{ next?: string; deconnecte?: string; reinitialise?: string; oauth?: string }>;
 }) {
   const params = await searchParams;
   const next = safeNext(params.next);
@@ -45,6 +46,17 @@ export default async function ConnexionPage({
           Mot de passe enregistré. Connectez-vous avec votre nouveau mot de passe.
         </p>
       ) : null}
+      {params.oauth === 'annule' ? (
+        <p className="cm-notice" role="status">
+          Connexion Google annulée. Vous pouvez réessayer ou vous connecter avec votre e-mail.
+        </p>
+      ) : null}
+      {params.oauth === 'erreur' ? (
+        <p className="cm-notice cm-notice--error" role="alert">
+          La connexion Google n’a pas abouti. Réessayez ou connectez-vous avec votre e-mail.
+        </p>
+      ) : null}
+      <GoogleButton next={next} />
       <LoginForm csrf={csrf} next={next} />
     </div>
   );

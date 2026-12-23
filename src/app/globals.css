@@ -473,6 +473,58 @@ a.cm-logo--dark:hover {
   padding-inline: 14px;
 }
 
+/* Connexion OAuth (Google) : même langage visuel que les boutons Clairmark */
+.cm-oauth {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-bottom: 22px;
+}
+
+.cm-btn--google {
+  background: var(--cm-white);
+  border-color: var(--cm-line);
+  color: var(--cm-ink);
+  font-weight: 600;
+}
+
+.cm-btn--google:hover {
+  background: var(--cm-mint);
+  border-color: var(--cm-teal-strong);
+  color: var(--cm-teal-deep);
+}
+
+.cm-google-mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  flex: 0 0 20px;
+}
+
+.cm-oauth .cm-notice {
+  margin: 0;
+}
+
+.cm-oauth__sep {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--cm-slate);
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.cm-oauth__sep::before,
+.cm-oauth__sep::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--cm-line);
+}
+
 /* Liens de navigation : cible tactile 44 px */
 .cm-nav-link {
   display: inline-flex;

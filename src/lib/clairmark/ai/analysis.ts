@@ -695,7 +695,14 @@ export async function analyzeOutcomeWithAi(outcome: AuditOutcome, opts: AnalyzeO
     } else {
       reason = `Aucun fournisseur IA n’a répondu : ${result.error}`;
     }
-    return rulesOnlyAnalysis(reason, elapsed, generatedAt);
+    const fallback = rulesOnlyAnalysis(reason, elapsed, generatedAt);
+    const attempts = (result as unknown as { attempts?: Array<{ provider: string; attempt: number; ok: boolean; httpStatus?: number; error?: string }> }).attempts;
+    if (Array.isArray(attempts) && attempts.length > 0) {
+      fallback.attemptNotes = attempts.map((a) =>
+        `${a.provider}#${a.attempt} ${a.ok ? 'ok' : 'échec'}${a.httpStatus ? ` HTTP ${a.httpStatus}` : ''}${a.error ? ` : ${String(a.error).slice(0, 180)}` : ''}`,
+      );
+    }
+    return fallback;
   }
 
   const raw = result.data as RawAiAnalysis;

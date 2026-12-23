@@ -437,6 +437,8 @@ export interface AiAnalysisRulesOnly {
   generatedAt: ISODate;
   durationMs: number;
   reason: string;
+  /** Diagnostic interne : ce que chaque fournisseur a répondu, sans secret. */
+  attemptNotes?: string[];
 }
 
 export type AiAnalysis = AiAnalysisOk | AiAnalysisRulesOnly;

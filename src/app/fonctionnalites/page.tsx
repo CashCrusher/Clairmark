@@ -21,7 +21,7 @@ const FEATURES = [
     href: '/fonctionnalites/score',
     title: 'Score sur 100',
     status: 'Disponible',
-    body: 'Un score global, cinq sous-scores de 20 points et dix-huit critères publics. Chaque constat cite sa source. Les trois freins prioritaires sont montrés gratuitement.',
+    body: 'Un score global, cinq sous-scores pondérés (29 / 26 / 15 / 16 / 14) et vingt-et-un critères publics. Chaque constat cite sa source. Les trois freins prioritaires sont montrés gratuitement.',
   },
   {
     href: '/fonctionnalites/badge',
@@ -43,7 +43,7 @@ const FEATURES = [
   },
   {
     href: '/methode',
-    title: 'Méthode et grille v1',
+    title: 'Méthode et grille v2',
     status: 'Disponible',
     body: 'La grille complète, datée, avec les points, les seuils et ce que le score ne mesure pas. Toute évolution donne lieu à une nouvelle version.',
   },
@@ -97,7 +97,7 @@ export default function FeaturesPage() {
               </h2>
               <p>
                 Un audit terminé donne un score daté, lisible avec son libellé. Le badge reprend ce score sans le changer et
-                pointe vers le rapport public. Le rapport complet détaille les 18 critères, preuve et piste de correction à
+                pointe vers le rapport public. Le rapport complet détaille les 21 critères, preuve et piste de correction à
                 l’appui.
               </p>
               <div className="cm-row">
@@ -110,7 +110,7 @@ export default function FeaturesPage() {
               </div>
             </div>
             <div className="cm-stack" style={{ gap: 14, alignItems: 'center' }}>
-              <DemoTag>score et badge fictifs, grille v1 · {GRID_DATE_FR}</DemoTag>
+              <DemoTag>score et badge fictifs, grille v2 · {GRID_DATE_FR}</DemoTag>
               <ScoreRing score={EXAMPLE_OUTCOME.score} band={EXAMPLE_OUTCOME.band} date={EXAMPLE_DATE_FR} />
               <ScoreBadge score={EXAMPLE_OUTCOME.score} date={EXAMPLE_DATE_FR} />
             </div>

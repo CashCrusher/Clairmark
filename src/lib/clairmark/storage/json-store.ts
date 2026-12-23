@@ -2,7 +2,7 @@ import crypto from 'node:crypto';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import type { Database } from '../domain';
-import { GRID_V1 } from '../grid';
+import { GRID_V2 } from '../grid';
 import { getEnv } from '../env';
 
 /**
@@ -30,7 +30,7 @@ export function emptyDb(): Database {
     audits: [],
     findings: [],
     evidence: [],
-    gridVersions: [GRID_V1],
+    gridVersions: [GRID_V2],
     reports: [],
     badges: [],
     subscriptions: [],

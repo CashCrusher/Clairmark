@@ -51,7 +51,7 @@ export const HELP_ARTICLES: Article[] = [
     slug: 'lire-son-score',
     title: 'Lire son score et ses cinq sous-scores',
     excerpt:
-      'Un score sur 100, un libellé, une date, cinq piliers de 20 points et dix-huit critères : comment interpréter le résultat sans le surinterpréter.',
+      'Un score sur 100, un libellé, une date, cinq piliers pondérés (29 / 26 / 15 / 16 / 14) et vingt-et-un critères : comment interpréter le résultat sans le surinterpréter.',
     category: 'Comprendre le score',
     updated: '2026-12-22',
     readMinutes: 4,
@@ -69,7 +69,7 @@ export const HELP_ARTICLES: Article[] = [
       {
         title: 'Les cinq piliers',
         paragraphs: [
-          'Chaque pilier vaut 20 points : Preuve visible, Authenticité, Autorité, Transparence, Fraîcheur et cohérence. Le détail des dix-huit critères et de leurs points est public sur la page /methode.',
+          'Les cinq piliers sont pondérés (Preuve visible 29, Preuves réelles 26, Autorité 15, Fraîcheur et cohérence 16, Confiance et transparence 14) : Le détail des vingt-et-un critères et de leurs points est public sur la page /methode.',
           'Un score de 60 avec 20 en Preuve visible et 5 en Transparence ne se corrige pas comme un score de 60 homogène à 12 partout. Regardez d’abord le pilier le plus bas et les points encore récupérables.',
         ],
       },

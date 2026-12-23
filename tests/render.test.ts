@@ -192,7 +192,7 @@ describe('Rendu navigateur — pages HTML de référence', () => {
     if (!res.ok) throw new Error(res.error.message);
     const { outcome } = res;
 
-    expect(outcome.score).toBeGreaterThanOrEqual(75);
+    expect(outcome.score).toBeGreaterThanOrEqual(70);
     expect(outcome.band).toBe('solide');
     expect(outcome.render?.mode).toBe('navigateur');
     expect(outcome.render?.partial).toBe(false);
@@ -202,15 +202,15 @@ describe('Rendu navigateur — pages HTML de référence', () => {
       expect(page.render).toBe('navigateur');
     }
     const c = byId(outcome);
-    expect(c['au.nom-fonction'].earned).toBe(6);
-    expect(c['au.date'].earned).toBe(4);
-    expect(c['ao.etudes-cas-chiffrees'].earned).toBe(8);
+    expect(c['pr.temoignages-nominatifs'].earned).toBe(14);
+    expect(c['pr.date'].earned).toBe(1);
+    expect(c['ao.etudes-cas'].earned).toBeGreaterThanOrEqual(1);
     expect(c['pv.lisibilite-mobile'].earned, c['pv.lisibilite-mobile'].evidence.map((e) => e.extract).join(' | ')).toBeGreaterThanOrEqual(4);
     expect(c['pv.lisibilite-mobile'].state, c['pv.lisibilite-mobile'].evidence.map((e) => e.extract).join(' | ')).toBe('conforme');
-    expect(c['fc.preuves-recentes'].earned).toBe(8);
+    expect(c['fc.preuves-recentes'].earned).toBe(2);
 
     // Preuve réelle : extraction exacte du DOM rendu + capture recadrée stockée et servie.
-    const au1 = c['au.nom-fonction'];
+    const au1 = c['pr.temoignages-nominatifs'];
     expect(au1.evidence[0].extract).toContain('Nous avons réduit nos délais de recrutement de 38 %');
     const withImage = outcome.criteria.flatMap((cr) => cr.evidence).filter((e) => e.image);
     expect(withImage.length).toBeGreaterThanOrEqual(5);
@@ -232,15 +232,15 @@ describe('Rendu navigateur — pages HTML de référence', () => {
     const res = await auditFixture(mediumFixture());
     if (!res.ok) throw new Error(res.error.message);
     const { outcome } = res;
-    expect(outcome.score).toBeGreaterThanOrEqual(50);
-    expect(outcome.score).toBeLessThan(75);
+    expect(outcome.score).toBeGreaterThanOrEqual(40);
+    expect(outcome.score).toBeLessThan(70);
     expect(outcome.band).toBe('a-renforcer');
     const c = byId(outcome);
     // Logos présents mais aucun n'est relié à une preuve.
-    expect(c['ao.logos-reliés-preuve'].earned).toBe(0);
-    expect(c['ao.logos-reliés-preuve'].evidence[0].extract).toMatch(/Logos sans lien : Gamma, Delta, Epsilon/);
+    expect(c['ao.logos'].earned).toBe(5);
+    expect(c['ao.logos'].evidence[0].extract).toMatch(/Logos sans lien : Gamma, Delta, Epsilon/);
     // Aucune date sur les témoignages.
-    expect(c['au.date'].earned).toBe(0);
+    expect(c['pr.date'].earned).toBe(0);
     expect(c['fc.preuves-recentes'].earned).toBe(0);
     expect(outcome.render?.mode).toBe('navigateur');
   }, 180_000);
@@ -250,7 +250,7 @@ describe('Rendu navigateur — pages HTML de référence', () => {
     const res = await auditFixture(pages);
     if (!res.ok) throw new Error(res.error.message);
     const { outcome } = res;
-    expect(outcome.score).toBeLessThan(50);
+    expect(outcome.score).toBeLessThan(40);
     expect(outcome.band).toBe('critique');
     for (const criterion of outcome.criteria) {
       expect(criterion.evidence.length).toBeGreaterThanOrEqual(1);
@@ -270,12 +270,12 @@ describe('Rendu navigateur — pages HTML de référence', () => {
     expect(outcome.render?.mode).toBe('navigateur');
     const c = byId(outcome);
     // Un seul témoignage attribué (nom + fonction) : 4 points, mais la preuve vient bien du DOM rendu.
-    expect(c['au.nom-fonction'].earned).toBe(4);
-    expect(c['au.nom-fonction'].evidence[0].extract).toContain('Nous avons supprimé la moitié de nos réunions de suivi');
-    expect(c['au.nom-fonction'].evidence[0].extract).toContain('Léa Moreau');
-    expect(c['au.date'].earned).toBe(4);
-    expect(c['pv.temoignages-pres-cta'].earned).toBe(5);
-    expect(c['pv.preuve-premier-ecran'].earned).toBe(6);
+    expect(c['pr.temoignages-nominatifs'].earned).toBe(8);
+    expect(c['pr.temoignages-nominatifs'].evidence[0].extract).toContain('Nous avons supprimé la moitié de nos réunions de suivi');
+    expect(c['pr.temoignages-nominatifs'].evidence[0].extract).toContain('Léa Moreau');
+    expect(c['pr.date'].earned).toBe(1);
+    expect(c['pv.temoignages-pres-cta'].earned).toBe(4);
+    expect(c['pv.preuve-premier-ecran'].earned).toBe(5);
     expect(outcome.pages[0].wordCount).toBeGreaterThan(20);
   }, 180_000);
 });

@@ -4,14 +4,14 @@ import { buttonClass } from '@/components/Button';
 import { Card } from '@/components/Card';
 import { PageHead } from '@/components/PageHead';
 import { SiteShell } from '@/components/SiteHeader';
-import { CRITERIA, GRID_DATE_FR, GRID_LABEL, PILLARS } from '@/lib/clairmark/grid';
+import { CRITERIA, GRID_DATE_FR, GRID_LABEL, GRID_VERSION, PILLARS } from '@/lib/clairmark/grid';
 import { SCORE_BANDS } from '@/lib/clairmark/scoring';
 import { effortLabel } from '@/lib/clairmark/scoring';
 
 export const metadata: Metadata = {
-  title: 'Méthode et grille de score v1',
+  title: 'Méthode et grille de score v2',
   description:
-    'La méthode Clairmark : cinq piliers, dix-huit critères publics, seuils Solide, À renforcer et Critique, ce que le score ne mesure pas et procédure de contestation.',
+    'La méthode Clairmark : cinq piliers pondérés, vingt-et-un critères publics, seuils Solide, À renforcer et Critique, ce que le score ne mesure pas et procédure de contestation.',
 };
 
 export default function MethodePage() {
@@ -20,13 +20,13 @@ export default function MethodePage() {
       <div className="cm-container">
         <PageHead
           breadcrumb={[{ href: '/', label: 'Accueil' }, { label: 'Méthode' }]}
-          eyebrow={`Grille v1 · ${GRID_DATE_FR}`}
+          eyebrow={`Grille ${GRID_VERSION} · ${GRID_DATE_FR}`}
           title="Comment Clairmark calcule votre score"
-          lede="Un score sur 100, daté, construit sur cinq piliers de 20 points et dix-huit critères publics. Chaque point repose sur un extrait de votre site, jamais sur une impression. Voici exactement ce que nous mesurons, ce que nous ne mesurons pas, et comment contester un résultat."
+          lede="Un score sur 100, daté, construit sur cinq piliers pondérés et vingt-et-un critères publics. Chaque point repose sur un extrait de votre site, jamais sur une impression. Voici exactement ce que nous mesurons, ce que nous ne mesurons pas, et comment contester un résultat."
         >
           <div className="cm-row">
-            <span className="cm-pill">Grille v1 · {GRID_DATE_FR}</span>
-            <span className="cm-pill cm-pill--outline">18 critères · 100 points</span>
+            <span className="cm-pill">Grille {GRID_VERSION} · {GRID_DATE_FR}</span>
+            <span className="cm-pill cm-pill--outline">21 critères · 100 points</span>
             <Link href="/methode/historique" className={buttonClass('ghost', 'sm')}>
               Historique de la grille →
             </Link>
@@ -41,8 +41,9 @@ export default function MethodePage() {
               Les cinq piliers
             </h2>
             <p className="cm-muted" style={{ maxWidth: '68ch' }}>
-              Chaque pilier vaut 20 points. Aucun critère n’est bloquant : tous les points sont récupérables, et chaque critère
-              indique la preuve attendue ainsi qu’un exemple de correction.
+              Chaque pilier a un poids propre (preuve visible 29, preuves réelles 26, autorité 15, fraîcheur et cohérence 16,
+              confiance et transparence 14). Les critères administratifs pèsent 10 points au total. Aucun critère n’est bloquant :
+              tous les points sont récupérables, et chaque critère indique la preuve attendue ainsi qu’un exemple de correction.
             </p>
           </div>
           <div className="cm-grid cm-grid--3">
@@ -52,7 +53,7 @@ export default function MethodePage() {
                 <h3 className="cm-h3">{pillar.label}</h3>
                 <p className="cm-muted">{pillar.summary}</p>
                 <span className="cm-small cm-muted cm-tnum" style={{ marginTop: 'auto' }}>
-                  20 points · {CRITERIA.filter((c) => c.pillarId === pillar.id).length} critères
+                  {pillar.points} points · {CRITERIA.filter((c) => c.pillarId === pillar.id).length} critères
                 </span>
               </Card>
             ))}
@@ -64,7 +65,7 @@ export default function MethodePage() {
         <div className="cm-container cm-stack--lg cm-stack">
           <div className="cm-stack" style={{ gap: 8 }}>
             <h2 id="criteres-titre" className="cm-h2">
-              Les 18 critères et leurs points
+              Les 21 critères et leurs points
             </h2>
             <p className="cm-muted" style={{ maxWidth: '68ch' }}>
               Dépliez un critère pour voir ce qu’il mesure, la preuve attendue et un exemple de correction. Les points sont
@@ -79,7 +80,7 @@ export default function MethodePage() {
                 <h3 className="cm-h3" style={{ display: 'flex', alignItems: 'baseline', gap: 10, flexWrap: 'wrap' }}>
                   {pillar.label}
                   <span className="cm-small cm-muted cm-tnum" style={{ fontWeight: 600 }}>
-                    20 pts
+                    {pillar.points} pts
                   </span>
                 </h3>
                 <div className="cm-criteria">

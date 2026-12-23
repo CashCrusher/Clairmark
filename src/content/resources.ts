@@ -17,7 +17,7 @@ export const BLOG_ARTICLES: Article[] = [
         title: 'Le premier écran décide de la lecture',
         paragraphs: [
           'Sur mobile, le premier écran représente environ 650 pixels de haut. Il contient votre logo, votre titre, deux ou trois lignes et un bouton. Si la première preuve sociale arrive au troisième écran, une partie des visiteurs ne la verra jamais.',
-          'C’est le premier critère de la grille v1, et il pèse 6 points : une preuve avant le premier défilement. Une citation courte avec prénom, fonction et entreprise, ou une note agrégée (« 4,8/5 sur 120 avis »), suffit.',
+          'C’est le premier critère de la grille v2, et il pèse 6 points : une preuve avant le premier défilement. Une citation courte avec prénom, fonction et entreprise, ou une note agrégée (« 4,8/5 sur 120 avis »), suffit.',
         ],
       },
       {
@@ -68,7 +68,7 @@ export const BLOG_ARTICLES: Article[] = [
           'Une date : mois et année suffisent. Une citation de 2022 lue en 2026 demande au visiteur un effort qu’il ne fera pas.',
         ],
         paragraphs: [
-          'La grille v1 y consacre 16 points sur le pilier Authenticité : 6 pour le nom et la fonction, 4 pour la photo ou la vidéo, 6 pour le lien vérifiable, 4 pour la date. Et 8 points de plus pour la fraîcheur des preuves datées.',
+          'La grille v2 y consacre 16 points sur le pilier Authenticité : 6 pour le nom et la fonction, 4 pour la photo ou la vidéo, 6 pour le lien vérifiable, 4 pour la date. Et 8 points de plus pour la fraîcheur des preuves datées.',
         ],
       },
       {
@@ -109,7 +109,7 @@ export const BLOG_ARTICLES: Article[] = [
         title: 'Pourquoi c’est un problème',
         paragraphs: [
           'Un visiteur qui compare deux pages et trouve deux nombres différents pour la même chose ne peut plus croire aucun des deux. Le doute ne porte pas seulement sur le chiffre : il s’étend à vos témoignages et à vos résultats.',
-          'La grille v1 consacre 7 points à la cohérence des chiffres entre pages. Elle repère les nombres associés à un indicateur (clients, utilisateurs, équipes, pays, abonnés…) et signale les contradictions.',
+          'La grille v2 consacre 7 points à la cohérence des chiffres entre pages. Elle repère les nombres associés à un indicateur (clients, utilisateurs, équipes, pays, abonnés…) et signale les contradictions.',
         ],
       },
       {
@@ -152,7 +152,7 @@ export const GUIDES: Article[] = [
     updated: '2026-12-20',
     readMinutes: 9,
     intro:
-      'Ce guide part du principe que vous avez quelques clients satisfaits et peu de temps. Il reprend les critères des piliers Preuve visible, Authenticité et Autorité de la grille v1, dans l’ordre où ils se corrigent le plus facilement.',
+      'Ce guide part du principe que vous avez quelques clients satisfaits et peu de temps. Il reprend les critères des piliers Preuve visible, Authenticité et Autorité de la grille v2, dans l’ordre où ils se corrigent le plus facilement.',
     sections: [
       {
         title: '1. Choisissez le bon client et le bon moment',
@@ -205,7 +205,7 @@ export const GUIDES: Article[] = [
         title: '7. Désenez et expliquez votre méthode',
         paragraphs: [
           'Affichez la date de recueil de chaque citation et rafraîchissez les plus anciennes tous les douze mois. Expliquez en trois phrases comment vous recueillez et contrôlez les avis, et ce que vous faites des demandes de retrait.',
-          'La grille v1 donne 8 points à la présence de preuves récentes et 6 points à une méthode de contrôle des avis. Ce n’est pas du marketing : c’est ce qui distingue une preuve d’une affirmation.',
+          'La grille v2 donne 8 points à la présence de preuves récentes et 6 points à une méthode de contrôle des avis. Ce n’est pas du marketing : c’est ce qui distingue une preuve d’une affirmation.',
         ],
       },
     ],
@@ -225,7 +225,7 @@ export const GUIDES: Article[] = [
         title: 'Pourquoi une méthode ?',
         paragraphs: [
           'Un visiteur ne sait pas d’où viennent les citations qu’il lit. Est-ce une sélection des meilleurs retours ? Un texte réécrit par l’équipe ? Le résultat d’un sondage de satisfaction ? Sans réponse, il suppose le pire.',
-          'La grille v1 consacre 6 points à une explication substantielle de la méthode de contrôle des avis, et 3 points à une simple mention « avis vérifiés » sans explication.',
+          'La grille v2 consacre 6 points à une explication substantielle de la méthode de contrôle des avis, et 3 points à une simple mention « avis vérifiés » sans explication.',
         ],
       },
       {
@@ -270,10 +270,10 @@ export const GUIDES_BY_SLUG: ReadonlyMap<string, Article> = new Map(GUIDES.map((
 export const CHANGELOG: ChangelogEntry[] = [
   {
     date: '22.12.2026',
-    version: 'Grille v1',
+    version: 'Grille v2',
     title: 'Publication de la grille de score v1',
     items: [
-      'Cinq piliers de 20 points : Preuve visible, Authenticité, Autorité, Transparence, Fraîcheur et cohérence.',
+      'Cinq piliers pondérés (29 / 26 / 15 / 16 / 14) : Preuve visible, Authenticité, Autorité, Transparence, Fraîcheur et cohérence.',
       'Dix-huit critères publics, avec leurs points, la preuve attendue et un exemple de correction.',
       'Seuils : Solide 75-100, À renforcer 50-74, Critique 0-49. Toute évolution donnera lieu à une nouvelle version datée.',
     ],

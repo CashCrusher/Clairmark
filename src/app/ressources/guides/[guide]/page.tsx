@@ -57,7 +57,7 @@ export default async function GuidePage({ params }: { params: Promise<{ guide: s
           <Card tone="mint" flat className="cm-stack" style={{ gap: 10 }}>
             <h2 className="cm-h3">Passez du guide au score</h2>
             <p>
-              Appliquez le guide, puis lancez un audit : la grille v1 mesure précisément les critères cités dans ces pages
+              Appliquez le guide, puis lancez un audit : la grille v2 mesure précisément les critères cités dans ces pages
               (preuve visible, authenticité, autorité, transparence, fraîcheur).
             </p>
             <div className="cm-row">

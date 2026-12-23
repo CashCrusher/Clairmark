@@ -15,7 +15,7 @@ const STEPS = [
     body: 'Aucun compte, aucune installation. Clairmark lit les pages publiques comme le ferait un visiteur curieux.',
   },
   {
-    title: 'La grille v1 analyse vos preuves',
+    title: 'La grille v2 analyse vos preuves',
     body: 'Jusqu’à quatre pages utiles : accueil, clients, tarifs et mentions légales. Chaque point s’appuie sur un extrait cité.',
   },
   {
@@ -83,7 +83,7 @@ export default function HomePage() {
           <div className="cm-stack" style={{ gap: 8 }}>
             <span className="cm-eyebrow">{GRID_LABEL}</span>
             <h2 id="piliers-titre" className="cm-h2">
-              Cinq piliers, 20 points chacun
+              Cinq piliers pondérés : 29 / 26 / 15 / 16 / 14
             </h2>
             <p className="cm-muted" style={{ maxWidth: '62ch' }}>
               La grille est publique et versionnée. Chaque critère vaut des points précis, et aucun point n’est bloqué : tout se

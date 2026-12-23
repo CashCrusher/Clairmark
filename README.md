@@ -41,7 +41,7 @@ src/components/              Logo, Button, Card, Field, ScoreRing, ScoreBadge, E
                              ProgressBar, AuditLauncher, CriterionRow, SubscoreBars, BrakeCard,
                              ReportView, LockedPreview, SiteHeader/SiteFooter
 src/lib/clairmark/
-  grid.ts                    Grille v1 datée (22.12.2026) : 5 piliers × 20 pts, 18 critères
+  grid.ts                    Grille v2 datée (22.12.2026) : 5 piliers × 20 pts, 21 critères
   scoring.ts                 Seuils, libellés, sous-scores, 3 freins, dates, texte du badge
   domain.ts                  Schéma de données complet (utilisateur, organisation, site, audit,
                              constat, preuve, version de grille, rapport, badge, abonnement, contestation)
@@ -69,7 +69,7 @@ data/                        Base JSON locale (créée au 1er audit, ignorée pa
 
 ## Points de branchement pour la suite
 
-- **Grille** : importer `GRID_V1`, `CRITERIA`, `GRID_LABEL` depuis `src/lib/clairmark/grid.ts`.
+- **Grille** : importer `GRID_V2`, `CRITERIA`, `GRID_LABEL` depuis `src/lib/clairmark/grid.ts`.
   Ne pas modifier les `id` existants ; toute évolution = nouvelle version datée (`grid-v2.ts`) et nouveau `gridVersion` sur l'audit.
 - **Moteur** : `runAudit({ url, now, onProgress })` dans `engine/engine.ts` retourne
   `{ ok: true, outcome }` ou `{ ok: false, error: { code, message } }`. Testable hors réseau via `transport`/`lookup`.

@@ -16,13 +16,13 @@ import { bandForScore } from '@/lib/clairmark/scoring';
 export const metadata: Metadata = {
   title: 'Score sur 100',
   description:
-    'Le score Clairmark : cinq sous-scores de 20 points, dix-huit critères publics, trois freins prioritaires et preuves citées.',
+    'Le score Clairmark : cinq sous-scores pondérés (29 / 26 / 15 / 16 / 14), vingt-et-un critères publics, trois freins prioritaires et preuves citées.',
 };
 
 export default function ScoreFeaturePage() {
   const example = EXAMPLE_OUTCOME;
   const band = bandForScore(example.score);
-  const sampleCriteria = ['pv.preuve-premier-ecran', 'ao.etudes-cas-chiffrees', 'tr.methode-controle-avis']
+  const sampleCriteria = ['pv.preuve-premier-ecran', 'ao.etudes-cas', 'tr.provenance-preuves']
     .map((id) => ({ def: CRITERIA_BY_ID.get(id)!, result: example.criteria.find((c) => c.criterionId === id)! }))
     .filter((row) => row.def && row.result);
 
@@ -41,7 +41,7 @@ export default function ScoreFeaturePage() {
               Obtenir mon score
             </Button>
             <Link href="/methode" className={buttonClass('secondary')}>
-              Voir les 18 critères
+              Voir les 21 critères
             </Link>
           </div>
         </PageHead>
@@ -61,7 +61,7 @@ export default function ScoreFeaturePage() {
                 Un chiffre, un libellé, une date
               </h2>
               <p className="cm-muted">
-                Le score global est la somme des points obtenus sur les 18 critères. Il s’affiche toujours avec son libellé
+                Le score global est la somme des points obtenus sur les 21 critères. Il s’affiche toujours avec son libellé
                 (Solide, À renforcer ou Critique) et la date de l’audit : la couleur ne porte jamais le sens toute seule.
               </p>
               <p className="cm-small cm-muted">
@@ -72,7 +72,7 @@ export default function ScoreFeaturePage() {
           </Card>
 
           <Card className="cm-stack" style={{ gap: 16 }}>
-            <h2 className="cm-h2">Cinq sous-scores de 20 points</h2>
+            <h2 className="cm-h2">Cinq sous-scores pondérés (29 / 26 / 15 / 16 / 14)</h2>
             <p className="cm-muted">
               Chaque pilier se lit séparément. Un pilier bas indique où concentrer l’effort, sans attendre que le score global
               bouge.
@@ -96,7 +96,7 @@ export default function ScoreFeaturePage() {
           <div className="cm-stack" style={{ gap: 12 }}>
             <h2 className="cm-h2">Le détail par critère (extrait du rapport complet)</h2>
             <p className="cm-muted" style={{ maxWidth: '68ch' }}>
-              Extrait de trois critères du rapport complet. Le rapport complet contient les 18 critères, chacun avec sa preuve
+              Extrait de trois critères du rapport complet. Le rapport complet contient les 21 critères, chacun avec sa preuve
               et une piste de correction.
             </p>
             <div className="cm-criteria">

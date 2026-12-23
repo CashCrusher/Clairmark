@@ -20,7 +20,7 @@ import { bandForScore } from '@/lib/clairmark/scoring';
 export const metadata: Metadata = {
   title: 'Exemple de rapport',
   description:
-    'Exemple de rapport complet Clairmark : score 84/100, cinq piliers, preuves citées et pistes de correction pour un site SaaS fictif.',
+    'Exemple de rapport complet Clairmark : score 91/100, cinq piliers, preuves citées et pistes de correction pour un site SaaS fictif.',
 };
 
 export default function ExampleReportPage() {
@@ -57,7 +57,7 @@ export default function ExampleReportPage() {
                     Audité le <strong className="cm-tnum">{EXAMPLE_DATE_FR}</strong>
                   </span>
                   <span>
-                    Grille <strong className="cm-tnum">v1 · 22.12.2026</strong>
+                    Grille <strong className="cm-tnum">v2 · 23.12.2026</strong>
                   </span>
                   <span>
                     Pages analysées : <strong className="cm-tnum">{outcome.pages.length}</strong>

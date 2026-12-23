@@ -4,11 +4,13 @@ import { buttonClass } from '@/components/Button';
 import { Card } from '@/components/Card';
 import { PageHead } from '@/components/PageHead';
 import { SiteShell } from '@/components/SiteHeader';
-import { CRITERIA, GRID_DATE_FR, GRID_LABEL, GRID_V1, PILLARS } from '@/lib/clairmark/grid';
+import { CRITERIA, GRID_DATE_FR, GRID_LABEL, GRID_V2, PILLARS } from '@/lib/clairmark/grid';
+import { SCORE_BANDS } from '@/lib/clairmark/scoring';
 
 export const metadata: Metadata = {
   title: 'Historique de la grille de score',
-  description: 'Versions successives de la grille Clairmark : v1 du 22.12.2026, 5 piliers, 18 critères, 100 points.',
+  description:
+    'Versions successives de la grille Clairmark : v2 du 23.12.2026 (5 piliers pondérés, 21 critères, 100 points) et v1 du 22.12.2026 archivée.',
 };
 
 export default function GridHistoryPage() {
@@ -31,24 +33,28 @@ export default function GridHistoryPage() {
               <span className="cm-eyebrow">{GRID_LABEL}</span>
               <span className="cm-pill">Version en vigueur</span>
             </div>
-            <h2 className="cm-h2">Grille v1 · {GRID_DATE_FR}</h2>
+            <h2 className="cm-h2">Grille v2 · {GRID_DATE_FR}</h2>
             <p className="cm-muted">
-              Version initiale de la grille Clairmark. Cinq piliers de 20 points, dix-huit critères, aucun critère bloquant.
-              C’est la seule version publiée à ce jour : aucune version antérieure n’existe.
+              Grille recalibrée et neutralisée internationalement : cinq piliers pondérés (29 / 26 / 15 / 16 / 14), vingt-et-un
+              critères, aucun critère bloquant. Les critères administratifs pèsent 10 points au total ; la preuve sociale réelle
+              domine. Un site qui affiche au moins trois témoignages nominatifs sur son accueil n’est jamais classé « Critique ».
             </p>
             <div className="cm-grid cm-grid--3">
               {PILLARS.map((pillar) => (
                 <div key={pillar.id} className="cm-stack" style={{ gap: 4 }}>
                   <strong>{pillar.label}</strong>
                   <span className="cm-small cm-muted">
-                    {CRITERIA.filter((c) => c.pillarId === pillar.id).length} critères · 20 points
+                    {CRITERIA.filter((c) => c.pillarId === pillar.id).length} critères · {pillar.points} points
                   </span>
                 </div>
               ))}
             </div>
+            <p className="cm-small cm-muted">
+              Seuils : {SCORE_BANDS.map((b) => `${b.label} ${b.min}–${b.max}`).join(' · ')}.
+            </p>
             <div className="cm-table-wrap">
               <table className="cm-table">
-                <caption className="cm-visually-hidden">Critères de la grille v1 et points</caption>
+                <caption className="cm-visually-hidden">Critères de la grille v2 et points</caption>
                 <thead>
                   <tr>
                     <th scope="col">Critère</th>
@@ -58,7 +64,7 @@ export default function GridHistoryPage() {
                   </tr>
                 </thead>
                 <tbody>
-                  {GRID_V1.criteria.map((c) => (
+                  {GRID_V2.criteria.map((c) => (
                     <tr key={c.id}>
                       <td>{c.label}</td>
                       <td>{PILLARS.find((p) => p.id === c.pillarId)?.label}</td>
@@ -79,6 +85,17 @@ export default function GridHistoryPage() {
                 Auditer mon site
               </Link>
             </div>
+          </Card>
+
+          <Card className="cm-stack" style={{ gap: 10 }}>
+            <span className="cm-eyebrow">Archive</span>
+            <h2 className="cm-h3">Grille v1 · 22.12.2026</h2>
+            <p className="cm-muted">
+              Version initiale (remplacée le 23.12.2026) : cinq piliers de 20 points, dix-huit critères, seuils Solide ≥ 75,
+              À renforcer 50–74, Critique &lt; 50. Elle exigeait des mentions légales et des CGV à la française et classait
+              « Critique » des sites à forte preuve sociale. Les audits calculés avec la v1 restent rattachés à la v1 ; ils ne
+              sont pas recalculés en silence.
+            </p>
           </Card>
 
           <Card tone="mint" flat className="cm-stack" style={{ gap: 10 }}>

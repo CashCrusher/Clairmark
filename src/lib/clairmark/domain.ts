@@ -23,7 +23,7 @@ export type Effort = 'faible' | 'moyen' | 'eleve';
 export interface Pillar {
   id: PillarId;
   label: string;
-  points: 20;
+  points: number;
   summary: string;
 }
 
@@ -146,10 +146,15 @@ export interface TopBrake {
   criterionId: string;
   label: string;
   pillarLabel: string;
+  /** Points manquants (gain possible) sur ce critère. */
   gain: number;
+  /** Impact chiffré sur le score, négatif : -gain. */
+  loss: number;
   effort: Effort;
   note: string;
   fixExample: string;
+  /** Action concrète en une phrase, avec le gain chiffré (« … : +4 points »). */
+  action: string;
   evidence: EvidenceDraft[];
 }
 

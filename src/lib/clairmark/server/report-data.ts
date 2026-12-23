@@ -10,12 +10,13 @@ export function outcomeFromDetails(details: AuditDetails): AuditOutcome | null {
   const criteria: CriterionResult[] = CRITERIA.map((def) => {
     const finding = byCriterion.get(def.id);
     const earned = finding?.earned ?? 0;
+    const state = finding?.state ?? 'absent';
     return {
       criterionId: def.id,
-      state: finding?.state ?? 'absent',
+      state,
       earned,
       max: def.points,
-      recoverable: def.points - earned,
+      recoverable: state === 'non_verifiable' ? 0 : Math.max(0, def.points - earned),
       note: finding?.note ?? 'Critère non évalué.',
       evidence: (finding?.evidence ?? []).map((e) => ({
         type: e.type,

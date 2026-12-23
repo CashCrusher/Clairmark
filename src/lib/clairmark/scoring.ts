@@ -14,7 +14,7 @@ import {
   PILLARS,
 } from './grid';
 
-/** Seuils officiels de la grille v1. */
+/** Seuils officiels de la grille v2. */
 export interface ScoreBand {
   id: ScoreBandId;
   label: string;
@@ -29,7 +29,7 @@ export const SCORE_BANDS: readonly ScoreBand[] = [
   {
     id: 'solide',
     label: 'Solide',
-    min: 75,
+    min: 70,
     max: 100,
     tone: 'success',
     hint: 'Les preuves rassurent. Entretenez-les et datez les mises à jour.',
@@ -37,8 +37,8 @@ export const SCORE_BANDS: readonly ScoreBand[] = [
   {
     id: 'a-renforcer',
     label: 'À renforcer',
-    min: 50,
-    max: 74,
+    min: 40,
+    max: 69,
     tone: 'warning',
     hint: 'La base est là. Trois corrections ciblées changent déjà la perception.',
   },
@@ -46,11 +46,19 @@ export const SCORE_BANDS: readonly ScoreBand[] = [
     id: 'critique',
     label: 'Critique',
     min: 0,
-    max: 49,
+    max: 39,
     tone: 'critical',
     hint: 'La confiance manque à la première visite. Commencez par les gains rapides.',
   },
 ] as const;
+
+/**
+ * Plancher de crédibilité (grille v2) : un site qui affiche au moins 3 témoignages
+ * nominatifs visibles (critère `pr.temoignages-nominatifs` complet) n'est jamais
+ * classé « Critique ». Le score est remonté au seuil de la bande « À renforcer ».
+ */
+export const NAMED_PROOF_FLOOR = 40;
+export const NAMED_PROOF_CRITERION = 'pr.temoignages-nominatifs';
 
 export function bandForScore(score: number): ScoreBand {
   const s = clamp(Math.round(score), 0, MAX_SCORE);
@@ -82,14 +90,15 @@ export function stateFor(earned: number, max: number): CriterionResult['state'] 
   return 'absent';
 }
 
-/** Sous-scores par pilier (20 points chacun). */
+/** Sous-scores par pilier (poids v2 : 24 / 26 / 18 / 18 / 14). */
 export function pillarScores(criteria: CriterionResult[]): PillarScore[] {
   const byId = new Map(criteria.map((c) => [c.criterionId, c]));
   return PILLARS.map((pillar) => {
     const rows = CRITERIA.filter((c) => c.pillarId === pillar.id);
     const earned = rows.reduce((sum, c) => sum + (byId.get(c.id)?.earned ?? 0), 0);
     const max = rows.reduce((sum, c) => sum + c.points, 0);
-    const recoverable = Math.max(0, max - earned);
+    const nonVerifiable = rows.every((c) => byId.get(c.id)?.state === 'non_verifiable');
+    const recoverable = nonVerifiable ? 0 : Math.max(0, max - earned);
     const band = bandForScore((earned / max) * MAX_SCORE);
     return {
       pillarId: pillar.id,
@@ -103,8 +112,22 @@ export function pillarScores(criteria: CriterionResult[]): PillarScore[] {
 }
 
 /**
+ * Total des points encore récupérables : somme exacte des points manquants par critère.
+ * Un critère « non vérifiable » reste à 0 point et ne gonfle jamais ce potentiel.
+ */
+export function recoverableTotal(criteria: CriterionResult[]): number {
+  return criteria.reduce((sum, c) => {
+    if (c.state === 'non_verifiable') return sum;
+    const def = CRITERIA_BY_ID.get(c.criterionId);
+    const max = def?.points ?? c.max;
+    return sum + Math.max(0, max - c.earned);
+  }, 0);
+}
+
+/**
  * Les 3 freins prioritaires : meilleur rapport gain / effort.
  * Tri déterministe : ratio gain/effort décroissant, puis gain, puis ordre de la grille.
+ * Chaque frein porte un impact chiffré (`loss`) et une action concrète avec son gain (`action`).
  */
 export function topBrakes(criteria: CriterionResult[], limit = 3): TopBrake[] {
   const gridOrder = new Map(CRITERIA.map((c, index) => [c.id, index]));
@@ -112,17 +135,21 @@ export function topBrakes(criteria: CriterionResult[], limit = 3): TopBrake[] {
     .map((result) => {
       const def = CRITERIA_BY_ID.get(result.criterionId);
       if (!def) return null;
+      if (result.state === 'non_verifiable') return null;
       const gain = Math.max(0, def.points - result.earned);
       if (gain <= 0) return null;
       const pillar = PILLARS.find((p) => p.id === def.pillarId);
+      const action = `${def.fixExample} : +${gain} point${gain > 1 ? 's' : ''}`;
       return {
         criterionId: def.id,
         label: def.label,
         pillarLabel: pillar?.label ?? def.pillarId,
         gain,
+        loss: -gain,
         effort: def.effort,
         note: result.note,
         fixExample: def.fixExample,
+        action,
         evidence: result.evidence,
         _ratio: gain / EFFORT_WEIGHT[def.effort],
         _order: gridOrder.get(def.id) ?? 0,
@@ -144,6 +171,7 @@ export interface ScoreSummary {
   band: ScoreBand;
   subscores: PillarScore[];
   topBrakes: TopBrake[];
+  recoverable: number;
   gridVersion: string;
 }
 
@@ -151,12 +179,17 @@ export interface ScoreSummary {
 export function summarizeScore(criteria: CriterionResult[]): ScoreSummary {
   const earned = criteria.reduce((sum, c) => sum + c.earned, 0);
   const max = criteria.reduce((sum, c) => sum + c.max, 0);
-  const score = max === MAX_SCORE ? clamp(Math.round(earned), 0, MAX_SCORE) : clamp(Math.round((earned / max) * MAX_SCORE), 0, MAX_SCORE);
+  let score = max === MAX_SCORE ? clamp(Math.round(earned), 0, MAX_SCORE) : clamp(Math.round((earned / max) * MAX_SCORE), 0, MAX_SCORE);
+  const namedProofs = criteria.find((c) => c.criterionId === NAMED_PROOF_CRITERION);
+  if (namedProofs && namedProofs.earned >= namedProofs.max) {
+    score = Math.max(score, NAMED_PROOF_FLOOR);
+  }
   return {
     score,
     band: bandForScore(score),
     subscores: pillarScores(criteria),
     topBrakes: topBrakes(criteria),
+    recoverable: recoverableTotal(criteria),
     gridVersion: GRID_VERSION,
   };
 }
@@ -203,7 +236,7 @@ export function refreshDate(auditedAt: string | Date): Date {
 }
 
 export function isCriterionState(value: unknown): value is CriterionResult['state'] {
-  return value === 'conforme' || value === 'partiel' || value === 'absent';
+  return value === 'conforme' || value === 'partiel' || value === 'absent' || value === 'non_verifiable';
 }
 
 export function pillarIdOf(criterionId: string): PillarId | undefined {

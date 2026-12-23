@@ -76,7 +76,7 @@ export default async function PublicReportPage({ params }: { params: Promise<{ i
                     Audité le <strong className="cm-tnum">{date}</strong>
                   </span>
                   <span>
-                    Grille <strong className="cm-tnum">v1 · 22.12.2026</strong>
+                    <strong>{GRID_LABEL}</strong>
                   </span>
                   <span>
                     Pages analysées : <strong className="cm-tnum">{outcome.pages.length}</strong>

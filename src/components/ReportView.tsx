@@ -10,7 +10,7 @@ export interface ReportViewProps {
   outcome: Pick<AuditOutcome, 'score' | 'band' | 'criteria' | 'subscores' | 'pages' | 'topBrakes'> & {
     render?: AuditOutcome['render'];
   };
-  /** Fournit l'exemple de correction d'un critère (grille v1). */
+  /** Fournit l'exemple de correction d'un critère (grille v2). */
   fixFor?: (criterionId: string) => string;
   /** Affiche les 5 sous-scores au-dessus du détail par pilier. */
   showSubscores?: boolean;
@@ -28,17 +28,24 @@ function toView(result: CriterionResult, fixFor?: (id: string) => string): Crite
   };
 }
 
-/** Rapport complet : sous-scores, puis les 18 critères regroupés par pilier. */
+/** Rapport complet : sous-scores, puis les 21 critères regroupés par pilier. */
 export function ReportView({ outcome, fixFor, showSubscores = true }: ReportViewProps) {
   const byId = new Map(outcome.criteria.map((c) => [c.criterionId, c]));
+  const recoverable = outcome.criteria.reduce((sum, c) => {
+    if (c.state === 'non_verifiable') return sum;
+    return sum + Math.max(0, c.max - c.earned);
+  }, 0);
   return (
     <div className="cm-stack--lg cm-stack">
       <RenderNotice render={outcome.render} />
       {showSubscores ? (
         <section className="cm-stack" aria-labelledby="sous-scores-titre">
           <h2 id="sous-scores-titre" className="cm-h2">
-            Cinq piliers, 20 points chacun
+            Cinq piliers, {PILLARS.map((p) => p.points).join(' / ')} points
           </h2>
+          <p className="cm-small cm-muted cm-tnum">
+            Points encore récupérables : <strong>{recoverable} points</strong> sur 100 (somme des points manquants par critère, hors critères non vérifiables).
+          </p>
           <SubscoreBars subscores={outcome.subscores} />
         </section>
       ) : null}
@@ -52,7 +59,7 @@ export function ReportView({ outcome, fixFor, showSubscores = true }: ReportView
               <h2 id={`pilier-${pillar.id}`} className="cm-h2">
                 {pillar.label}{' '}
                 <span className="cm-tnum" style={{ color: 'var(--cm-slate)', fontWeight: 600, fontSize: '0.65em' }}>
-                  {earned}/20 · {bandForScore((earned / 20) * 100).label}
+                  {earned}/{pillar.points} · {bandForScore((earned / pillar.points) * 100).label}
                 </span>
               </h2>
               <p className="cm-muted">{pillar.summary}</p>

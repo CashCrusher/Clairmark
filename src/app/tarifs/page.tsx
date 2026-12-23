@@ -33,7 +33,7 @@ const PLANS: Plan[] = [
     features: [
       'Un audit d’un site public',
       'Score sur 100, daté, avec son libellé',
-      'Cinq sous-scores de 20 points',
+      'Cinq sous-scores pondérés (29 / 26 / 15 / 16 / 14)',
       'Trois freins prioritaires avec preuves',
       'Rapport public et badge daté',
       'Limite : 5 audits par heure, 1 par domaine toutes les 30 minutes',
@@ -49,7 +49,7 @@ const PLANS: Plan[] = [
     tagline: 'Pour tout voir une fois, sans abonnement.',
     features: [
       'Tout l’essai gratuit',
-      'Rapport complet : les 18 critères détaillés',
+      'Rapport complet : les 21 critères détaillés',
       'Preuve citée et piste de correction pour chaque critère',
       'Le rapport reste consultable à son adresse datée',
     ],

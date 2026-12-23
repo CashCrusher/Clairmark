@@ -13,16 +13,8 @@ const BASE = process.env.BASE_URL || 'http://localhost:3001';
 const DB_FILE = path.resolve(process.env.CLAIRMARK_DATA_DIR || 'data', 'clairmark-db.json');
 
 const DEFAULT_SITES = [
-  'linear.app',
-  'notion.so',
-  'senja.io',
-  'testimonial.to',
-  'plausible.io',
-  'fathom.video',
-  'crisp.chat',
-  'lemlist.com',
-  'folk.app',
-  'tally.so',
+  "linear.app","notion.so","senja.io","testimonial.to","plausible.io","fathom.video","crisp.chat","lemlist.com","folk.app","tally.so",
+  "vercel.com","stripe.com","resend.com","cal.com","dub.co","posthog.com","supabase.com","framer.com","webflow.com","attio.com","mintlify.com","clerk.com","retool.com","typeform.com","intercom.com",
 ];
 const DETERMINISM_SITES = ['plausible.io', 'senja.io', 'linear.app'];
 
@@ -98,12 +90,19 @@ async function runOne(site) {
       label: b.label,
       gain: b.gain,
       effort: b.effort,
+      loss: b.loss ?? -b.gain,
+      action: b.action ?? "",
       note: b.note,
       evidence: (b.evidence ?? []).map((e) => ({ extract: e.extract, image: e.image ?? null, device: e.device ?? null, sourceUrl: e.sourceUrl })),
     })),
     evidenceCount: evidence.length,
     imageCount: evidence.filter((e) => e.image).length,
     criteria,
+    strengths: [...criteria]
+      .filter((c) => c.state === "conforme")
+      .sort((a, b) => b.earned - a.earned)[0]
+      ? [...criteria].filter((c) => c.state === "conforme").sort((a, b) => b.earned - a.earned).slice(0, 3).map((c) => ({ criterionId: c.criterionId, earned: c.earned, max: c.max, note: c.note }))
+      : [...criteria].sort((a, b) => b.earned / b.max - a.earned / a.max).slice(0, 3).map((c) => ({ criterionId: c.criterionId, earned: c.earned, max: c.max, note: c.note })),
     lastProgress,
   };
 }

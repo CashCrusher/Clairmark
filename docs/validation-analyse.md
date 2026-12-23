@@ -71,3 +71,86 @@ Résultat final : **écart 0** sur le score et sur chaque critère pour les troi
 - `tests/render.test.ts` (5 tests, Chromium réel, pages servies en mémoire, aucun réseau) : témoignages datés nommés → score ≥ 75 « Solide » avec captures réelles sur disque ; logos non reliés et sans dates → 50-74 « À renforcer » ; page vide → < 50 « Critique » ; témoignage injecté par script (absent du HTML source) → détecté dans le DOM rendu ; échec du navigateur → repli HTML brut, mention « lecture partielle, contenu dynamique non rendu », confiance basse, lisibilité mobile « non vérifiable ».
 - Les 72 tests existants (moteur HTML, grille, sécurité) restent verts : 77 tests au total.
 - Prérequis local pour lancer les tests et le serveur avec Chromium : `npx playwright install chromium` (les bibliothèques système doivent être présentes ; dans le bac à sable de validation, `LD_LIBRARY_PATH` et `FONTCONFIG_FILE` ont été fournis au processus).
+
+---
+
+# Étape 4 — recalibrage de la grille v2 (23.12.2026)
+
+## Pourquoi une grille v2
+
+La grille v1 (18 critères, 5 piliers de 20 points, seuils 75/50/25) jugeait la *complétude administrative* plus que la preuve sociale : elle exigeait des mentions légales et CGV à la française, une « méthode de contrôle des avis » sur 6 points, des dates sur les citations et des logos avec `alt`. Résultat mesuré à l'étape 3 : linear.app 43, notion.so 29, senja.io 44, tous « Critique » — un fondateur referme la page. La v2 corrige la grille, pas les sites.
+
+## Grille v2 : structure et poids
+
+- **5 piliers pondérés** : Preuve visible 29, Preuves réelles 26, Autorité 15, Fraîcheur et cohérence 16, Confiance et transparence 14 = **100 points**.
+- **21 critères**, aucun critère bloquant.
+- **Critères administratifs = 10 points exactement** : confidentialité 2, identité de l'éditeur 3, contact réel 2, conditions/remboursement 1, cohérence prix 2. La provenance des preuves (4 pts) est hors administratif et coûte peu quand elle manque.
+- **Neutralité internationale** : plus de critère « mentions légales et CGV ». Accepte Privacy Policy / Privacy / Confidentialité, Terms / CGV / Conditions, Imprint / Legal / Mentions légales / About, les formes de société et adresses anglo-saxonnes (Inc., Ltd, GmbH, LLC, B.V., Company No., UEN, 500 Market Street, United States…). Un simple lien vers un chatbot ne vaut pas contact réel : il faut un e-mail affiché ou un formulaire avec champ e-mail/message.
+- **Toute la preuve sociale comptée avec coefficients** : témoignage nominatif (nom + fonction/entreprise) 14 pts, lien externe vérifiable ou avis embarqué (Trustpilot, G2, Capterra, Product Hunt, Tweet/X, YouTube) 6 pts, date 1 pt, photo/vidéo 2 pts, preuve visuelle (capture de message/tweet dans une section clients, signalée « preuve visuelle, texte non lisible automatiquement », 3 pts sans jamais inventer son contenu), logos clients reliés à une preuve 10 pts (un logo cliquable > un logo seul ; wordmarks image/SVG sans `alt` acceptés dans une section clients identifiable et dans les cartes de récit client), chiffres de preuve cohérents 9 pts (statistiques + notes `4,9/5`), études de cas liées/chiffrées 2 pts, presse/certifications vérifiables 3 pts, lisibilité mobile mesurée 13 pts, chiffres 9 pts, liens fonctionnels 5 pts.
+- **Seuils retenus** : **Solide 70–100**, **À renforcer 40–69**, **Critique 0–39**.
+- **Plancher de crédibilité** : un site avec au moins 3 témoignages nominatifs visibles sur son accueil (`pr.temoignages-nominatifs` plein, 14/14) est remonté au minimum à **40/100** (« À renforcer ») et n'est jamais « Critique ».
+- **Plan d'action vrai** : chaque frein porte un impact chiffré (`-6 points`, égal à `-gain`) et une action concrète en une phrase terminée par `+N points`. Le total récupérable affiché est la somme exacte des points manquants par critère (`recoverableTotal`, testé). Un critère `non_verifiable` (ex. conditions de paiement ou cohérence prix quand aucune offre payante n'est détectée ; lisibilité mobile si la version mobile n'a pas pu être rendue) reste à 0 point expliqué, a `recoverable = 0` et n'entre ni dans le total récupérable ni dans les freins.
+
+## Calibration : journal des ajustements
+
+**Campagne 1 (brouillon v2.0, 25 sites, 0 échec, déterminisme 3/3)** — piliers 24/26/18/18/14 ; critères : preuve visible 6/6/6/6, preuves réelles 11/6/4/3/2, autorité 8/6/4, fraîcheur 7/6/5, transparence 4/2/3/2/1/2. Résultat : **médiane 40,5**, min 18, max 57, 25/25 sous 70. Diagnostic par critère (taux moyen de points obtenus sur les 25 sites) : dates 0 % (aucun site ne date ses citations), preuves récentes 0 % (conséquence), études de cas chiffrées 5 %, photo/vidéo 23 %, témoignages nominatifs 25 %, presse/certifications 25 %, provenance 32 %, contre lisibilité mobile 68 %, liens 79 %, contact 79 %, cohérence chiffres 59 %, logos 59 %. La grille punissait surtout des signaux que le moteur ne trouve presque jamais, et sous-pondérait ce qui est réellement mesuré.
+
+**Ajustements (v2.1)** :
+1. **Poids des piliers** : 24/26/18/18/14 → 26/28/16/16/14 (premier rééquilibrage) puis → **29/26/15/16/14** (second, après simulation sur les résultats de la campagne 1). Les critères administratifs restent à 10 points.
+2. **Dates moins lourdes** (0 % de réussite mesurée) : date des preuves 4 → 1 point, preuves récentes 7 → 2 points. Un site qui date ses preuves gagne toujours des points, mais l'absence de date ne coule plus le score.
+3. **Études de cas** 6 → 2 points et **presse/certifications** 6 → 3 points (détection rare et souvent sans lien vérifiable), **photo/vidéo** 3 → 2 points.
+4. **Renforcement des signaux mesurés et de la preuve réelle** : lisibilité mobile 6 → 10 → **13** points (5 mesures réelles dans le navigateur, barème 0/3/5/8/10/13) ; logos clients 8 → **10** points (reliés ≥3 = 10, 2 = 7, 1 = 6, non reliés ≥3 = 5) ; cohérence des chiffres 6 → 7 → **9** points (chiffres + notes `4,9/5` recoupés) ; formats de preuve 4 → 6 → **7** points (≥3 formats = 7) ; preuve avant défilement 6 → 5, preuves près des CTA 6 → 5 → 4 ; preuve vérifiable 6 (barème partiel 6/4/3/2).
+5. **Barèmes plus justes pour la preuve nominative** (14 pts, critère le plus lourd) : ≥3 nominatifs = 14 ; 2 = 11 ; 1 = 8 ; noms sans fonction = 5 ; citations anonymes = 3. Une citation nominative vaut plus qu'une anonyme, qui vaut plus qu'un logo seul.
+6. **Preuve visuelle** 2 → **3** points, toujours signalée « texte non lisible automatiquement ».
+7. **Détection élargie** (entre les deux campagnes) : logos-wordmarks sans `alt` dans les cartes de récit client des pages `/customers` (Notion : 0 → 8 logos reliés), études de cas chiffrées dans les cartes liées vers `/customers/<slug>`, et sur un build intermédiaire Notion est passée de 36 à 45. Ces améliorations sont dans la campagne 2.
+
+**Campagne 2 (v2.1 finale, 25 sites, 0 échec, déterminisme 3/3 identique)** : **médiane 50/100**, min 26, max 74, 1 site « Solide » (linear.app 74), 16 « À renforcer », 8 « Critique » (plausible.io 28, folk.app 26, lemlist.com 35, vercel.com 37, framer.com 34, mintlify.com 34, clerk.com 37, intercom.com 27). Durée : moyenne 23,6 s, p90 37,0 s, max 44,0 s. Aucun site « Critique » n'a de témoignages nominatifs sur son accueil : les 2 sites à 14/14 (`pr.temoignages-nominatifs` plein) sont linear.app (74, Solide) et webflow.com (59, À renforcer). Les sites « Critique » n'ont aucun témoignage nominatif détecté (0 à 5/14) et tombent sous 40 par absence réelle de preuve sociale écrite ; ils ne sont donc pas concernés par le plancher.
+
+## Résultats des 25 sites (campagne 2)
+
+Colonnes : site · score v2 · libellé · points par pilier (Preuve visible / Preuves réelles / Autorité / Fraîcheur et cohérence / Confiance et transparence) · 3 freins (impact) · 3 forces (critère points/max).
+
+| Site | Score | Libellé | Piliers (PV / PR / AO / FC / TR) | 3 freins (impact) | 3 forces |
+| --- | ---: | --- | --- | --- | --- |
+| linear.app | 74 | solide | 23/29 / 17/26 / 11/15 / 14/16 / 9/14 | Preuve vérifiable (-6 pts) ; Provenance des preuves expliquée (-4 pts) ; Lisibilité mobile (-3 pts) | pr.temoignages-nominatifs 14/14 ; ao.logos 10/10 ; fc.chiffres-coherents 9/9 |
+| notion.so | 61 | a-renforcer | 17/29 / 14/26 / 10/15 / 11/16 / 9/14 | Preuve vérifiable (-6 pts) ; Preuve avant le premier défilement (-5 pts) ; Preuves près des appels à l’action (-4 pts) | ao.logos 10/10 ; pv.formats-variés 7/7 ; fc.liens-fonctionnels 5/5 |
+| senja.io | 57 | a-renforcer | 26/29 / 10/26 / 1/15 / 14/16 / 6/14 | Témoignages nominatifs (-9 pts) ; Preuve vérifiable (-6 pts) ; Logos clients (-10 pts) | fc.chiffres-coherents 9/9 ; pv.formats-variés 7/7 ; pv.preuve-premier-ecran 5/5 |
+| testimonial.to | 50 | a-renforcer | 18/29 / 3/26 / 12/15 / 14/16 / 3/14 | Témoignages nominatifs (-14 pts) ; Preuve vérifiable (-6 pts) ; Lisibilité mobile (-5 pts) | ao.logos 10/10 ; fc.chiffres-coherents 9/9 ; pv.formats-variés 7/7 |
+| plausible.io | 28 | critique | 11/29 / 4/26 / 2/15 / 5/16 / 6/14 | Témoignages nominatifs (-14 pts) ; Logos clients (-10 pts) ; Lisibilité mobile (-5 pts) | fc.liens-fonctionnels 5/5 ; tr.confidentialite 2/2 ; tr.contact-reel 2/2 |
+| fathom.video | 54 | a-renforcer | 19/29 / 11/26 / 1/15 / 13/16 / 10/14 | Preuve vérifiable (-6 pts) ; Logos clients (-10 pts) ; Lisibilité mobile (-5 pts) | fc.chiffres-coherents 9/9 ; pv.temoignages-pres-cta 4/4 ; tr.provenance-preuves 4/4 |
+| crisp.chat | 63 | a-renforcer | 21/29 / 10/26 / 12/15 / 11/16 / 9/14 | Témoignages nominatifs (-11 pts) ; Lisibilité mobile (-5 pts) ; Provenance des preuves expliquée (-4 pts) | ao.logos 10/10 ; pv.formats-variés 7/7 ; fc.liens-fonctionnels 5/5 |
+| lemlist.com | 35 | critique | 18/29 / 6/26 / 2/15 / 6/16 / 3/14 | Témoignages nominatifs (-14 pts) ; Logos clients (-10 pts) ; Lisibilité mobile (-5 pts) | pr.lien-verifiable 6/6 |
+| folk.app | 26 | critique | 13/29 / 4/26 / 1/15 / 6/16 / 2/14 | Témoignages nominatifs (-14 pts) ; Logos clients (-10 pts) ; Liens qui fonctionnent (-5 pts) | tr.contact-reel 2/2 |
+| tally.so | 47 | a-renforcer | 15/29 / 4/26 / 9/15 / 11/16 / 8/14 | Témoignages nominatifs (-14 pts) ; Preuves près des appels à l’action (-4 pts) ; Lisibilité mobile (-3 pts) | fc.liens-fonctionnels 5/5 ; tr.conditions-remboursement 1/1 |
+| vercel.com | 37 | critique | 8/29 / 4/26 / 1/15 / 11/16 / 13/14 | Témoignages nominatifs (-14 pts) ; Logos clients (-10 pts) ; Preuve avant le premier défilement (-5 pts) | fc.liens-fonctionnels 5/5 ; tr.provenance-preuves 4/4 ; tr.identite-editeur 3/3 |
+| stripe.com | 56 | a-renforcer | 21/29 / 6/26 / 12/15 / 6/16 / 11/14 | Témoignages nominatifs (-11 pts) ; Preuve vérifiable (-6 pts) ; Lisibilité mobile (-5 pts) | ao.logos 10/10 ; pv.formats-variés 7/7 ; fc.liens-fonctionnels 5/5 |
+| resend.com | 52 | a-renforcer | 19/29 / 9/26 / 13/15 / 5/16 / 6/14 | Témoignages nominatifs (-11 pts) ; Lisibilité mobile (-5 pts) ; Chiffres de preuve cohérents (-9 pts) | ao.logos 10/10 ; fc.liens-fonctionnels 5/5 ; pv.temoignages-pres-cta 4/4 |
+| cal.com | 69 | a-renforcer | 18/29 / 13/26 / 11/15 / 14/16 / 13/14 | Témoignages nominatifs (-9 pts) ; Lisibilité mobile (-5 pts) ; Preuves visuelles (captures) (-3 pts) | ao.logos 10/10 ; fc.chiffres-coherents 9/9 ; pr.lien-verifiable 6/6 |
+| dub.co | 54 | a-renforcer | 13/29 / 4/26 / 11/15 / 14/16 / 12/14 | Témoignages nominatifs (-14 pts) ; Lisibilité mobile (-5 pts) ; Preuves près des appels à l’action (-4 pts) | ao.logos 10/10 ; fc.chiffres-coherents 9/9 ; fc.liens-fonctionnels 5/5 |
+| posthog.com | 57 | a-renforcer | 15/29 / 12/26 / 10/15 / 14/16 / 6/14 | Lisibilité mobile (-8 pts) ; Témoignages nominatifs (-6 pts) ; Preuve vérifiable (-6 pts) | ao.logos 10/10 ; fc.chiffres-coherents 9/9 ; pv.formats-variés 7/7 |
+| supabase.com | 46 | a-renforcer | 15/29 / 4/26 / 11/15 / 6/16 / 10/14 | Témoignages nominatifs (-14 pts) ; Lisibilité mobile (-5 pts) ; Chiffres de preuve cohérents (-8 pts) | ao.logos 10/10 ; pv.preuve-premier-ecran 5/5 ; fc.liens-fonctionnels 5/5 |
+| framer.com | 34 | critique | 13/29 / 4/26 / 10/15 / 5/16 / 2/14 | Témoignages nominatifs (-14 pts) ; Lisibilité mobile (-5 pts) ; Chiffres de preuve cohérents (-9 pts) | ao.logos 10/10 ; fc.liens-fonctionnels 5/5 ; tr.contact-reel 2/2 |
+| webflow.com | 59 | a-renforcer | 18/29 / 18/26 / 7/15 / 14/16 / 2/14 | Lisibilité mobile (-5 pts) ; Provenance des preuves expliquée (-4 pts) ; Preuves visuelles (captures) (-3 pts) | pr.temoignages-nominatifs 14/14 ; fc.chiffres-coherents 9/9 ; fc.liens-fonctionnels 5/5 |
+| attio.com | 63 | a-renforcer | 15/29 / 12/26 / 11/15 / 11/16 / 14/14 | Témoignages nominatifs (-11 pts) ; Lisibilité mobile (-8 pts) ; Preuves près des appels à l’action (-4 pts) | ao.logos 10/10 ; pv.formats-variés 7/7 ; pr.lien-verifiable 6/6 |
+| mintlify.com | 34 | critique | 20/29 / 11/26 / 0/15 / 0/16 / 3/14 | Témoignages nominatifs (-9 pts) ; Logos clients (-10 pts) ; Liens qui fonctionnent (-5 pts) | pr.lien-verifiable 6/6 |
+| clerk.com | 37 | critique | 7/29 / 4/26 / 7/15 / 6/16 / 13/14 | Témoignages nominatifs (-14 pts) ; Lisibilité mobile (-8 pts) ; Preuve avant le premier défilement (-5 pts) | fc.liens-fonctionnels 5/5 ; tr.provenance-preuves 4/4 ; tr.confidentialite 2/2 |
+| retool.com | 48 | a-renforcer | 18/29 / 7/26 / 11/15 / 11/16 / 1/14 | Témoignages nominatifs (-14 pts) ; Lisibilité mobile (-5 pts) ; Preuves près des appels à l’action (-4 pts) | ao.logos 10/10 ; pv.formats-variés 7/7 ; fc.liens-fonctionnels 5/5 |
+| typeform.com | 41 | a-renforcer | 21/29 / 11/26 / 7/15 / 0/16 / 2/14 | Témoignages nominatifs (-11 pts) ; Lisibilité mobile (-5 pts) ; Liens qui fonctionnent (-5 pts) | pv.formats-variés 7/7 ; pr.preuves-visuelles 3/3 ; tr.contact-reel 2/2 |
+| intercom.com | 27 | critique | 16/29 / 5/26 / 0/15 / 6/16 / 0/14 | Témoignages nominatifs (-11 pts) ; Preuve vérifiable (-6 pts) ; Logos clients (-10 pts) | pr.photo-video 2/2 |
+
+Distribution triée des scores : 26, 27, 28, 34, 34, 35, 37, 37, 41, 46, 47, 48, 50, 52, 54, 54, 56, 57, 57, 59, 61, 63, 63, 69, 74. Médiane = **50** (13e valeur sur 25).
+
+## Vérifications de crédibilité
+
+- **Preuves datées, nominatives et liées > 70** : linear.app obtient 74/100 « Solide » avec 14/14 en témoignages nominatifs (6 nominatifs sur l'accueil), 10/10 en logos reliés (27 logos vers une page de preuve), 9/9 en chiffres cohérents. Ses points perdus sont documentés : pas de date affichée, pas de lien externe par citation, pas de phrase sur la provenance des avis.
+- **Site sans preuve < 40** : plausible.io 28 (0 témoignage écrit, pas de mur de logos), folk.app 26 (aucune preuve détectée sur l'accueil) — « Critique » assumé et expliqué par des constats sourcés.
+- **Plancher** : les sites à ≥3 témoignages nominatifs sur l'accueil ne sont jamais « Critique » (testé dans `tests/grid.test.ts` : score remonté à 40, bande « À renforcer »).
+- **Déterminisme** : plausible.io 28/28, senja.io 57/57, linear.app 74/74 — écart 0 sur le score et chaque critère.
+- **Non vérifiable** : sur intercom.com, clerk.com, etc. les critères sans offre payante ou sans page tarifs lisible sont `non_verifiable` (0 pt, hors potentiel récupérable). Le total récupérable affiché sur le rapport reste exactement égal à la somme des points manquants par critère (hors non vérifiables).
+
+## Limites connues de la v2
+
+- Les dates restent rares sur les sites réels (0/25 en détectent) : le critère est volontairement passé à 3 points au total (date 1 + fraîcheur 2) pour ne pas couler un site crédible.
+- Les sites très « produit » dont l'accueil n'affiche aucune citation écrite (vercel.com, framer.com, clerk.com, intercom.com) restent « Critique » : le rapport montre la preuve visuelle ou les logos détectés, sans inventer de témoignage (ex. intercom.com : 6 citations anonymes à 3/14 ; mintlify.com : 8 noms sans fonction à 5/14).
+- Les preuves uniquement en image ou en vidéo sont comptées comme preuve visuelle (3 pts) ou photo/vidéo (2 pts), jamais comme témoignage nominatif écrit.
+- Les audits v1 restent rattachés à la v1 dans l'historique ; ils ne sont pas recalculés en silence.

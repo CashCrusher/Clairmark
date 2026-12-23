@@ -10,7 +10,7 @@ import { CRITERIA, PILLARS } from '@/lib/clairmark/grid';
 export const metadata: Metadata = {
   title: 'Concurrents',
   description:
-    'Comparer sa preuve sociale à celle de ses concurrents sur la même grille v1, sans classement inventé. Annoncé dans l’offre Pro.',
+    'Comparer sa preuve sociale à celle de ses concurrents sur la même grille v2, sans classement inventé. Annoncé dans l’offre Pro.',
 };
 
 /** Données strictement fictives pour l'illustration. */
@@ -66,7 +66,7 @@ export default function ConcurrentsFeaturePage() {
               ))}
             </div>
             <p className="cm-small cm-muted">
-              Lecture : les quatre sites sont notés avec la grille v1 complète (5 piliers, 18 critères). Le chiffre affiché est
+              Lecture : les quatre sites sont notés avec la grille v2 complète (5 piliers, 21 critères). Le chiffre affiché est
               toujours accompagné de son libellé dans le vrai rapport.
             </p>
           </Card>

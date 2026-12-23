@@ -48,7 +48,7 @@ export default function SuiviFeaturePage() {
               <h2 id="historique-exemple-titre" className="cm-h2">
                 Trois audits, une même grille
               </h2>
-              <span className="cm-pill">Grille v1 · 22.12.2026</span>
+              <span className="cm-pill">Grille v2 · 23.12.2026</span>
             </div>
             <div className="cm-table-wrap">
               <table className="cm-table">

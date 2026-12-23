@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 };
 
 const OFFERS: Record<string, { name: string; price: string; detail: string }> = {
-  rapport: { name: 'Rapport unique', price: '29 €', detail: 'Rapport complet sur 18 critères, paiement unique.' },
+  rapport: { name: 'Rapport unique', price: '29 €', detail: 'Rapport complet sur 21 critères, paiement unique.' },
   pro: { name: 'Pro', price: '19 €/mois', detail: 'Suivi des progrès, concurrents, analyses illimitées raisonnables.' },
   agence: { name: 'Agence', price: '79 €/mois', detail: '10 sites, rapports à votre marque. Prévu pour la version 3.' },
 };
@@ -84,7 +84,7 @@ export default async function SignupPage({ searchParams }: { searchParams: Promi
                   <span className="cm-list__dash" aria-hidden="true">
                     —
                   </span>
-                  <span>Le rapport complet (les 18 critères), avec l’offre Rapport unique ou Pro.</span>
+                  <span>Le rapport complet (les 21 critères), avec l’offre Rapport unique ou Pro.</span>
                 </li>
                 <li className="cm-list__item">
                   <span className="cm-list__dash" aria-hidden="true">

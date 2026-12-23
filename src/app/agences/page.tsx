@@ -132,7 +132,7 @@ export default function AgenciesPage() {
             <p className="cm-muted">
               Prix mensuel TTC prévu pour l’offre Agence (10 sites, rapports à votre marque, suivi et concurrents). Le paiement
               ouvrira après la version 3, et le tarif définitif sera confirmé avant tout engagement. D’ici là, vous pouvez
-              tester la grille v1 ({GRID_LABEL}) gratuitement sur les sites de vos clients.
+              tester la grille v2 ({GRID_LABEL}) gratuitement sur les sites de vos clients.
             </p>
             <div className="cm-row">
               <Link href="/contact?objet=agence" className={buttonClass('primary')}>

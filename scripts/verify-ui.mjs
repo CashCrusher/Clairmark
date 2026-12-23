@@ -124,7 +124,7 @@ for (const vp of WIDTHS) {
       brakes: document.querySelectorAll('.cm-card .cm-eyebrow').length,
       locked: document.querySelectorAll('.cm-locked').length,
       embed: document.querySelector('.cm-code')?.textContent?.slice(0, 120),
-      gridLabelShown: document.body.innerText.includes('Grille v1 · 22.12.2026'),
+      gridLabelShown: document.body.innerText.includes('Grille v2 · 23.12.2026'),
     }));
   }
   report.flow = { validationError, progressSeen, gotResult, resultInfo, consoleErrors };

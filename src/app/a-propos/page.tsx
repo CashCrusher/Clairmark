@@ -42,7 +42,7 @@ export default function AboutPage() {
               </h2>
               <p>
                 Les agences et les fondateurs passent des heures à discuter de « la crédibilité » d’une page d’accueil. Sans
-                grille commune, ces discussions tournent souvent au goût personnel. Nous proposons une grille à 18 critères,
+                grille commune, ces discussions tournent souvent au goût personnel. Nous proposons une grille à 21 critères,
                 chacun avec ses points, pour que la conversation porte sur des faits : ce qui est affiché, où, et depuis quand.
               </p>
               <p>

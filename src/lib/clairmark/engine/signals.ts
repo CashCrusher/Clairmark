@@ -39,12 +39,28 @@ export interface RatingSignals {
   device?: RenderDevice;
 }
 
+export interface EmbedSignals {
+  platform: string;
+  src: string;
+  pageUrl: string;
+  device?: RenderDevice;
+}
+
+export interface VisualProofSignals {
+  pageUrl: string;
+  label: string;
+  context: string;
+  device?: RenderDevice;
+}
+
 export interface PageSignals {
   page: PageDoc;
   testimonials: TestimonialSignals[];
   logos: LogosSignals[];
   videos: { src: string; inProof: boolean }[];
   ratings: RatingSignals[];
+  embeds: EmbedSignals[];
+  visualProofs: VisualProofSignals[];
   ctas: string[];
   firstScreenRatio: number | null;
   hasHiddenProof: boolean;
@@ -443,6 +459,19 @@ function isLogoish($: CheerioAPI, el: Element, strict: boolean): boolean {
   return true;
 }
 
+/** Wordmark dans une section clients identifiable : média de taille raisonnable, sans alt obligatoire. */
+function isWordmark($: CheerioAPI, el: Element): boolean {
+  const tag = el.tagName?.toLowerCase();
+  if (tag !== 'img' && tag !== 'svg') return false;
+  if (tag === 'svg' && $(el).parent().closest('svg').length > 0) return false;
+  const alt = normalizeWhitespace($(el).attr('alt') ?? $(el).attr('aria-label') ?? '');
+  if (PHOTO_ALT_RE.test(alt) && !/logo/i.test(alt)) return false;
+  if (alt.length > 60) return false;
+  const size = mediaSize($, el);
+  if (!size) return tag === 'img' || tag === 'svg';
+  return size.h >= 8 && size.h <= 140 && size.w >= 10 && size.w <= 420;
+}
+
 function countLogos($: CheerioAPI, container: Element, strict: boolean): number {
   return $(container)
     .find('img, svg')
@@ -512,7 +541,12 @@ export function extractLogos(page: PageDoc): LogosSignals[] {
     const byHeading = texts.some((t) => LOGO_HEADING_RE.test(t));
     if (!byClass && !byHeading) return false;
     const minCount = byClass ? 2 : 3;
-    if (countLogos($, el, !byClass) < minCount) return false;
+    // Section clients identifiable : les wordmarks sans alt (image ou SVG) y sont acceptés.
+    const count = $(el)
+      .find('img, svg')
+      .toArray()
+      .filter((m) => isLogoish($, m, false) || isWordmark($, m)).length;
+    if (count < minCount) return false;
     // Un conteneur de logos reste raisonnable : pas la page entière.
     const imgs = $(el).find('img, svg').length;
     return imgs <= 40;
@@ -525,18 +559,19 @@ export function extractLogos(page: PageDoc): LogosSignals[] {
       .map((el, order) => ({ el, order, count: countLogos($, el, false) }))
       .sort((a, b) => b.count - a.count || a.order - b.order);
     const container = scored[0].el;
+    const isClientMedia = (m: Element) => isLogoish($, m, false) || isWordmark($, m);
     const items: Element[] = [];
     const listItems = $(container).find('li').toArray();
     if (listItems.length >= 2) {
       for (const li of listItems) {
-        const media = $(li).find('img, svg').toArray().filter((m) => isLogoish($, m, false));
+        const media = $(li).find('img, svg').toArray().filter((m) => isClientMedia(m));
         if (media.length > 0) items.push(li);
       }
     }
     const direct = $(container)
       .find('img, svg')
       .toArray()
-      .filter((m) => isLogoish($, m, false));
+      .filter((m) => isClientMedia(m));
     if (direct.length >= 2) {
       const existing = new Set<Element>();
       for (const it of items) for (const m of $(it).find('img, svg').toArray()) existing.add(m);
@@ -564,6 +599,25 @@ export function extractLogos(page: PageDoc): LogosSignals[] {
     }
   }
 
+  // 3. Page « clients / études de cas » : cartes de récit client dont le wordmark (souvent sans alt)
+  // est dans un lien vers l'étude de cas. Section clients identifiable = la page elle-même.
+  if (page.role === 'clients' || page.role === 'cas-clients') {
+    const storyLinks = all.filter((el) => {
+      const tag = el.tagName?.toLowerCase();
+      if (tag !== 'a') return false;
+      if ($(el).closest('nav, footer, header').length > 0) return false;
+      const href = $(el).attr('href') ?? '';
+      if (!/(customers?|clients?|cas[-_]?clients?|case[-_]?stud|customer[-_]?stor|success[-_]?stor|stories|temoignages?|testimonials?|realisations)/i.test(href)) return false;
+      return $(el).find('img, svg').toArray().some((m) => isLogoish($, m, false) || isWordmark($, m));
+    });
+    if (storyLinks.length >= 3) {
+      const storyLogos = logosFromItems($, page, storyLinks, new Set());
+      if (storyLogos.length >= 3 && (!best || storyLogos.length > best.count)) {
+        best = { logos: storyLogos, count: storyLogos.length, order: 2 };
+      }
+    }
+  }
+
   return best ? best.logos : [];
 }
 
@@ -582,6 +636,91 @@ export function extractRatings(page: PageDoc): RatingSignals[] {
     if (found.length >= 8) break;
   }
   return found;
+}
+
+/* ------------------------- Avis embarqués et visuels ------------------------- */
+
+const EMBED_PATTERNS: [string, RegExp][] = [
+  ['twitter', /(platform\.twitter\.com|twitter-tweet|twitter\.com\/intent|widgets\.twitter\.com|x\.com\/intent)/i],
+  ['trustpilot', /(trustpilot\.com|trustpilot-widget|tp-widget)/i],
+  ['g2', /(g2\.com|g2-embed|data-g2|g2-rating|g2-widget)/i],
+  ['capterra', /(capterra\.com|cta-widget)/i],
+  ['producthunt', /(producthunt\.com|product-hunt|ph-laurel)/i],
+  ['youtube', /(youtube\.com\/embed|youtube-nocookie\.com|youtu\.be)/i],
+  ['vimeo', /(player\.vimeo\.com)/i],
+];
+
+/** Avis encastrés reconnus : iframes, widgets et scripts de plateformes tierces. */
+function extractEmbeds(page: PageDoc): EmbedSignals[] {
+  const $ = page.$;
+  const out: EmbedSignals[] = [];
+  const seen = new Set<string>();
+  const add = (raw: string, src: string) => {
+    for (const [platform, re] of EMBED_PATTERNS) {
+      if (!re.test(raw)) continue;
+      const key = `${platform}|${(src || raw).slice(0, 80)}`;
+      if (!seen.has(key)) {
+        seen.add(key);
+        out.push({ platform, src: (src || raw).slice(0, 160), pageUrl: page.url, device: page.render?.device });
+      }
+      return;
+    }
+  };
+  $('iframe, script[src], blockquote, div, a').each((_, el) => {
+    const tag = el.tagName?.toLowerCase();
+    const src = $(el).attr('src') ?? $(el).attr('data-src') ?? '';
+    const cls = $(el).attr('class') ?? '';
+    const id = $(el).attr('id') ?? '';
+    if (tag === 'iframe') add(`${src} ${cls}`, src);
+    else if (tag === 'script') add(src, src);
+    else if (tag === 'blockquote' && /twitter-tweet|instagram-media/i.test(cls)) add(`${cls} ${src}`, src);
+    else if (tag === 'div' && /twitter-tweet|trustpilot-widget|g2-embed|product-hunt|ph-laurel|capterra-widget/i.test(`${cls} ${id}`)) add(`${cls} ${id}`, '');
+    if (out.length >= 8) return false;
+    return undefined;
+  });
+  return out;
+}
+
+const VISUAL_PROOF_CLASS_RE = /(testimonial|temoignage|témoignage|review|avis|tweet|quote|wall|proof|client|case)/i;
+const VISUAL_PROOF_HEADING_RE =
+  /(temoignages?|témoignages?|testimonials?|avis|reviews?|wall of love|ils nous font confiance|trusted by|what .* say|ce que .* disent|social proof|client stories|customer stories)/i;
+const VISUAL_CONTENT_RE = /(tweet|temoignage|témoignage|testimonial|avis|review|whatsapp|message|chat|screenshot|capture|slack|sms)/i;
+
+/** Images de preuve (captures de messages, tweets, avis) dans une section de clients : texte non lisible automatiquement. */
+function extractVisualProofs(page: PageDoc): VisualProofSignals[] {
+  const $ = page.$;
+  const out: VisualProofSignals[] = [];
+  const seen = new Set<string>();
+  for (const el of $('main img, article img, body img').toArray()) {
+    if ($(el).closest('nav, footer, header, svg').length > 0) continue;
+    const size = mediaSize($, el);
+    if (!size) continue;
+    if (size.w < 160 || size.h < 80 || size.w > 1500 || size.h > 1300) continue;
+    const ratio = size.w / size.h;
+    if (ratio < 0.9 || ratio > 4.5) continue;
+    const alt = normalizeWhitespace($(el).attr('alt') ?? '');
+    const src = $(el).attr('src') ?? '';
+    const descriptor = `${alt} ${src}`;
+    if (/(?:logo|icon|avatar|portrait|headshot|photo)/i.test(descriptor) && !VISUAL_CONTENT_RE.test(descriptor)) continue;
+    let context = '';
+    const proofEl = $(el).closest('figure, [class*="testimonial" i], [class*="temoignage" i], [class*="review" i], [class*="tweet" i], [class*="quote" i], [class*="wall" i], [class*="proof" i], [class*="client" i], [class*="case" i]');
+    if (proofEl.length) {
+      const cls = normalizeWhitespace(proofEl.first().attr('class') ?? '');
+      if (VISUAL_PROOF_CLASS_RE.test(cls)) context = cls.slice(0, 80);
+    }
+    if (!context) {
+      const section = $(el).closest('section, article');
+      const heading = section.length ? normalizeWhitespace(section.find('h1, h2, h3').first().text()) : '';
+      if (heading && VISUAL_PROOF_HEADING_RE.test(heading)) context = heading.slice(0, 80);
+    }
+    if (!context) continue;
+    const key = (src || alt).slice(0, 100);
+    if (seen.has(key)) continue;
+    seen.add(key);
+    out.push({ pageUrl: page.url, label: alt || 'Image de preuve', context, device: page.render?.device });
+    if (out.length >= 4) break;
+  }
+  return out;
 }
 
 /* ------------------------------ Signaux de page ----------------------------- */
@@ -612,6 +751,8 @@ export function extractPageSignals(page: PageDoc, now: Date): PageSignals {
   const testimonials = extractTestimonials(page, now, ctaSignals, elementIndex);
   const logos = extractLogos(page);
   const ratings = extractRatings(page);
+  const embeds = extractEmbeds(page);
+  const visualProofs = extractVisualProofs(page);
 
   const videos: { src: string; inProof: boolean }[] = [];
   $('video, iframe').each((_, el) => {
@@ -619,8 +760,11 @@ export function extractPageSignals(page: PageDoc, now: Date): PageSignals {
     if (!src) return;
     if ($(el).closest('nav, footer').length > 0) return;
     if (!VIDEO_RE.test(src)) return;
+    const section = $(el).closest('section');
+    const heading = section.length ? normalizeWhitespace(section.find('h1, h2, h3').first().text()) : '';
     const inProof =
-      $(el).closest('blockquote, figure, [class*="testimonial" i], [class*="temoignage" i], [class*="review" i], [class*="proof" i], [class*="video" i]').length > 0 ||
+      $(el).closest('blockquote, figure, [class*="testimonial" i], [class*="temoignage" i], [class*="review" i], [class*="proof" i], [class*="video" i], [class*="client" i], [class*="case" i], [class*="stor" i]').length > 0 ||
+      (heading.length > 0 && VISUAL_PROOF_HEADING_RE.test(heading)) ||
       testimonials.some((t) => t.hasVideo);
     videos.push({ src, inProof });
   });
@@ -628,7 +772,7 @@ export function extractPageSignals(page: PageDoc, now: Date): PageSignals {
   const firstScreenRatio = computeFirstScreenRatio(page);
   const hasHiddenProof = testimonials.some((t) => t.hidden);
 
-  return { page, testimonials, logos, videos, ratings, ctas, firstScreenRatio, hasHiddenProof };
+  return { page, testimonials, logos, videos, ratings, embeds, visualProofs, ctas, firstScreenRatio, hasHiddenProof };
 }
 
 /** Position relative (0 → 1) de la première preuve sociale dans le contenu de la page. */

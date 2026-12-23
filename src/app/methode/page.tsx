@@ -46,16 +46,22 @@ export default function MethodePage() {
               tous les points sont récupérables, et chaque critère indique la preuve attendue ainsi qu’un exemple de correction.
             </p>
           </div>
-          <div className="cm-grid cm-grid--3">
+          <div className="cm-ledger" role="list">
             {PILLARS.map((pillar, index) => (
-              <Card key={pillar.id} className="cm-stack" style={{ gap: 8 }}>
-                <span className="cm-eyebrow">Pilier {index + 1}</span>
-                <h3 className="cm-h3">{pillar.label}</h3>
-                <p className="cm-muted">{pillar.summary}</p>
-                <span className="cm-small cm-muted cm-tnum" style={{ marginTop: 'auto' }}>
-                  {pillar.points} points · {CRITERIA.filter((c) => c.pillarId === pillar.id).length} critères
+              <div key={pillar.id} className="cm-ledger__row" role="listitem">
+                <span className="cm-ledger__idx cm-tnum">0{index + 1}</span>
+                <span className="cm-ledger__weight cm-tnum">
+                  {pillar.points}
+                  <small>pts</small>
                 </span>
-              </Card>
+                <div className="cm-ledger__body">
+                  <h3 className="cm-h3">{pillar.label}</h3>
+                  <p className="cm-muted">{pillar.summary}</p>
+                </div>
+                <span className="cm-ledger__meta cm-tnum">
+                  {CRITERIA.filter((c) => c.pillarId === pillar.id).length} critères
+                </span>
+              </div>
             ))}
           </div>
         </div>
@@ -137,18 +143,20 @@ export default function MethodePage() {
               mêmes pour tous les sites et ne changent pas d’une version à l’autre sans être documentés.
             </p>
           </div>
-          <div className="cm-grid cm-grid--3">
+          <div className="cm-thresholds">
             {SCORE_BANDS.map((band) => (
-              <Card key={band.id} className="cm-stack" style={{ gap: 8 }}>
-                <span className={`cm-dot cm-dot--${band.tone}`} aria-hidden="true" />
+              <div key={band.id} className="cm-threshold">
                 <h3 className="cm-h3">
-                  {band.label}{' '}
-                  <span className="cm-tnum cm-muted" style={{ fontWeight: 600, fontSize: '0.85em' }}>
-                    {band.min} à {band.max}
+                  <span className={`cm-dot cm-dot--${band.tone}`} aria-hidden="true" />
+                  {band.label}
+                  <span className="cm-tnum cm-muted" style={{ fontWeight: 500, fontSize: '0.8em' }}>
+                    {band.min}–{band.max}
                   </span>
                 </h3>
-                <p className="cm-muted">{band.hint}</p>
-              </Card>
+                <p className="cm-muted" style={{ fontSize: '0.9375rem' }}>
+                  {band.hint}
+                </p>
+              </div>
             ))}
           </div>
         </div>

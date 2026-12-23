@@ -145,43 +145,45 @@ export default function PricingPage() {
           <h2 id="tarifs-details-titre" className="cm-h2">
             Les questions qu’on se pose avant de payer
           </h2>
-          <div className="cm-grid cm-grid--2">
-            <Card className="cm-stack" style={{ gap: 8 }}>
-              <h3 className="cm-h3">Est-ce que je paie quelque chose aujourd’hui ?</h3>
-              <p className="cm-muted">
-                Non. Le paiement n’est pas encore branché. L’audit, le score, le rapport complet (les 21 critères et toutes
-                les preuves), le rapport public et le badge sont gratuits et fonctionnent. Cliquer sur une offre payante vous
-                mène à la page de création de compte, qui explique l’ouverture prochaine.
+          <div className="cm-faq">
+            <div className="cm-faq__row">
+              <h3>Est-ce que je paie quelque chose aujourd’hui ?</h3>
+              <p>
+                Non. Le paiement n’est pas encore branché. L’audit, le score, le rapport complet (les 21 critères et toutes les
+                preuves), le rapport public et le badge sont gratuits et fonctionnent. Cliquer sur une offre payante vous mène
+                à la page de création de compte, qui explique l’ouverture prochaine.
               </p>
-            </Card>
-            <Card className="cm-stack" style={{ gap: 8 }}>
-              <h3 className="cm-h3">Qu’est-ce qui sera payant plus tard ?</h3>
-              <p className="cm-muted">Uniquement ce qui coûte de la ressource, sur l’offre Pro :</p>
-              <ul className="cm-list">
-                {PRO_LATER.map((item) => (
-                  <li key={item} className="cm-list__item">
-                    <span className="cm-list__dash" aria-hidden="true">
-                      —
-                    </span>
-                    <span>{item}</span>
-                  </li>
-                ))}
-              </ul>
-            </Card>
-            <Card className="cm-stack" style={{ gap: 8 }}>
-              <h3 className="cm-h3">Le rapport sera-t-il tronqué un jour ?</h3>
-              <p className="cm-muted">
+            </div>
+            <div className="cm-faq__row">
+              <h3>Qu’est-ce qui sera payant plus tard ?</h3>
+              <div className="cm-stack" style={{ gap: 8 }}>
+                <p>Uniquement ce qui coûte de la ressource, sur l’offre Pro :</p>
+                <ul className="cm-list">
+                  {PRO_LATER.map((item) => (
+                    <li key={item} className="cm-list__item">
+                      <span className="cm-list__dash" aria-hidden="true">
+                        —
+                      </span>
+                      <span>{item}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </div>
+            <div className="cm-faq__row">
+              <h3>Le rapport sera-t-il tronqué un jour ?</h3>
+              <p>
                 Non. Un audit lancé affiche toujours le rapport entier : score global, cinq piliers, 21 critères, preuves
                 citées, plan d’action, historique et badge. Aucun verrou n’est prévu sur le rapport d’un audit.
               </p>
-            </Card>
-            <Card className="cm-stack" style={{ gap: 8 }}>
-              <h3 className="cm-h3">Puis-je résilier ou me faire rembourser ?</h3>
-              <p className="cm-muted">
+            </div>
+            <div className="cm-faq__row">
+              <h3>Puis-je résilier ou me faire rembourser ?</h3>
+              <p>
                 Les abonnements seront mensuels et résiliables à tout moment, sans remboursement au prorata. Les particuliers
                 disposeront de leur droit de rétractation de 14 jours. Le détail est dans les conditions de vente.
               </p>
-            </Card>
+            </div>
           </div>
           <div className="cm-row">
             <Link href="/legal/cgv" className={buttonClass('secondary')}>

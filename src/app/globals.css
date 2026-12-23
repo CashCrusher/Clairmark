@@ -31,6 +31,7 @@
 
   --cm-font-sans: var(--font-inter), 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --cm-font-display: var(--font-display), var(--font-inter), 'Inter', system-ui, sans-serif;
+  --cm-font-mono: var(--font-mono), 'JetBrains Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace;
 
   --cm-focus: #0b6f6b;
 }
@@ -53,7 +54,6 @@ body {
   font-family: var(--cm-font-sans);
   font-size: 1rem;
   line-height: 1.55;
-  font-variant-numeric: tabular-nums lining-nums;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
 }
@@ -236,27 +236,25 @@ input {
 /* ------------------------------- Typographie ------------------------------ */
 
 .cm-display {
-  font-family: var(--cm-font-sans);
-  font-weight: 800;
-  font-optical-sizing: auto;
-  letter-spacing: -0.035em;
+  font-family: var(--cm-font-display);
+  font-weight: 700;
+  letter-spacing: -0.04em;
 }
 
 .cm-h1 {
-  font-family: var(--cm-font-sans);
-  font-weight: 800;
-  font-optical-sizing: auto;
-  letter-spacing: -0.035em;
-  font-size: clamp(2.1rem, 5.6vw, 3.125rem);
-  line-height: 1.04;
+  font-family: var(--cm-font-display);
+  font-weight: 700;
+  letter-spacing: -0.042em;
+  font-size: clamp(2.25rem, 5.9vw, 3.4rem);
+  line-height: 0.99;
 }
 
 .cm-h2 {
   font-family: var(--cm-font-display);
   font-weight: 700;
-  font-size: clamp(1.5rem, 3.4vw, 2rem);
-  line-height: 1.15;
-  letter-spacing: -0.02em;
+  font-size: clamp(1.55rem, 3.4vw, 2.1rem);
+  line-height: 1.12;
+  letter-spacing: -0.028em;
 }
 
 .cm-h3 {
@@ -293,10 +291,10 @@ input {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  font-family: var(--cm-font-display);
-  font-weight: 600;
-  font-size: 0.8125rem;
-  letter-spacing: 0.06em;
+  font-family: var(--cm-font-mono);
+  font-weight: 500;
+  font-size: 0.72rem;
+  letter-spacing: 0.09em;
   text-transform: uppercase;
   color: var(--cm-teal-strong);
 }
@@ -310,7 +308,10 @@ input {
 }
 
 .cm-tnum {
+  font-family: var(--cm-font-mono);
+  font-weight: 500;
   font-variant-numeric: tabular-nums lining-nums;
+  letter-spacing: -0.02em;
 }
 
 /* ---------------------------------- Logo ---------------------------------- */
@@ -772,17 +773,16 @@ a.cm-logo--dark:hover {
 }
 
 .cm-score__num {
-  font-family: var(--cm-font-sans);
-  font-weight: 800;
-  font-optical-sizing: auto;
-  letter-spacing: -0.05em;
-  font-size: calc(var(--ring-size) * 0.44);
+  font-family: var(--cm-font-mono);
+  font-weight: 500;
+  letter-spacing: -0.07em;
+  font-size: calc(var(--ring-size) * 0.36);
   line-height: 0.95;
   color: var(--cm-ink);
 }
 
 .cm-score__ring--lg .cm-score__num {
-  font-size: calc(var(--ring-size) * 0.43);
+  font-size: calc(var(--ring-size) * 0.35);
 }
 
 .cm-score__denom {
@@ -1163,17 +1163,15 @@ a.cm-logo--dark:hover {
   overflow: hidden;
 }
 
-.cm-hero::after {
+/* Trait corail de signature : fin, sous le titre uniquement, jamais partout. */
+.cm-hero .cm-h1::after {
   content: '';
-  position: absolute;
-  right: -140px;
-  top: -140px;
-  width: 420px;
-  height: 420px;
-  border-radius: 50%;
-  background: radial-gradient(circle, rgba(221, 244, 239, 0.9) 0%, rgba(221, 244, 239, 0) 68%);
-  z-index: -1;
-  pointer-events: none;
+  display: block;
+  width: 72px;
+  height: 4px;
+  margin-top: 18px;
+  border-radius: 999px;
+  background: var(--cm-coral);
 }
 
 .cm-hero__grid {
@@ -1647,15 +1645,15 @@ a.cm-logo--dark:hover {
 
 .cm-price-card--featured {
   border-color: var(--cm-teal);
-  box-shadow: var(--cm-shadow);
+  border-top: 3px solid var(--cm-coral);
+  box-shadow: var(--cm-shadow-sm);
 }
 
 .cm-price__amount {
-  font-family: var(--cm-font-sans);
-  font-weight: 800;
-  font-optical-sizing: auto;
-  letter-spacing: -0.03em;
-  font-size: 2.5rem;
+  font-family: var(--cm-font-mono);
+  font-weight: 500;
+  letter-spacing: -0.05em;
+  font-size: 2.2rem;
   line-height: 1;
   color: var(--cm-ink);
 }
@@ -1870,9 +1868,7 @@ textarea.cm-input {
   min-height: 100vh;
   display: flex;
   flex-direction: column;
-  background:
-    radial-gradient(circle at 12% 0%, rgba(221, 244, 239, 0.9) 0%, rgba(221, 244, 239, 0) 42%),
-    var(--cm-paper);
+  background: var(--cm-paper);
 }
 
 .cm-auth__top {
@@ -1909,12 +1905,11 @@ textarea.cm-input {
 }
 
 .cm-auth__pitch {
-  font-family: var(--cm-font-sans);
-  font-weight: 800;
-  font-optical-sizing: auto;
-  letter-spacing: -0.03em;
-  font-size: clamp(1.75rem, 3.4vw, 2.4rem);
-  line-height: 1.08;
+  font-family: var(--cm-font-display);
+  font-weight: 700;
+  letter-spacing: -0.04em;
+  font-size: clamp(1.9rem, 3.6vw, 2.75rem);
+  line-height: 1.02;
   color: var(--cm-ink);
 }
 
@@ -1927,7 +1922,7 @@ textarea.cm-input {
   border: 1px solid var(--cm-line);
   border-radius: var(--cm-radius);
   padding: clamp(20px, 3.5vw, 36px);
-  box-shadow: var(--cm-shadow);
+  box-shadow: var(--cm-shadow-sm);
   min-width: 0;
 }
 
@@ -2830,4 +2825,463 @@ textarea.cm-input {
   .cm-admin-tabs {
     display: none;
   }
+}
+
+/* ==========================================================================
+   Étape 7 — finition design : accueil réel, registre, étapes, FAQ, listes
+   ========================================================================== */
+
+/* Carte d'audit réel (accueil) */
+.cm-real-card {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  background: var(--cm-white);
+  border: 1px solid var(--cm-line);
+  border-radius: var(--cm-radius);
+  padding: clamp(16px, 2.4vw, 22px);
+  box-shadow: var(--cm-shadow-sm);
+  min-width: 0;
+}
+
+.cm-real-card__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--cm-line);
+}
+
+.cm-real-card__tag {
+  font-family: var(--cm-font-mono);
+  font-weight: 500;
+  font-size: 0.7rem;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--cm-ink);
+  background: var(--cm-mint);
+  border-radius: 999px;
+  padding: 4px 10px;
+}
+
+.cm-real-card__meta {
+  font-size: 0.72rem;
+  color: var(--cm-slate);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.cm-real-card__top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.cm-real-card__domain {
+  font-family: var(--cm-font-display);
+  font-weight: 700;
+  font-size: clamp(1.5rem, 2.6vw, 1.95rem);
+  letter-spacing: -0.035em;
+  line-height: 1.05;
+  overflow-wrap: anywhere;
+}
+
+.cm-real-card__label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 6px;
+  font-size: 0.875rem;
+  color: var(--cm-slate);
+}
+
+.cm-real-card__score {
+  display: flex;
+  align-items: baseline;
+  gap: 2px;
+  white-space: nowrap;
+  flex: none;
+}
+
+.cm-real-card__num {
+  font-size: clamp(2.4rem, 4.2vw, 3.1rem);
+  line-height: 0.9;
+  color: var(--cm-ink);
+  letter-spacing: -0.07em;
+}
+
+.cm-real-card__denom {
+  font-size: 0.82rem;
+  color: var(--cm-slate);
+}
+
+.cm-real-card__shot {
+  margin: 0;
+  border: 1px solid var(--cm-line);
+  border-radius: 10px;
+  overflow: hidden;
+  background: var(--cm-ink);
+}
+
+.cm-real-card__shot img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.cm-real-card__shot figcaption {
+  padding: 7px 10px;
+  font-size: 0.75rem;
+  color: var(--cm-slate);
+  background: var(--cm-white);
+  border-top: 1px solid var(--cm-line);
+}
+
+.cm-real-card__brake {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding-left: 12px;
+  border-left: 3px solid var(--cm-coral);
+}
+
+.cm-real-card__brake-label,
+.cm-proof-strip__label {
+  font-family: var(--cm-font-mono);
+  font-weight: 500;
+  font-size: 0.7rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--cm-teal-strong);
+}
+
+.cm-real-card__brake strong {
+  font-family: var(--cm-font-display);
+  font-weight: 600;
+  font-size: 1rem;
+}
+
+.cm-real-card__brake strong .cm-tnum {
+  font-weight: 500;
+  color: var(--cm-slate);
+}
+
+.cm-real-card__brake p {
+  font-size: 0.8125rem;
+  color: var(--cm-slate);
+}
+
+/* Registre des piliers (accueil + méthode) */
+.cm-ledger {
+  border-top: 2px solid var(--cm-ink);
+  display: flex;
+  flex-direction: column;
+}
+
+.cm-ledger__row {
+  display: grid;
+  grid-template-columns: 44px 96px minmax(0, 1fr) auto;
+  gap: 8px 18px;
+  align-items: baseline;
+  padding: 16px 4px;
+  border-bottom: 1px solid var(--cm-line);
+}
+
+.cm-ledger__idx {
+  font-size: 0.75rem;
+  color: var(--cm-slate);
+}
+
+.cm-ledger__weight {
+  font-size: 1.55rem;
+  line-height: 1;
+  color: var(--cm-ink);
+  letter-spacing: -0.06em;
+  white-space: nowrap;
+}
+
+.cm-ledger__weight small {
+  font-size: 0.7rem;
+  font-weight: 400;
+  color: var(--cm-slate);
+  letter-spacing: 0;
+  margin-left: 3px;
+}
+
+.cm-ledger__body {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.cm-ledger__meta {
+  font-size: 0.78rem;
+  color: var(--cm-slate);
+  white-space: nowrap;
+}
+
+@media (max-width: 640px) {
+  .cm-ledger__row {
+    grid-template-columns: 36px 1fr auto;
+    gap: 4px 12px;
+  }
+  .cm-ledger__weight {
+    font-size: 1.25rem;
+  }
+  .cm-ledger__body {
+    grid-column: 1 / -1;
+  }
+  .cm-ledger__meta {
+    text-align: right;
+  }
+}
+
+/* Étapes : trois colonnes séparées par des filets, pas de cartes */
+.cm-steps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+  border-top: 1px solid var(--cm-line);
+}
+
+.cm-step {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 18px 20px 4px 0;
+  border-right: 1px solid var(--cm-line);
+  min-width: 0;
+}
+
+.cm-step:last-child {
+  border-right: 0;
+}
+
+.cm-step__num {
+  font-size: 0.82rem;
+  color: var(--cm-teal-strong);
+}
+
+@media (max-width: 899px) {
+  .cm-step {
+    border-right: 0;
+    border-bottom: 1px solid var(--cm-line);
+    padding: 16px 0;
+  }
+  .cm-step:last-child {
+    border-bottom: 0;
+  }
+}
+
+/* Bande « preuve réelle » */
+.cm-proof-strip {
+  display: grid;
+  gap: clamp(20px, 4vw, 44px);
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 360px), 1fr));
+  align-items: start;
+  padding: clamp(20px, 3vw, 32px);
+  border: 1px solid var(--cm-line);
+  border-radius: var(--cm-radius);
+  background: var(--cm-white);
+}
+
+.cm-proof-strip__quote {
+  margin: 0;
+  padding: 14px 16px;
+  border-left: 3px solid var(--cm-ink);
+  background: var(--cm-paper);
+  border-radius: 0 10px 10px 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.cm-proof-strip__quote p {
+  font-family: var(--cm-font-display);
+  font-weight: 500;
+  font-size: 1.05rem;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.cm-proof-strip__fix {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px 14px;
+  border-left: 3px solid var(--cm-coral);
+  background: var(--cm-mint);
+  border-radius: 0 10px 10px 0;
+}
+
+.cm-proof-bars {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.cm-proof-bars li {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr) 52px;
+  gap: 10px;
+  align-items: center;
+  font-size: 0.8125rem;
+}
+
+.cm-proof-bars__label {
+  color: var(--cm-ink-soft);
+}
+
+.cm-proof-bars__track {
+  display: block;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--cm-line);
+  overflow: hidden;
+}
+
+.cm-proof-bars__track span {
+  display: block;
+  height: 100%;
+  background: var(--cm-teal);
+  border-radius: 999px;
+}
+
+.cm-proof-bars__value {
+  text-align: right;
+  color: var(--cm-slate);
+  font-size: 0.75rem;
+}
+
+/* FAQ tarifs : lignes éditoriales, pas de cartes */
+.cm-faq {
+  border-top: 2px solid var(--cm-ink);
+}
+
+.cm-faq__row {
+  display: grid;
+  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.4fr);
+  gap: 12px 32px;
+  padding: 18px 0;
+  border-bottom: 1px solid var(--cm-line);
+}
+
+.cm-faq__row h3 {
+  font-family: var(--cm-font-display);
+  font-weight: 600;
+  font-size: 1.0625rem;
+  line-height: 1.3;
+}
+
+.cm-faq__row p {
+  color: var(--cm-ink-soft);
+}
+
+@media (max-width: 720px) {
+  .cm-faq__row {
+    grid-template-columns: 1fr;
+    gap: 6px;
+  }
+}
+
+/* Liste des fonctionnalités (hub) : registre avec statut, pas de grille de cartes */
+.cm-feature-list {
+  border-top: 2px solid var(--cm-ink);
+  display: flex;
+  flex-direction: column;
+}
+
+.cm-feature-row {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr) auto;
+  gap: 6px 16px;
+  padding: 18px 0;
+  border-bottom: 1px solid var(--cm-line);
+  color: inherit;
+  text-decoration: none;
+}
+
+.cm-feature-row:hover .cm-feature-row__title {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+}
+
+.cm-feature-row__idx {
+  font-size: 0.75rem;
+  color: var(--cm-slate);
+  padding-top: 4px;
+}
+
+.cm-feature-row__body {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.cm-feature-row__title {
+  font-family: var(--cm-font-display);
+  font-weight: 700;
+  font-size: 1.2rem;
+  letter-spacing: -0.02em;
+}
+
+.cm-feature-row__go {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--cm-teal-strong);
+  white-space: nowrap;
+  padding-top: 4px;
+}
+
+@media (max-width: 640px) {
+  .cm-feature-row {
+    grid-template-columns: 28px minmax(0, 1fr);
+  }
+  .cm-feature-row__go {
+    grid-column: 2;
+  }
+}
+
+/* Seuils (méthode) : bande à trois colonnes, filets seulement */
+.cm-thresholds {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+  border-top: 1px solid var(--cm-line);
+  border-bottom: 1px solid var(--cm-line);
+}
+
+.cm-threshold {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 16px 18px 16px 0;
+  border-right: 1px solid var(--cm-line);
+}
+
+.cm-threshold:last-child {
+  border-right: 0;
+}
+
+.cm-threshold .cm-h3 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Coque /app et admin : titres en Inter Display */
+.cm-app__title {
+  font-family: var(--cm-font-display);
+  font-weight: 700;
+  letter-spacing: -0.035em;
 }

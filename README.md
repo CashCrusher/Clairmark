@@ -20,6 +20,8 @@ npm run verify:ui               # Playwright : captures 390/1280 px + parcours c
 node scripts/verify-app.mjs     # Playwright : parcours réel de l'espace client /app (serveur lancé, voir ci-dessous)
 node scripts/verify-public.mjs  # Playwright : crawl des pages publiques, 404, débordements, contact
 node scripts/verify-step6.mjs   # Playwright : admin, contestations, rapport non verrouillé, plan reporté, partage
+node scripts/verify-polish.mjs  # Playwright : revue 390/1280 px, captures finales, LCP/JS/requêtes, audit en échec
+npm run seed:demo               # compte de démonstration (demo@clairmark.fr) avec deux sites déjà audités
 ```
 
 `verify-app.mjs` a besoin d'un serveur lancé avec `CLAIRMARK_RATE_LIMIT_DOMAIN_COOLDOWN_MIN=0` (deux audits successifs
@@ -41,11 +43,29 @@ grille en lecture seule, l'image OG 1200×630 et les balises meta de `/rapport/[
 et écrit ses captures dans `shots/`. Playwright est une dépendance de développement ; si le navigateur manque :
 `npx playwright install chromium`.
 
+`verify-polish.mjs` suppose le serveur sur `http://localhost:3001` avec `CLAIRMARK_RATE_LIMIT_DOMAIN_COOLDOWN_MIN=0`
+et `CLAIRMARK_RATE_LIMIT_IP_PER_HOUR=200`, et le compte de démonstration créé (`npm run seed:demo`). Il parcourt les
+pages publiques, l'espace client et l'admin à 1280 et 390 px, mesure LCP / poids JS / nombre de requêtes, vérifie
+qu'un audit impossible (`x.com`, robots.txt interdit) laisse un état propre (score nul, message clair, relance,
+rapport public en 404) et écrit `shots/final-*.png` ainsi que `shots/step7-polish.json`.
+
+## Mise en ligne
+
+- `Dockerfile` : Node 22, Chromium Playwright et dépendances système, `PLAYWRIGHT_BROWSERS_PATH=/ms-playwright`,
+  utilisateur non root (uid 10001), `next start` sur `$PORT`, volume `/app/data`.
+- `docker-compose.yml` : build local, port `3001`, volume nommé `clairmark-data`, limite 2 Go, redémarrage auto.
+- `docs/deploiement.md` : variables d'environnement, lancement, sauvegarde/restauration, limites connues
+  (base JSON mono-instance → PostgreSQL avant toute montée en charge).
+- Le runtime n'écrit que dans `CLAIRMARK_DATA_DIR` : `clairmark-db.json` et `captures/` (servies par `/captures/...`).
+  `public/` reste en lecture seule dans l'image.
+- Après un build local, lancer `docker compose up --build` (non exécuté dans l'environnement de développement sans Docker).
+
 ## Structure
 
 ```
 src/app/                     Pages et routes (App Router)
-  page.tsx                   Accueil : promesse, champ URL, 5 piliers, exemple de score, badge
+  page.tsx                   Accueil : promesse, champ URL, audit réel linear.app (74/100, frein, capture), registre des
+                             piliers, étapes, bande preuve réelle, badge
   audit/page.tsx             Formulaire + écran d'analyse (démarre l'audit depuis ?url=…)
   audit/[id]/page.tsx        Rapport complet public (aucun verrou) : score, 5 piliers, 21 critères, preuves,
                              plan d'action, badge, et CTA de rattachement pour un visiteur sans compte
@@ -68,7 +88,8 @@ src/app/                     Pages et routes (App Router)
   badge/[id]/svg/route.ts    Image SVG du badge (neutre, datée, « à actualiser » après 90 jours)
   api/audit/route.ts         POST { url } → { id } (interne au parcours, pas une API publique)
   api/audit/[id]/route.ts    GET état + progression pour l'écran d'analyse
-  globals.css                Design system (tokens couleur, typo, composants)
+  captures/[...path]/route.ts  Sert les captures PNG stockées dans CLAIRMARK_DATA_DIR/captures (volume)
+  globals.css                Design system (tokens couleur, typo, composants ; Inter Display + JetBrains Mono pour les données)
 src/components/              Logo, Button, Card, Field, ScoreRing, ScoreBadge, EvidenceList,
                              ProgressBar, AuditLauncher, CriterionRow, SubscoreBars, BrakeCard,
                              ReportView, DisputeForm, AdminNav, AdminForms, SiteHeader/SiteFooter
@@ -79,6 +100,7 @@ src/lib/clairmark/
                              constat, preuve, version de grille, rapport, badge, abonnement, contestation)
   badge-svg.ts               Rendu SVG pur du badge
   example.ts                 Rapport d'exemple statique (vraie grille, vrai calcul)
+  real-example.ts            Audit réel affiché sur l'accueil (linear.app, 74/100, frein et capture réels)
   env.ts                     Drapeaux d'intégration (toutes désactivées par défaut)
   steps.ts                   Étapes d'analyse (client-sûr)
   engine/
@@ -95,8 +117,9 @@ src/lib/clairmark/
   share.ts                   Message LinkedIn court construit depuis le score, le libellé et le premier frein réel
   og.tsx                     Gabarits JSX de l'image Open Graph / Twitter (rapport et accueil)
   auth/password.ts           Hachage scrypt Node (sel aléatoire, comparaison à temps constant), 8 caractères minimum
-  auth/session.ts            Sessions serveur : jeton aléatoire en cookie httpOnly/secure/lax, empreinte SHA-256 en base,
-                             expiration glissante 30 jours, rotation à la connexion, révocation par session ou toutes
+  auth/session.ts            Sessions serveur : jeton aléatoire en cookie httpOnly/secure/lax, empreinte HMAC-SHA256
+                             (CLAIRMARK_SESSION_SECRET) ou SHA-256 en dev, expiration glissante 30 jours, rotation à la
+                             connexion, révocation par session ou toutes
   auth/csrf.ts               Jeton CSRF double soumission (cookie cm_csrf posé par middleware.ts + champ/en-tête)
   auth/rate-limit.ts         Limitation de débit en mémoire (inscription, connexion, mot de passe oublié : IP et compte)
   storage/json-store.ts      Fichier JSON unique, écriture atomique, accès sérialisés (migration douce des cases du plan)
@@ -106,17 +129,20 @@ src/lib/clairmark/
                              (reporté sur les relances, date de cochage conservée), suppression de compte en cascade (RGPD)
   storage/admin-repo.ts      Statistiques admin, liste/filtres d'audits, relance/suppression admin, sites, demandes,
                              contestations (création, détail avec preuve, clôture journalisée, re-audit = nouvelle version)
-  server/                    Service d'audit (job en arrière-plan), actions serveur (auth, compte, site, contestations,
-                             admin), vue rapport
+  server/                    Service d'audit (job en arrière-plan, file d'attente CLAIRMARK_AUDIT_CONCURRENCY), actions
+                             serveur (auth, compte, site, contestations, admin), vue rapport
   api/admin/…                Routes internes admin : relance d'audit, suppression (DELETE), statut d'une demande (PATCH)
 src/middleware.ts            Pose le cookie CSRF et redirige /app vers /connexion?next=… sans cookie de session
-src/fonts/                   Inter Variable + Inter Display (OFL, licence incluse)
+src/fonts/                   Inter Variable, Inter Display, JetBrains Mono (OFL, licences incluses)
 tests/                       Tests Vitest et fixtures HTML (good, medium, empty) ; tests/auth.test.ts pour les
                              sessions, quotas, rattachement, protection des routes, CSRF, suppression de compte
 scripts/verify-ui.mjs        Vérification Playwright (rendu + parcours public)
 scripts/verify-app.mjs       Vérification Playwright de l'espace client /app (parcours complet + 10 captures)
 scripts/verify-step6.mjs     Vérification Playwright de l'étape 6 (admin, contestations, partage, OG)
-data/                        Base JSON locale (créée au 1er audit, ignorée par git)
+scripts/verify-polish.mjs    Vérification Playwright de l'étape 7 (design 390/1280, perf, audit en échec, captures)
+scripts/seed-demo.ts/.mjs    Compte de démonstration (npm run seed:demo)
+Dockerfile, docker-compose.yml, docs/deploiement.md  Déploiement mono-instance et sauvegarde
+data/                        Base JSON et captures locales (créées au 1er audit, ignorées par git)
 ```
 
 ## Points de branchement pour la suite

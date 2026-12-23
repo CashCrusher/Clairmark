@@ -4,11 +4,9 @@ import { Button, buttonClass } from '@/components/Button';
 import { Card } from '@/components/Card';
 import { Field } from '@/components/Field';
 import { ScoreBadge } from '@/components/ScoreBadge';
-import { ScoreRing } from '@/components/ScoreRing';
 import { SiteShell } from '@/components/SiteHeader';
-import { EXAMPLE_DATE_FR, EXAMPLE_OUTCOME } from '@/lib/clairmark/example';
 import { CRITERIA, GRID_LABEL, PILLARS } from '@/lib/clairmark/grid';
-import { bandForScore } from '@/lib/clairmark/scoring';
+import { REAL_AUDIT } from '@/lib/clairmark/real-example';
 
 const STEPS = [
   {
@@ -50,7 +48,6 @@ export const metadata: Metadata = {
 };
 
 export default function HomePage() {
-  const exampleBand = bandForScore(EXAMPLE_OUTCOME.score);
   return (
     <SiteShell>
       <section className="cm-hero cm-section">
@@ -93,13 +90,37 @@ export default function HomePage() {
             </div>
           </div>
 
-          <Card hero className="cm-badge-preview" aria-label="Exemple de score">
-            <span className="cm-pill cm-pill--outline">Exemple · site fictif</span>
-            <ScoreRing score={EXAMPLE_OUTCOME.score} band={EXAMPLE_OUTCOME.band} date={EXAMPLE_DATE_FR} caption={exampleBand.hint} />
-            <div className="cm-badge-preview__frame">
-              <ScoreBadge score={EXAMPLE_OUTCOME.score} date={EXAMPLE_DATE_FR} variant="dark" />
+          <aside className="cm-real-card" aria-label="Exemple d’audit réel">
+            <header className="cm-real-card__head">
+              <span className="cm-real-card__tag">Audit réel</span>
+              <span className="cm-real-card__meta cm-tnum">{REAL_AUDIT.gridLabel}</span>
+            </header>
+            <div className="cm-real-card__top">
+              <div>
+                <div className="cm-real-card__domain">{REAL_AUDIT.domain}</div>
+                <div className="cm-real-card__label">
+                  <span className={`cm-dot cm-dot--${REAL_AUDIT.bandTone}`} aria-hidden="true" />
+                  {REAL_AUDIT.bandLabel} · audité le <span className="cm-tnum">{REAL_AUDIT.dateFr}</span>
+                </div>
+              </div>
+              <div className="cm-real-card__score">
+                <span className="cm-real-card__num cm-tnum">{REAL_AUDIT.score}</span>
+                <span className="cm-real-card__denom cm-tnum">/100</span>
+              </div>
             </div>
-          </Card>
+            <figure className="cm-real-card__shot">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={REAL_AUDIT.evidence.image} alt={REAL_AUDIT.evidence.alt} width={1280} height={800} loading="eager" />
+              <figcaption>Capture réelle de la page d’accueil pendant l’audit.</figcaption>
+            </figure>
+            <div className="cm-real-card__brake">
+              <span className="cm-real-card__brake-label">Frein principal</span>
+              <strong>
+                {REAL_AUDIT.brake.label} <span className="cm-tnum">· {REAL_AUDIT.brake.gain} pts à gagner</span>
+              </strong>
+              <p>{REAL_AUDIT.brake.note}</p>
+            </div>
+          </aside>
         </div>
       </section>
 
@@ -115,18 +136,22 @@ export default function HomePage() {
               corrige.
             </p>
           </div>
-          <div className="cm-grid cm-grid--3">
+          <div className="cm-ledger" role="list">
             {PILLARS.map((pillar, index) => {
               const count = CRITERIA.filter((c) => c.pillarId === pillar.id).length;
               return (
-                <Card key={pillar.id} className="cm-pillar">
-                  <span className="cm-pillar__num cm-tnum">0{index + 1}</span>
-                  <h3 className="cm-h3">{pillar.label}</h3>
-                  <p className="cm-muted">{pillar.summary}</p>
-                  <span className="cm-small cm-muted cm-tnum" style={{ marginTop: 'auto', paddingTop: 8 }}>
-                    {pillar.points} pts · {count} critères
+                <div key={pillar.id} className="cm-ledger__row" role="listitem">
+                  <span className="cm-ledger__idx cm-tnum">0{index + 1}</span>
+                  <span className="cm-ledger__weight cm-tnum">
+                    {pillar.points}
+                    <small>pts</small>
                   </span>
-                </Card>
+                  <div className="cm-ledger__body">
+                    <h3 className="cm-h3">{pillar.label}</h3>
+                    <p className="cm-muted">{pillar.summary}</p>
+                  </div>
+                  <span className="cm-ledger__meta cm-tnum">{count} critères</span>
+                </div>
               );
             })}
           </div>
@@ -141,19 +166,69 @@ export default function HomePage() {
               Trois étapes, aucun compte
             </h2>
           </div>
-          <div className="cm-grid cm-grid--3">
+          <ol className="cm-steps">
             {STEPS.map((step, index) => (
-              <Card key={step.title} tone={index === 1 ? 'mint' : 'light'} className="cm-stack" flat>
-                <span className="cm-pill">Étape {index + 1}</span>
+              <li key={step.title} className="cm-step">
+                <span className="cm-step__num cm-tnum">0{index + 1}</span>
                 <h3 className="cm-h3">{step.title}</h3>
                 <p className="cm-muted">{step.body}</p>
-              </Card>
+              </li>
             ))}
-          </div>
+          </ol>
           <div className="cm-row">
             <Link href="/audit" className={buttonClass('primary', 'lg')}>
               Auditer mon site
             </Link>
+          </div>
+        </div>
+      </section>
+
+      <section className="cm-section cm-section--tight" aria-labelledby="preuve-reelle-titre">
+        <div className="cm-container">
+          <div className="cm-proof-strip">
+            <div className="cm-stack" style={{ gap: 12 }}>
+              <span className="cm-eyebrow">Ce que montre un audit</span>
+              <h2 id="preuve-reelle-titre" className="cm-h2">
+                Un constat, son extrait, sa capture
+              </h2>
+              <p className="cm-muted" style={{ maxWidth: '54ch' }}>
+                Chaque point repose sur une preuve lisible sur le site audité. Voici le constat qui coûte le plus de points à{' '}
+                {REAL_AUDIT.domain} lors de l’audit réel du <span className="cm-tnum">{REAL_AUDIT.dateFr}</span>.
+              </p>
+              <blockquote className="cm-proof-strip__quote">
+                <span className="cm-proof-strip__label">Extrait cité</span>
+                <p>{REAL_AUDIT.evidence.extract}</p>
+                <footer className="cm-small cm-muted">
+                  {REAL_AUDIT.evidence.position} · <span className="cm-tnum">source : {REAL_AUDIT.evidence.sourceUrl}</span>
+                </footer>
+              </blockquote>
+              <p className="cm-small cm-muted">
+                Exemple réel, sans lien avec Clairmark. Pour voir le détail complet des 21 critères, ouvrez{' '}
+                <Link href="/exemple-de-rapport">le rapport d’exemple</Link>.
+              </p>
+            </div>
+            <div className="cm-stack" style={{ gap: 12 }}>
+              <div className="cm-proof-strip__fix">
+                <span className="cm-proof-strip__label">Le frein : {REAL_AUDIT.brake.label}</span>
+                <p>
+                  <strong className="cm-tnum">+{REAL_AUDIT.brake.gain} points</strong> à gagner, effort faible.
+                </p>
+                <p className="cm-small">{REAL_AUDIT.brake.fix}.</p>
+              </div>
+              <ul className="cm-proof-bars" aria-label="Points par pilier lors de cet audit">
+                {REAL_AUDIT.pillars.map((p) => (
+                  <li key={p.label}>
+                    <span className="cm-proof-bars__label">{p.label}</span>
+                    <span className="cm-proof-bars__track" aria-hidden="true">
+                      <span style={{ width: `${Math.round((p.earned / p.max) * 100)}%` }} />
+                    </span>
+                    <span className="cm-proof-bars__value cm-tnum">
+                      {p.earned}/{p.max}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </div>
           </div>
         </div>
       </section>
@@ -178,10 +253,10 @@ export default function HomePage() {
             </div>
             <div className="cm-badge-preview">
               <div style={{ background: 'var(--cm-paper)', borderRadius: 16, padding: 20, width: '100%', display: 'flex', justifyContent: 'center' }}>
-                <ScoreBadge score={EXAMPLE_OUTCOME.score} date={EXAMPLE_DATE_FR} />
+                <ScoreBadge score={REAL_AUDIT.score} date={REAL_AUDIT.dateFr} />
               </div>
               <p className="cm-small" style={{ color: 'rgba(246, 251, 250, 0.72)' }}>
-                Exemple : « Clairmark · Audité le {EXAMPLE_DATE_FR} · {EXAMPLE_OUTCOME.score}/100 · Calculer le vôtre → »
+                Exemple réel : « Clairmark · Audité le {REAL_AUDIT.dateFr} · {REAL_AUDIT.score}/100 · Calculer le vôtre → »
               </p>
             </div>
           </Card>

@@ -1,0 +1,28 @@
+# Lancement local de Clairmark en production :
+#   cp .env.example .env   (renseigner au minimum CLAIRMARK_BASE_URL et CLAIRMARK_SESSION_SECRET)
+#   docker compose up --build
+# L'application écoute sur http://localhost:3001. Les données (base JSON + captures)
+# vivent dans le volume nommé clairmark-data monté sur /app/data.
+services:
+  clairmark:
+    build: .
+    ports:
+      - "${PORT:-3001}:3001"
+    environment:
+      PORT: 3001
+      CLAIRMARK_DATA_DIR: /app/data
+      CLAIRMARK_BASE_URL: ${CLAIRMARK_BASE_URL:-http://localhost:3001}
+      CLAIRMARK_ADMIN_EMAIL: ${CLAIRMARK_ADMIN_EMAIL:-}
+      CLAIRMARK_SESSION_SECRET: ${CLAIRMARK_SESSION_SECRET:-}
+      CLAIRMARK_AUDIT_CONCURRENCY: ${CLAIRMARK_AUDIT_CONCURRENCY:-1}
+      CLAIRMARK_MAX_PAGES: ${CLAIRMARK_MAX_PAGES:-4}
+      CLAIRMARK_TRUST_PROXY: ${CLAIRMARK_TRUST_PROXY:-0}
+      CLAIRMARK_RATE_LIMIT_IP_PER_HOUR: ${CLAIRMARK_RATE_LIMIT_IP_PER_HOUR:-5}
+      CLAIRMARK_RATE_LIMIT_DOMAIN_COOLDOWN_MIN: ${CLAIRMARK_RATE_LIMIT_DOMAIN_COOLDOWN_MIN:-30}
+    volumes:
+      - clairmark-data:/app/data
+    mem_limit: 2g
+    restart: unless-stopped
+
+volumes:
+  clairmark-data:

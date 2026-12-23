@@ -7,8 +7,7 @@ import { ScoreBadge } from '@/components/ScoreBadge';
 import { ScoreRing } from '@/components/ScoreRing';
 import { SiteShell } from '@/components/SiteHeader';
 import { buttonClass } from '@/components/Button';
-import { EXAMPLE_DATE_FR, EXAMPLE_OUTCOME } from '@/lib/clairmark/example';
-import { GRID_DATE_FR } from '@/lib/clairmark/grid';
+import { REAL_AUDIT } from '@/lib/clairmark/real-example';
 
 export const metadata: Metadata = {
   title: 'Fonctionnalités',
@@ -71,19 +70,22 @@ export default function FeaturesPage() {
       </div>
 
       <section className="cm-section cm-section--tight" aria-label="Les briques de Clairmark">
-        <div className="cm-container cm-grid cm-grid--2">
-          {FEATURES.map((feature) => (
-            <Card key={feature.href} className="cm-link-card">
-              <Link href={feature.href} className="cm-link-card" style={{ boxShadow: 'none', border: 0, padding: 0, background: 'transparent' }}>
-                <div className="cm-between" style={{ gap: 8 }}>
-                  <h2 className="cm-h3">{feature.title}</h2>
-                  <span className="cm-pill cm-pill--outline">{feature.status}</span>
-                </div>
-                <p className="cm-muted">{feature.body}</p>
-                <span className="cm-link-card__more">Découvrir →</span>
+        <div className="cm-container">
+          <div className="cm-feature-list">
+            {FEATURES.map((feature, index) => (
+              <Link key={feature.href} href={feature.href} className="cm-feature-row">
+                <span className="cm-feature-row__idx cm-tnum">0{index + 1}</span>
+                <span className="cm-feature-row__body">
+                  <span className="cm-between" style={{ gap: 8 }}>
+                    <span className="cm-feature-row__title">{feature.title}</span>
+                    <span className="cm-pill cm-pill--outline">{feature.status}</span>
+                  </span>
+                  <span className="cm-muted">{feature.body}</span>
+                </span>
+                <span className="cm-feature-row__go">Découvrir →</span>
               </Link>
-            </Card>
-          ))}
+            ))}
+          </div>
         </div>
       </section>
 
@@ -110,9 +112,9 @@ export default function FeaturesPage() {
               </div>
             </div>
             <div className="cm-stack" style={{ gap: 14, alignItems: 'center' }}>
-              <DemoTag>score et badge fictifs, grille v2 · {GRID_DATE_FR}</DemoTag>
-              <ScoreRing score={EXAMPLE_OUTCOME.score} band={EXAMPLE_OUTCOME.band} date={EXAMPLE_DATE_FR} />
-              <ScoreBadge score={EXAMPLE_OUTCOME.score} date={EXAMPLE_DATE_FR} />
+              <DemoTag>Exemple réel : {REAL_AUDIT.domain}, audité le {REAL_AUDIT.dateFr} · grille v2</DemoTag>
+              <ScoreRing score={REAL_AUDIT.score} band={REAL_AUDIT.bandId} date={REAL_AUDIT.dateFr} />
+              <ScoreBadge score={REAL_AUDIT.score} date={REAL_AUDIT.dateFr} />
             </div>
           </Card>
         </div>

@@ -1,41 +1,47 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
+import { NextResponse } from 'next/server';
+import { dataDir } from '@/lib/clairmark/storage/json-store';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
-/**
- * Sert les captures de preuve écrites pendant les audits.
- * Un fichier ajouté dans public/ après le build n'est pas servi par `next start` :
- * cette route lit le disque à la demande, avec validation stricte du chemin.
- */
-const AUDIT_ID_RE = /^aud_[A-Za-z0-9]+$/;
-const FILE_RE = /^[A-Za-z0-9._-]+\.png$/;
+const SEGMENT_RE = /^[a-zA-Z0-9._-]+$/;
 
+/**
+ * Sert les captures de preuve stockées dans le volume de données
+ * (CLAIRMARK_DATA_DIR/captures/<auditId>/<fichier>.png). En production,
+ * seul ce volume est persistant : public/ reste en lecture seule dans l'image.
+ */
 export async function GET(_request: Request, context: { params: Promise<{ path: string[] }> }) {
   const { path: segments } = await context.params;
-  if (!Array.isArray(segments) || segments.length !== 2) {
-    return new Response('Capture introuvable.', { status: 404 });
+  if (!Array.isArray(segments) || segments.length < 2 || segments.length > 3) {
+    return new NextResponse('Introuvable.', { status: 404 });
   }
-  const [auditId, file] = segments;
-  if (!AUDIT_ID_RE.test(auditId) || !FILE_RE.test(file)) {
-    return new Response('Capture introuvable.', { status: 404 });
+  for (let i = 0; i < segments.length; i += 1) {
+    const segment = segments[i];
+    const isLast = i === segments.length - 1;
+    if (!SEGMENT_RE.test(segment) || segment === '.' || segment === '..' || (isLast && !segment.endsWith('.png'))) {
+      return new NextResponse('Introuvable.', { status: 404 });
+    }
   }
-  const base = path.resolve(process.cwd(), 'public', 'captures', auditId);
-  const full = path.resolve(base, file);
-  if (!full.startsWith(`${base}${path.sep}`)) {
-    return new Response('Capture introuvable.', { status: 404 });
+  const root = path.join(dataDir(), 'captures');
+  const file = path.resolve(root, ...segments);
+  if (!file.startsWith(root + path.sep)) {
+    return new NextResponse('Introuvable.', { status: 404 });
   }
   try {
-    const data = await fs.readFile(full);
-    return new Response(new Uint8Array(data), {
+    const data = await fs.readFile(file);
+    return new NextResponse(new Uint8Array(data), {
+      status: 200,
       headers: {
         'content-type': 'image/png',
         'content-length': String(data.byteLength),
         'cache-control': 'public, max-age=31536000, immutable',
+        'x-content-type-options': 'nosniff',
       },
     });
   } catch {
-    return new Response('Capture introuvable.', { status: 404 });
+    return new NextResponse('Introuvable.', { status: 404 });
   }
 }

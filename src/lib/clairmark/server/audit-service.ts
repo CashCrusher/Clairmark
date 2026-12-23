@@ -1,7 +1,7 @@
 import { getEnv } from '../env';
 import { runAudit } from '../engine/engine';
 import { validatePublicUrl } from '../engine/url';
-import path from 'node:path';
+import { dataDir } from '../storage/json-store';
 import {
   createAuditWithLimit,
   hashIp,
@@ -50,23 +50,55 @@ export async function startAuditJob(params: { rawUrl: string; ip: string }): Pro
   return { ok: true, auditId };
 }
 
+/**
+ * File d'attente d'audits : un seul audit tourne à la fois par défaut
+ * (CLAIRMARK_AUDIT_CONCURRENCY=1), pour tenir sur une instance à 2 Go. Un audit
+ * lancé pendant qu'un autre tourne reste « en attente » puis démarre dès que la
+ * place se libère : le serveur ne lance jamais deux Chromium en même temps.
+ */
+let runningAudits = 0;
+const auditQueue: Array<() => void> = [];
+
+async function acquireAuditSlot(): Promise<() => void> {
+  const limit = getEnv().auditConcurrency;
+  if (runningAudits >= limit) {
+    await new Promise<void>((resolve) => auditQueue.push(resolve));
+  }
+  runningAudits += 1;
+  let released = false;
+  return () => {
+    if (released) return;
+    released = true;
+    runningAudits -= 1;
+    const next = auditQueue.shift();
+    if (next) next();
+  };
+}
+
 export async function runAuditJob(auditId: string, url: string): Promise<void> {
   const env = getEnv();
-  const startedAt = Date.now();
-  await markAuditStarted(auditId);
+  const release = await acquireAuditSlot();
+  try {
+    const startedAt = Date.now();
+    await markAuditStarted(auditId);
 
-  // Rendu réel dans Chromium (mobile + bureau) et captures de preuve recadrées.
-  const result = await runAudit({
-    url,
-    maxPages: env.maxPages,
-    auditId,
-    publicDir: path.resolve(process.cwd(), 'public'),
-    onProgress: (progress) => {
-      void updateAuditProgress(auditId, progress).catch(() => undefined);
-    },
-  });
+    // Rendu réel dans Chromium (mobile + bureau) et captures de preuve recadrées.
+    // Les captures sont écrites dans le volume de données (dataDir/captures), pas
+    // dans public/ : rien ne dépend d'un dossier hors volume en production.
+    const result = await runAudit({
+      url,
+      maxPages: env.maxPages,
+      auditId,
+      publicDir: dataDir(),
+      onProgress: (progress) => {
+        void updateAuditProgress(auditId, progress).catch(() => undefined);
+      },
+    });
 
-  await saveAuditResult(auditId, result, { durationMs: Date.now() - startedAt });
+    await saveAuditResult(auditId, result, { durationMs: Date.now() - startedAt });
+  } finally {
+    release();
+  }
 }
 
 /** Extrait l'IP cliente : uniquement via un proxy de confiance explicitement activé. */

@@ -18,6 +18,10 @@ export interface FeatureFlags {
 export interface AppEnv {
   appUrl: string;
   dataDir: string;
+  /** Secret de signature des sessions (vide en développement : repli SHA-256). */
+  sessionSecret: string;
+  /** Nombre maximal d'audits exécutés en même temps (défaut 1 sur petite instance). */
+  auditConcurrency: number;
   /** E-mails (séparés par des virgules) qui deviennent admin à la création du compte. */
   adminEmails: string[];
   rateLimit: {
@@ -43,8 +47,10 @@ function filled(value: string | undefined): boolean {
 
 export function getEnv(): AppEnv {
   return {
-    appUrl: (process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3001').replace(/\/+$/, ''),
+    appUrl: (process.env.CLAIRMARK_BASE_URL || process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3001').replace(/\/+$/, ''),
     dataDir: process.env.CLAIRMARK_DATA_DIR || './data',
+    sessionSecret: process.env.CLAIRMARK_SESSION_SECRET || '',
+    auditConcurrency: Math.max(1, Math.min(4, Math.trunc(num(process.env.CLAIRMARK_AUDIT_CONCURRENCY, 1)))),
     adminEmails: (process.env.CLAIRMARK_ADMIN_EMAIL || '')
       .split(',')
       .map((value) => value.trim().toLowerCase())

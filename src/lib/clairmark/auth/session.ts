@@ -1,7 +1,21 @@
+import crypto from 'node:crypto';
 import { cookies } from 'next/headers';
 import type { Organization, Session, User } from '../domain';
+import { getEnv } from '../env';
 import { newId, readDb, updateDb } from '../storage/json-store';
 import { randomToken, sha256Hex } from './tokens';
+
+/**
+ * Empreinte du jeton de session stockée en base. Si CLAIRMARK_SESSION_SECRET est
+ * fourni, on utilise un HMAC-SHA256 avec ce secret (un vol du fichier de base ne
+ * suffit alors pas à rejouer une session). Sans secret (développement/tests),
+ * repli sur SHA-256 simple.
+ */
+function sessionTokenHash(token: string): string {
+  const secret = getEnv().sessionSecret;
+  if (!secret) return sha256Hex(token);
+  return crypto.createHmac('sha256', secret).update(token).digest('hex');
+}
 
 /**
  * Sessions serveur : jeton aléatoire dans un cookie httpOnly/secure/sameSite=lax,
@@ -27,7 +41,7 @@ function newSessionRecord(userId: string, token: string, now: Date, ipHash?: str
   return {
     id: newId('ses'),
     userId,
-    tokenHash: sha256Hex(token),
+    tokenHash: sessionTokenHash(token),
     createdAt: nowIso,
     lastSeenAt: nowIso,
     expiresAt: new Date(now.getTime() + SESSION_TTL_MS).toISOString(),
@@ -50,7 +64,7 @@ export async function createSession(userId: string, opts: { ipHash?: string; now
 /** Révoque une session par son jeton brut (déconnexion). */
 export async function revokeSessionByToken(token: string): Promise<void> {
   if (!token) return;
-  const hash = sha256Hex(token);
+  const hash = sessionTokenHash(token);
   await updateDb((db) => {
     db.sessions = db.sessions.filter((s) => s.tokenHash !== hash);
   });
@@ -81,7 +95,7 @@ export interface AuthContext {
  */
 export async function validateSessionToken(token: string, now = new Date()): Promise<AuthContext | null> {
   if (!token) return null;
-  const hash = sha256Hex(token);
+  const hash = sessionTokenHash(token);
   const result = await updateDb((db) => {
     const session = db.sessions.find((s) => s.tokenHash === hash);
     if (!session) return null;

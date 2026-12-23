@@ -166,6 +166,93 @@ export interface TopBrake {
   evidence: EvidenceDraft[];
 }
 
+/* ------------------------- Découverte & recherche ------------------------- */
+
+export interface PageProbe {
+  url: string;
+  status: number | 'erreur' | 'robots';
+  role: PageRole;
+  source: 'lien' | 'url-probable';
+}
+
+export interface SiteDigestPage {
+  url: string;
+  role: PageRole;
+  title: string;
+  httpStatus: number;
+  wordCount: number;
+  /** Extraits exacts (sous-chaînes normalisées du texte de la page) pour l'analyse IA. */
+  excerpts: string[];
+  /** Texte normalisé complet (borné) pour vérifier les citations et les contradictions. */
+  text: string;
+}
+
+export interface SiteDigest {
+  pages: SiteDigestPage[];
+}
+
+export interface WebSearchHit {
+  url: string;
+  title: string;
+  snippet: string;
+  /** Type de source d'après le domaine. */
+  platform: 'trustpilot' | 'g2' | 'capterra' | 'producthunt' | 'google' | 'linkedin' | 'presse' | 'mention';
+  platformLabel: string;
+  /** Statut HTTP de la page vérifiée (ou « erreur »). */
+  httpStatus: number | 'erreur';
+  /** Date de la recherche/vérification (ISO). */
+  checkedAt: ISODate;
+  /** Preuve que la page parle bien de la même entreprise. */
+  verified: boolean;
+  matchedBy: string;
+  query: string;
+  /** Note externe lisible si trouvée (ex. « 4,8/5 »). */
+  rating?: string;
+}
+
+export interface WebSearchReport {
+  searchedAt: ISODate;
+  brand: string;
+  domain: string;
+  queries: string[];
+  /** Toutes les pages vérifiées (identité confirmée par domaine ou nom). */
+  hits: WebSearchHit[];
+  /** Vrai si aucune trace publique vérifiée n'a été trouvée. */
+  absent: boolean;
+  /** Phrase prête à afficher (date + recherches faites, ou traces trouvées). */
+  summary: string;
+  /** Erreurs de recherche (moteur bloqué, délai) pour rester honnête. */
+  searchErrors: string[];
+}
+
+export interface AiProofFinding {
+  text: string;
+  refs: string[];
+  /** URL de la page source, ou « recherche-en-ligne ». Vide si non mesuré. */
+  sourceUrl: string;
+  /** Citation exacte (sous-chaîne du contenu de la page ou du résultat web). */
+  quote: string;
+}
+
+export interface AiQuestionFinding extends AiProofFinding {
+  question: string;
+}
+
+export interface AiQualitativeAnalysis {
+  /** Ce que l'acheteur croit en lisant l'accueil. */
+  belief: AiProofFinding;
+  /** Ce qui contredit cette croyance ailleurs sur le site. */
+  contradictions: AiProofFinding[];
+  /** Questions d'acheteur sans réponse sur le site. */
+  unansweredQuestions: AiQuestionFinding[];
+  /** Incohérences entre pages (prix, promesses, dates, engagements). */
+  inconsistencies: AiProofFinding[];
+  /** Promesses non prouvées (« n°1 », « +200 % », « des milliers de clients »). */
+  unprovenPromises: AiProofFinding[];
+  /** Ce qui manque pour décider d'acheter, classé par impact décroissant. */
+  decisionGaps: AiProofFinding[];
+}
+
 export interface AuditOutcome {
   score: number;
   band: ScoreBandId;
@@ -178,6 +265,12 @@ export interface AuditOutcome {
   links: { url: string; status: number | 'erreur' | 'robots' }[];
   /** Mode de lecture (navigateur ou repli HTML brut). */
   render?: RenderSummary;
+  /** Pages analysées et extraits exacts pour l'analyse qualitative. */
+  digest?: SiteDigest;
+  /** Recherche en ligne réelle (gratuite) sur la marque et le domaine. */
+  webSearch?: WebSearchReport;
+  /** Sondes d'URLs probables et statuts constatés. */
+  probes?: PageProbe[];
 }
 
 /* ------------------------------------------------------------------ */
@@ -290,6 +383,11 @@ export interface Audit {
   ruleDurationMs?: number;
   /** Analyse qualitative par IA (commentaire uniquement, ne modifie jamais le score). */
   aiAnalysis?: AiAnalysis;
+  /** Recherche en ligne réelle (URL, date, statut HTTP, vérification d'identité). */
+  webSearch?: WebSearchReport;
+  /** Pages analysées et sondes de découverte (diagnostic). */
+  digest?: SiteDigest;
+  probes?: PageProbe[];
 }
 
 /* ------------------------------ Analyse IA -------------------------------- */
@@ -330,6 +428,8 @@ export interface AiAnalysisOk {
   homepage: AiHomepageReading;
   summary: AiCitation[];
   actionPlan: AiActionItem[];
+  /** Analyse qualitative sourcée (absente des analyses IA de l'étape 15). */
+  qualitative?: AiQualitativeAnalysis;
 }
 
 export interface AiAnalysisRulesOnly {

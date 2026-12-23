@@ -304,6 +304,9 @@ export async function saveAuditResult(
     audit.ruleDurationMs = extra.ruleDurationMs;
     audit.aiAnalysis = result.ok ? extra.aiAnalysis : undefined;
     audit.render = result.ok ? result.outcome.render : undefined;
+    audit.webSearch = result.ok ? result.outcome.webSearch : undefined;
+    audit.digest = result.ok ? result.outcome.digest : undefined;
+    audit.probes = result.ok ? result.outcome.probes : undefined;
     if (extra.captures) audit.captures = extra.captures;
 
     // Remplace les constats précédents (relance éventuelle).

@@ -1,8 +1,9 @@
-import type { AiAnalysis, AuditOutcome, CriterionResult } from '@/lib/clairmark/domain';
+import type { AiAnalysis, AuditOutcome, CriterionResult, WebSearchReport } from '@/lib/clairmark/domain';
 import { ALL_CRITERIA_BY_ID, gridForVersion } from '@/lib/clairmark/grid-registry';
 import { bandForScore } from '@/lib/clairmark/scoring';
 import { AiAnalysisPanel } from './AiAnalysisPanel';
 import { CriterionRow } from './CriterionRow';
+import { WebSearchPanel } from './WebSearchPanel';
 import type { CriterionView } from './CriterionRow';
 import { RenderNotice } from './RenderNotice';
 import { SubscoreBars } from './SubscoreBars';
@@ -17,6 +18,8 @@ export interface ReportViewProps {
   showSubscores?: boolean;
   /** Analyse IA enregistrée pour l'audit ; absente ou rules_only = analyse par règles. */
   aiAnalysis?: AiAnalysis;
+  /** Recherche en ligne réelle : URL, date, statut HTTP et vérification d'identité. */
+  webSearch?: WebSearchReport;
 }
 
 function toView(result: CriterionResult, fixFor?: (id: string) => string): CriterionView {
@@ -32,7 +35,7 @@ function toView(result: CriterionResult, fixFor?: (id: string) => string): Crite
 }
 
 /** Rapport complet : sous-scores, puis les critères de la grille de l'audit regroupés par pilier. */
-export function ReportView({ outcome, fixFor, showSubscores = true, aiAnalysis }: ReportViewProps) {
+export function ReportView({ outcome, fixFor, showSubscores = true, aiAnalysis, webSearch }: ReportViewProps) {
   const grid = gridForVersion(outcome.gridVersion);
   const pillarCountLabel = grid.pillars.length === 6 ? 'Six' : 'Cinq';
   const byId = new Map(outcome.criteria.map((c) => [c.criterionId, c]));
@@ -43,6 +46,7 @@ export function ReportView({ outcome, fixFor, showSubscores = true, aiAnalysis }
   return (
     <div className="cm-stack--lg cm-stack">
       <RenderNotice render={outcome.render} />
+      <WebSearchPanel report={webSearch} />
       <AiAnalysisPanel analysis={aiAnalysis} />
       {showSubscores ? (
         <section className="cm-stack" aria-labelledby="sous-scores-titre">

@@ -20,6 +20,8 @@ export interface TestimonialSignals {
   dateText: string | null;
   date: Date | null;
   hasVideo: boolean;
+  /** Exemple fictif ou démonstration affiché par le site (jamais compté comme avis réel). */
+  isExample: boolean;
   isCapture: boolean;
   nearCta: boolean;
   elementIndex: number;
@@ -255,6 +257,24 @@ export function extractTestimonials(
       rawCandidates.push(el);
     }
   }
+  // Repli : sections « Témoignages / Avis / Ils nous font confiance » dont les cartes
+  // n'utilisent ni <blockquote> ni de classe explicite (texte entre guillemets + attribution).
+  $('h1, h2, h3, h4, [role="heading"]').each((_, h) => {
+    const heading = normalizeWhitespace($(h).text());
+    if (!heading || heading.length > 120 || !PROOF_MARKER_RE.test(heading)) return;
+    const section = $(h).closest('section, article, div');
+    if (!section.length || $(h).closest('nav, footer').length > 0) return;
+    const sectionText = normalizeWhitespace(section.text());
+    if (sectionText.length > 6000) return;
+    section.find('blockquote, figure, article, li, [class*="card" i], [class*="item" i], [class*="slide" i]').each((__, card) => {
+      if ($(card).closest('nav, footer').length > 0) return;
+      if (rawCandidates.some((c) => c === card || $.contains(c, card))) return;
+      const text = normalizeWhitespace($(card).text());
+      if (text.length < 40 || text.length > 900) return;
+      if (!/[«“"]/.test(text)) return;
+      rawCandidates.push(card);
+    });
+  });
   // Un <blockquote> est rattaché à son encadré (figure, carte témoignage) pour récupérer l'attribution.
   // On cherche un ancêtre (jamais le blockquote lui-même, dont la classe contient souvent « quote »).
   const mapped: Element[] = [];
@@ -369,7 +389,17 @@ export function extractTestimonials(
       const src = ($(f).attr('src') ?? '') + ' ' + ($(f).attr('data-src') ?? '');
       return VIDEO_RE.test(src);
     });
-    const hasVideo = videoEls.length > 0;
+    const captionText = normalizeWhitespace(node.find('figcaption, [class*="caption" i], [class*="video" i]').text());
+    const hasVideo =
+      videoEls.length > 0 ||
+      /(?:^|[·•|—–\-\s])(?:vid[ée]o|video)(?:$|[·•|—–\-\s])/i.test(captionText || fullText.slice(0, 200)) ||
+      node.find('[class*="video" i], [class*="play" i], [aria-label*="vidéo" i], [aria-label*="video" i]').length > 0;
+    // Exemples fictifs / démonstrations : affichés par le site mais ce ne sont pas de vrais avis.
+    const wrapper = node.closest('figure, article, li, [class*="card" i], [class*="temoign" i], [class*="testimonial" i], [class*="review" i], [class*="avis" i]');
+    const wrapperText = wrapper.length && normalizeWhitespace(wrapper.text()).length <= fullText.length + 320 ? normalizeWhitespace(wrapper.text()) : fullText;
+    const exampleContext = `${captionText} ${wrapperText} ${quote}`;
+    const isExample = /(client fictif|nom et visage fictifs?|fictif|fictive|exemple de rendu|exemple recueilli|exemple illustratif|exemple de t[ée]moignage|exemples? (?:de|d['’])\s*(?:rendu|client|t[ée]moignage)|aucun t[ée]moignage client n['’]est affich[ée])/i.test(exampleContext) ||
+      /(?:^|[·•|—–\-]\s*)exemple(?:\s*[·•|—–\-]|\s*$)/i.test(captionText || wrapperText);
 
     const externalLinks: string[] = [];
     node.find('a[href]').each((_, a) => {
@@ -403,6 +433,7 @@ export function extractTestimonials(
       dateText: dateInfo?.text ?? null,
       date: dateInfo?.date ?? null,
       hasVideo,
+      isExample,
       isCapture,
       nearCta,
       elementIndex: idx,

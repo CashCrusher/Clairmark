@@ -123,9 +123,9 @@ export async function runAuditJob(auditId: string, url: string): Promise<void> {
     const budgetEnv = Number(process.env.CLAIRMARK_AUDIT_TIME_BUDGET_MS);
     const budgetMs = Number.isFinite(budgetEnv) && budgetEnv > 0 ? budgetEnv : inline ? 240_000 : 0;
     const deadlineAt = budgetMs > 0 ? startedAt + budgetMs : undefined;
-    // Sur Vercel : 3 pages au plus et 15 s par page (au lieu de 4 et 20 s) pour
-    // tenir largement dans les 300 s, même sur un site lent.
-    const maxPages = inline ? Math.min(env.maxPages, 3) : env.maxPages;
+    // Jusqu'à 8 pages (accueil compris), 15 s par page sur Vercel : le budget
+    // temps de 240 s protège la limite de 300 s de la fonction.
+    const maxPages = env.maxPages;
     await markAuditStarted(auditId);
 
     // Rendu réel dans Chromium (mobile + bureau) et captures de preuve recadrées.

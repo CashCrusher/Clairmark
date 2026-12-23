@@ -173,7 +173,7 @@ export default async function PublicReportPage({
             </div>
           </Card>
 
-          <ReportView outcome={outcome} fixFor={fixForCriterion} aiAnalysis={audit.aiAnalysis} />
+          <ReportView outcome={outcome} fixFor={fixForCriterion} aiAnalysis={audit.aiAnalysis} webSearch={audit.webSearch} />
 
           <Card tone="mint" flat className="cm-stack" style={{ gap: 10 }}>
             <h2 className="cm-h3">Pages analysées</h2>

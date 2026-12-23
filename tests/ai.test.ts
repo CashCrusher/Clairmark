@@ -315,6 +315,18 @@ describe('Analyse IA et garde-fous', () => {
         text: `Action concrète et priorisée pour le critère ${id}.`,
         refs: [id],
       })),
+      qualitative: {
+        belief: { text: 'Non mesuré : aucune page complète fournie dans cet exemple.', refs: [ref], sourceUrl: '', quote: '' },
+        contradictions: [],
+        unansweredQuestions: [
+          { question: 'Quel est le prix réel ?', text: 'Non mesuré : aucune preuve de prix fournie.', refs: [ref], sourceUrl: '', quote: '' },
+        ],
+        inconsistencies: [],
+        unprovenPromises: [],
+        decisionGaps: [
+          { text: 'Non mesuré : les preuves manquent pour conclure.', refs: [ref], sourceUrl: '', quote: '' },
+        ],
+      },
     };
   }
 

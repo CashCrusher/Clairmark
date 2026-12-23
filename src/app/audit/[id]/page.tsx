@@ -268,7 +268,7 @@ export default async function AuditResultPage({ params }: { params: Promise<{ id
                 rapport complet est gratuit et entier, sans verrou ni paiement.
               </p>
             </div>
-            <ReportView outcome={outcome} fixFor={fixForCriterion} aiAnalysis={audit.aiAnalysis} />
+            <ReportView outcome={outcome} fixFor={fixForCriterion} aiAnalysis={audit.aiAnalysis} webSearch={audit.webSearch} />
           </section>
 
           <Card tone="mint" flat className="cm-stack" style={{ gap: 12 }}>

@@ -1,4 +1,4 @@
-import type { AiAnalysis, AiCitation, AiHomepageReading } from '@/lib/clairmark/domain';
+import type { AiAnalysis, AiCitation, AiHomepageReading, AiProofFinding, AiQuestionFinding } from '@/lib/clairmark/domain';
 import { ALL_CRITERIA_BY_ID } from '@/lib/clairmark/grid-registry';
 
 function formatDuration(ms: number): string {
@@ -27,6 +27,50 @@ function Statement({ citation }: { citation: AiCitation }) {
     <div className="cm-ai-statement">
       <p className="cm-ai-text">{citation.text}</p>
       <CitationRefs refs={citation.refs} />
+    </div>
+  );
+}
+
+function ProofFinding({ finding, question }: { finding: AiProofFinding; question?: string }) {
+  const hasProof = Boolean(finding.sourceUrl && finding.quote);
+  return (
+    <li className="cm-ai-item cm-ai-proof">
+      {question ? <p className="cm-ai-question">{question}</p> : null}
+      <p className="cm-ai-text">{finding.text}</p>
+      {hasProof ? (
+        <blockquote className="cm-ai-quote">
+          <span>« {finding.quote} »</span>
+          <span className="cm-ai-quote__source">
+            {finding.sourceUrl === 'recherche-en-ligne' ? (
+              <span>Recherche en ligne</span>
+            ) : (
+              <a href={finding.sourceUrl} target="_blank" rel="noopener noreferrer">
+                {finding.sourceUrl}
+              </a>
+            )}
+          </span>
+        </blockquote>
+      ) : (
+        <span className="cm-ai-source">Non mesuré : aucune citation exacte disponible dans les preuves.</span>
+      )}
+      <CitationRefs refs={finding.refs} />
+    </li>
+  );
+}
+
+function QualitativeList({ title, items, empty, questions = false }: { title: string; items: AiProofFinding[]; empty: string; questions?: boolean }) {
+  return (
+    <div className="cm-stack" style={{ gap: 6 }}>
+      <h3 className="cm-ai-subtitle">{title}</h3>
+      {items.length === 0 ? (
+        <p className="cm-small cm-muted">{empty}</p>
+      ) : (
+        <ul className="cm-ai-qual-list">
+          {items.map((item, index) => (
+            <ProofFinding key={index} finding={item} question={questions ? (item as AiQuestionFinding).question : undefined} />
+          ))}
+        </ul>
+      )}
     </div>
   );
 }
@@ -79,6 +123,55 @@ export function AiAnalysisPanel({ analysis }: { analysis?: AiAnalysis }) {
           le score affiché reste celui des règles. Chaque phrase renvoie au critère qui la justifie.
         </p>
       </div>
+
+      {analysis.qualitative ? (
+        <div className="cm-stack cm-ai-qualitative" style={{ gap: 12 }}>
+          <h3 className="cm-ai-subtitle">Ce qui décide l’achat : lecture qualitative sourcée</h3>
+          <div className="cm-ai-grid">
+            <div className="cm-ai-item">
+              <span className="cm-ai-item__label">Ce que l’acheteur croit en lisant l’accueil</span>
+              <p className="cm-ai-text">{analysis.qualitative.belief.text}</p>
+              {analysis.qualitative.belief.sourceUrl && analysis.qualitative.belief.quote ? (
+                <blockquote className="cm-ai-quote">
+                  <span>« {analysis.qualitative.belief.quote} »</span>
+                  <span className="cm-ai-quote__source">
+                    <a href={analysis.qualitative.belief.sourceUrl} target="_blank" rel="noopener noreferrer">
+                      {analysis.qualitative.belief.sourceUrl}
+                    </a>
+                  </span>
+                </blockquote>
+              ) : null}
+              <CitationRefs refs={analysis.qualitative.belief.refs} />
+            </div>
+          </div>
+          <QualitativeList
+            title="Ce qui contredit cette croyance ailleurs sur le site"
+            items={analysis.qualitative.contradictions}
+            empty="Aucune contradiction prouvée par une citation exacte dans les pages analysées."
+          />
+          <QualitativeList
+            title="Questions d’acheteur sans réponse sur le site"
+            items={analysis.qualitative.unansweredQuestions}
+            empty="Aucune question sans réponse documentée."
+            questions
+          />
+          <QualitativeList
+            title="Incohérences entre pages"
+            items={analysis.qualitative.inconsistencies}
+            empty="Aucune incohérence de prix, de promesse, de date ou d’engagement constatée entre les pages analysées."
+          />
+          <QualitativeList
+            title="Promesses non prouvées"
+            items={analysis.qualitative.unprovenPromises}
+            empty="Aucune promesse chiffrée ou superlatif non prouvé relevé dans les pages analysées."
+          />
+          <QualitativeList
+            title="Ce qui manque pour décider d’acheter, classé par impact"
+            items={analysis.qualitative.decisionGaps}
+            empty="Aucun manque bloquant documenté."
+          />
+        </div>
+      ) : null}
 
       <div className="cm-stack" style={{ gap: 10 }}>
         <h3 className="cm-ai-subtitle">Lecture de la page d’accueil</h3>

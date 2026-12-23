@@ -3,8 +3,12 @@ import type {
   AuditErrorCode,
   AuditOutcome,
   AuditProgress,
+  PageProbe,
   PageRole,
   RenderSummary,
+  SiteDigest,
+  SiteDigestPage,
+  WebSearchReport,
 } from '../domain';
 import { GRID_VERSION } from '../grid-v3';
 import { summarizeScore } from '../scoring';
@@ -23,6 +27,9 @@ import { extractPageSignals } from './signals';
 import type { PageSignals } from './signals';
 import { AUDIT_STEPS, AUDIT_STEP_COUNT } from '../steps';
 import { domainKeyOf, hostKey, normalizePageUrl, validatePublicUrl } from './url';
+import { REGION_ORDER, categoryOfPath, discoveryPriority, isDiscoverablePath, probeProbablePages } from './discovery';
+import type { AnchorRegion, DiscoveryCategory } from './discovery';
+import { searchWebPresence } from './web-search';
 
 /**
  * Moteur d'audit d'URL : règles d'abord, sans IA.
@@ -36,10 +43,11 @@ import { domainKeyOf, hostKey, normalizePageUrl, validatePublicUrl } from './url
  * dans le processus Node).
  */
 
-export const DEFAULT_MAX_PAGES = 4;
+export const DEFAULT_MAX_PAGES = 8;
 export const MAX_LINK_CHECKS = 20;
 export const MAX_EXTERNAL_LINK_CHECKS = 8;
 export const MAX_ATTEMPTS_PER_ROLE = 2;
+export const MAX_SUBPAGE_ATTEMPTS = 30;
 export const STEP_COUNT = AUDIT_STEP_COUNT;
 export { AUDIT_STEPS };
 
@@ -128,6 +136,8 @@ interface AuditCore {
   isInternal: (a: { host: string }) => boolean;
   homeHost: string;
   siteOrigin: string;
+  /** Sondes d'URLs probables et recherche en ligne désactivées pour les fixtures/tests. */
+  offline: boolean;
 }
 
 /* --------------------------- Socle commun d'audit -------------------------- */
@@ -197,6 +207,7 @@ async function prepareCore(input: RunAuditInput): Promise<{ ok: true; core: Audi
     homeHost: host,
     siteOrigin: `${entryUrl.protocol}//${entryUrl.host}`,
     isInternal: (a) => hostKey(a.host) === core.homeHost,
+    offline: Boolean(input.fixture || input.transport),
   };
   return { ok: true, core };
 }
@@ -205,25 +216,132 @@ interface Candidate {
   url: string;
   role: PageRole;
   order: number;
+  /** Rang de lecture : type de page d'abord, puis région du lien (pied de page, en-tête, navigation). */
+  priority: number;
+  region: AnchorRegion;
+  source: 'lien' | 'url-probable';
 }
 
+function sortCandidates(candidates: Candidate[]): Candidate[] {
+  return [...candidates].sort(
+    (a, b) => a.priority - b.priority || REGION_ORDER[a.region] - REGION_ORDER[b.region] || a.order - b.order,
+  );
+}
+
+/** Tous les liens internes utiles, triés par priorité de page puis par emplacement (footer, header, nav). */
 function discoverCandidates(docs: PageDoc[], core: AuditCore): Candidate[] {
   const anchors = collectAnchors(docs);
-  const candidates: Candidate[] = [];
-  const seen = new Set<string>();
+  const byUrl = new Map<string, Candidate>();
   anchors.forEach((anchor, order) => {
     if (!core.isInternal(anchor)) return;
-    if (looksLikeAsset(new URL(anchor.url))) return;
-    const role = classifyPath(anchor.pathname);
-    if (role === 'autre') return;
-    const normalized = normalizePageUrl(new URL(anchor.url));
-    if (seen.has(normalized)) return;
+    let target: URL;
+    try {
+      target = new URL(anchor.url);
+      target.hash = '';
+    } catch {
+      return;
+    }
+    if (!isDiscoverablePath(target)) return;
+    const normalized = normalizePageUrl(target);
     if (!normalized.startsWith(core.siteOrigin)) return;
-    seen.add(normalized);
-    candidates.push({ url: normalized, role, order });
+    const role = classifyPath(target.pathname);
+    const priority = discoveryPriority(target.pathname, role, anchor.text);
+    const candidate: Candidate = {
+      url: normalized,
+      role,
+      order,
+      priority,
+      region: anchor.region ?? 'content',
+      source: 'lien',
+    };
+    const prev = byUrl.get(normalized);
+    if (
+      !prev ||
+      candidate.priority < prev.priority ||
+      (candidate.priority === prev.priority && REGION_ORDER[candidate.region] < REGION_ORDER[prev.region])
+    ) {
+      byUrl.set(normalized, candidate);
+    }
   });
-  return candidates;
+  return sortCandidates(Array.from(byUrl.values()));
 }
+
+/**
+ * Sonde les URLs probables des catégories qui n'ont pas encore de page lue.
+ * Retourne les pages trouvées (à lire) et tous les statuts constatés.
+ */
+async function probeMissingCategories(params: {
+  core: AuditCore;
+  collected: CollectedPage[];
+  alreadyProbedUrls: Set<string>;
+  extraCovered?: Set<DiscoveryCategory>;
+}): Promise<{ candidates: Candidate[]; probes: PageProbe[] }> {
+  const { core, collected, alreadyProbedUrls, extraCovered } = params;
+  if (core.offline) return { candidates: [], probes: [] };
+  const covered = new Set<DiscoveryCategory>(extraCovered ?? []);
+  for (const c of collected) {
+    const url = c.fallbackUrl ?? c.primary.url;
+    try {
+      const cat = categoryOfPath(new URL(url).pathname);
+      if (cat) covered.add(cat);
+    } catch {
+      // ignore
+    }
+  }
+  const skipUrls = new Set(alreadyProbedUrls);
+  for (const p of collected) {
+    try {
+      skipUrls.add(normalizePageUrl(new URL(p.fallbackUrl ?? p.primary.url)));
+    } catch {
+      // ignore
+    }
+  }
+  if (Date.now() >= core.deadlineAt - 2_500) {
+    core.budgetExceeded = true;
+    return { candidates: [], probes: [] };
+  }
+  let outcome;
+  try {
+    outcome = await probeProbablePages({
+      siteOrigin: core.siteOrigin,
+      homeHost: core.homeHost,
+      coveredCategories: covered,
+      fetchOpts: core.fetchOpts,
+      isAllowed: (u) => isPathAllowed(core.rules, `${u.pathname}${u.search}`),
+      deadlineAt: core.deadlineAt,
+      skipUrls,
+    });
+  } catch {
+    return { candidates: [], probes: [] };
+  }
+  const candidates: Candidate[] = outcome.found
+    .filter((f) => !skipUrls.has(f.url))
+    .map((f, i) => ({
+      url: f.url,
+      role: f.role,
+      order: 100_000 + i,
+      priority: f.priority,
+      region: 'content',
+      source: 'url-probable',
+    }));
+  for (const p of outcome.probes) alreadyProbedUrls.add(p.url);
+  return { candidates: sortCandidates(candidates), probes: outcome.probes };
+}
+
+function coveredCategoriesOf(candidates: Candidate[]): Set<DiscoveryCategory> {
+  const covered = new Set<DiscoveryCategory>();
+  for (const c of candidates) {
+    try {
+      const cat = categoryOfPath(new URL(c.url).pathname);
+      if (cat) covered.add(cat);
+    } catch {
+      // ignore
+    }
+  }
+  return covered;
+}
+
+
 
 async function checkLinks(
   core: AuditCore,
@@ -373,9 +491,76 @@ interface OutcomeInput {
   render: RenderSummary;
   mobileMetrics: RenderMetrics | null;
   mobileUrl: string | null;
+  probes: PageProbe[];
 }
 
-function finalizeOutcome(input: OutcomeInput): AuditRunResult {
+const DIGEST_KEY_QUOTE_RE =
+  /(€|\$|£|\bEUR\b|\bUSD\b|prix|tarif|gratuit|essai|abonnement|par mois|\/mois|par an|engagement|r[ée]sili|annul|rembours|garantie|r[ée]tractation|clients?|avis|t[ée]moign|fictif|exemple|\d[\d\s.,]*\s*%|n[°o]\s?1|leader|milliers|SIREN|SIRET|RCS|TVA|soci[ée]t[ée]|SAS\b|SARL\b|éditeur|édité|h[ée]berg|donn[ée]es|RGPD|cookies|mentions l[ée]gales|adresse|contact|email|e-mail|mis à jour|derni[èe]re mise|date|conditions|souscrire|commander|d[ée]lai|livraison|satisfait)/i;
+
+/** Extrait des phrases exactes (sous-chaînes du texte normalisé) utiles à la décision d'achat. */
+function keyExcerpts(fullText: string, maxChars = 720): string[] {
+  const text = normalizeWhitespace(fullText);
+  const sentences = text.split(/(?<=[.!?])\s+/).map((s) => s.trim()).filter((s) => s.length >= 20);
+  const picked: string[] = [];
+  const seen = new Set<string>();
+  let chars = 0;
+  const pushSentence = (raw: string) => {
+    if (chars >= maxChars) return;
+    let s = normalizeWhitespace(raw);
+    if (s.length > 220) s = s.slice(0, 220);
+    // La citation doit rester une sous-chaîne exacte du texte normalisé de la page.
+    if (!text.includes(s)) {
+      const at = text.indexOf(normalizeWhitespace(s.slice(0, Math.min(80, s.length))));
+      if (at < 0) return;
+      s = text.slice(at, at + Math.min(220, s.length));
+    }
+    const key = s.toLowerCase();
+    if (seen.has(key)) return;
+    seen.add(key);
+    picked.push(s);
+    chars += s.length + 3;
+  };
+  // Les phrases décisives (prix, fictif, engagement, éditeur, promesse chiffrée) passent avant la phrase d’ouverture.
+  const STRONG_RE = /(€|\$|£|\bEUR\b|\bUSD\b|prix|tarif|gratuit|essai|abonnement|par mois|\/mois|engagement|r[ée]sili|annul|rembours|garantie|r[ée]tractation|fictif|exemple|\d[\d\s.,]*\s*%|n[°o]\s?1|leader|milliers|SIREN|SIRET|RCS|TVA|éditeur|édité|soci[ée]t[ée]|mentions l[ée]gales|mis à jour|derni[è]re mise|satisfait)/i;
+  for (const sentence of sentences) {
+    if (chars >= maxChars) break;
+    if (STRONG_RE.test(sentence)) pushSentence(sentence);
+  }
+  for (const sentence of sentences) {
+    if (chars >= maxChars) break;
+    if (!STRONG_RE.test(sentence) && DIGEST_KEY_QUOTE_RE.test(sentence)) pushSentence(sentence);
+  }
+  if (picked.length === 0 && sentences.length > 0) pushSentence(sentences[0]);
+  return picked;
+}
+
+function buildSiteDigest(collected: CollectedPage[]): SiteDigest {
+  const pages: SiteDigestPage[] = collected.map((c) => {
+    const p = c.primary;
+    const full = normalizeWhitespace(p.contentText || p.text);
+    return {
+      url: p.url,
+      role: p.role,
+      title: p.title,
+      httpStatus: p.status,
+      wordCount: p.wordCount,
+      excerpts: keyExcerpts(full),
+      text: full.slice(0, 6000),
+    };
+  });
+  return { pages };
+}
+
+function deriveBrand(home: PageDoc, domain: string): string {
+  const siteName = normalizeWhitespace(home.$('meta[property="og:site_name"]').attr('content') ?? '');
+  if (siteName.length >= 2 && siteName.length <= 40) return siteName;
+  const title = normalizeWhitespace(home.title);
+  const first = title.split(/\s+(?:[—–|·:-]|\s-\s)\s*/)[0]?.trim() ?? '';
+  if (first.length >= 2 && first.length <= 40 && !/^(accueil|home|bienvenue|welcome)$/i.test(first)) return first;
+  return domain.replace(/^www\./, '').split('.')[0];
+}
+
+async function finalizeOutcome(input: OutcomeInput): Promise<AuditRunResult> {
   const { core, collected, links, allAnchors, images, externalStatus, render, mobileMetrics, mobileUrl } = input;
   const primaryPages = collected.map((c) => c.primary);
   const signalDocs: PageDoc[] = [];
@@ -401,6 +586,29 @@ function finalizeOutcome(input: OutcomeInput): AuditRunResult {
       firstProofInViewport: d.render?.metrics.firstProofInViewport ?? null,
     }));
 
+  const digest = buildSiteDigest(collected);
+  const probesByUrl = new Map<string, PageProbe>();
+  for (const probe of input.probes) {
+    const prev = probesByUrl.get(probe.url);
+    const probeOk = typeof probe.status === 'number' && probe.status < 400;
+    const prevOk = prev !== undefined && typeof prev.status === 'number' && prev.status < 400;
+    if (!prev || (probeOk && !prevOk)) probesByUrl.set(probe.url, probe);
+  }
+  const probes = Array.from(probesByUrl.values());
+  const brand = deriveBrand(home, core.homeHost);
+  let webSearch: WebSearchReport | null = null;
+  try {
+    webSearch = await searchWebPresence({
+      domain: core.homeHost.replace(/^www\./, ''),
+      brand,
+      now: core.now,
+      deadlineAt: core.deadlineAt,
+      fetchOpts: core.fetchOpts,
+      skip: core.offline,
+    });
+  } catch {
+    webSearch = null;
+  }
   const ctx: RuleContext = {
     now: core.now,
     home,
@@ -418,6 +626,8 @@ function finalizeOutcome(input: OutcomeInput): AuditRunResult {
       images,
       externalStatus,
     },
+    web: webSearch ?? undefined,
+    probes,
   };
   const criteria = evaluateRulesV3(ctx);
   const summary = summarizeScore(criteria);
@@ -448,6 +658,9 @@ function finalizeOutcome(input: OutcomeInput): AuditRunResult {
       pages: analyzed,
       links: links.map((l) => ({ url: l.url, status: l.status === 'robots' ? 'robots' : l.status })),
       render,
+      digest,
+      webSearch: webSearch ?? undefined,
+      probes,
     },
   };
 }
@@ -483,27 +696,35 @@ async function runHtmlAudit(input: RunAuditInput, partialReason: string): Promis
   knownByUrl.set(homeCanonical, home.status);
   const collected: CollectedPage[] = [{ role: 'accueil', primary: home, variants: [], rendered: false, devices: [], images: {} }];
 
-  /* 4. Pages utiles */
+  /* 4. Pages utiles : liens internes priorisés (8 pages max), puis URLs probables si absent */
   const candidates = discoverCandidates([home], core);
   const subPagesBudget = maxPages - 1;
   const tried = new Set<string>([homeCanonical]);
+  const allProbes: PageProbe[] = [];
+  const probedUrls = new Set<string>();
+  const attemptsByKey = new Map<string, number>();
+  let attemptsTotal = 0;
   let fetchedSubPages = 0;
-  for (const role of ROLE_PRIORITY) {
-    if (fetchedSubPages >= subPagesBudget) break;
-    if (Date.now() >= core.deadlineAt) {
-      core.budgetExceeded = true;
-      break;
-    }
-    const roleCandidates = candidates.filter((c) => c.role === role).sort((a, b) => a.order - b.order);
-    let attempts = 0;
-    for (const candidate of roleCandidates) {
-      if (fetchedSubPages >= subPagesBudget || attempts >= MAX_ATTEMPTS_PER_ROLE) break;
+  const readCandidates = async (list: Candidate[]): Promise<void> => {
+    for (const candidate of list) {
+      if (fetchedSubPages >= subPagesBudget) break;
+      if (Date.now() >= core.deadlineAt) {
+        core.budgetExceeded = true;
+        break;
+      }
       if (tried.has(candidate.url)) continue;
+      const key = categoryOfPath(new URL(candidate.url).pathname) ?? `role:${candidate.role}`;
+      const attempts = attemptsByKey.get(key) ?? 0;
+      if (attempts >= MAX_ATTEMPTS_PER_ROLE) continue;
+      if (attemptsTotal >= MAX_SUBPAGE_ATTEMPTS) break;
       tried.add(candidate.url);
-      attempts += 1;
+      probedUrls.add(candidate.url);
+      attemptsByKey.set(key, attempts + 1);
+      attemptsTotal += 1;
       const target = new URL(candidate.url);
       if (!isPathAllowed(rules, `${target.pathname}${target.search}`)) {
         knownByUrl.set(candidate.url, 'robots');
+        allProbes.push({ url: candidate.url, status: 'robots', role: candidate.role, source: candidate.source });
         continue;
       }
       emit('pages', 3, `Page ${collected.length + 1} sur ${maxPages} : ${target.pathname}`);
@@ -515,19 +736,41 @@ async function runHtmlAudit(input: RunAuditInput, partialReason: string): Promis
         }
         const res = await safeFetch(candidate.url, core.fetchOpts({ timeoutMs: Math.min(7_000, remaining - 500) }));
         if (res.status >= 200 && res.status < 300) {
-          const page = parsePage(res.url, role, res.status, res.body, res.headers);
+          const page = parsePage(res.url, candidate.role, res.status, res.body, res.headers);
           if (!SOFT_BLOCK_RE.test(page.title)) {
-            collected.push({ role, primary: page, variants: [], rendered: false, devices: [], images: {} });
+            collected.push({ role: candidate.role, primary: page, variants: [], rendered: false, devices: [], images: {} });
             knownByUrl.set(candidate.url, res.status);
+            allProbes.push({ url: candidate.url, status: res.status, role: candidate.role, source: candidate.source });
             fetchedSubPages += 1;
-            break;
+            continue;
           }
         }
         knownByUrl.set(candidate.url, res.status);
+        allProbes.push({ url: candidate.url, status: res.status, role: candidate.role, source: candidate.source });
       } catch {
         knownByUrl.set(candidate.url, 'erreur');
+        allProbes.push({ url: candidate.url, status: 'erreur', role: candidate.role, source: candidate.source });
       }
     }
+  };
+  if (!core.offline) {
+    const pre = await probeMissingCategories({
+      core,
+      collected,
+      alreadyProbedUrls: probedUrls,
+      extraCovered: coveredCategoriesOf(candidates),
+    });
+    allProbes.push(...pre.probes);
+    for (const p of pre.probes) if (typeof p.status === 'number' && p.status < 400 && !knownByUrl.has(p.url)) knownByUrl.set(p.url, p.status);
+    if (pre.candidates.length) candidates.push(...pre.candidates);
+    candidates.sort((a, b) => a.priority - b.priority || REGION_ORDER[a.region] - REGION_ORDER[b.region] || a.order - b.order);
+  }
+  await readCandidates(candidates);
+  if (!core.offline && fetchedSubPages < subPagesBudget && Date.now() < core.deadlineAt - 2_500) {
+    const post = await probeMissingCategories({ core, collected, alreadyProbedUrls: probedUrls });
+    allProbes.push(...post.probes);
+    for (const p of post.probes) if (typeof p.status === 'number' && p.status < 400 && !knownByUrl.has(p.url)) knownByUrl.set(p.url, p.status);
+    if (post.candidates.length && fetchedSubPages < subPagesBudget) await readCandidates(post.candidates);
   }
   if (fetchedSubPages + 1 < maxPages) {
     emit('pages', 3, `${collected.length} page${collected.length > 1 ? 's' : ''} analysée${collected.length > 1 ? 's' : ''}`);
@@ -548,7 +791,7 @@ async function runHtmlAudit(input: RunAuditInput, partialReason: string): Promis
     confidence: 'basse',
   };
 
-  return finalizeOutcome({
+  return await finalizeOutcome({
     core,
     collected,
     links,
@@ -558,6 +801,7 @@ async function runHtmlAudit(input: RunAuditInput, partialReason: string): Promis
     render,
     mobileMetrics: null,
     mobileUrl: null,
+    probes: allProbes,
   });
 }
 
@@ -750,50 +994,59 @@ async function runBrowserAudit(input: RunAuditInput, preparedCore: AuditCore): P
     const homeCanonical = normalizePageUrl(finalHomeUrl);
     const homeDocsForLinks = collected[0].variants.length ? collected[0].variants.map((v) => v.doc) : [home];
 
-    /* 4. Pages utiles (max 4 au total, accueil compris) */
+    /* 4. Pages utiles : liens internes priorisés (8 pages max), puis URLs probables si absent */
     const candidates = discoverCandidates(homeDocsForLinks, core);
     const subPagesBudget = maxPages - 1;
     const tried = new Set<string>([homeCanonical]);
+    const allProbes: PageProbe[] = [];
+    const probedUrls = new Set<string>();
+    const attemptsByKey = new Map<string, number>();
+    let attemptsTotal = 0;
     let fetchedSubPages = 0;
     const subFallbackCount: { count: number } = { count: 0 };
 
-    for (const role of ROLE_PRIORITY) {
-      if (fetchedSubPages >= subPagesBudget || core.budgetExceeded) break;
-      const roleCandidates = candidates.filter((c) => c.role === role).sort((a, b) => a.order - b.order);
-      let attempts = 0;
-      for (const candidate of roleCandidates) {
-        if (fetchedSubPages >= subPagesBudget || attempts >= MAX_ATTEMPTS_PER_ROLE || core.budgetExceeded) break;
+    const readCandidates = async (list: Candidate[]): Promise<void> => {
+      for (const candidate of list) {
+        if (fetchedSubPages >= subPagesBudget || core.budgetExceeded) break;
         const remainingMs = core.deadlineAt - Date.now();
         if (remainingMs <= 3_000) {
           core.budgetExceeded = true;
           break;
         }
         if (tried.has(candidate.url)) continue;
+        const key = categoryOfPath(new URL(candidate.url).pathname) ?? `role:${candidate.role}`;
+        const attempts = attemptsByKey.get(key) ?? 0;
+        if (attempts >= MAX_ATTEMPTS_PER_ROLE) continue;
+        if (attemptsTotal >= MAX_SUBPAGE_ATTEMPTS) break;
         tried.add(candidate.url);
-        attempts += 1;
+        probedUrls.add(candidate.url);
+        attemptsByKey.set(key, attempts + 1);
+        attemptsTotal += 1;
         const target = new URL(candidate.url);
         if (!isPathAllowed(rules, `${target.pathname}${target.search}`)) {
           knownByUrl.set(candidate.url, 'robots');
+          allProbes.push({ url: candidate.url, status: 'robots', role: candidate.role, source: candidate.source });
           continue;
         }
         emit('pages', 3, `Page ${collected.length + 1} sur ${maxPages} : ${target.pathname}`);
         const subOpts: RenderOptions = { ...opts, pageTimeoutMs: Math.max(3_000, Math.min(pageTimeoutMs, remainingMs - 1_000)) };
-        const rendered = await renderBoth(subOpts, core, candidate.url, role, collected.length);
+        const rendered = await renderBoth(subOpts, core, candidate.url, candidate.role, collected.length);
         if (rendered.variants.length > 0) {
-          const page = collectPageFromVariants(role, rendered.variants);
+          const page = collectPageFromVariants(candidate.role, rendered.variants);
           collected.push(page);
           knownByUrl.set(candidate.url, page.fallbackStatus ?? 200);
+          allProbes.push({ url: candidate.url, status: page.fallbackStatus ?? 200, role: candidate.role, source: candidate.source });
           fetchedSubPages += 1;
-          break;
+          continue;
         }
         // Rendu impossible pour cette page : repli HTML brut pour ne pas perdre l'information.
         try {
           const res = await safeFetch(candidate.url, core.fetchOpts({ timeoutMs: 7_000 }));
           if (res.status >= 200 && res.status < 300) {
-            const page = parsePage(res.url, role, res.status, res.body, res.headers);
+            const page = parsePage(res.url, candidate.role, res.status, res.body, res.headers);
             if (!SOFT_BLOCK_RE.test(page.title)) {
               collected.push({
-                role,
+                role: candidate.role,
                 primary: page,
                 variants: [],
                 rendered: false,
@@ -803,16 +1056,38 @@ async function runBrowserAudit(input: RunAuditInput, preparedCore: AuditCore): P
                 fallbackStatus: res.status,
               });
               knownByUrl.set(candidate.url, res.status);
+              allProbes.push({ url: candidate.url, status: res.status, role: candidate.role, source: candidate.source });
               fetchedSubPages += 1;
               subFallbackCount.count += 1;
-              break;
+              continue;
             }
           }
           knownByUrl.set(candidate.url, res.status);
+          allProbes.push({ url: candidate.url, status: res.status, role: candidate.role, source: candidate.source });
         } catch {
           knownByUrl.set(candidate.url, 'erreur');
+          allProbes.push({ url: candidate.url, status: 'erreur', role: candidate.role, source: candidate.source });
         }
       }
+    };
+    if (!core.offline) {
+      const pre = await probeMissingCategories({
+        core,
+        collected,
+        alreadyProbedUrls: probedUrls,
+        extraCovered: coveredCategoriesOf(candidates),
+      });
+      allProbes.push(...pre.probes);
+      for (const p of pre.probes) if (typeof p.status === 'number' && p.status < 400 && !knownByUrl.has(p.url)) knownByUrl.set(p.url, p.status);
+      if (pre.candidates.length) candidates.push(...pre.candidates);
+      candidates.sort((a, b) => a.priority - b.priority || REGION_ORDER[a.region] - REGION_ORDER[b.region] || a.order - b.order);
+    }
+    await readCandidates(candidates);
+    if (!core.offline && fetchedSubPages < subPagesBudget && !core.budgetExceeded && Date.now() < core.deadlineAt - 8_000) {
+      const post = await probeMissingCategories({ core, collected, alreadyProbedUrls: probedUrls });
+      allProbes.push(...post.probes);
+      for (const p of post.probes) if (typeof p.status === 'number' && p.status < 400 && !knownByUrl.has(p.url)) knownByUrl.set(p.url, p.status);
+      if (post.candidates.length && fetchedSubPages < subPagesBudget) await readCandidates(post.candidates);
     }
     if (fetchedSubPages + 1 < maxPages) {
       emit('pages', 3, `${collected.length} page${collected.length > 1 ? 's' : ''} analysée${collected.length > 1 ? 's' : ''}`);
@@ -869,7 +1144,7 @@ async function runBrowserAudit(input: RunAuditInput, preparedCore: AuditCore): P
       confidence,
     };
 
-    return finalizeOutcome({
+    return await finalizeOutcome({
       core,
       collected,
       links,
@@ -879,6 +1154,7 @@ async function runBrowserAudit(input: RunAuditInput, preparedCore: AuditCore): P
       render,
       mobileMetrics,
       mobileUrl,
+      probes: allProbes,
     });
   } catch (error) {
     console.error('[clairmark] erreur de rendu', error);

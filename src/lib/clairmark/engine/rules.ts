@@ -1,4 +1,4 @@
-import type { CriterionResult, CriterionState, EvidenceDraft, PageRole } from '../domain';
+import type { CriterionResult, CriterionState, EvidenceDraft, PageProbe, PageRole, WebSearchReport } from '../domain';
 import { CRITERIA, CRITERIA_BY_ID } from '../grid';
 import { clamp, stateFor } from '../scoring';
 import { excerpt, normalizeWhitespace, resolveHref, truncate } from './html';
@@ -21,6 +21,8 @@ export interface AnchorInfo {
   context: string;
   pathname: string;
   host: string;
+  /** Emplacement du lien : pied de page, en-tête, navigation ou contenu. */
+  region?: 'footer' | 'header' | 'nav' | 'content';
 }
 
 export interface LinkCheck {
@@ -51,6 +53,10 @@ export interface RuleContext {
   maxPages: number;
   /** Présent quand l’audit a été exécuté avec le moteur de rendu (ou en repli). */
   render?: RenderContext;
+  /** Recherche en ligne réelle (Bing RSS + vérification des pages). */
+  web?: WebSearchReport;
+  /** Sondes des URLs probables (404 constaté, erreur, robots). */
+  probes?: PageProbe[];
 }
 
 /* ------------------------------ Rôles de page ------------------------------ */
@@ -58,24 +64,24 @@ export interface RuleContext {
 const ROLE_PATTERNS: [PageRole, RegExp][] = [
   ['mentions-legales', /(mentions?[-_]?(?:legales?|légales?)|impressum|imprint|legal[-_]?notice|(?:^|\/)legal\/mentions(?:\/|$)|^\/mentions(?:\/|$))/i],
   ['cgv', /(^|[/_.-])(cgv|cgu|conditions[-_]?(?:generales?|générales?|de[-_]?vente)|terms)([/_.-]|$)/i],
-  ['confidentialite', /(confidentialite|confidentialité|privacy|donnees[-_]?personnelles|rgpd)/i],
+  ['confidentialite', /(confidentialite|confidentialité|privacy|donnees[-_]?personnelles|données[-_]?personnelles|cookies?|traceurs|rgpd|gdpr|securite|sécurité|security)/i],
   ['cas-clients', /(cas[-_]?clients?|etudes?[-_]?de[-_]?cas|case[-_]?stud|customer[-_]?stor|success[-_]?stor|realisations|réalisations)/i],
-  ['clients', /(temoignages?|témoignages?|testimonials?|avis|ils[-_]?nous[-_]?font[-_]?confiance|wall[-_]?of[-_]?love|clients?|customers?|references|références)/i],
+  ['clients', /(preuves?|temoignages?|témoignages?|testimonials?|avis|ils[-_]?nous[-_]?font[-_]?confiance|wall[-_]?of[-_]?love|clients?|customers?|references|références)/i],
   ['tarifs', /(tarifs?|pricing|prix|plans?|abonnements?)/i],
   ['contact', /(contact|nous[-_]?contacter)/i],
-  ['presse', /(presse|press|a[-_]?propos|about|qui[-_]?sommes[-_]?nous|equipe|équipe)/i],
+  ['presse', /(presse|press|a[-_]?propos|about|qui[-_]?sommes[-_]?nous|notre[-_]?equipe|equipe|équipe)/i],
 ];
 
 /** Priorité de récupération des pages utiles (l'accueil est toujours la 1re). */
 export const ROLE_PRIORITY: PageRole[] = [
-  'clients',
-  'mentions-legales',
-  'cas-clients',
   'tarifs',
+  'mentions-legales',
   'confidentialite',
   'cgv',
-  'contact',
   'presse',
+  'clients',
+  'cas-clients',
+  'contact',
 ];
 
 // Pages produit ou outils dont l'URL contient un mot-clé de preuve (ex. /case-study-generator, /testimonial-software) :
@@ -102,6 +108,13 @@ export function collectAnchors(pages: PageDoc[]): AnchorInfo[] {
       resolved.hash = '';
       const holder = $(a).closest('section, article, footer, header, div');
       const context = truncate(holder.length ? holder.text() : $(a).parent().text(), 400);
+      const region: AnchorInfo['region'] = $(a).closest('footer').length
+        ? 'footer'
+        : $(a).closest('header').length
+          ? 'header'
+          : $(a).closest('nav, [role="navigation"]').length
+            ? 'nav'
+            : 'content';
       anchors.push({
         url: resolved.toString(),
         text: normalizeWhitespace($(a).text()).slice(0, 120),
@@ -110,6 +123,7 @@ export function collectAnchors(pages: PageDoc[]): AnchorInfo[] {
         context,
         pathname: resolved.pathname,
         host: resolved.hostname,
+        region,
       });
     });
   }

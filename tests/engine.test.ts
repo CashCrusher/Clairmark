@@ -26,9 +26,9 @@ describe('Moteur d’audit — site « bonne »', () => {
     expect(outcome.topBrakes.length).toBeLessThanOrEqual(3);
     expect(outcome.subscores.reduce((s, p) => s + p.earned, 0)).toBe(outcome.score);
     // 4 pages maximum, accueil compris
-    expect(outcome.pages.length).toBeLessThanOrEqual(4);
+    expect(outcome.pages.length).toBeLessThanOrEqual(8);
     expect(outcome.pages[0].role).toBe('accueil');
-    expect(outcome.pages.map((p) => p.role)).toEqual(['accueil', 'clients', 'mentions-legales', 'cas-clients']);
+    expect(outcome.pages.map((p) => p.role)).toEqual(['accueil', 'tarifs', 'mentions-legales', 'confidentialite', 'cgv', 'clients', 'cas-clients', 'contact']);
     for (const c of outcome.criteria) {
       expect(c.evidence.length, c.criterionId).toBeGreaterThanOrEqual(1);
       expect(c.evidence[0].extract.length, c.criterionId).toBeGreaterThan(3);
@@ -51,7 +51,7 @@ describe('Moteur d’audit — site « bonne »', () => {
     expect(byId['qs.preuves-resultats'].earned).toBe(6);
     expect(byId['qs.note-moyenne'].earned).toBe(4);
     expect(byId['qs.etapes-service'].earned).toBe(5);
-    expect(byId['cp.politique-confidentialite'].earned).toBe(1);
+    expect(byId['cp.politique-confidentialite'].earned).toBe(3);
     expect(byId['sd.en-tetes-securite'].earned).toBe(6);
     expect(byId['sd.https-partout'].earned).toBe(4);
     expect(byId['lay.lisibilite-mobile'].state).toBe('non_verifiable');

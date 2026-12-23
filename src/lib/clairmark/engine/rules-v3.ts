@@ -1,4 +1,4 @@
-import type { CriterionResult, CriterionState, EvidenceDraft } from '../domain';
+import type { CriterionResult, CriterionState, EvidenceDraft, PageProbe, WebSearchHit } from '../domain';
 import { CRITERIA_BY_ID } from '../grid-v3';
 import { clamp, stateFor } from '../scoring';
 import { excerpt, normalizeWhitespace, truncate } from './html';
@@ -201,10 +201,13 @@ const STATUS_TEXT_RE =
   /\b(?:SASU?|SARL|EURL|SELARL)\b|\bSA\b(?=\s+au\s+capital)|soci[ée]t[ée]\s+anonyme|auto[- ]entrepreneur|entreprise\s+individuelle|particulier|association(?:\s+loi\s+1901)?|\b(?:Inc\.?|LLC|Ltd\.?|Limited(?=\s*(?:[,.;)]|$))|GmbH|AG|B\.?V\.?|Corp\.?|Corporation|PLC)\b/g;
 
 const EDITOR_NAME_PATTERNS: RegExp[] = [
-  /(?:[ée]dit[ée]|exploit[ée]|op[ée]r[ée]|propos[ée])[^.]{0,50}?\bpar\s+([A-Z][\p{L}\w&.'’+-]+(?:\s+[A-Z][\p{L}\w&.'’+-]+){0,4})/u,
-  /(?:[ÉE]diteur|Editeur|Publisher|Editor)\s*:?\s*([A-Z][\p{L}\w&.'’+-]+(?:\s+[A-Z][\p{L}\w&.'’+-]+){0,4})/u,
-  /©\s*(?:\d{4}(?:\s*[-–]\s*\d{4})?)?\s*([A-Z][\p{L}\w&.'’+-]+(?:\s+[A-Z][\p{L}\w&.'’+-]+){0,3})/u,
-  /\b([A-Z][\p{L}\w&.'’+-]+(?:\s+[A-Z][\p{L}\w&.'’+-]+){0,4})\s+(?:SASU?|SARL|EURL|SELARL|SA|Inc\.?|LLC|Ltd\.?|Limited|GmbH|AG|B\.?V\.?|Corp\.?|Corporation|PLC)\b/u,
+  // « Témoign, édité en France » / « Acme, société éditrice du service »
+  /([A-Z][\p{L}\w&'’+-]+(?:\s+[A-Z][\p{L}\w&'’+-]+){0,4})\s*,\s*(?:[ée]dit[ée]e?|exploit[ée]e?|op[ée]r[ée]e?|propos[ée]e?|g[ée]r[ée]e?|bas[ée]e?|situ[ée]e?|immatricul[ée]e?|enregistr[ée]e?)\b/u,
+  /(?:[ée]dit[ée]|exploit[ée]|op[ée]r[ée]|propos[ée]|g[ée]r[ée])[^.]{0,50}?\bpar\s+([A-Z][\p{L}\w&'’+-]+(?:\s+[A-Z][\p{L}\w&'’+-]+){0,4})/u,
+  /(?:[ÉE]diteur|Editeur|Publisher|Editor)\s*:?\s*([A-Z][\p{L}\w&'’+-]+(?:\s+[A-Z][\p{L}\w&'’+-]+){0,4})/u,
+  /\b([A-Z][\p{L}\w&'’+-]+(?:\s+[A-Z][\p{L}\w&'’+-]+){0,4})\s+(?:SASU?|SARL|EURL|SELARL|SA|Inc\.?|LLC|Ltd\.?|Limited|GmbH|AG|B\.?V\.?|Corp\.?|Corporation|PLC)\b/u,
+  // Le copyright est un dernier recours : le point de phrase est coupé pour ne pas avaler la suite (« Témoign. Fait »).
+  /©\s*(?:\d{4}(?:\s*[-–]\s*\d{4})?)?\s*([A-Z][\p{L}\w&'’+-]+(?:\s+[A-Z][\p{L}\w&'’+-]+){0,3})/u,
 ];
 
 /** Écarte les entités citées comme hébergeur, prestataire ou processeur de paiement. */
@@ -223,7 +226,7 @@ function findEditorName(text: string): { name: string; extract: string; index: n
         global.lastIndex = m.index + 1;
         continue;
       }
-      let raw = m[1].trim().replace(/\s+(?:SASU?|SARL|EURL|SELARL|SA|Inc\.?|LLC|Ltd\.?|GmbH|AG|B\.?V\.?|Corp\.?|PLC)\b.*$/i, '');
+      let raw = m[1].trim().replace(/[.,;:]+$/, '').replace(/\s+(?:SASU?|SARL|EURL|SELARL|SA|Inc\.?|LLC|Ltd\.?|GmbH|AG|B\.?V\.?|Corp\.?|PLC)\b.*$/i, '');
       const NAME_TAIL_STOP_RE = /^(?:tous|toutes|droits|r[ée]serv[ée]s?|all|rights|reserved|mentions?|l[ée]gales?|politique|confidentialit[ée]|conditions?|contact|cookies?)$/i;
       const words = raw.split(/\s+/);
       const cut = words.findIndex((w, i) => i > 0 && NAME_TAIL_STOP_RE.test(w));
@@ -272,6 +275,61 @@ const EMBED_PLATFORM_LABEL: Record<string, string> = {
 const RESULT_RE =
   /(\d[\d\s\u00a0\u202f.,]*\s*%|\d[\d\s\u00a0\u202f.,]*\s*(?:€|k€|k\$|\$|£)|\b[×x]\s?\d+(?:[.,]\d+)?\b|\ben\s+\d+\s+(?:jours?|semaines?|mois|points)\b|\+\s?\d+\s*(?:%|points?|heures?|jours?))/i;
 
+/* ------------------------- Pages absentes et sondes ------------------------ */
+
+interface AbsenceAssessment {
+  /** Toutes les URLs probables pertinentes répondent 404/410. */
+  clean404: boolean;
+  /** Au moins une URL probable répond 2xx/3xx : la page existe mais n'a pas été lue. */
+  foundUnread: boolean;
+  /** Délai, erreur réseau, robots ou 5xx : on ne peut pas conclure. */
+  uncertain: boolean;
+  probes: PageProbe[];
+  detail: string;
+}
+
+function assessAbsence(probes: PageProbe[] | undefined, pathRe: RegExp): AbsenceAssessment {
+  const relevant = (probes ?? []).filter((p) => {
+    try {
+      return pathRe.test(new URL(p.url).pathname);
+    } catch {
+      return false;
+    }
+  });
+  const clean404 = relevant.length > 0 && relevant.every((p) => p.status === 404 || p.status === 410);
+  const foundUnread = relevant.some((p) => typeof p.status === 'number' && p.status >= 200 && p.status < 400);
+  const uncertain = relevant.some(
+    (p) => p.status === 'erreur' || p.status === 'robots' || (typeof p.status === 'number' && p.status >= 500),
+  );
+  const detail = relevant.length
+    ? relevant
+        .slice(0, 6)
+        .map((p) => `${new URL(p.url).pathname} → ${p.status === 'erreur' ? 'erreur réseau' : p.status === 'robots' ? 'robots.txt' : `HTTP ${p.status}`}`)
+        .join(', ')
+    : 'aucune URL probable sondée';
+  return { clean404, foundUnread, uncertain: !clean404 && !foundUnread && (uncertain || relevant.length === 0), probes: relevant, detail };
+}
+
+function probeEvidence(probes: PageProbe[]): EvidenceDraft[] {
+  return probes.slice(0, 3).map((p) => ev(p.url, `Sonde URL probable : ${p.url} → ${p.status === 'erreur' ? 'erreur réseau' : p.status === 'robots' ? 'interdit par robots.txt' : `HTTP ${p.status}`}`, 'url'));
+}
+
+function formatDateFr(iso: string): string {
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return iso;
+  const day = String(d.getUTCDate()).padStart(2, '0');
+  const month = String(d.getUTCMonth() + 1).padStart(2, '0');
+  return `${day}/${month}/${d.getUTCFullYear()}`;
+}
+
+function webHitEvidence(h: WebSearchHit): EvidenceDraft {
+  return ev(
+    h.url,
+    `Recherche en ligne du ${formatDateFr(h.checkedAt)} : ${h.platformLabel} — « ${truncate(h.title, 90)} » (HTTP ${h.httpStatus === 'erreur' ? 'erreur réseau' : h.httpStatus}, identité : ${h.matchedBy}${h.rating ? `, note ${h.rating}` : ''})`,
+    'url',
+  );
+}
+
 /* --------------------------------- Règles --------------------------------- */
 
 export function evaluateRulesV3(ctx: RuleContext): CriterionResult[] {
@@ -281,7 +339,10 @@ export function evaluateRulesV3(ctx: RuleContext): CriterionResult[] {
   const homeSignals = signals.filter((s) => s.page.role === 'accueil' || s.page.url === homeUrl);
   const homeSig = homeSignals.find((s) => s.page.render?.device === 'desktop') ?? homeSignals[0] ?? signals[0];
   const allTestimonials = dedupeTestimonials(signals.flatMap((s) => s.testimonials));
-  const visibleTests = allTestimonials.filter((t) => !t.hidden && t.quote.trim().length >= 15);
+  const allVisibleTests = allTestimonials.filter((t) => !t.hidden && t.quote.trim().length >= 15);
+  // Les exemples fictifs / démonstrations affichés par le site ne sont jamais comptés comme avis réels.
+  const exampleTests = allVisibleTests.filter((t) => t.isExample);
+  const visibleTests = allVisibleTests.filter((t) => !t.isExample);
   const allRatings = dedupeRatings(signals.flatMap((s) => s.ratings));
   const allEmbeds = signals.flatMap((s) => s.embeds);
   const caseBlocks = caseStudyBlocks(ctx);
@@ -296,9 +357,14 @@ export function evaluateRulesV3(ctx: RuleContext): CriterionResult[] {
   ) => results.push(makeV3(ctx, id, earned, note, evidence, fallbackUrl, opts));
 
   const legalPages = pages.filter((p) => ['mentions-legales', 'presse', 'cgv', 'confidentialite'].includes(p.role));
+  // Les mentions légales passent avant « À propos » et le pied de page (dont le copyright n'est qu'un dernier recours).
+  const orderedLegalPages = [
+    ...legalPages.filter((p) => p.role === 'mentions-legales' || /(mentions?[-_]?(?:legales?|légales?)|impressum|legal[-_]?notice)/i.test(new URL(p.url).pathname)),
+    ...legalPages.filter((p) => !(p.role === 'mentions-legales' || /(mentions?[-_]?(?:legales?|légales?)|impressum|legal[-_]?notice)/i.test(new URL(p.url).pathname))),
+  ];
   const footerText = normalizeWhitespace(home.$('footer').text());
   const identitySources: { url: string; text: string }[] = [
-    ...legalPages.map((p) => ({ url: p.url, text: normalizeWhitespace(p.text) })),
+    ...orderedLegalPages.map((p) => ({ url: p.url, text: normalizeWhitespace(p.text) })),
     ...(footerText ? [{ url: homeUrl, text: footerText }] : []),
   ];
 
@@ -477,7 +543,30 @@ export function evaluateRulesV3(ctx: RuleContext): CriterionResult[] {
         [ev(validLegal.url, `Lien mentions légales valide : ${validLegal.url}`, 'url')],
       );
     } else {
-      push('ed.mentions-legales', 0, 'Aucune page ou lien de mentions légales accessible détecté.', []);
+      const absence = assessAbsence(ctx.probes, /(?:mentions?[-_]?(?:legales?|légales?)|impressum|imprint|legal[-_]?notice|^\/mentions(?:\/|$))/i);
+      const probeEv = probeEvidence(absence.probes);
+      const detail = absence.detail;
+      if (absence.clean404) {
+        push('ed.mentions-legales', 0, `Aucune page de mentions légales accessible : URLs probables testées en 404 constaté (${detail}).`, probeEv);
+      } else if (absence.foundUnread) {
+        push(
+          'ed.mentions-legales',
+          0,
+          `Non mesuré : une page de mentions légales existe (${detail}) mais n’a pas pu être lue (limite de pages).`,
+          probeEv,
+          homeUrl,
+          { state: 'non_verifiable' },
+        );
+      } else {
+        push(
+          'ed.mentions-legales',
+          0,
+          `Non mesuré : aucune page de mentions légales lue et vérification par URL probable incomplète (${detail}).`,
+          probeEv,
+          homeUrl,
+          { state: 'non_verifiable' },
+        );
+      }
     }
   }
 
@@ -529,21 +618,59 @@ export function evaluateRulesV3(ctx: RuleContext): CriterionResult[] {
         earned = 5;
         note = `Promesse d’accueil lisible et page tarifs accessible${pricingPrices.length ? ' avec prix affichés' : ''} ; aucune contradiction de prix détectée${homePrices.length || pricingPrices.length ? ' (prix présents d’un seul côté)' : ' (aucun prix chiffré à comparer)'}.`;
       }
+      push('ed.coherence-promesse-offre', earned, note, evidence);
     } else if (homeOffer && offerLink) {
       earned = 3;
       note = 'Promesse d’accueil lisible et lien vers une page d’offre valide, mais la page d’offre n’a pas été analysée (limite de pages).';
+      push('ed.coherence-promesse-offre', earned, note, evidence);
     } else if (homeOffer) {
-      earned = homePrices.length > 0 ? 3 : 2;
-      note = homePrices.length > 0
-        ? 'Promesse et prix affichés sur l’accueil, mais aucune page tarifs ou produit accessible détectée pour confirmer l’offre.'
-        : 'Promesse d’accueil lisible, mais aucune page tarifs ou produit accessible détectée.';
+      const absence = assessAbsence(ctx.probes, /(?:tarifs?|pricing|prix|plans?|abonnements?|offres?|produits?|services?|shop|boutique)(?:\/|$)/i);
+      evidence.push(...probeEvidence(absence.probes));
+      if (absence.clean404) {
+        earned = homePrices.length > 0 ? 3 : 2;
+        note = homePrices.length > 0
+          ? `Promesse et prix affichés sur l’accueil ; aucune page tarifs ou produit trouvée : URLs probables testées en 404 constaté (${absence.detail}).`
+          : `Promesse d’accueil lisible ; aucune page tarifs ou produit trouvée : URLs probables testées en 404 constaté (${absence.detail}).`;
+        push('ed.coherence-promesse-offre', earned, note, evidence);
+      } else if (absence.foundUnread) {
+        push(
+          'ed.coherence-promesse-offre',
+          0,
+          `Non mesuré : une page tarifs/produit existe (${absence.detail}) mais n’a pas pu être lue (limite de pages) ; la cohérence avec l’offre n’est pas vérifiée.`,
+          evidence,
+          homeUrl,
+          { state: 'non_verifiable' },
+        );
+      } else {
+        push(
+          'ed.coherence-promesse-offre',
+          0,
+          `Non mesuré : la page tarifs/produit n’a pas été trouvée par lien et sa vérification par URL probable est incomplète (${absence.detail}).`,
+          evidence,
+          homeUrl,
+          { state: 'non_verifiable' },
+        );
+      }
     } else if (pricingPage || offerLink) {
       earned = 2;
       note = 'Une page tarifs ou d’offre est accessible, mais la promesse de la page d’accueil reste vague (titre ou description absents).';
+      push('ed.coherence-promesse-offre', earned, note, evidence);
     } else {
-      note = 'Ni promesse claire sur l’accueil ni page tarifs/produit accessible : la correspondance entre la promesse et l’offre n’est pas établie.';
+      const absence = assessAbsence(ctx.probes, /(?:tarifs?|pricing|prix|plans?|abonnements?|offres?|produits?|services?|shop|boutique)(?:\/|$)/i);
+      evidence.push(...probeEvidence(absence.probes));
+      if (absence.clean404) {
+        push('ed.coherence-promesse-offre', 0, `Ni promesse claire sur l’accueil ni page tarifs/produit : URLs probables testées en 404 constaté (${absence.detail}).`, evidence);
+      } else {
+        push(
+          'ed.coherence-promesse-offre',
+          0,
+          `Non mesuré : ni promesse claire sur l’accueil ni page tarifs/produit vérifiée (${absence.detail}).`,
+          evidence,
+          homeUrl,
+          { state: 'non_verifiable' },
+        );
+      }
     }
-    push('ed.coherence-promesse-offre', earned, note, evidence);
   }
 
   /* ======================= Témoignages et avis (24) ======================== */
@@ -597,6 +724,11 @@ export function evaluateRulesV3(ctx: RuleContext): CriterionResult[] {
   const otherEmbeds = allEmbeds.filter((e) => ['twitter', 'youtube', 'vimeo'].includes(e.platform));
   const reviewWidgets = allEmbeds.filter((e) => ['trustpilot', 'g2', 'capterra', 'producthunt', 'twitter'].includes(e.platform));
   const widgetOnly = visibleTests.length === 0 && reviewWidgets.length > 0;
+  const web = ctx.web;
+  const webReviewPlatforms = new Set(['trustpilot', 'g2', 'capterra', 'producthunt', 'google']);
+  const webReviewHits = web?.hits.filter((h) => webReviewPlatforms.has(h.platform)) ?? [];
+  const webOtherHits = web?.hits.filter((h) => !webReviewPlatforms.has(h.platform)) ?? [];
+  const webAbsentPhrase = web && web.absent && web.searchErrors.length === 0 ? `Aucune trace publique trouvée le ${formatDateFr(web.searchedAt)}` : null;
 
   // AV1 — volume de témoignages (6)
   {
@@ -613,9 +745,16 @@ export function evaluateRulesV3(ctx: RuleContext): CriterionResult[] {
     } else {
       const earned = n >= 8 ? 6 : n >= 5 ? 5 : n >= 3 ? 4 : n === 2 ? 3 : n === 1 ? 2 : 0;
       const evidence = visibleTests.slice(0, 3).map((t) => testimonialEv(ctx, t));
-      const note = n === 0
-        ? 'Aucun témoignage écrit distinct détecté sur les pages analysées.'
-        : `${n} témoignage${n > 1 ? 's' : ''} écrit${n > 1 ? 's' : ''} distinct${n > 1 ? 's' : ''} détecté${n > 1 ? 's' : ''} (les citations identiques ne sont comptées qu’une fois).`;
+      if (exampleTests.length > 0) {
+        evidence.push(testimonialEv(ctx, exampleTests[0], 'Exemple fictif / démonstration (non compté comme avis) : '));
+      }
+      const exampleVideos = exampleTests.filter((t) => t.hasVideo).length;
+      const exampleNote = exampleTests.length > 0
+        ? ` ${exampleTests.length} exemple${exampleTests.length > 1 ? 's' : ''} fictif${exampleTests.length > 1 ? 's' : ''} ou de démonstration affiché${exampleTests.length > 1 ? 's' : ''} sur le site${exampleVideos > 0 ? ` (dont ${exampleVideos} avec vidéo)` : ''}, non compté${exampleTests.length > 1 ? 's' : ''} comme avis réel${exampleTests.length > 1 ? 's' : ''}.`
+        : '';
+      const note = (n === 0
+        ? 'Aucun témoignage écrit réel distinct détecté sur les pages analysées.'
+        : `${n} témoignage${n > 1 ? 's' : ''} écrit${n > 1 ? 's' : ''} distinct${n > 1 ? 's' : ''} détecté${n > 1 ? 's' : ''} (les citations identiques ne sont comptées qu’une fois).`) + exampleNote;
       push('av.volume', earned, note, evidence);
     }
   }
@@ -677,34 +816,72 @@ export function evaluateRulesV3(ctx: RuleContext): CriterionResult[] {
         ? ev(h.pageUrl, `Lien vers une source tierce d’avis : ${h.name} — ${h.url}`, 'url')
         : ev(h.pageUrl, `Widget d’avis ${h.name} détecté : ${h.url}`, 'url'),
     );
+    const webReviewEvidence = webReviewHits.slice(0, 3).map(webHitEvidence);
+    const webOtherEvidence = webOtherHits.slice(0, 2).map(webHitEvidence);
+    const webAbsentNote = webAbsentPhrase
+      ? ` ${webAbsentPhrase} après ${web!.queries.length} recherches (${web!.queries.slice(0, 4).map((q) => `« ${q} »`).join(', ')}${web!.queries.length > 4 ? '…' : ''}).`
+      : '';
     if (activeReviewPlatforms.length > 0) {
       const names = activeReviewPlatforms.map((h) => h.name).join(', ');
       push(
         'av.source-tierce',
         5,
-        `Source tierce d’avis identifiable : ${names} (${activeReviewPlatforms[0].source === 'widget' ? 'widget ou script embarqué' : 'lien vers la plateforme'}).`,
-        platformEvidence,
+        `Source tierce d’avis identifiable : ${names} (${activeReviewPlatforms[0].source === 'widget' ? 'widget ou script embarqué' : 'lien vers la plateforme'}).${webReviewHits.length ? ` Profil(s) également vérifié(s) en ligne le ${formatDateFr(web!.searchedAt)}.` : ''}`,
+        [...platformEvidence, ...webReviewEvidence, ...webOtherEvidence],
+      );
+    } else if (webReviewHits.length > 0) {
+      const labels = Array.from(new Set(webReviewHits.map((h) => h.platformLabel))).join(', ');
+      const dated = formatDateFr(web!.searchedAt);
+      push(
+        'av.source-tierce',
+        3,
+        `Source tierce d’avis trouvée par la recherche en ligne (${labels}, vérifiée le ${dated}, statut HTTP et identité contrôlés) mais non reliée depuis les pages du site.`,
+        [ev(homeUrl, `Recherche en ligne du ${dated} : ${webReviewHits.length} profil(s) d’avis vérifié(s) — ${webReviewHits.map((h) => `${h.platformLabel} (${h.url}, HTTP ${h.httpStatus === 'erreur' ? 'erreur' : h.httpStatus}, identité : ${h.matchedBy})`).join(' ; ')}`, 'url'), ...webReviewEvidence],
       );
     } else if (otherEmbeds.length > 0) {
       push(
         'av.source-tierce',
         3,
-        `Contenu tiers embarqué (${Array.from(new Set(otherEmbeds.map((e) => EMBED_PLATFORM_LABEL[e.platform] ?? e.platform))).join(', ')}), mais aucune plateforme d’avis reconnue (Trustpilot, G2, Product Hunt, Google) détectée.`,
-        otherEmbeds.slice(0, 3).map((e) => ev(e.pageUrl, `Contenu tiers embarqué ${e.platform} : ${e.src}`, 'url')),
+        `Contenu tiers embarqué (${Array.from(new Set(otherEmbeds.map((e) => EMBED_PLATFORM_LABEL[e.platform] ?? e.platform))).join(', ')}), mais aucune plateforme d’avis reconnue (Trustpilot, G2, Product Hunt, Google) détectée.${webAbsentNote}`,
+        [...otherEmbeds.slice(0, 3).map((e) => ev(e.pageUrl, `Contenu tiers embarqué ${e.platform} : ${e.src}`, 'url')), ...webOtherEvidence],
       );
     } else if (visibleTests.length >= 2) {
       push(
         'av.source-tierce',
         3,
-        'Avis publiés par la page elle-même (témoignages identifiés sur le site) ; aucune source tierce de type Trustpilot, G2, Product Hunt ou Google détectée.',
-        visibleTests.slice(0, 2).map((t) => testimonialEv(ctx, t)),
+        `Avis publiés par la page elle-même (témoignages identifiés sur le site) ; aucune source tierce de type Trustpilot, G2, Product Hunt ou Google détectée.${webOtherHits.length ? ` Traces publiques vérifiées le ${formatDateFr(web!.searchedAt)} : ${Array.from(new Set(webOtherHits.map((h) => h.platformLabel))).join(', ')}.` : webAbsentNote}`,
+        [...visibleTests.slice(0, 2).map((t) => testimonialEv(ctx, t)), ...webOtherEvidence],
       );
     } else if (visibleTests.length === 1) {
       push(
         'av.source-tierce',
         2,
-        'Un seul témoignage, publié par la page elle-même ; aucune source tierce d’avis détectée.',
-        [testimonialEv(ctx, visibleTests[0])],
+        `Un seul témoignage, publié par la page elle-même ; aucune source tierce d’avis détectée.${webOtherHits.length ? ` Traces publiques vérifiées le ${formatDateFr(web!.searchedAt)} : ${Array.from(new Set(webOtherHits.map((h) => h.platformLabel))).join(', ')}.` : webAbsentNote}`,
+        [testimonialEv(ctx, visibleTests[0]), ...webOtherEvidence],
+      );
+    } else if (webOtherHits.length > 0) {
+      const dated = formatDateFr(web!.searchedAt);
+      push(
+        'av.source-tierce',
+        0,
+        `Aucune source tierce d’avis ni témoignage publié sur le site ; traces publiques vérifiées le ${dated} (${Array.from(new Set(webOtherHits.map((h) => h.platformLabel))).join(', ')}) sans avis client identifié.`,
+        [ev(homeUrl, web!.summary, 'url'), ...webOtherEvidence],
+      );
+    } else if (webAbsentPhrase) {
+      push(
+        'av.source-tierce',
+        0,
+        `Aucune source tierce d’avis (Trustpilot, G2, Product Hunt, Google, widget) et aucun témoignage publié par la page. ${webAbsentPhrase} après ${web!.queries.length} recherches (${web!.queries.slice(0, 5).map((q) => `« ${q} »`).join(', ')}).`,
+        [ev(homeUrl, `${webAbsentPhrase} — recherches : ${web!.queries.join(' ; ')}`, 'url')],
+      );
+    } else if (web && web.searchErrors.length > 0) {
+      push(
+        'av.source-tierce',
+        0,
+        `Non mesuré : aucune source tierce d’avis ni témoignage sur le site, et recherche en ligne non concluante le ${formatDateFr(web.searchedAt)} (${web.searchErrors[0]}).`,
+        [ev(homeUrl, `Recherche en ligne non concluante : ${web.searchErrors.slice(0, 3).join(' ; ')}`, 'url')],
+        homeUrl,
+        { state: 'non_verifiable' },
       );
     } else {
       push('av.source-tierce', 0, 'Aucune source tierce d’avis (Trustpilot, G2, Product Hunt, Google, widget) et aucun témoignage publié par la page détecté.', []);
@@ -935,7 +1112,15 @@ export function evaluateRulesV3(ctx: RuleContext): CriterionResult[] {
         ev(validPrivacy.url, `Lien confidentialité valide : ${validPrivacy.url}`, 'url'),
       ]);
     } else {
-      push('cp.politique-confidentialite', 0, 'Aucune politique de confidentialité accessible (ni page analysée, ni lien valide).', []);
+      const absence = assessAbsence(ctx.probes, /(?:confidentialite|confidentialité|privacy|donnees[-_]?personnelles|données[-_]?personnelles)(?:\/|$)/i);
+      const probeEv = probeEvidence(absence.probes);
+      if (absence.clean404) {
+        push('cp.politique-confidentialite', 0, `Aucune politique de confidentialité accessible : URLs probables testées en 404 constaté (${absence.detail}).`, probeEv);
+      } else if (absence.foundUnread) {
+        push('cp.politique-confidentialite', 0, `Non mesuré : une page de confidentialité existe (${absence.detail}) mais n’a pas pu être lue (limite de pages).`, probeEv, homeUrl, { state: 'non_verifiable' });
+      } else {
+        push('cp.politique-confidentialite', 0, `Non mesuré : aucune politique de confidentialité lue et vérification par URL probable incomplète (${absence.detail}).`, probeEv, homeUrl, { state: 'non_verifiable' });
+      }
     }
   }
 
@@ -962,19 +1147,33 @@ export function evaluateRulesV3(ctx: RuleContext): CriterionResult[] {
     if (cookiePage) evidence.push(ev(cookiePage.url, `Page cookies : ${cookiePage.title || cookiePage.url} — ${cookiePageWords} mots, ${cookiePageMentions} mention(s) « cookie(s) ».`, 'url'));
     if (privacyCookieSection && !cookiePage) evidence.push(ev(privacyCookieSection.page.url, `Section cookies : « ${privacyCookieSection.extract} »`));
     if (banner) evidence.push(ev(banner.page.url, `Bandeau / outil de consentement : ${banner.extract}`));
+    const cookieAbsence = assessAbsence(ctx.probes, /(?:cookies?|cookie[-_]?policy|politique-cookies|gestion-des-cookies)(?:\/|$)/i);
+    const cookieProbeEv = probeEvidence(cookieAbsence.probes);
+    const cookieDedicatedNote = cookieAbsence.clean404
+      ? `aucune page cookies dédiée : URLs probables testées en 404 constaté (${cookieAbsence.detail})`
+      : cookieAbsence.foundUnread
+        ? `page cookies dédiée non lue (${cookieAbsence.detail}) : non mesurée`
+        : `page cookies dédiée non vérifiée (non mesurée : ${cookieAbsence.detail})`;
     if (hasCookiePage && (hasCookieSection || banner)) {
       push('cp.cookies-page-bandeau', 3, `Page ou section cookies substantielle${banner ? ' et bandeau de consentement détecté' : ''}.`, evidence);
-    } else if (hasCookiePage || hasCookieSection || banner) {
-      const what = hasCookiePage ? `page cookies (${cookiePageWords} mots, ${cookiePageMentions} mention(s))` : banner ? 'bandeau ou outil de consentement' : `section cookies dans la politique de confidentialité (${privacyCookieMentions} mention(s))`;
-      push('cp.cookies-page-bandeau', 2, `Support cookies présent (${what}), mais incomplet : page dédiée absente, non lue (limite de pages) ou contenu trop court.`, evidence);
+    } else if (hasCookiePage) {
+      push('cp.cookies-page-bandeau', 2, `Page cookies accessible (${cookiePageWords} mots, ${cookiePageMentions} mention(s)) mais incomplète : ni bandeau de consentement ni section cookies détaillée dans la politique de confidentialité.`, evidence);
+    } else if (hasCookieSection || banner) {
+      const what = banner ? 'bandeau ou outil de consentement' : `section cookies dans la politique de confidentialité (${privacyCookieMentions} mention(s))`;
+      push('cp.cookies-page-bandeau', 2, `Support cookies présent (${what}), mais incomplet : ${cookieDedicatedNote}.`, [...evidence, ...cookieProbeEv]);
     } else if (/\bcookies?\b/i.test(allText)) {
       const hit = pages.find((p) => /\bcookies?\b/i.test(p.text))!;
       const m = /\bcookies?\b/i.exec(hit.text)!;
-      push('cp.cookies-page-bandeau', 1, 'Simple mention de « cookies » sans page dédiée ni bandeau de consentement détecté.', [
+      push('cp.cookies-page-bandeau', 1, `Simple mention de « cookies » sans bandeau de consentement ; ${cookieDedicatedNote}.`, [
         ev(hit.url, `« ${excerpt(hit.text, m.index ?? 0, 130)} »`),
+        ...cookieProbeEv,
       ]);
+    } else if (cookieAbsence.clean404) {
+      push('cp.cookies-page-bandeau', 0, `Aucune page, section ou bandeau cookies : URLs probables testées en 404 constaté (${cookieAbsence.detail}).`, cookieProbeEv);
+    } else if (cookieAbsence.foundUnread) {
+      push('cp.cookies-page-bandeau', 0, `Non mesuré : une page cookies existe (${cookieAbsence.detail}) mais n’a pas pu être lue (limite de pages).`, cookieProbeEv, homeUrl, { state: 'non_verifiable' });
     } else {
-      push('cp.cookies-page-bandeau', 0, 'Aucune page, section ou bandeau cookies détecté.', []);
+      push('cp.cookies-page-bandeau', 0, `Non mesuré : aucune page, section ou bandeau cookies détecté et vérification par URL probable incomplète (${cookieAbsence.detail}).`, cookieProbeEv, homeUrl, { state: 'non_verifiable' });
     }
   }
 
@@ -982,7 +1181,15 @@ export function evaluateRulesV3(ctx: RuleContext): CriterionResult[] {
   {
     const corpus = cookiesCorpus(pages);
     if (!/\bcookies?\b/i.test(corpus.text)) {
-      push('cp.finalites', 0, 'Aucune explication sur les cookies détectée : les finalités ne peuvent pas être listées.', []);
+      const absence = assessAbsence(ctx.probes, /(?:cookies?|cookie[-_]?policy|politique-cookies|gestion-des-cookies)(?:\/|$)/i);
+      const probeEv = probeEvidence(absence.probes);
+      if (absence.clean404) {
+        push('cp.finalites', 0, `Aucune explication sur les cookies : page cookies introuvable (URLs probables testées en 404 : ${absence.detail}) ; les finalités ne peuvent pas être listées.`, probeEv);
+      } else if (absence.foundUnread) {
+        push('cp.finalites', 0, `Non mesuré : une page cookies existe (${absence.detail}) mais n’a pas pu être lue (limite de pages).`, probeEv, homeUrl, { state: 'non_verifiable' });
+      } else {
+        push('cp.finalites', 0, `Non mesuré : aucune explication sur les cookies lue et vérification par URL probable incomplète (${absence.detail}).`, probeEv, homeUrl, { state: 'non_verifiable' });
+      }
     } else {
       const hasFinalityWord = /finalit[ée]s?|purposes?|objectifs?/i.test(corpus.text);
       const found = COOKIE_PURPOSES.filter((p) => p.re.test(corpus.text));

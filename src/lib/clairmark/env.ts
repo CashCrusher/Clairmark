@@ -71,7 +71,8 @@ export function getEnv(): AppEnv {
       domainCooldownMinutes: num(process.env.CLAIRMARK_RATE_LIMIT_DOMAIN_COOLDOWN_MIN, 30, true),
       trustProxy: process.env.CLAIRMARK_TRUST_PROXY === '1',
     },
-    maxPages: Math.min(10, num(process.env.CLAIRMARK_MAX_PAGES, 4)),
+    // Étape 16 : au moins 8 pages (accueil compris), plafond 10 ; la valeur d'env ne peut pas redescendre sous 8.
+    maxPages: Math.min(10, Math.max(8, num(process.env.CLAIRMARK_MAX_PAGES, 8))),
     flags: {
       supabase: filled(supabaseUrl) && filled(supabasePublishableKey) && filled(supabaseSecretKey),
       whop: filled(process.env.WHOP_WEBHOOK_SECRET) && filled(process.env.WHOP_API_KEY),

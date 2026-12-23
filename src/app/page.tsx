@@ -240,6 +240,14 @@ export default function HomePage() {
                 des 21 critères, ouvrez <Link href={REAL_AUDIT.reportUrl}>le rapport public de {REAL_AUDIT.domain}</Link> ou{' '}
                 <Link href="/exemple-de-rapport">le rapport d’exemple</Link>.
               </p>
+              <div className="cm-row">
+                <Link href="/audit" className={buttonClass('primary', 'sm')}>
+                  Auditer mon site
+                </Link>
+                <Link href={REAL_AUDIT.reportUrl} className={buttonClass('secondary', 'sm')}>
+                  Voir le rapport public de {REAL_AUDIT.domain}
+                </Link>
+              </div>
             </div>
             <div className="cm-stack" style={{ gap: 12 }}>
               <div className="cm-proof-strip__fix">
@@ -406,7 +414,8 @@ export default function HomePage() {
               <p className="cm-muted">
                 Écrivez directement à Clairmark : la demande est enregistrée et nous répondons en général sous deux jours ouvrés.
                 Aucun e-mail automatique n’est envoyé pour l’instant. Vous pouvez aussi lire la{' '}
-                <Link href="/methode">méthode complète</Link> ou la page <Link href="/contact">contact</Link>.
+                <Link href="/methode">méthode complète</Link>, la page <Link href="/contact">contact</Link> ou la{' '}
+                <Link href="/legal/retrait">procédure de contestation et retrait</Link>.
               </p>
               <ContactForm />
             </Card>

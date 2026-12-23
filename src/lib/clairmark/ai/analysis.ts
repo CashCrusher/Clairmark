@@ -418,11 +418,22 @@ function canonicalizeRefs(raw: RawAiAnalysis, criteriaById: Map<string, GridCrit
   if (raw.qualitative) {
     const fixProof = (item: RawProof, isQuestion = false): void => {
       if (!item || typeof item !== 'object') return;
+      // Les refs d’une preuve qualitative sont indicatives : on retire une ref inconnue au lieu de rejeter toute l’analyse.
+      const validRefs = Array.isArray(item.refs)
+        ? [...new Set(item.refs.map((r) => canonicalRef(String(r), criteriaById)).filter((r) => criteriaById.has(r)))]
+        : [];
+      item.refs = validRefs;
       fixStatement(item, false);
       if (typeof item.sourceUrl !== 'string') item.sourceUrl = '';
       if (typeof item.quote !== 'string') item.quote = '';
-      if (!(item.sourceUrl.trim() && item.quote.trim()) && typeof item.text === 'string' && !NON_VERIFIABLE_PATTERN.test(item.text)) {
-        item.text = `Non mesuré : ${item.text.trim() || 'aucune preuve citeable dans les pages analysées.'}`;
+      if (typeof item.text === 'string' && NON_VERIFIABLE_PATTERN.test(item.text)) {
+        // Un constat « Non mesuré » n’a pas de citation : on vide toute preuve partielle laissée par le modèle.
+        item.sourceUrl = '';
+        item.quote = '';
+      } else if (!(item.sourceUrl.trim() && item.quote.trim())) {
+        item.text = `Non mesuré : ${(item.text ?? '').trim() || 'aucune preuve citeable dans les pages analysées.'}`;
+        item.sourceUrl = '';
+        item.quote = '';
       }
       if (isQuestion && typeof (item as RawQuestion).question !== 'string') (item as RawQuestion).question = '';
     };
@@ -532,8 +543,8 @@ function validateSemantics(raw: RawAiAnalysis, outcome: AuditOutcome, lost: Lost
   if (corpus.homeUrl && q.belief.sourceUrl && normalizeUrlKey(q.belief.sourceUrl) !== normalizeUrlKey(corpus.homeUrl) && q.belief.quote) {
     // Si la citation existe mot pour mot sur l’accueil, on rattache la croyance à l’accueil (seule la source est corrigée).
     const homeCorpus = corpus.byUrl.get(normalizeUrlKey(corpus.homeUrl)) ?? '';
-    const quoteNorm = q.belief.quote.replace(/\s+/g, ' ').trim().toLowerCase();
-    if (quoteNorm.length >= 8 && homeCorpus.toLowerCase().includes(quoteNorm)) q.belief.sourceUrl = corpus.homeUrl;
+    const quoteNorm = normalizeQuote(q.belief.quote);
+    if (quoteNorm.length >= 8 && homeCorpus.includes(quoteNorm)) q.belief.sourceUrl = corpus.homeUrl;
   }
   checkProof(q.belief, 'qualitative.belief');
   if (corpus.homeUrl && q.belief.sourceUrl && normalizeUrlKey(q.belief.sourceUrl) !== normalizeUrlKey(corpus.homeUrl)) {

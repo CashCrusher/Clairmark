@@ -1206,3 +1206,5 @@ export function resolveOnPage(pageUrl: string, href: string): string | null {
   const resolved = resolveHref(pageUrl, href);
   return resolved ? resolved.toString() : null;
 }
+
+/* Étape 16 : découverte étendue, digest et recherche en ligne. */

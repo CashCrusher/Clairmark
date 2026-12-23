@@ -523,7 +523,7 @@ function keyExcerpts(fullText: string, maxChars = 720): string[] {
   // Les phrases décisives (prix, fictif, engagement, éditeur, promesse chiffrée) passent avant la phrase d’ouverture.
   const STRONG_RE = /(€|\$|£|\bEUR\b|\bUSD\b|prix|tarif|gratuit|essai|abonnement|par mois|\/mois|engagement|r[ée]sili|annul|rembours|garantie|r[ée]tractation|fictif|exemple|\d[\d\s.,]*\s*%|n[°o]\s?1|leader|milliers|SIREN|SIRET|RCS|TVA|éditeur|édité|soci[ée]t[ée]|mentions l[ée]gales|mis à jour|derni[è]re mise|satisfait)/i;
   // Les montants et pourcentages réels passent en premier : l’IA doit voir les prix, pas seulement le mot « tarifs ».
-  const MONEY_RE = /(€|\$|£|\bEUR\b|\bUSD\b|\bTTC\b|\d[\d\s.,]*\s*%|par mois|\/\s*mois|par an)/i;
+  const MONEY_RE = /(€|\$|£|\bEUR\b|\bUSD\b|\d[\d\s.,]*\s*%|par mois|\/\s*mois|par an)/i;
   for (const sentence of sentences) {
     if (chars >= maxChars) break;
     if (MONEY_RE.test(sentence)) pushSentence(sentence);

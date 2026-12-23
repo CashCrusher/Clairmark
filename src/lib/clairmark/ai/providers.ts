@@ -54,7 +54,7 @@ export const PROVIDERS: ProviderConfig[] = [
     label: 'Google AI Studio (Gemini)',
     noKey: false,
     envKeys: ['GOOGLE_AI_STUDIO_API_KEY'],
-    defaultModel: 'gemini-2.5-flash',
+    defaultModel: 'gemini-3.5-flash-lite',
     modelEnv: 'GOOGLE_AI_MODEL',
     limits: { rpm: 10, rpd: 200 },
     priority: 10,
@@ -191,10 +191,14 @@ export function resolveProvider(config: ProviderConfig, env: NodeJS.ProcessEnv =
     case 'google': {
       const key = envValue(env, 'GOOGLE_AI_STUDIO_API_KEY', 'GEMINI_API_KEY', 'GOOGLE_API_KEY');
       if (!key) return null;
+      // Les anciens noms de modèle Gemini encore présents dans certaines variables d’environnement ne sont plus servis.
+      const googleModel = model === 'gemini-2.5-flash' || model === 'gemini-2.5-flash-lite' || model === 'gemini-2.0-flash'
+        ? 'gemini-3.5-flash-lite'
+        : model;
       return {
         config,
         endpoint: 'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions',
-        model,
+        model: googleModel,
         headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${key}` },
       };
     }

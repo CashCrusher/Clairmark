@@ -526,6 +526,8 @@ export async function generateJson<T>(opts: GenerateJsonOptions): Promise<Genera
       if (!schemaCheck.ok || semanticErrors.length > 0) {
         const errors = schemaCheck.ok ? semanticErrors : schemaCheck.errors;
         lastError = `${candidate.resolved.config.label} : JSON hors schéma (${errors.slice(0, 3).join(' ; ')})`;
+        const failedAttempt = attempts[attempts.length - 1];
+        if (failedAttempt) failedAttempt.error = `validation : ${errors.slice(0, 2).join(' ; ')}`.slice(0, 180);
         sawInvalidSchema = true;
         state.healthy = false;
         state.lastError = `JSON hors schéma : ${errors.slice(0, 2).join(' ; ')}`.slice(0, 300);

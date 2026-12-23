@@ -529,6 +529,12 @@ function validateSemantics(raw: RawAiAnalysis, outcome: AuditOutcome, lost: Lost
     return errors;
   }
   const q = raw.qualitative;
+  if (corpus.homeUrl && q.belief.sourceUrl && normalizeUrlKey(q.belief.sourceUrl) !== normalizeUrlKey(corpus.homeUrl) && q.belief.quote) {
+    // Si la citation existe mot pour mot sur l’accueil, on rattache la croyance à l’accueil (seule la source est corrigée).
+    const homeCorpus = corpus.byUrl.get(normalizeUrlKey(corpus.homeUrl)) ?? '';
+    const quoteNorm = q.belief.quote.replace(/\s+/g, ' ').trim().toLowerCase();
+    if (quoteNorm.length >= 8 && homeCorpus.toLowerCase().includes(quoteNorm)) q.belief.sourceUrl = corpus.homeUrl;
+  }
   checkProof(q.belief, 'qualitative.belief');
   if (corpus.homeUrl && q.belief.sourceUrl && normalizeUrlKey(q.belief.sourceUrl) !== normalizeUrlKey(corpus.homeUrl)) {
     errors.push('qualitative.belief : sourceUrl doit être la page d’accueil');

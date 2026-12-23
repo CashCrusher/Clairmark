@@ -1,8 +1,7 @@
 import { getEnv } from '../env';
 import { runAudit } from '../engine/engine';
 import { validatePublicUrl } from '../engine/url';
-import { dataDir } from '../storage/json-store';
-import { uploadAuditCaptures } from '../storage/supabase-storage';
+import { capturePublicDir, uploadAuditCaptures } from '../storage/supabase-storage';
 import {
   createAuditWithLimit,
   hashIp,
@@ -138,7 +137,8 @@ export async function runAuditJob(auditId: string, url: string): Promise<void> {
       url,
       maxPages,
       auditId,
-      publicDir: dataDir(),
+      // Sur Vercel : /tmp (le dossier de l'application est en lecture seule).
+      publicDir: capturePublicDir(),
       deadlineAt,
       pageTimeoutMs: inline ? 15_000 : undefined,
       onProgress: (progress) => {

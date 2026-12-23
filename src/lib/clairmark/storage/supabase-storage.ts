@@ -1,4 +1,5 @@
 import fs from 'node:fs/promises';
+import os from 'node:os';
 import path from 'node:path';
 import { getEnv } from '../env';
 import { createSupabaseAdmin } from '../supabase/server';
@@ -18,8 +19,17 @@ export function capturesRemoteEnabled(): boolean {
   return Boolean(env.supabaseUrl && env.supabaseSecretKey);
 }
 
+/**
+ * Dossier racine où le moteur dépose les captures avant leur envoi vers
+ * Supabase Storage. Sur Vercel, le dossier de l'application est en lecture
+ * seule : on écrit dans /tmp (tmpdir), puis le fichier part au bucket.
+ */
+export function capturePublicDir(): string {
+  return process.env.VERCEL ? os.tmpdir() : dataDir();
+}
+
 export function localCaptureDir(auditId: string): string {
-  return path.join(dataDir(), 'captures', auditId);
+  return path.join(capturePublicDir(), 'captures', auditId);
 }
 
 /**

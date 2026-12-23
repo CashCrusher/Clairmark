@@ -26,6 +26,12 @@ export async function middleware(request: NextRequest) {
     return redirect;
   }
 
+  if (pathname === '/app' && request.nextUrl.searchParams.get('mdp') === 'change' && request.cookies.get('cm_recovery')) {
+    // Fin du parcours de réinitialisation : la page /app affiche le bandeau de succès,
+    // puis on efface le cookie qui autorisait le changement de mot de passe.
+    response.cookies.delete('cm_recovery');
+  }
+
   ensureCsrfCookie(request, response);
   return response;
 }

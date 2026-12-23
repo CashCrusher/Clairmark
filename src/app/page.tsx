@@ -33,10 +33,18 @@ export const metadata: Metadata = pageMetadata({
   imageAlt: 'Clairmark — audit de preuve sociale pour SaaS',
 });
 
-export default function HomePage() {
+export default async function HomePage({ searchParams }: { searchParams: Promise<{ compte?: string }> }) {
+  const { compte } = await searchParams;
   return (
     <SiteShell>
       <JsonLd data={[jsonLdOrganization(), jsonLdWebSite(), jsonLdSoftwareApplication()]} />
+      {compte === 'supprime' ? (
+        <div className="cm-container" style={{ paddingTop: 24 }}>
+          <p className="cm-notice cm-notice--success" role="status" data-testid="compte-supprime">
+            Votre compte Clairmark et toutes ses données ont été supprimés définitivement.
+          </p>
+        </div>
+      ) : null}
       <section className="cm-hero cm-section">
         <div className="cm-container cm-hero__grid">
           <div className="cm-stack" style={{ gap: 20 }}>

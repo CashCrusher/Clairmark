@@ -160,6 +160,9 @@ export async function forgotPasswordAction(_prev: AuthFormState, formData: FormD
     });
     if (error) {
       console.error('[clairmark] demande de réinitialisation Supabase', error.message);
+      // Adresse refusée par Supabase (domaine invalide) : même réponse neutre que pour
+      // une adresse inconnue, pour ne pas révéler l'existence du compte.
+      if (error.code === 'email_address_invalid') return { notice: GENERIC_FORGOT_NOTICE };
       const rateLimited =
         error.status === 429 || /rate.?limit|over_email_send_rate_limit/i.test(`${error.code ?? ''} ${error.message ?? ''}`);
       return {
@@ -209,11 +212,10 @@ export async function resetPasswordAction(_prev: AuthFormState, formData: FormDa
     }
     return { error: invalidLink };
   }
-  try {
-    jar.delete('cm_recovery');
-  } catch {
-    // Le cookie expirera de lui-même.
-  }
+  // Le cookie cm_recovery reste présent le temps que la page affiche le succès et
+  // redirige (le supprimer ici ferait réafficher « lien invalide » au rendu du
+  // formulaire). Le middleware l'efface à l'arrivée sur /app?mdp=change ; il expire
+  // de lui-même après 15 minutes.
   // La session de récupération reste ouverte : l'utilisateur arrive directement dans /app.
   return { notice: 'Mot de passe enregistré. Redirection vers votre espace…', redirectTo: '/app?mdp=change' };
 }

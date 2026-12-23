@@ -205,15 +205,18 @@ const EDITOR_NAME_PATTERNS: RegExp[] = [
   /([A-Z][\p{L}\w&'’+-]+(?:\s+[A-Z][\p{L}\w&'’+-]+){0,4})\s*,\s*(?:[ée]dit[ée]e?|exploit[ée]e?|op[ée]r[ée]e?|propos[ée]e?|g[ée]r[ée]e?|bas[ée]e?|situ[ée]e?|immatricul[ée]e?|enregistr[ée]e?)\b/u,
   /(?:[ée]dit[ée]|exploit[ée]|op[ée]r[ée]|propos[ée]|g[ée]r[ée])[^.]{0,50}?\bpar\s+([A-Z][\p{L}\w&'’+-]+(?:\s+[A-Z][\p{L}\w&'’+-]+){0,4})/u,
   /(?:[ÉE]diteur|Editeur|Publisher|Editor)\s*:?\s*([A-Z][\p{L}\w&'’+-]+(?:\s+[A-Z][\p{L}\w&'’+-]+){0,4})/u,
-  /\b([A-Z][\p{L}\w&'’+-]+(?:\s+[A-Z][\p{L}\w&'’+-]+){0,4})\s+(?:SASU?|SARL|EURL|SELARL|SA|Inc\.?|LLC|Ltd\.?|Limited|GmbH|AG|B\.?V\.?|Corp\.?|Corporation|PLC)\b/u,
-  // Le copyright est un dernier recours : le point de phrase est coupé pour ne pas avaler la suite (« Témoign. Fait »).
-  /©\s*(?:\d{4}(?:\s*[-–]\s*\d{4})?)?\s*([A-Z][\p{L}\w&'’+-]+(?:\s+[A-Z][\p{L}\w&'’+-]+){0,3})/u,
+  // « Supabase Pte. Ltd. » : accepte les points et « Pte » dans la raison sociale.
+  /\b([A-Z][\p{L}\w&'’+.-]+(?:\s+[A-Z][\p{L}\w&'’+.-]+){0,4})\s+(?:Pte\.?\s+)?(?:SASU?|SARL|EURL|SELARL|SA|Inc\.?|LLC|Ltd\.?|Limited|GmbH|AG|B\.?V\.?|Corp\.?|Corporation|PLC)\b/u,
 ];
+
+/** Le copyright ne sert que de dernier recours, sur le pied de page de l’accueil. */
+const COPYRIGHT_EDITOR_RE =
+  /©\s*(?:\d{4}(?:\s*[-–]\s*\d{4})?)?\s*([A-Z][\p{L}\w&'’+-]+(?:\s+[A-Z][\p{L}\w&'’+-]+){0,3})/u;
 
 /** Écarte les entités citées comme hébergeur, prestataire ou processeur de paiement. */
 function isProviderContext(text: string, index: number, length: number): boolean {
-  const around = text.slice(Math.max(0, index - 180), index + length + 180);
-  return /(h[ée]berg|hosting|sous-traitant|prestataire|processor|fournisseur|datacenter|infrastructure|paiement|payment|cdn)/i.test(around);
+  const around = text.slice(Math.max(0, index - 320), index + length + 320);
+  return /(h[ée]berg|hosting|sous-traitant|prestataire|processor|processors|subprocessor|fournisseur|datacenter|infrastructure|paiement|payment|cdn|third[- ]party|service providers?|vendors?|affiliates?)/i.test(around);
 }
 
 function findEditorName(text: string): { name: string; extract: string; index: number } | null {
@@ -226,7 +229,7 @@ function findEditorName(text: string): { name: string; extract: string; index: n
         global.lastIndex = m.index + 1;
         continue;
       }
-      let raw = m[1].trim().replace(/[.,;:]+$/, '').replace(/\s+(?:SASU?|SARL|EURL|SELARL|SA|Inc\.?|LLC|Ltd\.?|GmbH|AG|B\.?V\.?|Corp\.?|PLC)\b.*$/i, '');
+      let raw = m[1].trim().replace(/[.,;:]+$/, '').replace(/\s+(?:Pte\.?\s+)?(?:SASU?|SARL|EURL|SELARL|SA|Inc\.?|LLC|Ltd\.?|GmbH|AG|B\.?V\.?|Corp\.?|PLC)\b.*$/i, '').replace(/\s+Pte\.?$/i, '').replace(/[.,;:]+$/, '');
       const NAME_TAIL_STOP_RE = /^(?:tous|toutes|droits|r[ée]serv[ée]s?|all|rights|reserved|mentions?|l[ée]gales?|politique|confidentialit[ée]|conditions?|contact|cookies?)$/i;
       const words = raw.split(/\s+/);
       const cut = words.findIndex((w, i) => i > 0 && NAME_TAIL_STOP_RE.test(w));
@@ -363,9 +366,9 @@ export function evaluateRulesV3(ctx: RuleContext): CriterionResult[] {
     ...legalPages.filter((p) => !(p.role === 'mentions-legales' || /(mentions?[-_]?(?:legales?|légales?)|impressum|legal[-_]?notice)/i.test(new URL(p.url).pathname))),
   ];
   const footerText = normalizeWhitespace(home.$('footer').text());
-  const identitySources: { url: string; text: string }[] = [
+  const identitySources: { url: string; text: string; footer?: boolean }[] = [
     ...orderedLegalPages.map((p) => ({ url: p.url, text: normalizeWhitespace(p.text) })),
-    ...(footerText ? [{ url: homeUrl, text: footerText }] : []),
+    ...(footerText ? [{ url: homeUrl, text: footerText, footer: true }] : []),
   ];
 
   /* ====================== Crédibilité de l’éditeur (22) ===================== */
@@ -378,6 +381,12 @@ export function evaluateRulesV3(ctx: RuleContext): CriterionResult[] {
       if (!nameHit) {
         const found = findEditorName(src.text);
         if (found) nameHit = { name: found.name, extract: found.extract, url: src.url };
+        else if (src.footer) {
+          const cm = COPYRIGHT_EDITOR_RE.exec(src.text);
+          if (cm && cm[1] && cm[1].trim().length >= 2 && !EDITOR_STOP_RE.test(cm[1].trim())) {
+            nameHit = { name: cm[1].trim(), extract: excerpt(src.text, cm.index, 110), url: src.url };
+          }
+        }
       }
       if (!statusHit) {
         STATUS_TEXT_RE.lastIndex = 0;

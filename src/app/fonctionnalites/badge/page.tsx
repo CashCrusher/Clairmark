@@ -2,12 +2,13 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { Button, buttonClass } from '@/components/Button';
 import { Card } from '@/components/Card';
+import { CopyField } from '@/components/CopyField';
 import { DemoTag } from '@/components/DemoTag';
 import { PageHead } from '@/components/PageHead';
 import { ScoreBadge } from '@/components/ScoreBadge';
 import { SiteShell } from '@/components/SiteHeader';
 import { EXAMPLE_DATE_FR, EXAMPLE_OUTCOME } from '@/lib/clairmark/example';
-import { badgeSvgWidth } from '@/lib/clairmark/badge-svg';
+import { badgeIframeSnippet } from '@/lib/clairmark/badge-embed';
 import { BADGE_REFRESH_DAYS } from '@/lib/clairmark/scoring';
 
 import { pageMetadata } from '@/lib/seo';
@@ -23,8 +24,17 @@ export const metadata: Metadata = pageMetadata({
 export default function BadgeFeaturePage() {
   const score = EXAMPLE_OUTCOME.score;
   const date = EXAMPLE_DATE_FR;
-  const width = badgeSvgWidth({ score, date, stale: false });
-  const embed = `<a href="https://clairmark.fr/rapport/aud_exemple"><img src="https://clairmark.fr/badge/aud_exemple/svg" alt="Badge Clairmark — ${score}/100, audité le ${date}" width="${width}" height="58"></a>`;
+  const embed = badgeIframeSnippet(
+    {
+      appUrl: 'https://clairmark-beta.vercel.app',
+      auditId: 'aud_exemple',
+      reportUrl: 'https://clairmark-beta.vercel.app/rapport/aud_exemple',
+      domain: 'exemple.fr',
+      score,
+      date,
+    },
+    'light',
+  );
 
   return (
     <SiteShell>
@@ -56,16 +66,16 @@ export default function BadgeFeaturePage() {
             <Card className="cm-stack" style={{ gap: 12 }}>
               <h2 className="cm-h3">Sur fond clair (version à intégrer)</h2>
               <div style={{ background: 'var(--cm-paper)', borderRadius: 14, padding: 22, display: 'flex', justifyContent: 'center' }}>
-                <ScoreBadge score={score} date={date} />
+                <ScoreBadge score={score} date={date} domain="exemple.fr" />
               </div>
               <p className="cm-small cm-muted">
-                « Clairmark · Audité le {date} · {score}/100 · Calculer le vôtre → »
+                Logo clairmark, score {score}/100, domaine audité, date et appel vers le rapport. Inter Display embarquée.
               </p>
             </Card>
             <Card tone="ink" className="cm-stack" style={{ gap: 12 }}>
               <h2 className="cm-h3">Sur fond sombre</h2>
               <div style={{ borderRadius: 14, padding: 22, display: 'flex', justifyContent: 'center', background: 'rgba(0,0,0,0.25)' }}>
-                <ScoreBadge score={score} date={date} variant="dark" />
+                <ScoreBadge score={score} date={date} domain="exemple.fr" variant="dark" />
               </div>
               <p className="cm-small" style={{ color: 'rgba(246,251,250,0.75)' }}>
                 Même contenu, même sobriété : le badge s’intègre dans un pied de page sombre sans crier.
@@ -76,12 +86,11 @@ export default function BadgeFeaturePage() {
           <Card className="cm-stack" style={{ gap: 14 }}>
             <h2 className="cm-h2">Le code à copier</h2>
             <p className="cm-muted">
-              Une seule ligne de HTML, servie en SVG par Clairmark. Le lien de l’image contient l’identifiant de l’audit : le
-              score et la date ne se règlent pas par paramètre d’URL.
+              Une iframe de hauteur fixe 64 px, chargée en différé, avec le logo vectoriel et Inter Display de Clairmark. Le
+              score, le domaine et la date viennent de l’audit enregistré : rien ne se règle par paramètre d’URL. Une variante
+              image SVG et les téléchargements PNG (×2, fond transparent) et SVG sont proposés sur la page /badge/[id].
             </p>
-            <code className="cm-code" style={{ whiteSpace: 'normal', wordBreak: 'break-all' }}>
-              {embed}
-            </code>
+            <CopyField label="Iframe à coller dans votre pied de page" value={embed} />
             <p className="cm-small cm-muted">
               Le code réel, avec votre identifiant d’audit, s’affiche à la fin de votre audit puis sur la page /badge/[id].
             </p>

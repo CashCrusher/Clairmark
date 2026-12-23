@@ -316,6 +316,21 @@ input {
 
 /* ---------------------------------- Logo ---------------------------------- */
 
+/* Logo vectoriel (SVG en ligne, glyphes Inter Display Bold en courbes). */
+.cm-logo-svg {
+  display: inline-block;
+  position: relative;
+  flex: none;
+  line-height: 0;
+}
+
+.cm-logo-svg svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+}
+
 .cm-logo {
   display: inline-block;
   font-family: var(--cm-font-display);
@@ -811,19 +826,22 @@ a.cm-logo--dark:hover {
 
 /* --------------------------------- Badge public ---------------------------- */
 
+/* Même dessin que /badge/[id]/svg : logo vectoriel, score, domaine, date, CTA. */
 .cm-badge {
   display: inline-flex;
-  flex-wrap: wrap;
   align-items: center;
-  gap: 4px 10px;
-  padding: 10px 16px;
-  border-radius: 12px;
-  border: 1.5px solid var(--cm-slate);
+  gap: 14px;
+  height: 64px;
+  max-width: 100%;
+  padding: 0 18px;
+  border-radius: 14px;
+  border: 1.5px solid var(--cm-line);
   background: var(--cm-white);
   color: var(--cm-ink);
-  font-size: 0.875rem;
+  font-family: var(--cm-font-display);
+  font-size: 0.8125rem;
   font-weight: 600;
-  line-height: 1.35;
+  line-height: 1.2;
   text-decoration: none;
 }
 
@@ -832,28 +850,85 @@ a.cm-logo--dark:hover {
   border-color: var(--cm-ink);
 }
 
+.cm-badge__divider {
+  width: 1px;
+  height: 32px;
+  flex: none;
+  background: var(--cm-line);
+}
+
 .cm-badge__score {
-  font-family: var(--cm-font-sans);
-  font-weight: 800;
-  font-size: 1.5rem;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 3px;
+  font-family: var(--cm-font-display);
+  font-weight: 700;
+  font-size: 1.75rem;
   letter-spacing: -0.03em;
   line-height: 1;
   color: var(--cm-ink);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+.cm-badge__denom {
+  font-family: var(--cm-font-display);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0;
+  color: var(--cm-slate);
+}
+
+.cm-badge__info {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  line-height: 1.2;
+  min-width: 0;
+}
+
+.cm-badge__domain {
+  max-width: 210px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 600;
+  font-size: 0.8125rem;
+  color: var(--cm-ink);
+}
+
+.cm-badge__meta {
+  font-weight: 600;
+  font-size: 0.72rem;
+  color: var(--cm-slate);
+  white-space: nowrap;
 }
 
 .cm-badge__cta {
   color: var(--cm-teal-strong);
   font-weight: 600;
+  font-size: 0.78rem;
+  white-space: nowrap;
 }
 
 .cm-badge--dark {
-  background: rgba(246, 251, 250, 0.06);
-  border-color: rgba(127, 217, 204, 0.5);
+  background: var(--cm-ink);
+  border-color: rgba(127, 217, 204, 0.4);
   color: var(--cm-paper);
 }
 
-.cm-badge--dark .cm-badge__score {
+.cm-badge--dark .cm-badge__divider {
+  background: rgba(127, 217, 204, 0.28);
+}
+
+.cm-badge--dark .cm-badge__score,
+.cm-badge--dark .cm-badge__domain {
   color: var(--cm-paper);
+}
+
+.cm-badge--dark .cm-badge__meta,
+.cm-badge--dark .cm-badge__denom {
+  color: rgba(246, 251, 250, 0.74);
 }
 
 .cm-badge--dark .cm-badge__cta {
@@ -863,6 +938,34 @@ a.cm-logo--dark:hover {
 .cm-badge--dark:hover {
   color: var(--cm-paper);
   border-color: var(--cm-lagoon);
+}
+
+/* Badge intégré (iframe) : tient sur 320 px sans déborder, hauteur fixe 64 px. */
+.cm-embed {
+  margin: 0;
+  background: transparent;
+  display: flex;
+  align-items: center;
+  min-height: 64px;
+}
+
+@media (max-width: 480px) {
+  .cm-badge {
+    gap: 10px;
+    padding: 0 12px;
+  }
+
+  .cm-badge__score {
+    font-size: 1.5rem;
+  }
+
+  .cm-badge__cta {
+    display: none;
+  }
+
+  .cm-badge__domain {
+    max-width: 82px;
+  }
 }
 
 /* ------------------------------ Progression ------------------------------- */
@@ -1851,6 +1954,59 @@ textarea.cm-input {
 
 .cm-code + .cm-small {
   margin-top: 2px;
+}
+
+/* Bloc copiable (snippets de badge) : code + bouton Copier. */
+.cm-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.cm-copy__row {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  min-width: 0;
+}
+
+.cm-copy__code {
+  flex: 1;
+  min-width: 0;
+  display: block;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--cm-paper);
+  border: 1px solid var(--cm-line);
+  color: var(--cm-ink);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.75rem;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  word-break: break-all;
+  max-height: 160px;
+  overflow: auto;
+}
+
+.cm-theme-dark .cm-copy__code,
+.cm-card--ink .cm-copy__code {
+  background: rgba(0, 0, 0, 0.32);
+  border-color: rgba(127, 217, 204, 0.25);
+  color: var(--cm-paper);
+}
+
+.cm-copy__btn {
+  flex: none;
+}
+
+@media (max-width: 560px) {
+  .cm-copy__row {
+    flex-direction: column;
+  }
+
+  .cm-copy__btn {
+    width: 100%;
+  }
 }
 
 .cm-prose code,

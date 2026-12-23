@@ -10,7 +10,7 @@ import type { Audit } from '@/lib/clairmark/domain';
 import { getEnv } from '@/lib/clairmark/env';
 import { CRITERIA_BY_ID, GRID_LABEL } from '@/lib/clairmark/grid';
 import { compareAuditFindings, scoreHistory } from '@/lib/clairmark/history';
-import { badgeSvgWidth } from '@/lib/clairmark/badge-svg';
+import { badgeDownloadUrls, badgeIframeSnippet } from '@/lib/clairmark/badge-embed';
 import { bandForScore, effortLabel, formatAuditDate } from '@/lib/clairmark/scoring';
 import { buildLinkedInMessage } from '@/lib/clairmark/share';
 import { outcomeFromDetails } from '@/lib/clairmark/server/report-data';
@@ -96,11 +96,19 @@ export default async function AppSitePage({ params }: { params: Promise<{ id: st
 
   const date = latest ? formatAuditDate(latest.completedAt ?? latest.createdAt) : '';
   const appUrl = getEnv().appUrl;
-  const svgUrl = latest ? `${appUrl}/badge/${latest.id}/svg` : '';
   const reportUrl = reportId ? `${appUrl}/rapport/${reportId}` : '';
-  const embed = latest && outcome
-    ? `<a href="${reportUrl}"><img src="${svgUrl}" alt="Badge Clairmark — ${outcome.score}/100, audité le ${date}" width="${badgeSvgWidth({ score: outcome.score, date, stale: false })}" height="58"></a>`
-    : '';
+  const embed =
+    latest && outcome
+      ? badgeIframeSnippet({
+          appUrl,
+          auditId: latest.id,
+          reportUrl,
+          domain: site.domain,
+          score: outcome.score,
+          date,
+        })
+      : '';
+  const downloads = latest ? badgeDownloadUrls(appUrl, latest.id) : null;
 
   // Freins triés par impact (points récupérables), uniquement les critères de la grille en vigueur.
   const brakes = (outcome?.criteria ?? [])
@@ -189,7 +197,10 @@ export default async function AppSitePage({ params }: { params: Promise<{ id: st
                   Voir le rapport public
                 </Link>
                 <CopyBadgeButton code={embed} />
-                <a href={`/badge/${latest.id}/svg`} download={`badge-clairmark-${site.domain}.svg`} className="cm-btn cm-btn--ghost cm-btn--sm">
+                <a href={downloads?.png ?? `/badge/${latest.id}/png?download=1`} download className="cm-btn cm-btn--ghost cm-btn--sm">
+                  Télécharger le PNG
+                </a>
+                <a href={downloads?.svg ?? `/badge/${latest.id}/svg?download=1`} download className="cm-btn cm-btn--ghost cm-btn--sm">
                   Télécharger le SVG
                 </a>
                 <CopyLinkedInButton message={linkedInMessage} />

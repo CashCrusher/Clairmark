@@ -1,6 +1,7 @@
 import { ImageResponse } from 'next/og';
 import { GRID_LABEL } from '@/lib/clairmark/grid';
 import { ReportOg, OG_HEADERS, OG_SIZE } from '@/lib/clairmark/og';
+import { loadDisplayFonts } from '@/lib/clairmark/og-fonts';
 import { bandForScore, formatAuditDate } from '@/lib/clairmark/scoring';
 import { outcomeFromDetails } from '@/lib/clairmark/server/report-data';
 import { findReportBySlug, getAuditDetails } from '@/lib/clairmark/storage/repo';
@@ -15,6 +16,7 @@ export default async function ReportOpengraphImage({ params }: { params: Promise
   const report = await findReportBySlug(id);
   const details = await getAuditDetails(report?.auditId ?? id);
   const outcome = details ? outcomeFromDetails(details) : null;
+  const fonts = await loadDisplayFonts();
 
   if (!details || !outcome) {
     // Image de repli neutre si le rapport n'existe pas ou n'est pas terminé.
@@ -32,15 +34,16 @@ export default async function ReportOpengraphImage({ params }: { params: Promise
             padding: '60px 72px',
             background: '#F6FBFA',
             color: '#0E1F1F',
-            fontFamily: 'sans-serif',
+            fontFamily: 'Inter Display',
           }}
         >
-          <div style={{ display: 'flex', fontSize: 40, fontWeight: 700, letterSpacing: '-1.5px' }}>clairmark</div>
+          <div style={{ display: 'flex', fontSize: 40, fontWeight: 700, letterSpacing: '-0.055em' }}>clairmark</div>
+          <div style={{ display: 'flex', width: 70, height: 5, borderRadius: 99, background: '#FF6B5A' }} />
           <div style={{ display: 'flex', fontSize: 54, fontWeight: 700 }}>Rapport public d’audit de preuve sociale</div>
           <div style={{ display: 'flex', fontSize: 26, color: '#5F6F6F' }}>{GRID_LABEL}</div>
         </div>
       ),
-      { ...OG_SIZE, headers: OG_HEADERS },
+      { ...OG_SIZE, fonts, headers: OG_HEADERS },
     );
   }
 
@@ -59,6 +62,6 @@ export default async function ReportOpengraphImage({ params }: { params: Promise
         }}
       />
     ),
-    { ...OG_SIZE, headers: OG_HEADERS },
+    { ...OG_SIZE, fonts, headers: OG_HEADERS },
   );
 }

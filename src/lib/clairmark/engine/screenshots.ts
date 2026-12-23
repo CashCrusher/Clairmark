@@ -2,6 +2,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import type { AuditCapture } from '../domain';
 import { launchBrowser } from './browser';
+import { watermarkPngFile, type WatermarkBrowser } from './watermark';
 
 /**
  * Captures d'écran facultatives (mobile 390 px + ordinateur 1280 px).
@@ -56,6 +57,7 @@ export async function capturePages(
           await page.goto(target.url, { timeout: 15_000, waitUntil: 'domcontentloaded' });
           const file = `${String(index + 1).padStart(2, '0')}-${slug(target.label, 'page')}-${device.device}.png`;
           await page.screenshot({ path: path.join(outDir, file), fullPage: true });
+          await watermarkPngFile(browser as unknown as WatermarkBrowser, path.join(outDir, file));
           captures.push({
             device: device.device,
             label: target.label,

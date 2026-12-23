@@ -2,11 +2,11 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { buttonClass } from '@/components/Button';
+import { CopyField } from '@/components/CopyField';
 import { Logo } from '@/components/Logo';
-import { ScoreBadge } from '@/components/ScoreBadge';
-import { badgeSvgWidth } from '@/lib/clairmark/badge-svg';
+import { badgeDownloadUrls, badgeIframeSnippet, badgeImgSnippet } from '@/lib/clairmark/badge-embed';
 import { getEnv } from '@/lib/clairmark/env';
-import { BADGE_REFRESH_DAYS, bandForScore, formatAuditDate } from '@/lib/clairmark/scoring';
+import { BADGE_REFRESH_DAYS, formatAuditDate } from '@/lib/clairmark/scoring';
 import { getAuditDetails } from '@/lib/clairmark/storage/repo';
 
 export const dynamic = 'force-dynamic';
@@ -18,10 +18,9 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
   if (!details || details.audit.status !== 'termine' || details.audit.score === null) return base;
   const { audit, report } = details;
   const score: number = details.audit.score;
-  const band = bandForScore(score);
   const date = formatAuditDate(audit.completedAt ?? audit.createdAt);
   const slug = report?.publicSlug ?? report?.id ?? audit.id;
-  const title = `Badge public de ${audit.domain} : ${score}/100 · ${band.label}`;
+  const title = `Badge public de ${audit.domain} : ${score}/100`;
   const description = `Badge Clairmark de ${audit.domain} : ${score}/100, audité le ${date}. Badge neutre et daté, il renvoie vers le rapport public complet.`;
   const image = `/rapport/${slug}/opengraph-image`;
   return {
@@ -43,18 +42,21 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
 export default async function BadgePage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const details = await getAuditDetails(id);
-  const score = details?.audit.score ?? null;
-  if (!details || details.audit.status !== 'termine' || score === null) notFound();
+  if (!details || details.audit.status !== 'termine' || details.audit.score === null) notFound();
   const { audit, badge, report } = details;
+  const score: number = audit.score ?? 0;
   const auditedAtIso = audit.completedAt ?? audit.createdAt;
   const date = formatAuditDate(auditedAtIso);
   const stale = Math.floor((Date.now() - new Date(auditedAtIso).getTime()) / 86_400_000) > BADGE_REFRESH_DAYS;
   const appUrl = getEnv().appUrl;
   const reportId = report?.publicSlug ?? report?.id ?? audit.id;
   const reportUrl = `${appUrl}/rapport/${reportId}`;
-  const svgUrl = `${appUrl}/badge/${audit.id}/svg`;
-  const width = badgeSvgWidth({ score, date, stale });
-  const embed = `<a href="${reportUrl}"><img src="${svgUrl}" alt="Badge Clairmark — ${score}/100, audité le ${date}" width="${width}" height="58"></a>`;
+  const embedInput = { appUrl, auditId: audit.id, reportUrl, domain: audit.domain, score, date, stale };
+  const iframeLight = badgeIframeSnippet(embedInput, 'light');
+  const iframeDark = badgeIframeSnippet(embedInput, 'dark');
+  const imgSvg = badgeImgSnippet(embedInput, 'light');
+  const downloads = badgeDownloadUrls(appUrl, audit.id);
+  const embedSrc = `/badge/${audit.id}/embed`;
 
   return (
     <div className="cm-theme-dark" style={{ minHeight: '100vh', paddingBlock: 'clamp(24px, 5vw, 56px)' }}>
@@ -74,37 +76,64 @@ export default async function BadgePage({ params }: { params: Promise<{ id: stri
             Le badge de {audit.domain}
           </h1>
           <p style={{ color: 'rgba(246, 251, 250, 0.82)', maxWidth: '62ch' }}>
-            Un badge neutre, daté et non modifiable. Le score est le chiffre le plus gros, la date d’audit est toujours visible, et
-            le badge renvoie vers le rapport public.
+            Un badge neutre, daté et non modifiable : logo clairmark, score en chiffre le plus gros, domaine audité et date. Le
+            badge est produit par Clairmark à partir de l’audit enregistré et renvoie toujours vers le rapport public.
           </p>
         </div>
 
         <div className="cm-stack" style={{ gap: 14 }}>
           <span className="cm-caption" style={{ color: 'var(--cm-lagoon)' }}>
-            Aperçu sur fond sombre
+            Aperçu réel — fond sombre
           </span>
-          <ScoreBadge score={score} date={date} stale={stale} variant="dark" />
+          <div style={{ background: 'rgba(0,0,0,0.28)', borderRadius: 16, padding: 18, overflow: 'hidden' }}>
+            {/* eslint-disable-next-line jsx-a11y/iframe-has-title */}
+            <iframe
+              src={`${embedSrc}?theme=dark`}
+              title={`Badge Clairmark de ${audit.domain}, fond sombre`}
+              width={560}
+              height={64}
+              style={{ border: 0, maxWidth: '100%', height: 64, background: 'transparent', display: 'block' }}
+            />
+          </div>
           <span className="cm-caption" style={{ color: 'var(--cm-lagoon)' }}>
-            Aperçu sur fond clair (version intégrée sur votre site)
+            Aperçu réel — fond clair (version intégrée sur votre site)
           </span>
-          <div style={{ background: 'var(--cm-paper)', borderRadius: 16, padding: 20, display: 'flex', justifyContent: 'center' }}>
-            <ScoreBadge score={score} date={date} stale={stale} href={`/rapport/${reportId}`} />
+          <div style={{ background: 'var(--cm-paper)', borderRadius: 16, padding: 18, overflow: 'hidden' }}>
+            {/* eslint-disable-next-line jsx-a11y/iframe-has-title */}
+            <iframe
+              src={`${embedSrc}?theme=light`}
+              title={`Badge Clairmark de ${audit.domain}, fond clair`}
+              width={560}
+              height={64}
+              style={{ border: 0, maxWidth: '100%', height: 64, background: 'transparent', display: 'block' }}
+            />
           </div>
         </div>
 
-        <div className="cm-card cm-stack" style={{ gap: 10 }}>
+        <div className="cm-card cm-stack" style={{ gap: 12 }}>
           <h2 className="cm-h3" style={{ color: 'var(--cm-paper)' }}>
-            Intégrer le badge sur votre site
+            Code à coller sur votre site
           </h2>
           <p className="cm-small" style={{ color: 'rgba(246, 251, 250, 0.78)' }}>
-            Copiez ce code dans le pied de page de votre site. L’image est servie en SVG par Clairmark et pointe vers le rapport
-            public.
+            Le plus simple : une iframe de hauteur fixe 64 px, chargée en différé (<code>loading=&quot;lazy&quot;</code>), avec le
+            logo vectoriel, Inter Display et un lien vers le rapport public. Choisissez le thème clair ou sombre.
           </p>
-          <code className="cm-code" style={{ background: 'rgba(0, 0, 0, 0.32)', whiteSpace: 'normal', wordBreak: 'break-all' }}>
-            {embed}
-          </code>
+          <CopyField label="Iframe — fond clair" value={iframeLight} />
+          <CopyField label="Iframe — fond sombre" value={iframeDark} />
           <p className="cm-small" style={{ color: 'rgba(246, 251, 250, 0.78)' }}>
-            Lien de l’image : <span className="cm-tnum" style={{ wordBreak: 'break-all' }}>{svgUrl}</span>
+            Variante image SVG (sans iframe), également liée au rapport public :
+          </p>
+          <CopyField label="Image SVG liée au rapport" value={imgSvg} />
+          <div className="cm-row">
+            <a href={downloads.png} className={buttonClass('primary', 'sm')} download>
+              Télécharger le PNG (×2, fond transparent)
+            </a>
+            <a href={downloads.svg} className={buttonClass('secondary', 'sm')} download>
+              Télécharger le SVG
+            </a>
+          </div>
+          <p className="cm-small" style={{ color: 'rgba(246, 251, 250, 0.7)' }}>
+            Le score, le domaine et la date viennent de l’audit enregistré : aucune valeur ne se règle par l’URL.
           </p>
         </div>
 
@@ -129,9 +158,7 @@ export default async function BadgePage({ params }: { params: Promise<{ id: stri
               <span className="cm-list__dash" aria-hidden="true">
                 —
               </span>
-              <span>
-                Après {BADGE_REFRESH_DAYS} jours, le badge affiche « à actualiser » jusqu’au prochain audit.
-              </span>
+              <span>Après {BADGE_REFRESH_DAYS} jours, le badge affiche « à actualiser » jusqu’au prochain audit.</span>
             </li>
             <li className="cm-list__item" style={{ color: 'rgba(246, 251, 250, 0.86)' }}>
               <span className="cm-list__dash" aria-hidden="true">

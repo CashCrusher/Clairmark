@@ -9,8 +9,9 @@ import { RenderNotice } from '@/components/RenderNotice';
 import { ReportView } from '@/components/ReportView';
 import { ScoreBadge } from '@/components/ScoreBadge';
 import { ScoreRing } from '@/components/ScoreRing';
+import { CopyField } from '@/components/CopyField';
 import { SiteShell } from '@/components/SiteHeader';
-import { badgeSvgWidth } from '@/lib/clairmark/badge-svg';
+import { badgeDownloadUrls, badgeIframeSnippet } from '@/lib/clairmark/badge-embed';
 import type { PageRole } from '@/lib/clairmark/domain';
 import { getEnv } from '@/lib/clairmark/env';
 import { GRID_LABEL } from '@/lib/clairmark/grid';
@@ -150,9 +151,17 @@ export default async function AuditResultPage({ params }: { params: Promise<{ id
   const stale = ageDays > BADGE_REFRESH_DAYS;
   const band = bandForScore(outcome.score);
   const appUrl = getEnv().appUrl;
-  const svgUrl = `${appUrl}/badge/${audit.id}/svg`;
-  const reportUrl = `${appUrl}/rapport/${audit.id}`;
-  const embed = `<a href="${reportUrl}"><img src="${svgUrl}" alt="Badge Clairmark — ${outcome.score}/100, audité le ${date}" width="${badgeSvgWidth({ score: outcome.score, date, stale })}" height="58"></a>`;
+  const reportId = report?.publicSlug ?? report?.id ?? audit.id;
+  const embed = badgeIframeSnippet({
+    appUrl,
+    auditId: audit.id,
+    reportUrl: `${appUrl}/rapport/${reportId}`,
+    domain: audit.domain,
+    score: outcome.score,
+    date,
+    stale,
+  });
+  const downloads = badgeDownloadUrls(appUrl, audit.id);
   const durationS = audit.durationMs ? Math.max(1, Math.round(audit.durationMs / 1000)) : null;
   const publicReportId = report?.publicSlug ?? report?.id ?? audit.id;
 
@@ -299,19 +308,22 @@ export default async function AuditResultPage({ params }: { params: Promise<{ id
             </div>
             <Card className="cm-stack" style={{ gap: 16 }}>
               <div className="cm-badge-preview__frame" style={{ width: 'fit-content', maxWidth: '100%' }}>
-                <ScoreBadge score={outcome.score} date={date} stale={stale} variant="dark" />
+                <ScoreBadge score={outcome.score} date={date} domain={audit.domain} stale={stale} variant="dark" />
               </div>
               <div className="cm-badge-preview__frame" style={{ background: 'var(--cm-paper)', border: '1px solid var(--cm-line)', width: 'fit-content', maxWidth: '100%' }}>
-                <ScoreBadge score={outcome.score} date={date} stale={stale} href={`/rapport/${publicReportId}`} />
+                <ScoreBadge score={outcome.score} date={date} domain={audit.domain} stale={stale} href={`/rapport/${publicReportId}`} />
               </div>
-              <div className="cm-stack" style={{ gap: 6 }}>
-                <span className="cm-caption cm-muted">Code à intégrer sur votre site</span>
-                <code className="cm-code">{embed}</code>
-              </div>
+              <CopyField label="Code à intégrer sur votre site (iframe, hauteur fixe 64 px, chargement différé)" value={embed} />
               <div className="cm-row">
                 <Link href={`/badge/${audit.id}`} className={buttonClass('secondary', 'sm')}>
-                  Prévisualiser et intégrer le badge
+                  Prévisualiser, copier le code et télécharger
                 </Link>
+                <a href={downloads.png} className={buttonClass('ghost', 'sm')} download>
+                  Télécharger le PNG (×2)
+                </a>
+                <a href={downloads.svg} className={buttonClass('ghost', 'sm')} download>
+                  Télécharger le SVG
+                </a>
                 <Link href={`/rapport/${publicReportId}`} className={buttonClass('ghost', 'sm')}>
                   Voir le rapport public →
                 </Link>

@@ -7,6 +7,7 @@ import { parsePage, type PageDoc, type RenderDevice, type RenderMetrics } from '
 import { assertPublicDns, SafeFetchError } from './safe-fetch';
 import type { LookupFn } from './safe-fetch';
 import { validatePublicUrl } from './url';
+import { watermarkPngFile, type WatermarkBrowser } from './watermark';
 
 /**
  * Rendu réel des pages dans Chromium (Playwright).
@@ -287,6 +288,7 @@ export async function openBrowserSession(): Promise<BrowserSession> {
         try {
           const file = `${prefix}-premier-ecran.png`;
           await page.screenshot({ path: path.join(outDir, file), fullPage: false, type: 'png' });
+          await watermarkPngFile(browser as unknown as WatermarkBrowser, path.join(outDir, file));
           images['premier-ecran'] = {
             url: `/${relDir}/${file}`,
             selector: 'viewport',
@@ -304,6 +306,7 @@ export async function openBrowserSession(): Promise<BrowserSession> {
           let captured = false;
           try {
             await page.locator(`[data-cm-shot="${mark.category}"]`).first().screenshot({ path: path.join(outDir, file), timeout: 3_000 });
+            await watermarkPngFile(browser as unknown as WatermarkBrowser, path.join(outDir, file));
             captured = true;
           } catch {
             // Élément en mouvement (carrousel, animation) : repli sur une capture d'écran de la vue qui le contient.
@@ -319,6 +322,7 @@ export async function openBrowserSession(): Promise<BrowserSession> {
               if (scrolled) {
                 await page.waitForTimeout(150);
                 await page.screenshot({ path: path.join(outDir, file), type: 'png' });
+                await watermarkPngFile(browser as unknown as WatermarkBrowser, path.join(outDir, file));
                 captured = true;
               }
             } catch {

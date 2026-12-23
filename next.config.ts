@@ -13,23 +13,26 @@ const AUDIT_ROUTES = [
   '/admin/contestations/[id]',
 ];
 
-const outputFileTracingIncludes = Object.fromEntries(
-  AUDIT_ROUTES.map((route) => [
-    route,
-    [
-      // Binaire Chromium + polices + libs AL2023 + swiftshader (extrait par @sparticuz/chromium 158).
-      './node_modules/@sparticuz/chromium/bin/chromium.br',
-      './node_modules/@sparticuz/chromium/bin/fonts.tar.br',
-      './node_modules/@sparticuz/chromium/bin/al2023.tar.br',
-      './node_modules/@sparticuz/chromium/bin/swiftshader.tar.br',
-      './node_modules/@sparticuz/chromium/build/**',
-      './node_modules/@sparticuz/chromium/package.json',
-      './node_modules/playwright-core/package.json',
-      './node_modules/playwright-core/index.js',
-      './node_modules/playwright-core/lib/**',
-    ],
-  ]),
-);
+const CHROMIUM_FILES = [
+  // Binaire Chromium + polices + libs AL2023 + swiftshader (extrait par @sparticuz/chromium 158).
+  './node_modules/@sparticuz/chromium/bin/chromium.br',
+  './node_modules/@sparticuz/chromium/bin/fonts.tar.br',
+  './node_modules/@sparticuz/chromium/bin/al2023.tar.br',
+  './node_modules/@sparticuz/chromium/bin/swiftshader.tar.br',
+  './node_modules/@sparticuz/chromium/build/**',
+  './node_modules/@sparticuz/chromium/package.json',
+  './node_modules/playwright-core/package.json',
+  './node_modules/playwright-core/index.js',
+  './node_modules/playwright-core/lib/**',
+];
+
+// Polices Inter Display lues à l'exécution par les images générées (next/og).
+const OG_FONT_ROUTES = ['/opengraph-image', '/rapport/[id]/opengraph-image', '/badge/[id]/png'];
+
+const outputFileTracingIncludes: Record<string, string[]> = {
+  ...Object.fromEntries(AUDIT_ROUTES.map((route) => [route, CHROMIUM_FILES])),
+  ...Object.fromEntries(OG_FONT_ROUTES.map((route) => [route, ['./src/fonts/og/InterDisplay-*.ttf']])),
+};
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
@@ -39,14 +42,19 @@ const nextConfig: NextConfig = {
   serverExternalPackages: ['playwright-core', '@sparticuz/chromium'],
   outputFileTracingIncludes,
   async headers() {
+    const base = [
+      { key: 'X-Content-Type-Options', value: 'nosniff' },
+      { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
+    ];
     return [
       {
-        source: '/:path*',
-        headers: [
-          { key: 'X-Content-Type-Options', value: 'nosniff' },
-          { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
-          { key: 'X-Frame-Options', value: 'DENY' },
-        ],
+        // Badge intégré en iframe sur les sites clients : autorisé à être encadré.
+        source: '/badge/:id/embed',
+        headers: [...base, { key: 'Content-Security-Policy', value: 'frame-ancestors *' }],
+      },
+      {
+        source: '/((?!badge/[^/]+/embed).*)',
+        headers: [...base, { key: 'X-Frame-Options', value: 'SAMEORIGIN' }],
       },
     ];
   },

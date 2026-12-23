@@ -347,6 +347,22 @@ describe('Analyse IA et garde-fous', () => {
     expect(EXAMPLE_OUTCOME.score).toBe(90);
   });
 
+  it('répare un préfixe de critère dupliqué sans inventer de référence', async () => {
+    const data = validAiData();
+    const ref = lost[0]?.criterionId ?? EXAMPLE_OUTCOME.criteria.find((c) => c.state !== 'non_verifiable')!.criterionId;
+    const duplicated = `${ref.split('.')[0]}.${ref}`;
+    data.summary[0] = { text: 'Le constat reste rattaché au bon critère malgré le préfixe dupliqué.', refs: [duplicated] };
+    const generate = (async (opts: Parameters<typeof generateJson>[0]) => {
+      const errors = opts.validate?.(data) ?? [];
+      if (errors.length > 0) return { ok: false as const, reason: 'invalid_schema' as const, error: errors.join('; '), attempts: [], durationMs: 1 };
+      return { ok: true as const, data, provider: { id: 'groq' as const, label: 'Groq', model: 'm' }, attempts: [], durationMs: 1 };
+    }) as never;
+    const analysis = await analyzeOutcomeWithAi(EXAMPLE_OUTCOME, { generate });
+    expect(analysis.status).toBe('ok');
+    if (analysis.status !== 'ok') return;
+    expect(analysis.summary[0].refs).toEqual([ref]);
+  });
+
   it('rejette une référence inconnue (aucune invention possible)', async () => {
     const data = validAiData();
     data.summary[0] = { text: 'Une affirmation sans preuve valide.', refs: ['critere-invente'] };

@@ -227,6 +227,34 @@ interface RawAiAnalysis {
 
 const NON_VERIFIABLE_PATTERN = /non mesur|non vérif|non verif|indisponible|non mesurable|pas de preuve|aucune preuve/i;
 
+function canonicalRef(ref: string, known: Map<string, GridCriterion>): string {
+  const trimmed = ref.trim().replace(/[.,;:]+$/, '');
+  if (known.has(trimmed)) return trimmed;
+  // Réparation déterministe d'un préfixe dupliqué par le petit modèle (ex. cp.cp.xxx → cp.xxx).
+  const duplicated = trimmed.match(/^([a-z0-9-]+)\.\1\.(.+)$/i);
+  if (duplicated) {
+    const candidate = `${duplicated[1]}.${duplicated[2]}`;
+    if (known.has(candidate)) return candidate;
+  }
+  return trimmed;
+}
+
+function canonicalizeRefs(raw: RawAiAnalysis, criteriaById: Map<string, GridCriterion>): void {
+  const fixStatement = (statement: RawStatement): void => {
+    statement.refs = [...new Set(statement.refs.map((ref) => canonicalRef(ref, criteriaById)))];
+  };
+  fixStatement(raw.homepage.promise);
+  fixStatement(raw.homepage.clarity10s);
+  fixStatement(raw.homepage.jargon);
+  fixStatement(raw.homepage.clichesIA);
+  fixStatement(raw.homepage.missingToBelieve);
+  raw.summary.forEach(fixStatement);
+  for (const item of raw.actionPlan) {
+    item.criterionId = canonicalRef(item.criterionId, criteriaById);
+    fixStatement(item);
+  }
+}
+
 function validateSemantics(raw: RawAiAnalysis, outcome: AuditOutcome, lost: LostCriterion[]): string[] {
   const errors: string[] = [];
   const grid = gridForVersion(outcome.gridVersion);
@@ -355,6 +383,8 @@ export async function analyzeOutcomeWithAi(outcome: AuditOutcome, opts: AnalyzeO
           summary: typed.summary,
           actionPlan: typed.actionPlan,
         };
+        const criteriaById = new Map(gridForVersion(outcome.gridVersion).criteria.map((c) => [c.id, c]));
+        canonicalizeRefs(raw, criteriaById);
         return validateSemantics(raw, outcome, lost);
       },
       timeoutMs: opts.timeoutMs,

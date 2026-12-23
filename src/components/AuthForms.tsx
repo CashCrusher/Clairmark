@@ -1,7 +1,8 @@
 'use client';
 
-import { useActionState } from 'react';
+import { useActionState, useEffect } from 'react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { Button } from './Button';
 import { Field } from './Field';
 import {
@@ -107,7 +108,7 @@ export function ForgotForm({ csrf }: { csrf: string }) {
       <input type="hidden" name="csrf" value={csrf} />
       <FormNotice state={state} />
       <Field id="forgot-email" name="email" type="email" label="E-mail du compte" autoComplete="email" required placeholder="vous@exemple.fr" />
-      <Button type="submit" block disabled={pending}>
+      <Button type="submit" block disabled={pending} data-testid="forgot-submit">
         {pending ? 'Envoi…' : 'Envoyer le lien de réinitialisation'}
       </Button>
       <p className="cm-small cm-muted">
@@ -119,6 +120,17 @@ export function ForgotForm({ csrf }: { csrf: string }) {
 
 export function ResetForm({ csrf }: { csrf: string }) {
   const [state, action, pending] = useActionState(resetPasswordAction, initialState);
+  const router = useRouter();
+
+  useEffect(() => {
+    if (!state.redirectTo) return;
+    const timer = setTimeout(() => {
+      router.replace(state.redirectTo!);
+      router.refresh();
+    }, 1500);
+    return () => clearTimeout(timer);
+  }, [state.redirectTo, router]);
+
   return (
     <form action={action} className="cm-stack" noValidate>
       <input type="hidden" name="csrf" value={csrf} />
@@ -128,7 +140,7 @@ export function ResetForm({ csrf }: { csrf: string }) {
         name="password"
         type="password"
         label="Nouveau mot de passe"
-        hint="8 caractères minimum."
+        hint="8 à 72 caractères."
         autoComplete="new-password"
         required
         minLength={8}
@@ -142,7 +154,7 @@ export function ResetForm({ csrf }: { csrf: string }) {
         required
         minLength={8}
       />
-      <Button type="submit" block disabled={pending}>
+      <Button type="submit" block disabled={pending} data-testid="reset-submit">
         {pending ? 'Enregistrement…' : 'Enregistrer le nouveau mot de passe'}
       </Button>
       <p className="cm-small cm-muted">

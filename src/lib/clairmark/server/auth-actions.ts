@@ -1,6 +1,6 @@
 'use server';
 
-import { headers } from 'next/headers';
+import { cookies, headers } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { verifyCsrfFromFormData } from '../auth/csrf';
 import { validatePassword } from '../auth/password';
@@ -14,11 +14,13 @@ import { clientIpFromHeaders } from './audit-service';
 export interface AuthFormState {
   error?: string;
   notice?: string;
+  /** Cible interne de redirection après affichage du message de succès. */
+  redirectTo?: string;
 }
 
 const GENERIC_LOGIN_ERROR = 'E-mail ou mot de passe incorrect.';
 const GENERIC_FORGOT_NOTICE =
-  'Si un compte correspond à cette adresse, un e-mail de réinitialisation vient d’être envoyé. Ouvrez le lien qu’il contient pour choisir un nouveau mot de passe.';
+  'Si un compte existe avec cet e-mail, un lien vient d’être envoyé. Ouvrez-le pour choisir un nouveau mot de passe.';
 const GENERIC_SIGNUP_ERROR =
   'Ce compte n’a pas pu être créé avec cette adresse. Si vous avez déjà un compte, connectez-vous ou réinitialisez votre mot de passe.';
 
@@ -61,20 +63,21 @@ export async function signupAction(_prev: AuthFormState, formData: FormData): Pr
     password,
     options: {
       data: { name },
-      emailRedirectTo: `${env.appUrl}/auth/callback`,
+      emailRedirectTo: `${env.appUrl}/auth/callback?next=${encodeURIComponent(next)}`,
     },
   });
 
-  let authUser = data.user;
+  if (error || !data.user) return { error: GENERIC_SIGNUP_ERROR };
+  const authUser = data.user;
   // Confirmation d'e-mail désactivée sur le projet : la session est immédiate.
-  // Si la confirmation était active, on tente une connexion directe ; si elle
-  // échoue, on reprend le message générique (aucune indication sur l'existence).
-  if (!error && !data.session) {
-    const signedIn = await supabase.auth.signInWithPassword({ email, password });
-    if (signedIn.error || !signedIn.data.user) return { error: GENERIC_SIGNUP_ERROR };
-    authUser = signedIn.data.user;
+  // Si la confirmation est activée dans Supabase, aucun profil n'est créé tant
+  // que le lien de confirmation n'a pas été ouvert : on l'indique clairement.
+  if (!data.session) {
+    return {
+      notice:
+        'Compte créé. Ouvrez l’e-mail de confirmation envoyé à cette adresse pour activer votre compte, puis connectez-vous.',
+    };
   }
-  if (error || !authUser) return { error: GENERIC_SIGNUP_ERROR };
 
   const account = await ensureAccountForAuthUser({ id: authUser.id, email, name });
 
@@ -142,21 +145,32 @@ export async function forgotPasswordAction(_prev: AuthFormState, formData: FormD
     return { error: `Trop de demandes. Réessayez dans ${Math.ceil(ipLimit.retryAfterSeconds / 60)} min.` };
   }
   const email = normalizeEmail(String(formData.get('email') ?? ''));
-  if (isValidEmail(email)) {
-    const accountLimit = checkMemoryRateLimit('forgot:compte', sha256Hex(email).slice(0, 24), AUTH_RATE_RULES.forgotAccount);
-    if (accountLimit.allowed) {
-      try {
-        const supabase = await createSupabaseServer();
-        const env = getEnv();
-        // L'e-mail est envoyé par Supabase Auth ; le lien revient sur /auth/callback
-        // qui ouvre une session de récupération puis redirige vers le formulaire.
-        await supabase.auth.resetPasswordForEmail(email, {
-          redirectTo: `${env.appUrl}/auth/callback?next=${encodeURIComponent('/reinitialiser-mot-de-passe')}`,
-        });
-      } catch (error) {
-        console.error('[clairmark] demande de réinitialisation Supabase', error);
-      }
+  if (!isValidEmail(email)) return { error: 'Indiquez une adresse e-mail valide.' };
+  const accountLimit = checkMemoryRateLimit('forgot:compte', sha256Hex(email).slice(0, 24), AUTH_RATE_RULES.forgotAccount);
+  if (!accountLimit.allowed) {
+    return { error: 'Trop de demandes pour cette adresse. Réessayez dans quelques minutes.' };
+  }
+  try {
+    const supabase = await createSupabaseServer();
+    const env = getEnv();
+    // L'e-mail est envoyé par Supabase Auth ; le lien revient sur /auth/callback
+    // qui ouvre une session de récupération puis redirige vers le formulaire.
+    const { error } = await supabase.auth.resetPasswordForEmail(email, {
+      redirectTo: `${env.appUrl}/auth/callback?next=${encodeURIComponent('/mot-de-passe/nouveau')}`,
+    });
+    if (error) {
+      console.error('[clairmark] demande de réinitialisation Supabase', error.message);
+      const rateLimited =
+        error.status === 429 || /rate.?limit|over_email_send_rate_limit/i.test(`${error.code ?? ''} ${error.message ?? ''}`);
+      return {
+        error: rateLimited
+          ? 'Trop de demandes d’e-mails ont été envoyées récemment. Réessayez dans quelques minutes.'
+          : 'L’e-mail n’a pas pu être envoyé pour le moment. Réessayez dans quelques minutes.',
+      };
     }
+  } catch (error) {
+    console.error('[clairmark] demande de réinitialisation Supabase', error);
+    return { error: 'L’e-mail n’a pas pu être envoyé pour le moment. Réessayez dans quelques minutes.' };
   }
   // Réponse identique que l'adresse existe ou non.
   return { notice: GENERIC_FORGOT_NOTICE };
@@ -171,6 +185,10 @@ export async function resetPasswordAction(_prev: AuthFormState, formData: FormDa
   }
   const password = String(formData.get('password') ?? '');
   const confirm = String(formData.get('confirm') ?? '');
+  const jar = await cookies();
+  const invalidLink =
+    'Ce lien de réinitialisation n’est pas valide ou a expiré. Demandez un nouveau lien depuis la page Mot de passe oublié.';
+  if (jar.get('cm_recovery')?.value !== '1') return { error: invalidLink };
   const pwdError = validatePassword(password);
   if (pwdError) return { error: pwdError };
   if (password !== confirm) return { error: 'Les deux mots de passe ne correspondent pas.' };
@@ -178,11 +196,24 @@ export async function resetPasswordAction(_prev: AuthFormState, formData: FormDa
   const supabase = await createSupabaseServer();
   const { data: userData, error: userError } = await supabase.auth.getUser();
   if (userError || !userData.user) {
-    return { error: 'Ce lien de réinitialisation n’est pas valide ou a expiré.' };
+    return { error: invalidLink };
   }
   const { error } = await supabase.auth.updateUser({ password });
-  if (error) return { error: 'Ce lien de réinitialisation n’est pas valide ou a expiré.' };
-  // Un changement de mot de passe déconnecte toutes les sessions existantes.
-  await supabase.auth.signOut({ scope: 'global' }).catch(() => undefined);
-  redirect('/connexion?reinitialise=1');
+  if (error) {
+    console.error('[clairmark] mise à jour du mot de passe', error.message);
+    if (/different/i.test(error.message ?? '')) {
+      return { error: 'Choisissez un mot de passe différent de l’ancien.' };
+    }
+    if (/weak|at least|password/i.test(error.message ?? '')) {
+      return { error: 'Le mot de passe ne respecte pas les règles de sécurité demandées par Supabase Auth.' };
+    }
+    return { error: invalidLink };
+  }
+  try {
+    jar.delete('cm_recovery');
+  } catch {
+    // Le cookie expirera de lui-même.
+  }
+  // La session de récupération reste ouverte : l'utilisateur arrive directement dans /app.
+  return { notice: 'Mot de passe enregistré. Redirection vers votre espace…', redirectTo: '/app?mdp=change' };
 }

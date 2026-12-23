@@ -28,18 +28,22 @@ export async function GET(request: Request) {
   const providerError = url.searchParams.get('error');
   const providerErrorDescription = url.searchParams.get('error_description') ?? '';
   const isRecovery = type === 'recovery';
-  const next = safeNextPath(url.searchParams.get('next'), isRecovery ? '/reinitialiser-mot-de-passe' : '/app');
+  const next = safeNextPath(url.searchParams.get('next'), isRecovery ? '/mot-de-passe/nouveau' : '/app');
+  const recoveryFlow = isRecovery || next === '/mot-de-passe/nouveau';
+
+  const failed = (reason: 'annule' | 'erreur') =>
+    recoveryFlow ? NextResponse.redirect(new URL('/mot-de-passe/nouveau?lien=invalide', origin)) : errorRedirect(origin, reason);
 
   // Refus / annulation côté Google ou provider en échec.
   if (providerError) {
     console.warn('[clairmark] callback auth refusé', providerError, providerErrorDescription.slice(0, 200));
     const cancelled = providerError === 'access_denied' || /cancel|denied|refus/i.test(providerErrorDescription);
-    return errorRedirect(origin, cancelled ? 'annule' : 'erreur');
+    return failed(cancelled ? 'annule' : 'erreur');
   }
 
   // Retour sans code ni jeton : rien à échanger.
   if (!code && !(tokenHash && type)) {
-    return errorRedirect(origin, 'erreur');
+    return failed('erreur');
   }
 
   let userId: string | null = null;
@@ -69,12 +73,12 @@ export async function GET(request: Request) {
     name = meta.full_name || meta.name || meta.display_name || meta.given_name || null;
   } catch (error) {
     console.error('[clairmark] callback Supabase Auth', error);
-    return errorRedirect(origin, 'erreur');
+    return failed('erreur');
   }
 
   if (!userId || !email) {
     console.error('[clairmark] callback Supabase Auth : utilisateur sans e-mail');
-    return errorRedirect(origin, 'erreur');
+    return failed('erreur');
   }
 
   try {
@@ -82,8 +86,20 @@ export async function GET(request: Request) {
     await ensureAccountForAuthUser({ id: userId, email, name });
   } catch (error) {
     console.error('[clairmark] création du profil après connexion', error);
-    return errorRedirect(origin, 'erreur');
+    return failed('erreur');
   }
 
-  return NextResponse.redirect(new URL(next, origin));
+  const response = NextResponse.redirect(new URL(next, origin));
+  if (recoveryFlow) {
+    // Autorise uniquement la page /mot-de-passe/nouveau à modifier le mot de passe
+    // sans redemander l'ancien (session de récupération Supabase).
+    response.cookies.set('cm_recovery', '1', {
+      httpOnly: true,
+      sameSite: 'lax',
+      secure: true,
+      path: '/',
+      maxAge: 15 * 60,
+    });
+  }
+  return response;
 }

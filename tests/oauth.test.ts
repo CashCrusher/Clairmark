@@ -104,6 +104,41 @@ describe('Retour OAuth /auth/callback', () => {
     expect(internal.headers.get('location')).toBe('https://clairmark-beta.vercel.app/app/compte');
   });
 
+  it('lien de récupération valide : redirige vers /mot-de-passe/nouveau et pose le cookie de récupération', async () => {
+    const id = '66666666-6666-4666-8666-666666666666';
+    createSupabaseServerMock.mockResolvedValue(
+      fakeSupabase({ user: { id, email: 'recovery@example.fr', user_metadata: { name: 'Recovery' } } }),
+    );
+    const res = await GET(
+      new Request('https://clairmark-beta.vercel.app/auth/callback?token_hash=abc&type=recovery&next=%2Fmot-de-passe%2Fnouveau'),
+    );
+    expect(res.status).toBe(307);
+    expect(res.headers.get('location')).toBe('https://clairmark-beta.vercel.app/mot-de-passe/nouveau');
+    expect(res.headers.get('set-cookie')).toContain('cm_recovery=1');
+    const db = await readDb();
+    expect(db.users.some((u) => u.id === id)).toBe(true);
+  });
+
+  it('récupération sans next : redirige par défaut vers /mot-de-passe/nouveau', async () => {
+    const id = '77777777-7777-4777-8777-777777777777';
+    createSupabaseServerMock.mockResolvedValue(
+      fakeSupabase({ user: { id, email: 'recovery2@example.fr', user_metadata: {} } }),
+    );
+    const res = await GET(new Request('https://clairmark-beta.vercel.app/auth/callback?token_hash=abc&type=recovery'));
+    expect(res.headers.get('location')).toBe('https://clairmark-beta.vercel.app/mot-de-passe/nouveau');
+    expect(res.headers.get('set-cookie')).toContain('cm_recovery=1');
+  });
+
+  it('lien de récupération expiré ou invalide : redirige vers la page avec un message clair, sans cookie', async () => {
+    createSupabaseServerMock.mockResolvedValue(fakeSupabase({ exchangeError: new Error('expired') }));
+    const res = await GET(
+      new Request('https://clairmark-beta.vercel.app/auth/callback?code=mauvais&next=%2Fmot-de-passe%2Fnouveau'),
+    );
+    expect(res.status).toBe(307);
+    expect(res.headers.get('location')).toBe('https://clairmark-beta.vercel.app/mot-de-passe/nouveau?lien=invalide');
+    expect(res.headers.get('set-cookie') ?? '').not.toContain('cm_recovery=1');
+  });
+
   it('échec de l’échange du code : redirige avec erreur, aucun profil créé', async () => {
     createSupabaseServerMock.mockResolvedValue(fakeSupabase({ exchangeError: new Error('invalid grant') }));
     const res = await GET(new Request('https://clairmark-beta.vercel.app/auth/callback?code=mauvais&next=%2Fapp'));

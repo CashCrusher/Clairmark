@@ -115,7 +115,7 @@ const PAGES: Entry[] = [
   {
     path: '/contact',
     title: 'Contact',
-    description: 'Écrire à Clairmark : question générale, offre agence, contestation, données personnelles ou facturation.',
+    description: 'Écrire à Clairmark : question générale, offre agence, contestation, données personnelles ou facturation. E-mail : fcostalulu@gmail.com.',
   },
   {
     path: '/developpeurs',
@@ -144,7 +144,7 @@ export function GET(): Response {
   lines.push('');
   lines.push(`> ${SITE_DESCRIPTION}`);
   lines.push('');
-  lines.push(`Site en français uniquement. Dernière mise à jour : 2026-12-23. Contact : ${absoluteUrl('/contact')}`);
+  lines.push(`Site en français uniquement. Dernière mise à jour : 2026-12-23. Contact : fcostalulu@gmail.com — ${absoluteUrl('/contact')}`);
   lines.push('');
   lines.push('## Pages principales');
   lines.push('');
@@ -185,7 +185,7 @@ export function GET(): Response {
   lines.push('');
   lines.push('- Grille en vigueur : grille v2 datée du 23.12.2026, 5 piliers pondérés (29/26/15/16/14), 21 critères, 100 points.');
   lines.push('- Seuils de lecture : Solide, À renforcer, Critique — détail et bornes sur /methode.');
-  lines.push('- Service indépendant édité en France ; offres Pro et Agence payables via Whop (paiement sécurisé, résiliable, sans engagement).');
+  lines.push('- Service édité en France par Lucas Ferreira-Costa, particulier (aucune société constituée) ; offres Pro et Agence payables via Whop (paiement sécurisé, résiliable, sans engagement).');
   lines.push('- Les exemples d’audits réels citent le site, la date et l’extrait ; les exemples chiffrés d’illustration sont signalés comme fictifs.');
   lines.push('');
 

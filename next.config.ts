@@ -41,6 +41,13 @@ const nextConfig: NextConfig = {
   // (@sparticuz/chromium contient le binaire Chromium pour Vercel ; playwright-core le pilote.)
   serverExternalPackages: ['playwright-core', '@sparticuz/chromium'],
   outputFileTracingIncludes,
+  async redirects() {
+    return [
+      { source: '/mentions-legales', destination: '/legal/mentions', permanent: true },
+      { source: '/confidentialite', destination: '/legal/confidentialite', permanent: true },
+      { source: '/reinitialiser-mot-de-passe', destination: '/mot-de-passe/nouveau', permanent: false },
+    ];
+  },
   async headers() {
     const base = [
       { key: 'X-Content-Type-Options', value: 'nosniff' },

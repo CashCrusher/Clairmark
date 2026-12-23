@@ -49,7 +49,7 @@ function Evolution({ value }: { value: number | null }) {
 export default async function AppDashboardPage({
   searchParams,
 }: {
-  searchParams: Promise<{ rattache?: string; paiement?: string }>;
+  searchParams: Promise<{ rattache?: string; paiement?: string; mdp?: string }>;
 }) {
   const auth = await getAuthContext();
   if (!auth) return null;
@@ -100,6 +100,12 @@ export default async function AppDashboardPage({
           {planInfo.plan === 'gratuit'
             ? 'Merci ! Votre paiement Whop est en cours de confirmation. Votre offre sera active dès réception de la confirmation Whop : rechargez cette page dans un instant.'
             : `Merci ! Votre paiement a bien été pris en compte. Votre offre ${plan.label} (${plan.priceLabel}) est active.`}
+        </p>
+      ) : null}
+
+      {params.mdp === 'change' ? (
+        <p className="cm-notice cm-notice--success" role="status" data-testid="mdp-change">
+          Mot de passe enregistré. Vous êtes connecté avec votre nouveau mot de passe.
         </p>
       ) : null}
 

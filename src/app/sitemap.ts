@@ -33,7 +33,6 @@ const STATIC_ROUTES: RouteEntry[] = [
   { path: '/exemple-de-rapport', lastModified: SITE_UPDATED, changeFrequency: 'monthly', priority: 0.7 },
   { path: '/methode/historique', lastModified: SITE_UPDATED, changeFrequency: 'monthly', priority: 0.6 },
   { path: '/aide', lastModified: SITE_UPDATED, changeFrequency: 'weekly', priority: 0.8 },
-  { path: '/aide', lastModified: SITE_UPDATED, changeFrequency: 'weekly', priority: 0.8 },
   { path: '/audit-impossible', lastModified: SITE_UPDATED, changeFrequency: 'monthly', priority: 0.5 },
   { path: '/ressources', lastModified: SITE_UPDATED, changeFrequency: 'weekly', priority: 0.8 },
   { path: '/ressources/blog', lastModified: SITE_UPDATED, changeFrequency: 'weekly', priority: 0.7 },

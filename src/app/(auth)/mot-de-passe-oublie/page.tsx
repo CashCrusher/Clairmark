@@ -16,8 +16,8 @@ export default async function MotDePasseOubliePage() {
           Mot de passe oublié
         </h1>
         <p className="cm-lede" style={{ fontSize: '1.0625rem' }}>
-          Saisissez l’adresse de votre compte. Le lien de réinitialisation est envoyé par e-mail et ne peut servir qu’une
-          fois.
+          Saisissez l’adresse de votre compte. Un lien de réinitialisation vous est envoyé par e-mail pour choisir un nouveau
+          mot de passe.
         </p>
       </div>
       <ForgotForm csrf={csrf} />

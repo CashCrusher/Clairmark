@@ -11,7 +11,7 @@ import { absoluteUrl, jsonLdOrganization, organizationId, pageMetadata } from '@
 export const metadata: Metadata = pageMetadata({
   title: 'À propos',
   description:
-    'Clairmark est un service indépendant édité en France qui note la preuve sociale des sites SaaS avec une grille publique, datée et contestable.',
+    'Clairmark est un service indépendant édité en France par Lucas Ferreira-Costa, particulier, qui note la preuve sociale des sites SaaS avec une grille publique, datée et contestable.',
   path: '/a-propos',
   updated: '2026-12-23',
 });
@@ -20,7 +20,7 @@ const FACT_SHEET = [
   {
     label: 'Qui',
     value:
-      'Clairmark, service indépendant édité en France. Aucune société de capital-risque, aucun groupe de médias derrière le projet.',
+      'Clairmark, service édité en France par Lucas Ferreira-Costa, particulier. Aucune société n’est constituée ; aucun groupe ni fonds d’investissement n’est derrière le projet.',
   },
   {
     label: 'Quoi',
@@ -30,7 +30,7 @@ const FACT_SHEET = [
   {
     label: 'Où',
     value:
-      'Service édité en France, en français uniquement. Les données sont hébergées dans l’Union européenne (Supabase, région eu-west-1).',
+      'Service édité en France, en français uniquement. La base et le stockage sont chez Supabase (région eu-west-1, Union européenne), l’application chez Vercel et les paiements chez Whop.',
   },
   {
     label: 'Depuis quand',
@@ -39,7 +39,7 @@ const FACT_SHEET = [
   },
   {
     label: 'Contact',
-    value: 'Formulaire de contact sur /contact — questions, offre agence, contestation, données personnelles et facturation.',
+    value: 'fcostalulu@gmail.com ou formulaire sur /contact — questions, offre agence, contestation, données personnelles et facturation.',
   },
   {
     label: 'Dernière mise à jour',
@@ -70,7 +70,7 @@ export default function AboutPage() {
           path="/a-propos"
           updated="2026-12-23"
           title="Une mesure simple de la confiance affichée"
-          lede="Clairmark est un service indépendant édité en France qui audite la preuve sociale des sites SaaS : 21 critères, un score sur 100, un plan d’action daté. Le service part d’un constat simple : beaucoup de sites demandent la confiance sans montrer grand-chose de vérifiable ; une grille publique et datée rend ces constats discutables."
+          lede="Clairmark est un service indépendant édité en France par Lucas Ferreira-Costa, particulier. Il audite la preuve sociale des sites SaaS : 21 critères, un score sur 100, un plan d’action daté. Le service part d’un constat simple : beaucoup de sites demandent la confiance sans montrer grand-chose de vérifiable ; une grille publique et datée rend ces constats discutables."
         >
           <div className="cm-row">
             <Link href="/methode" className={buttonClass('primary')}>
@@ -141,9 +141,10 @@ export default function AboutPage() {
             <Card className="cm-stack" style={{ gap: 10 }}>
               <h2 className="cm-h2">Un service indépendant, en cours de lancement</h2>
               <p>
-                Clairmark est un projet indépendant édité en France. L’audit gratuit, le rapport public, le badge, les comptes
-                clients et le paiement des offres Pro et Agence (via Whop) fonctionnent. Certaines fonctions annexes annoncées
-                sur /fonctionnalites restent en cours de développement.
+                Clairmark est un projet indépendant édité en France par Lucas Ferreira-Costa, particulier. L’audit gratuit, le
+                rapport public, le badge, les comptes clients, les e-mails de compte et le paiement des offres Pro et Agence
+                (via Whop) fonctionnent. Certaines fonctions annexes annoncées sur /fonctionnalites restent en cours de
+                développement.
               </p>
               <p>
                 Nous préférons le dire clairement plutôt que d’afficher une boutique qui ne débite personne. Chaque page du site

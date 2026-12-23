@@ -1,9 +1,16 @@
 /** Types de contenu éditorial (pages publiques, aide, ressources, légal). */
 
+export interface ContentLink {
+  label: string;
+  href: string;
+}
+
 export interface ContentSection {
   title: string;
   paragraphs?: string[];
   bullets?: string[];
+  /** Liens utiles affichés à la suite du texte (documents légaux des prestataires). */
+  links?: ContentLink[];
   /** Encadré de précision, affiché en évidence. */
   note?: string;
 }

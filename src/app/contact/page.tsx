@@ -10,7 +10,7 @@ import { pageMetadata } from '@/lib/seo';
 export const metadata: Metadata = pageMetadata({
   title: 'Contact',
   description:
-    'Écrire à Clairmark : question générale, offre agence, contestation d’un score, données personnelles ou facturation. La demande est enregistrée, réponse sous deux jours ouvrés.',
+    'Écrire à Clairmark : question générale, offre agence, contestation d’un score, données personnelles ou facturation. Également par e-mail à fcostalulu@gmail.com.',
   path: '/contact',
   updated: '2026-12-23',
 });
@@ -31,7 +31,7 @@ export default async function ContactPage({
           path="/contact"
           eyebrow="Contact"
           title="Écrivez-nous, on vous répond"
-          lede="Une question sur un score, l’offre agence, vos données ou l’ouverture prochaine des offres payantes ? Remplissez ce formulaire. Votre demande est enregistrée pour de bon, et un membre de l’équipe y répond en général sous deux jours ouvrés."
+          lede="Une question sur un score, l’offre agence, vos données ou les offres Pro et Agence ? Remplissez ce formulaire ou écrivez directement à fcostalulu@gmail.com. Votre demande est enregistrée, et Lucas Ferreira-Costa, éditeur de Clairmark, y répond en général sous deux jours ouvrés."
           compact
         />
       </div>
@@ -39,7 +39,10 @@ export default async function ContactPage({
       <section className="cm-section cm-section--tight" aria-label="Formulaire de contact">
         <div className="cm-container cm-stack--lg cm-stack">
           <div className="cm-grid" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 340px), 1fr))', gap: 24, alignItems: 'start' }}>
-            <Card>
+            <Card className="cm-stack" style={{ gap: 12 }}>
+              <p className="cm-small cm-muted">
+                Par e-mail : <a href="mailto:fcostalulu@gmail.com">fcostalulu@gmail.com</a>
+              </p>
               <ContactForm defaultSubject={params.objet} defaultSite={defaultSite} />
             </Card>
 
@@ -62,8 +65,8 @@ export default async function ContactPage({
                   </li>
                   <li>
                     <span>
-                      <strong>Nous lisons la demande directement</strong> et répondons à l’adresse e-mail indiquée, en général
-                      sous deux jours ouvrés (jours fériés exclus).
+                      <strong>Lucas Ferreira-Costa lit la demande directement</strong> et répond à l’adresse e-mail indiquée, en
+                      général sous deux jours ouvrés (jours fériés exclus).
                     </span>
                   </li>
                 </ol>

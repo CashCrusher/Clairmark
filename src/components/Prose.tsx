@@ -59,6 +59,17 @@ export function Prose({ intro, sections, toc = false, compact = false }: ProsePr
               ))}
             </ul>
           ) : null}
+          {section.links?.length ? (
+            <ul className="cm-prose__list">
+              {section.links.map((link) => (
+                <li key={link.href}>
+                  <a href={link.href} target="_blank" rel="noopener noreferrer">
+                    {link.label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          ) : null}
           {section.note ? <p className="cm-prose__note">{section.note}</p> : null}
         </section>
       ))}
@@ -66,14 +77,15 @@ export function Prose({ intro, sections, toc = false, compact = false }: ProsePr
   );
 }
 
-/** Bandeau obligatoire sur les pages légales. */
+/** Bandeau d'information sur les pages légales. */
 export function LegalDraftBanner() {
   return (
     <div className="cm-legal-banner" role="note">
       <span className="cm-dot cm-dot--warning" aria-hidden="true" />
       <p>
-        <strong>Modèle à faire valider par un juriste.</strong> Ce texte est une base de travail honnête et prudente. Il ne
-        remplace pas la relecture d’un avocat ou d’un professionnel du droit avant mise en ligne.
+        <strong>Éditeur particulier.</strong> Clairmark est édité par Lucas Ferreira-Costa, particulier, sans société
+        constituée. Ces textes décrivent le service tel qu’il fonctionne aujourd’hui ; ils ne remplacent pas l’avis d’un
+        juriste pour une situation particulière.
       </p>
     </div>
   );

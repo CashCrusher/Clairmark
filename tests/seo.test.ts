@@ -100,3 +100,40 @@ describe('GEO — contenus et dates', () => {
     expect(unique(LEGAL_DOCS.map((d) => d.slug))).toBe(true);
   });
 });
+
+describe('Identité éditeur et pages légales', () => {
+  const allText = LEGAL_DOCS.map((doc) => [
+    doc.title,
+    doc.intro,
+    ...doc.sections.flatMap((section) => [
+      section.title,
+      ...(section.paragraphs ?? []),
+      ...(section.bullets ?? []),
+      ...(section.links ?? []).map((link) => `${link.label} ${link.href}`),
+      section.note ?? '',
+    ]),
+  ].join('\n')).join('\n');
+
+  it('nomme l’éditeur réel, l’e-mail de contact et les hébergeurs avec leurs liens', () => {
+    expect(allText).toContain('Lucas Ferreira-Costa');
+    expect(allText).toContain('particulier');
+    expect(allText).toContain('fcostalulu@gmail.com');
+    expect(allText).toContain('Vercel Inc.');
+    expect(allText).toContain('Supabase');
+    expect(allText).toContain('Whop');
+    expect(allText).toMatch(/https:\/\/vercel\.com\/legal/);
+    expect(allText).toMatch(/https:\/\/supabase\.com\/legal/);
+    expect(allText).toMatch(/https:\/\/whop\.com\/tos\//);
+  });
+
+  it('ne promet ni société, ni TVA collectée, ni DPO désigné', () => {
+    expect(allText).toContain('Aucune société n’est constituée');
+    expect(allText).toContain('Clairmark ne collecte pas la TVA');
+    expect(allText).toContain('Aucun délégué à la protection des données (DPO) n’a été désigné');
+    expect(allText).not.toMatch(/projet en cours de constitution|sera publiée|à compléter|TTC|TVA incluse/i);
+  });
+
+  it('toutes les pages légales sont datées du 23 décembre 2026', () => {
+    for (const doc of LEGAL_DOCS) expect(doc.updated).toBe('2026-12-23');
+  });
+});

@@ -20,8 +20,8 @@ const COMPONENTS = [
   { name: 'Site public (pages, méthode, ressources, aide)', state: 'operational', detail: 'Disponible en permanence.' },
   { name: 'Moteur d’audit et calcul du score', state: 'operational', detail: 'Disponible, limité à 5 audits par heure et par adresse IP.' },
   { name: 'Rapports publics et badges SVG', state: 'operational', detail: 'Disponible. Un badge signale « à actualiser » après 90 jours.' },
-  { name: 'Formulaire de contact', state: 'operational', detail: 'Les demandes sont enregistrées. Aucun e-mail automatique n’est envoyé.' },
-  { name: 'Comptes et espaces clients', state: 'operational', detail: 'Connexion e-mail et Google, espace client, plan d’action et historique disponibles.' },
+  { name: 'Formulaire de contact', state: 'operational', detail: 'Les demandes sont enregistrées et lues par l’éditeur. Aucun e-mail automatique n’est envoyé ; contact direct à fcostalulu@gmail.com.' },
+  { name: 'Comptes, e-mails et espaces clients', state: 'operational', detail: 'Création de compte par e-mail ou Google, connexion, espace client, plan d’action, historique et mot de passe oublié disponibles. Les e-mails de récupération passent par Supabase Auth.' },
   { name: 'Paiement en ligne et abonnements', state: 'operational', detail: 'Offres Pro et Agence payables via Whop : 19 € et 79 € HT par mois (HT, TVA ajoutée au paiement), résiliable, sans engagement.' },
   { name: 'Suivi des progrès et comparaison concurrents', state: 'partial', detail: 'Historique et comparaison par pilier disponibles ; fonctions avancées en cours de déploiement.' },
   { name: 'Offre agence (multi-sites, marque blanche)', state: 'partial', detail: 'Souscription Agence disponible sur /tarifs ; fonctions multi-sites et marque blanche en cours de déploiement.' },
@@ -35,6 +35,7 @@ export default function StatusPage() {
         <PageHead
           breadcrumb={[{ href: '/', label: 'Accueil' }, { label: 'Statut' }]}
           path="/statut"
+          updated="2026-12-23"
           eyebrow="Statut du service"
           title="Ce qui marche, ce qui n’est pas encore ouvert"
           lede="Cette page est mise à jour à la main, à chaque changement notable. Ce n’est pas une supervision en temps réel : elle dit l’état prévu du service, pas la latence d’une requête à l’instant où vous lisez."
@@ -48,6 +49,11 @@ export default function StatusPage() {
               Voir les nouveautés →
             </Link>
           </div>
+          <p className="cm-small cm-muted" style={{ marginTop: 12 }}>
+            Service édité en France par Lucas Ferreira-Costa, particulier. Contact :{' '}
+            <a href="mailto:fcostalulu@gmail.com">fcostalulu@gmail.com</a> ·{' '}
+            <Link href="/legal/mentions">Mentions légales</Link> · <Link href="/legal/sous-traitants">Sous-traitants</Link>.
+          </p>
         </PageHead>
       </div>
 
@@ -131,7 +137,8 @@ export default function StatusPage() {
               <p className="cm-muted">
                 Vous constatez une panne, un audit bloqué ou un rapport incohérent ? Envoyez-nous la référence de l’audit ou
                 l’adresse du site via le formulaire de contact, sujet « Question générale » ou « Contestation d’un score ».
-                Chaque demande est enregistrée et lue par l’équipe.
+                Chaque demande est enregistrée et lue par Lucas Ferreira-Costa, éditeur de Clairmark. Vous pouvez aussi écrire à{' '}
+                <a href="mailto:fcostalulu@gmail.com">fcostalulu@gmail.com</a>.
               </p>
               <p className="cm-muted">
                 Pour un problème de score précis, la procédure de contestation et de retrait est décrite dans{' '}

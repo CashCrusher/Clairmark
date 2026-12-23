@@ -1,0 +1,31 @@
+{
+  "name": "clairmark",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Clairmark — socle du SaaS d'audit de preuve sociale (Next.js 15 + TypeScript).",
+  "scripts": {
+    "dev": "next dev -p 3001",
+    "build": "next build",
+    "start": "next start -p 3001",
+    "lint": "next lint",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "verify:ui": "node scripts/verify-ui.mjs"
+  },
+  "dependencies": {
+    "cheerio": "^1.1.2",
+    "next": "15.5.31",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.15.0",
+    "@types/react": "^19.1.0",
+    "@types/react-dom": "^19.1.0",
+    "eslint": "^8.57.1",
+    "eslint-config-next": "15.5.31",
+    "playwright": "^1.66.1",
+    "typescript": "^5.8.3",
+    "vitest": "^3.2.4"
+  }
+}

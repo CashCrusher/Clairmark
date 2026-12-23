@@ -1,0 +1,37 @@
+import type { AuditOutcome, CriterionResult } from '../domain';
+import { CRITERIA, CRITERIA_BY_ID } from '../grid';
+import type { AuditDetails } from '../storage/repo';
+
+/** Reconstruit la vue « outcome » d'un audit terminé à partir des constats persistés. */
+export function outcomeFromDetails(details: AuditDetails): AuditOutcome | null {
+  const { audit, findings } = details;
+  if (audit.status !== 'termine' || audit.score === null || !audit.band) return null;
+  const byCriterion = new Map(findings.map((f) => [f.criterionId, f]));
+  const criteria: CriterionResult[] = CRITERIA.map((def) => {
+    const finding = byCriterion.get(def.id);
+    const earned = finding?.earned ?? 0;
+    return {
+      criterionId: def.id,
+      state: finding?.state ?? 'absent',
+      earned,
+      max: def.points,
+      recoverable: def.points - earned,
+      note: finding?.note ?? 'Critère non évalué.',
+      evidence: (finding?.evidence ?? []).map((e) => ({ type: e.type, sourceUrl: e.sourceUrl, extract: e.extract })),
+    };
+  });
+  return {
+    score: audit.score,
+    band: audit.band,
+    gridVersion: audit.gridVersion,
+    criteria,
+    subscores: audit.subscores,
+    topBrakes: audit.topBrakes,
+    pages: audit.pages,
+    links: [],
+  };
+}
+
+export function fixForCriterion(criterionId: string): string {
+  return CRITERIA_BY_ID.get(criterionId)?.fixExample ?? '';
+}

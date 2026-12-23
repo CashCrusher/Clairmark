@@ -1,0 +1,97 @@
+import crypto from 'node:crypto';
+import fs from 'node:fs/promises';
+import path from 'node:path';
+import type { Database } from '../domain';
+import { GRID_V1 } from '../grid';
+import { getEnv } from '../env';
+
+/**
+ * Stockage local simple et durable : un fichier JSON unique, écrit de façon
+ * atomique (fichier temporaire + renommage). Les accès sont sérialisés
+ * dans le processus. Remplaçable plus tard par Supabase sans changer les types.
+ */
+
+export const DB_FILENAME = 'clairmark-db.json';
+
+export function dataDir(): string {
+  return path.resolve(process.cwd(), getEnv().dataDir);
+}
+
+export function dbFile(): string {
+  return path.join(dataDir(), DB_FILENAME);
+}
+
+export function emptyDb(): Database {
+  return {
+    schemaVersion: 1,
+    users: [],
+    organizations: [],
+    sites: [],
+    audits: [],
+    findings: [],
+    evidence: [],
+    gridVersions: [GRID_V1],
+    reports: [],
+    badges: [],
+    subscriptions: [],
+    disputes: [],
+    rateLimitEvents: [],
+  };
+}
+
+export function newId(prefix: string): string {
+  return `${prefix}_${crypto.randomUUID().replace(/-/g, '').slice(0, 20)}`;
+}
+
+let lock: Promise<unknown> = Promise.resolve();
+
+function withLock<T>(task: () => Promise<T>): Promise<T> {
+  const next = lock.then(task, task);
+  lock = next.then(
+    () => undefined,
+    () => undefined,
+  );
+  return next;
+}
+
+async function readDbFile(): Promise<Database> {
+  const file = dbFile();
+  let raw: string;
+  try {
+    raw = await fs.readFile(file, 'utf8');
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code === 'ENOENT') return emptyDb();
+    throw error;
+  }
+  const parsed = JSON.parse(raw) as Partial<Database>;
+  const base = emptyDb();
+  return {
+    ...base,
+    ...parsed,
+    schemaVersion: 1,
+    gridVersions: parsed.gridVersions?.length ? parsed.gridVersions : base.gridVersions,
+  };
+}
+
+async function writeDbFile(db: Database): Promise<void> {
+  const dir = dataDir();
+  await fs.mkdir(dir, { recursive: true });
+  const tmp = path.join(dir, `${DB_FILENAME}.${process.pid}.${Date.now()}.tmp`);
+  await fs.writeFile(tmp, JSON.stringify(db, null, 2), 'utf8');
+  await fs.rename(tmp, dbFile());
+}
+
+/** Lecture seule d'un instantané cohérent. */
+export function readDb(): Promise<Database> {
+  return withLock(() => readDbFile());
+}
+
+/** Lecture + mutation + écriture atomiques, sérialisées. */
+export function updateDb<T>(mutator: (db: Database) => T | Promise<T>): Promise<T> {
+  return withLock(async () => {
+    const db = await readDbFile();
+    const result = await mutator(db);
+    await writeDbFile(db);
+    return result;
+  });
+}

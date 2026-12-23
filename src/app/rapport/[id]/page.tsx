@@ -1,0 +1,132 @@
+import type { Metadata } from 'next';
+import Link from 'next/link';
+import { notFound, redirect } from 'next/navigation';
+import { buttonClass } from '@/components/Button';
+import { Card } from '@/components/Card';
+import { ReportView } from '@/components/ReportView';
+import { ScoreBadge } from '@/components/ScoreBadge';
+import { ScoreRing } from '@/components/ScoreRing';
+import { SiteShell } from '@/components/SiteHeader';
+import type { PageRole } from '@/lib/clairmark/domain';
+import { GRID_LABEL } from '@/lib/clairmark/grid';
+import { BADGE_REFRESH_DAYS, bandForScore, formatAuditDate } from '@/lib/clairmark/scoring';
+import { fixForCriterion, outcomeFromDetails } from '@/lib/clairmark/server/report-data';
+import { findReportBySlug, getAuditDetails } from '@/lib/clairmark/storage/repo';
+
+export const dynamic = 'force-dynamic';
+
+export const metadata: Metadata = {
+  title: 'Rapport public',
+  description: 'Rapport public d’audit de preuve sociale Clairmark : score daté, preuves citées et pistes de correction.',
+};
+
+const ROLE_LABEL: Record<PageRole, string> = {
+  accueil: 'Accueil',
+  tarifs: 'Tarifs',
+  clients: 'Clients / témoignages',
+  'cas-clients': 'Études de cas',
+  'mentions-legales': 'Mentions légales',
+  cgv: 'CGV',
+  confidentialite: 'Confidentialité',
+  contact: 'Contact',
+  presse: 'Presse / à propos',
+  autre: 'Autre',
+};
+
+export default async function PublicReportPage({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
+  const report = await findReportBySlug(id);
+  const auditId = report?.auditId ?? id;
+  const details = await getAuditDetails(auditId);
+  if (!details) notFound();
+  if (details.audit.status === 'en_attente' || details.audit.status === 'en_cours') {
+    redirect(`/audit/${auditId}`);
+  }
+  if (details.audit.status === 'erreur') notFound();
+
+  const outcome = outcomeFromDetails(details);
+  if (!outcome) notFound();
+
+  const { audit } = details;
+  const auditedAtIso = audit.completedAt ?? audit.createdAt;
+  const date = formatAuditDate(auditedAtIso);
+  const stale = Math.floor((Date.now() - new Date(auditedAtIso).getTime()) / 86_400_000) > BADGE_REFRESH_DAYS;
+  const band = bandForScore(outcome.score);
+
+  return (
+    <SiteShell>
+      <section className="cm-section cm-section--tight">
+        <div className="cm-container cm-stack--lg cm-stack">
+          <Card hero>
+            <div className="cm-report-head">
+              <ScoreRing score={outcome.score} band={outcome.band} date={date} size="lg" />
+              <div className="cm-stack" style={{ gap: 10 }}>
+                <span className="cm-eyebrow">Rapport public · {GRID_LABEL}</span>
+                <h1 className="cm-h1" style={{ fontSize: 'clamp(1.9rem, 4.6vw, 2.75rem)' }}>
+                  Preuve sociale de {audit.domain}
+                </h1>
+                <p className="cm-lede" style={{ fontSize: '1.0625rem' }}>
+                  {band.hint}
+                </p>
+                <div>
+                  <ScoreBadge score={outcome.score} date={date} stale={stale} href="/audit" />
+                </div>
+                <div className="cm-kv">
+                  <span>
+                    Audité le <strong className="cm-tnum">{date}</strong>
+                  </span>
+                  <span>
+                    Grille <strong className="cm-tnum">v1 · 22.12.2026</strong>
+                  </span>
+                  <span>
+                    Pages analysées : <strong className="cm-tnum">{outcome.pages.length}</strong>
+                  </span>
+                </div>
+                {stale ? (
+                  <p className="cm-small" style={{ fontWeight: 600 }}>
+                    Rapport de plus de {BADGE_REFRESH_DAYS} jours : les preuves peuvent avoir changé depuis.
+                  </p>
+                ) : null}
+              </div>
+            </div>
+          </Card>
+
+          <ReportView outcome={outcome} fixFor={fixForCriterion} />
+
+          <Card tone="mint" flat className="cm-stack" style={{ gap: 10 }}>
+            <h2 className="cm-h3">Pages analysées</h2>
+            <ul className="cm-list">
+              {outcome.pages.map((page) => (
+                <li key={page.url} className="cm-list__item">
+                  <span className="cm-list__dash" aria-hidden="true">
+                    —
+                  </span>
+                  <span>
+                    <strong>{ROLE_LABEL[page.role]}</strong> · {page.title || page.url}
+                    <br />
+                    <span className="cm-small cm-muted cm-tnum">
+                      {page.url} · HTTP {page.httpStatus} · {page.wordCount} mots
+                    </span>
+                  </span>
+                </li>
+              ))}
+            </ul>
+            <p className="cm-small cm-muted">
+              Méthode : analyse par règles de la {GRID_LABEL}, sans IA. Chaque constat cite un extrait, une URL source ou une
+              capture. Le score n’est pas modifiable par le site audité.
+            </p>
+          </Card>
+
+          <div className="cm-row">
+            <Link href="/audit" className={buttonClass('primary', 'lg')}>
+              Calculer le vôtre →
+            </Link>
+            <Link href="/exemple-de-rapport" className={buttonClass('secondary')}>
+              Voir un exemple de rapport
+            </Link>
+          </div>
+        </div>
+      </section>
+    </SiteShell>
+  );
+}

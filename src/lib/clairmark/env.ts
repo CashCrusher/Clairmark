@@ -1,0 +1,56 @@
+/**
+ * Configuration centrale. Toutes les intégrations externes sont désactivées
+ * proprement quand leur variable d'environnement est vide (aucun compte requis).
+ * À n'appeler que côté serveur.
+ */
+
+export interface FeatureFlags {
+  /** Auth + base + stockage des captures via Supabase. */
+  supabase: boolean;
+  /** Abonnements et déblocage du rapport complet via Stripe. */
+  stripe: boolean;
+  /** E-mails transactionnels (rapport prêt, badge à actualiser…). */
+  email: boolean;
+  /** Captures d'écran Playwright (facultatif). */
+  screenshots: boolean;
+}
+
+export interface AppEnv {
+  appUrl: string;
+  dataDir: string;
+  rateLimit: {
+    ipPerHour: number;
+    domainCooldownMinutes: number;
+    trustProxy: boolean;
+  };
+  maxPages: number;
+  flags: FeatureFlags;
+}
+
+function num(value: string | undefined, fallback: number): number {
+  const n = Number(value);
+  return Number.isFinite(n) && n > 0 ? n : fallback;
+}
+
+function filled(value: string | undefined): boolean {
+  return typeof value === 'string' && value.trim().length > 0;
+}
+
+export function getEnv(): AppEnv {
+  return {
+    appUrl: (process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3001').replace(/\/+$/, ''),
+    dataDir: process.env.CLAIRMARK_DATA_DIR || './data',
+    rateLimit: {
+      ipPerHour: num(process.env.CLAIRMARK_RATE_LIMIT_IP_PER_HOUR, 5),
+      domainCooldownMinutes: num(process.env.CLAIRMARK_RATE_LIMIT_DOMAIN_COOLDOWN_MIN, 30),
+      trustProxy: process.env.CLAIRMARK_TRUST_PROXY === '1',
+    },
+    maxPages: Math.min(10, num(process.env.CLAIRMARK_MAX_PAGES, 4)),
+    flags: {
+      supabase: filled(process.env.NEXT_PUBLIC_SUPABASE_URL) && filled(process.env.SUPABASE_SERVICE_ROLE_KEY),
+      stripe: filled(process.env.STRIPE_SECRET_KEY),
+      email: filled(process.env.RESEND_API_KEY),
+      screenshots: process.env.CLAIRMARK_SCREENSHOTS === '1',
+    },
+  };
+}

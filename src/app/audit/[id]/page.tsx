@@ -1,0 +1,309 @@
+import type { Metadata } from 'next';
+import Link from 'next/link';
+import { notFound } from 'next/navigation';
+import { AuditLauncher } from '@/components/AuditLauncher';
+import { BrakeCard } from '@/components/BrakeCard';
+import { Button, buttonClass } from '@/components/Button';
+import { Card } from '@/components/Card';
+import { LockedPreview } from '@/components/LockedPreview';
+import { ScoreBadge } from '@/components/ScoreBadge';
+import { ScoreRing } from '@/components/ScoreRing';
+import { SiteShell } from '@/components/SiteHeader';
+import { badgeSvgWidth } from '@/lib/clairmark/badge-svg';
+import type { PageRole } from '@/lib/clairmark/domain';
+import { getEnv } from '@/lib/clairmark/env';
+import { GRID_LABEL } from '@/lib/clairmark/grid';
+import { bandForScore, BADGE_REFRESH_DAYS, formatAuditDate } from '@/lib/clairmark/scoring';
+import { outcomeFromDetails } from '@/lib/clairmark/server/report-data';
+import { getAuditDetails } from '@/lib/clairmark/storage/repo';
+
+export const dynamic = 'force-dynamic';
+
+export const metadata: Metadata = {
+  title: 'Résultat de l’audit',
+  robots: { index: false, follow: false },
+};
+
+const ROLE_LABEL: Record<PageRole, string> = {
+  accueil: 'Accueil',
+  tarifs: 'Tarifs',
+  clients: 'Clients / témoignages',
+  'cas-clients': 'Études de cas',
+  'mentions-legales': 'Mentions légales',
+  cgv: 'CGV',
+  confidentialite: 'Confidentialité',
+  contact: 'Contact',
+  presse: 'Presse / à propos',
+  autre: 'Autre',
+};
+
+export default async function AuditResultPage({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
+  const details = await getAuditDetails(id);
+  if (!details) notFound();
+  const { audit, report, badge } = details;
+
+  if (audit.status === 'en_attente' || audit.status === 'en_cours') {
+    return (
+      <SiteShell>
+        <section className="cm-section">
+          <div className="cm-container cm-narrow cm-stack--lg cm-stack">
+            <div className="cm-stack" style={{ gap: 12 }}>
+              <span className="cm-eyebrow">Analyse en cours</span>
+              <h1 className="cm-h1" style={{ fontSize: 'clamp(2rem, 5vw, 2.75rem)' }}>
+                Nous analysons {audit.domain}
+              </h1>
+              <p className="cm-lede">Vous pouvez fermer cette page : le résultat reste disponible à cette adresse.</p>
+            </div>
+            <AuditLauncher resumeAuditId={audit.id} />
+          </div>
+        </section>
+      </SiteShell>
+    );
+  }
+
+  if (audit.status === 'erreur') {
+    const retryHref = `/audit?url=${encodeURIComponent(audit.url)}`;
+    return (
+      <SiteShell>
+        <section className="cm-section">
+          <div className="cm-container cm-narrow cm-stack--lg cm-stack">
+            <div className="cm-stack" style={{ gap: 12 }}>
+              <span className="cm-eyebrow">Audit interrompu</span>
+              <h1 className="cm-h1" style={{ fontSize: 'clamp(2rem, 5vw, 2.75rem)' }}>
+                L’audit de {audit.domain} n’a pas abouti
+              </h1>
+            </div>
+            <Card hero className="cm-stack" style={{ gap: 14 }}>
+              <p style={{ fontWeight: 600, fontSize: '1.0625rem' }}>{audit.errorMessage || 'Le site n’a pas pu être analysé.'}</p>
+              <p className="cm-muted">
+                Aucun score n’a été produit : Clairmark n’invente pas de note quand une page est inaccessible ou bloquée.
+              </p>
+              <p className="cm-small cm-muted">
+                Code : <code>{audit.errorCode ?? 'inconnu'}</code> · Adresse testée : <span className="cm-tnum">{audit.url}</span>
+              </p>
+              <div className="cm-row">
+                <Link href={retryHref} className={buttonClass('primary')}>
+                  Relancer l’audit
+                </Link>
+                <Link href="/audit" className={buttonClass('secondary')}>
+                  Tester une autre adresse
+                </Link>
+              </div>
+            </Card>
+            <p className="cm-small cm-muted">
+              Pistes : vérifiez que l’adresse est publique et sans faute de frappe, que le site répond, et que son fichier
+              robots.txt autorise la lecture.
+            </p>
+          </div>
+        </section>
+      </SiteShell>
+    );
+  }
+
+  const outcome = outcomeFromDetails(details);
+  if (!outcome) notFound();
+
+  const auditedAtIso = audit.completedAt ?? audit.createdAt;
+  const date = formatAuditDate(auditedAtIso);
+  const ageDays = Math.floor((Date.now() - new Date(auditedAtIso).getTime()) / 86_400_000);
+  const stale = ageDays > BADGE_REFRESH_DAYS;
+  const band = bandForScore(outcome.score);
+  const appUrl = getEnv().appUrl;
+  const svgUrl = `${appUrl}/badge/${audit.id}/svg`;
+  const reportUrl = `${appUrl}/rapport/${audit.id}`;
+  const embed = `<a href="${reportUrl}"><img src="${svgUrl}" alt="Badge Clairmark — ${outcome.score}/100, audité le ${date}" width="${badgeSvgWidth({ score: outcome.score, date, stale })}" height="58"></a>`;
+  const durationS = audit.durationMs ? Math.max(1, Math.round(audit.durationMs / 1000)) : null;
+  const publicReportId = report?.publicSlug ?? report?.id ?? audit.id;
+
+  return (
+    <SiteShell>
+      <section className="cm-section cm-section--tight">
+        <div className="cm-container cm-stack--lg cm-stack">
+          {/* En-tête du rapport */}
+          <Card hero>
+            <div className="cm-report-head">
+              <ScoreRing score={outcome.score} band={outcome.band} date={date} size="lg" />
+              <div className="cm-stack" style={{ gap: 10 }}>
+                <span className="cm-eyebrow">{GRID_LABEL}</span>
+                <h1 className="cm-h1" style={{ fontSize: 'clamp(1.9rem, 4.6vw, 2.75rem)' }}>
+                  Audit de {audit.domain}
+                </h1>
+                <p className="cm-lede" style={{ fontSize: '1.0625rem' }}>
+                  {band.hint}
+                </p>
+                <div className="cm-kv">
+                  <span>
+                    Date : <strong className="cm-tnum">{date}</strong>
+                  </span>
+                  <span>
+                    Pages analysées : <strong className="cm-tnum">{outcome.pages.length}</strong>
+                  </span>
+                  {durationS ? (
+                    <span>
+                      Durée : <strong className="cm-tnum">{durationS} s</strong>
+                    </span>
+                  ) : null}
+                  <span>
+                    Référence : <strong>{audit.id}</strong>
+                  </span>
+                </div>
+                {stale ? (
+                  <p className="cm-small" style={{ fontWeight: 600 }}>
+                    Ce rapport a plus de {BADGE_REFRESH_DAYS} jours : relancez l’audit pour actualiser votre score et votre badge.
+                  </p>
+                ) : null}
+              </div>
+            </div>
+          </Card>
+
+          {/* Trois freins prioritaires */}
+          <section className="cm-stack" aria-labelledby="freins-titre">
+            <div className="cm-stack" style={{ gap: 6 }}>
+              <h2 id="freins-titre" className="cm-h2">
+                Vos trois freins prioritaires
+              </h2>
+              <p className="cm-muted">
+                Classés par rapport entre les points gagnés et l’effort demandé. Des pistes, pas des reproches : chaque constat
+                cite sa source.
+              </p>
+            </div>
+            {outcome.topBrakes.length > 0 ? (
+              <div className="cm-grid cm-grid--3">
+                {outcome.topBrakes.slice(0, 3).map((brake, index) => (
+                  <BrakeCard key={brake.criterionId} brake={brake} rank={index + 1} />
+                ))}
+              </div>
+            ) : (
+              <Card tone="mint" flat>
+                <p>
+                  Tous les critères sont conformes sur les pages lues. Rien d’urgent à corriger : datez vos prochaines preuves et
+                  relancez un audit dans quelques mois.
+                </p>
+              </Card>
+            )}
+          </section>
+
+          {/* Aperçu du reste (verrouillé) */}
+          <LockedPreview criteria={outcome.criteria} topBrakes={outcome.topBrakes} />
+          <Card tone="mint" flat className="cm-stack" style={{ gap: 12 }}>
+            <h2 className="cm-h3">Le rapport complet est verrouillé pour l’instant</h2>
+            <p>
+              Le déblocage du rapport complet (achat à l’unité ou abonnement) n’est pas encore activé : aucun paiement ne vous sera
+              demandé aujourd’hui. Le rapport public lié à votre badge reste consultable.
+            </p>
+            <div className="cm-row">
+              <Link href="/exemple-de-rapport" className={buttonClass('secondary')}>
+                Voir un exemple de rapport complet
+              </Link>
+              <Link href={`/rapport/${publicReportId}`} className={buttonClass('ghost')}>
+                Ouvrir le rapport public →
+              </Link>
+            </div>
+          </Card>
+
+          {/* Badge */}
+          <section className="cm-stack" aria-labelledby="badge-titre">
+            <div className="cm-stack" style={{ gap: 6 }}>
+              <h2 id="badge-titre" className="cm-h2">
+                Votre badge public
+              </h2>
+              <p className="cm-muted">
+                Neutre, daté et non modifiable. Il renvoie vers votre rapport public. Après {BADGE_REFRESH_DAYS} jours, il indique
+                « à actualiser ».
+              </p>
+            </div>
+            <Card className="cm-stack" style={{ gap: 16 }}>
+              <div className="cm-badge-preview__frame" style={{ width: 'fit-content', maxWidth: '100%' }}>
+                <ScoreBadge score={outcome.score} date={date} stale={stale} variant="dark" />
+              </div>
+              <div className="cm-badge-preview__frame" style={{ background: 'var(--cm-paper)', border: '1px solid var(--cm-line)', width: 'fit-content', maxWidth: '100%' }}>
+                <ScoreBadge score={outcome.score} date={date} stale={stale} href={`/rapport/${publicReportId}`} />
+              </div>
+              <div className="cm-stack" style={{ gap: 6 }}>
+                <span className="cm-caption cm-muted">Code à intégrer sur votre site</span>
+                <code className="cm-code">{embed}</code>
+              </div>
+              <div className="cm-row">
+                <Link href={`/badge/${audit.id}`} className={buttonClass('secondary', 'sm')}>
+                  Prévisualiser et intégrer le badge
+                </Link>
+                <Link href={`/rapport/${publicReportId}`} className={buttonClass('ghost', 'sm')}>
+                  Voir le rapport public →
+                </Link>
+              </div>
+              {badge ? (
+                <p className="cm-small cm-muted">
+                  Badge émis le <span className="cm-tnum">{formatAuditDate(badge.issuedAt)}</span> · à actualiser après le{' '}
+                  <span className="cm-tnum">{formatAuditDate(badge.refreshAfter)}</span>.
+                </p>
+              ) : null}
+            </Card>
+          </section>
+
+          {/* Pages analysées */}
+          <details className="cm-card">
+            <summary style={{ cursor: 'pointer', fontWeight: 600, minHeight: 44, display: 'flex', alignItems: 'center' }}>
+              Pages analysées ({outcome.pages.length}), méthode et captures
+            </summary>
+            <div className="cm-stack" style={{ marginTop: 14, gap: 12 }}>
+              <ul className="cm-list">
+                {outcome.pages.map((page) => (
+                  <li key={page.url} className="cm-list__item">
+                    <span className="cm-list__dash" aria-hidden="true">
+                      —
+                    </span>
+                    <span>
+                      <strong>{ROLE_LABEL[page.role]}</strong> · {page.title || page.url}
+                      <br />
+                      <span className="cm-small cm-muted cm-tnum">
+                        {page.url} · HTTP {page.httpStatus} · {page.wordCount} mots
+                      </span>
+                    </span>
+                  </li>
+                ))}
+              </ul>
+              {audit.captures && audit.captures.length > 0 ? (
+                <div className="cm-stack" style={{ gap: 10 }}>
+                  <span className="cm-caption cm-muted">Captures d’écran (mobile 390 px et ordinateur 1280 px)</span>
+                  <div className="cm-grid cm-grid--2">
+                    {audit.captures.map((capture) => (
+                      <figure key={capture.file} className="cm-stack" style={{ gap: 6, margin: 0 }}>
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img
+                          src={capture.url}
+                          alt={`Capture ${capture.device === 'mobile' ? 'mobile' : 'ordinateur'} — ${capture.label}`}
+                          style={{ borderRadius: 10, border: '1px solid var(--cm-line)' }}
+                        />
+                        <figcaption className="cm-small cm-muted">
+                          {capture.label} · {capture.device === 'mobile' ? 'mobile' : 'ordinateur'}
+                        </figcaption>
+                      </figure>
+                    ))}
+                  </div>
+                </div>
+              ) : (
+                <p className="cm-small cm-muted">
+                  Aucune capture d’écran pour cet audit : l’option est désactivée (CLAIRMARK_SCREENSHOTS=1 pour l’activer).
+                  L’analyse s’est appuyée sur le HTML seul.
+                </p>
+              )}
+              <p className="cm-small cm-muted">
+                {GRID_LABEL} · analyse par règles, sans IA · contenu des pages traité comme non fiable.
+              </p>
+            </div>
+          </details>
+
+          <div className="cm-row">
+            <Button href="/audit" variant="primary">
+              Auditer un autre site
+            </Button>
+            <Link href="/exemple-de-rapport" className={buttonClass('secondary')}>
+              Exemple de rapport complet
+            </Link>
+          </div>
+        </div>
+      </section>
+    </SiteShell>
+  );
+}

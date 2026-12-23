@@ -1,0 +1,14 @@
+node_modules
+.next
+out
+build
+coverage
+next-env.d.ts
+*.tsbuildinfo
+.env*.local
+.env
+# Données locales (stockage JSON, captures, vérifications visuelles)
+data/
+public/captures/
+shots/
+.DS_Store

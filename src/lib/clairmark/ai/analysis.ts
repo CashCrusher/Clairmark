@@ -654,7 +654,7 @@ export async function analyzeOutcomeWithAi(outcome: AuditOutcome, opts: AnalyzeO
     result = await runner({
       schema: AI_ANALYSIS_SCHEMA,
       messages,
-      maxTokens: 1600,
+      maxTokens: 3200,
       temperature: 0.2,
       validate: (data) => {
         const typed = data as RawAiAnalysis;

@@ -2,25 +2,75 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { buttonClass } from '@/components/Button';
 import { Card } from '@/components/Card';
+import { JsonLd } from '@/components/JsonLd';
 import { PageHead } from '@/components/PageHead';
 import { SiteShell } from '@/components/SiteHeader';
 import { GRID_LABEL } from '@/lib/clairmark/grid';
+import { absoluteUrl, jsonLdOrganization, organizationId, pageMetadata } from '@/lib/seo';
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: 'À propos',
   description:
     'Clairmark est un service indépendant édité en France qui note la preuve sociale des sites SaaS avec une grille publique, datée et contestable.',
-};
+  path: '/a-propos',
+  updated: '2026-12-23',
+});
+
+const FACT_SHEET = [
+  {
+    label: 'Qui',
+    value:
+      'Clairmark, service indépendant édité en France. Aucune société de capital-risque, aucun groupe de médias derrière le projet.',
+  },
+  {
+    label: 'Quoi',
+    value:
+      'Un audit de la preuve sociale d’un site SaaS : 21 critères répartis sur 5 piliers pondérés, un score sur 100, un plan d’action daté, un rapport public et un badge daté.',
+  },
+  {
+    label: 'Où',
+    value:
+      'Service édité en France, en français uniquement. Les données sont hébergées dans l’Union européenne (Supabase, région eu-west-1).',
+  },
+  {
+    label: 'Depuis quand',
+    value:
+      'Site public et grille v1 en ligne le 22 décembre 2026 ; grille v2 en vigueur depuis le 23 décembre 2026. Le service est en phase d’essai public.',
+  },
+  {
+    label: 'Contact',
+    value: 'Formulaire de contact sur /contact — questions, offre agence, contestation, données personnelles et facturation.',
+  },
+  {
+    label: 'Dernière mise à jour',
+    value: '23 décembre 2026',
+  },
+];
 
 export default function AboutPage() {
   return (
     <SiteShell>
+      <JsonLd
+        data={[
+          jsonLdOrganization(),
+          {
+            '@context': 'https://schema.org',
+            '@type': 'AboutPage',
+            name: 'À propos de Clairmark',
+            url: absoluteUrl('/a-propos'),
+            inLanguage: 'fr-FR',
+            mainEntity: { '@id': organizationId() },
+          },
+        ]}
+      />
       <div className="cm-container">
         <PageHead
           breadcrumb={[{ href: '/', label: 'Accueil' }, { label: 'À propos' }]}
           eyebrow="À propos"
+          path="/a-propos"
+          updated="2026-12-23"
           title="Une mesure simple de la confiance affichée"
-          lede="Clairmark part d’un constat banal : beaucoup de sites demandent à leurs visiteurs de leur faire confiance, sans montrer grand-chose de vérifiable. Nous avons écrit une grille publique pour le mesurer, et nous publions le résultat tel qu’il sort."
+          lede="Clairmark est un service indépendant édité en France qui audite la preuve sociale des sites SaaS : 21 critères, un score sur 100, un plan d’action daté. Le service part d’un constat simple : beaucoup de sites demandent la confiance sans montrer grand-chose de vérifiable ; une grille publique et datée rend ces constats discutables."
         >
           <div className="cm-row">
             <Link href="/methode" className={buttonClass('primary')}>
@@ -32,6 +82,44 @@ export default function AboutPage() {
           </div>
         </PageHead>
       </div>
+
+      <section className="cm-section cm-section--tight" aria-labelledby="faits-titre">
+        <div className="cm-container cm-stack--lg cm-stack">
+          <div className="cm-stack" style={{ gap: 8 }}>
+            <h2 id="faits-titre" className="cm-h2">
+              Clairmark en faits vérifiables
+            </h2>
+            <p className="cm-muted" style={{ maxWidth: '68ch' }}>
+              Les informations ci-dessous sont celles publiées et vérifiables sur le site. Tout ce qui n’est pas écrit ici n’est pas
+              affirmé ailleurs.
+            </p>
+          </div>
+          <Card className="cm-stack" style={{ gap: 0, padding: 0, overflow: 'hidden' }}>
+            <dl>
+              {FACT_SHEET.map((fact) => (
+                <div
+                  key={fact.label}
+                  className="cm-between"
+                  style={{
+                    alignItems: 'baseline',
+                    gap: 20,
+                    padding: '14px 20px',
+                    borderTop: '1px solid var(--cm-line)',
+                    flexWrap: 'wrap',
+                  }}
+                >
+                  <dt className="cm-eyebrow" style={{ margin: 0 }}>
+                    {fact.label}
+                  </dt>
+                  <dd className="cm-muted" style={{ margin: 0, maxWidth: '58ch' }}>
+                    {fact.value}
+                  </dd>
+                </div>
+              ))}
+            </dl>
+          </Card>
+        </div>
+      </section>
 
       <section className="cm-section cm-section--tight" aria-labelledby="origine-titre">
         <div className="cm-container cm-stack--lg cm-stack">

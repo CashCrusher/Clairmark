@@ -8,6 +8,8 @@ import { Prose } from '@/components/Prose';
 import { SiteShell } from '@/components/SiteHeader';
 import { GUIDES, GUIDES_BY_SLUG } from '@/content/resources';
 import { formatLongDate } from '@/lib/format';
+import { JsonLd } from '@/components/JsonLd';
+import { jsonLdArticle, pageMetadata } from '@/lib/seo';
 
 export const dynamicParams = false;
 
@@ -18,8 +20,14 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: { params: Promise<{ guide: string }> }): Promise<Metadata> {
   const { guide } = await params;
   const found = GUIDES_BY_SLUG.get(guide);
-  if (!found) return { title: 'Guide introuvable' };
-  return { title: `${found.title} — Guides`, description: found.excerpt };
+  if (!found) return { title: 'Guide introuvable', robots: { index: false, follow: false } };
+  return pageMetadata({
+    title: found.seoTitle ?? `${found.title} — Guides`,
+    description: found.excerpt,
+    path: `/ressources/guides/${found.slug}`,
+    type: 'article',
+    updated: found.updated,
+  });
 }
 
 export default async function GuidePage({ params }: { params: Promise<{ guide: string }> }) {
@@ -30,6 +38,16 @@ export default async function GuidePage({ params }: { params: Promise<{ guide: s
 
   return (
     <SiteShell>
+      <JsonLd
+        data={jsonLdArticle({
+          title: doc.title,
+          description: doc.excerpt,
+          path: `/ressources/guides/${doc.slug}`,
+          updated: doc.updated,
+          section: doc.category,
+          type: 'Article',
+        })}
+      />
       <div className="cm-container cm-narrow">
         <PageHead
           breadcrumb={[
@@ -38,6 +56,7 @@ export default async function GuidePage({ params }: { params: Promise<{ guide: s
             { href: '/ressources/guides', label: 'Guides' },
             { label: doc.title },
           ]}
+          path={`/ressources/guides/${doc.slug}`}
           eyebrow={doc.category}
           title={doc.title}
           compact

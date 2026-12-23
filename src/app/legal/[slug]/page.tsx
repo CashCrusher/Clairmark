@@ -6,6 +6,7 @@ import { PageHead } from '@/components/PageHead';
 import { SiteShell } from '@/components/SiteHeader';
 import { LEGAL_BY_SLUG, LEGAL_DOCS } from '@/content/legal';
 import { formatLongDate } from '@/lib/format';
+import { pageMetadata } from '@/lib/seo';
 
 export const dynamicParams = false;
 
@@ -16,8 +17,14 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
   const doc = LEGAL_BY_SLUG.get(slug);
-  if (!doc) return { title: 'Document introuvable' };
-  return { title: doc.title, description: doc.intro.slice(0, 155) };
+  if (!doc) return { title: 'Document introuvable', robots: { index: false, follow: false } };
+  return pageMetadata({
+    title: doc.title,
+    description: doc.intro.slice(0, 155),
+    path: `/legal/${doc.slug}`,
+    type: 'article',
+    updated: doc.updated,
+  });
 }
 
 export default async function LegalDocumentPage({ params }: { params: Promise<{ slug: string }> }) {
@@ -31,6 +38,7 @@ export default async function LegalDocumentPage({ params }: { params: Promise<{ 
       <div className="cm-container cm-narrow">
         <PageHead
           breadcrumb={[{ href: '/', label: 'Accueil' }, { href: '/legal', label: 'Informations légales' }, { label: doc.title }]}
+          path={`/legal/${doc.slug}`}
           eyebrow="Informations légales"
           title={doc.title}
           lede={doc.intro}

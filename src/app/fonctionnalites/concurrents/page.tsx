@@ -7,11 +7,15 @@ import { PageHead } from '@/components/PageHead';
 import { SiteShell } from '@/components/SiteHeader';
 import { CRITERIA, PILLARS } from '@/lib/clairmark/grid';
 
-export const metadata: Metadata = {
+import { pageMetadata } from '@/lib/seo';
+
+export const metadata: Metadata = pageMetadata({
   title: 'Concurrents',
   description:
     'Comparer sa preuve sociale à celle de ses concurrents sur la même grille v2, sans classement inventé. Annoncé dans l’offre Pro.',
-};
+  path: '/fonctionnalites/concurrents',
+  updated: '2026-12-23',
+});
 
 /** Données strictement fictives pour l'illustration. */
 const SAMPLE = [
@@ -27,6 +31,7 @@ export default function ConcurrentsFeaturePage() {
       <div className="cm-container">
         <PageHead
           breadcrumb={[{ href: '/', label: 'Accueil' }, { href: '/fonctionnalites', label: 'Fonctionnalités' }, { label: 'Concurrents' }]}
+          path="/fonctionnalites/concurrents"
           eyebrow="Fonctionnalité · à venir"
           title="Situer votre preuve sociale face à vos concurrents"
           lede="Sur la même grille, sur les mêmes pages publiques, à la même date. La comparaison avec les concurrents montre où vous êtes en avance, où vous êtes en retard, et ce que les autres font mieux que vous sans avoir à les espionner."

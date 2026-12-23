@@ -6,10 +6,14 @@ import { PageHead } from '@/components/PageHead';
 import { SiteShell } from '@/components/SiteHeader';
 import { CHANGELOG } from '@/content/resources';
 
-export const metadata: Metadata = {
+import { pageMetadata } from '@/lib/seo';
+
+export const metadata: Metadata = pageMetadata({
   title: 'Nouveautés',
   description: 'Journal des versions de Clairmark et de la grille de score : ce qui est livré, daté, sans annonce prématurée.',
-};
+  path: '/ressources/nouveautes',
+  updated: '2026-12-23',
+});
 
 export default function ChangelogPage() {
   return (
@@ -17,6 +21,7 @@ export default function ChangelogPage() {
       <div className="cm-container">
         <PageHead
           breadcrumb={[{ href: '/', label: 'Accueil' }, { href: '/ressources', label: 'Ressources' }, { label: 'Nouveautés' }]}
+          path="/ressources/nouveautes"
           eyebrow="Nouveautés"
           title="Ce qui a changé, et quand"
           lede="Un journal court et honnête : chaque ligne correspond à quelque chose de livré. Les fonctions annoncées mais non disponibles sont signalées comme telles sur leurs pages dédiées."

@@ -6,10 +6,14 @@ import { SiteShell } from '@/components/SiteHeader';
 import { GUIDES } from '@/content/resources';
 import { formatLongDate } from '@/lib/format';
 
-export const metadata: Metadata = {
+import { pageMetadata } from '@/lib/seo';
+
+export const metadata: Metadata = pageMetadata({
   title: 'Guides pratiques — preuve sociale',
   description: 'Deux guides complets : rendre ses témoignages crédibles en sept étapes, expliquer sa méthode de collecte et de contrôle des avis.',
-};
+  path: '/ressources/guides',
+  updated: '2026-12-23',
+});
 
 export default function GuidesIndexPage() {
   return (
@@ -17,6 +21,7 @@ export default function GuidesIndexPage() {
       <div className="cm-container">
         <PageHead
           breadcrumb={[{ href: '/', label: 'Accueil' }, { href: '/ressources', label: 'Ressources' }, { label: 'Guides' }]}
+          path="/ressources/guides"
           eyebrow="Guides pratiques"
           title="Des méthodes complètes, pas des checklists jetables"
           lede="Deux guides pour passer à l’action : l’un pour obtenir et afficher des témoignages crédibles, l’autre pour expliquer clairement comment vos avis sont recueillis et contrôlés."

@@ -17,17 +17,33 @@ import {
 import { GRID_LABEL } from '@/lib/clairmark/grid';
 import { bandForScore } from '@/lib/clairmark/scoring';
 
-export const metadata: Metadata = {
+import { JsonLd } from '@/components/JsonLd';
+import { jsonLdArticle, pageMetadata } from '@/lib/seo';
+
+export const metadata: Metadata = pageMetadata({
   title: 'Exemple de rapport',
   description:
     'Exemple de rapport complet Clairmark : score 91/100, cinq piliers, preuves citées et pistes de correction pour un site SaaS fictif.',
-};
+  path: '/exemple-de-rapport',
+  updated: '2026-12-23',
+});
 
 export default function ExampleReportPage() {
   const outcome = EXAMPLE_OUTCOME;
   const band = bandForScore(outcome.score);
   return (
     <SiteShell>
+      <JsonLd
+        data={jsonLdArticle({
+          title: 'Exemple de rapport d’audit de preuve sociale',
+          description:
+            'Rapport complet d’illustration pour un site SaaS fictif : score 91/100, cinq piliers, preuves citées et pistes de correction.',
+          path: '/exemple-de-rapport',
+          updated: '2026-12-23',
+          section: 'Exemple',
+          type: 'Article',
+        })}
+      />
       <section className="cm-section cm-section--tight">
         <div className="cm-container cm-stack--lg cm-stack">
           <Card tone="mint" flat className="cm-stack" style={{ gap: 6 }}>

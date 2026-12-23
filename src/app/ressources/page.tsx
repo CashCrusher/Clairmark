@@ -7,10 +7,14 @@ import { SiteShell } from '@/components/SiteHeader';
 import { BLOG_ARTICLES, GUIDES } from '@/content/resources';
 import { formatLongDate } from '@/lib/format';
 
-export const metadata: Metadata = {
+import { pageMetadata } from '@/lib/seo';
+
+export const metadata: Metadata = pageMetadata({
   title: 'Ressources',
   description: 'Blog, guides pratiques et nouveautés Clairmark pour améliorer la preuve sociale de votre site SaaS.',
-};
+  path: '/ressources',
+  updated: '2026-12-23',
+});
 
 export default function ResourcesHubPage() {
   const latestBlog = BLOG_ARTICLES[0];
@@ -20,6 +24,7 @@ export default function ResourcesHubPage() {
       <div className="cm-container">
         <PageHead
           breadcrumb={[{ href: '/', label: 'Accueil' }, { label: 'Ressources' }]}
+          path="/ressources"
           eyebrow="Ressources"
           title="Des conseils pour rendre votre preuve sociale crédible"
           lede="Trois articles et deux guides écrits à partir de la grille v2. Pas de tendances éphémères : des actions concrètes, testables, que vous pouvez vérifier avec un audit avant et après."

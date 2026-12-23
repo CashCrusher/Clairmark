@@ -1,14 +1,20 @@
 import type { Metadata } from 'next';
 import { AuditLauncher } from '@/components/AuditLauncher';
 import { Card } from '@/components/Card';
+import { JsonLd } from '@/components/JsonLd';
 import { SiteShell } from '@/components/SiteHeader';
 import { getEnv } from '@/lib/clairmark/env';
 import { GRID_LABEL } from '@/lib/clairmark/grid';
 
-export const metadata: Metadata = {
+import { jsonLdWebPage, pageMetadata } from '@/lib/seo';
+
+export const metadata: Metadata = pageMetadata({
   title: 'Auditer mon site',
-  description: 'Auditez gratuitement la preuve sociale de votre site SaaS : score sur 100, date et trois freins prioritaires.',
-};
+  description:
+    'Auditez gratuitement la preuve sociale de votre site SaaS : 21 critères, score sur 100 daté, preuves citées, trois freins prioritaires et badge public. Sans compte.',
+  path: '/audit',
+  updated: '2026-12-23',
+});
 
 export const dynamic = 'force-dynamic';
 
@@ -19,6 +25,14 @@ export default async function AuditPage({ searchParams }: { searchParams: Promis
 
   return (
     <SiteShell>
+      <JsonLd
+        data={jsonLdWebPage({
+          name: 'Auditer mon site',
+          description:
+            'Lancer gratuitement un audit de preuve sociale : 21 critères, score sur 100 daté, preuves citées, plan d’action et badge public.',
+          path: '/audit',
+        })}
+      />
       <section className="cm-section">
         <div className="cm-container cm-narrow cm-stack--lg cm-stack">
           <div className="cm-stack" style={{ gap: 12 }}>

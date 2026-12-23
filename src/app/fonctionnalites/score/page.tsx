@@ -13,11 +13,15 @@ import { EXAMPLE_DATE_FR, EXAMPLE_OUTCOME } from '@/lib/clairmark/example';
 import { CRITERIA_BY_ID, GRID_LABEL } from '@/lib/clairmark/grid';
 import { bandForScore } from '@/lib/clairmark/scoring';
 
-export const metadata: Metadata = {
+import { pageMetadata } from '@/lib/seo';
+
+export const metadata: Metadata = pageMetadata({
   title: 'Score sur 100',
   description:
     'Le score Clairmark : cinq sous-scores pondérés (29 / 26 / 15 / 16 / 14), vingt-et-un critères publics, trois freins prioritaires et preuves citées.',
-};
+  path: '/fonctionnalites/score',
+  updated: '2026-12-23',
+});
 
 export default function ScoreFeaturePage() {
   const example = EXAMPLE_OUTCOME;
@@ -31,6 +35,7 @@ export default function ScoreFeaturePage() {
       <div className="cm-container">
         <PageHead
           breadcrumb={[{ href: '/', label: 'Accueil' }, { href: '/fonctionnalites', label: 'Fonctionnalités' }, { label: 'Score sur 100' }]}
+          path="/fonctionnalites/score"
           eyebrow="Fonctionnalité · disponible"
           title="Un score sur 100 qui s’explique"
           lede="Clairmark ne se contente pas de noter. Chaque point gagné ou perdu renvoie à un extrait de votre site, à une page source ou à une capture. Vous savez ce qui a été vu, ce qui manque et ce que cela vaut."

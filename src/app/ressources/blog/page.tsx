@@ -6,10 +6,14 @@ import { SiteShell } from '@/components/SiteHeader';
 import { BLOG_ARTICLES } from '@/content/resources';
 import { formatLongDate } from '@/lib/format';
 
-export const metadata: Metadata = {
+import { pageMetadata } from '@/lib/seo';
+
+export const metadata: Metadata = pageMetadata({
   title: 'Blog — preuve sociale pour SaaS',
   description: 'Conseils pratiques sur la preuve sociale : citations visibles, témoignages attribués, chiffres cohérents.',
-};
+  path: '/ressources/blog',
+  updated: '2026-12-23',
+});
 
 export default function BlogIndexPage() {
   return (
@@ -17,6 +21,7 @@ export default function BlogIndexPage() {
       <div className="cm-container">
         <PageHead
           breadcrumb={[{ href: '/', label: 'Accueil' }, { href: '/ressources', label: 'Ressources' }, { label: 'Blog' }]}
+          path="/ressources/blog"
           eyebrow="Blog"
           title="Le blog Clairmark"
           lede="Des conseils, pas des prédictions. Chaque article part d’un critère de la grille v2 et montre comment le corriger sur un vrai site."

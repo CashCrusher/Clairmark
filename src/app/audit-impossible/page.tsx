@@ -5,11 +5,15 @@ import { Card } from '@/components/Card';
 import { PageHead } from '@/components/PageHead';
 import { SiteShell } from '@/components/SiteHeader';
 
-export const metadata: Metadata = {
+import { pageMetadata } from '@/lib/seo';
+
+export const metadata: Metadata = pageMetadata({
   title: 'Audit impossible',
   description:
     'Pourquoi un audit Clairmark peut échouer et comment corriger la situation : site inaccessible, robots.txt, délai dépassé, page trop lourde, contenu non HTML.',
-};
+  path: '/audit-impossible',
+  updated: '2026-12-23',
+});
 
 const REASONS: { title: string; body: string }[] = [
   {
@@ -44,6 +48,7 @@ export default function AuditImpossiblePage() {
       <div className="cm-container">
         <PageHead
           breadcrumb={[{ href: '/', label: 'Accueil' }, { label: 'Audit impossible' }]}
+          path="/audit-impossible"
           eyebrow="Aide · audit impossible"
           title="Votre audit n’a pas pu aboutir"
           lede="Cela arrive, et ce n’est pas grave. Un audit échoue pour une raison précise, toujours indiquée sur la page de l’audit. Voici les causes les plus fréquentes et ce qu’il faut faire dans chaque cas."

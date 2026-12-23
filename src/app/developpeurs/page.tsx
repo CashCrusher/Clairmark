@@ -6,11 +6,15 @@ import { PageHead } from '@/components/PageHead';
 import { SiteShell } from '@/components/SiteHeader';
 import { GRID_LABEL } from '@/lib/clairmark/grid';
 
-export const metadata: Metadata = {
+import { pageMetadata } from '@/lib/seo';
+
+export const metadata: Metadata = pageMetadata({
   title: 'Développeurs',
   description:
     'L’API publique de Clairmark est annoncée mais pas encore disponible. Ce qui est prévu : audits programmés, lecture des résultats, badges SVG et webhooks.',
-};
+  path: '/developpeurs',
+  updated: '2026-12-23',
+});
 
 const PLANNED = [
   {
@@ -45,6 +49,7 @@ export default function DevelopersPage() {
       <div className="cm-container">
         <PageHead
           breadcrumb={[{ href: '/', label: 'Accueil' }, { label: 'Développeurs' }]}
+          path="/developpeurs"
           eyebrow="Développeurs · API à venir"
           title="Une API publique est prévue, elle n’existe pas encore"
           lede="Nous préférons l’écrire avant de publier une fausse documentation. Le site utilise déjà en interne les mêmes points d’entrée (audit, résultat, badge SVG). Une API publique, versionnée et documentée, sera ouverte plus tard, avec des clés et des quotas clairs."

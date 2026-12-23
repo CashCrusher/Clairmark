@@ -9,11 +9,15 @@ import { SiteShell } from '@/components/SiteHeader';
 import { buttonClass } from '@/components/Button';
 import { REAL_AUDIT } from '@/lib/clairmark/real-example';
 
-export const metadata: Metadata = {
+import { pageMetadata } from '@/lib/seo';
+
+export const metadata: Metadata = pageMetadata({
   title: 'Fonctionnalités',
   description:
-    'Les briques de Clairmark : score sur 100, badge public daté, suivi des progrès et comparaison avec les concurrents.',
-};
+    'Les briques de Clairmark : score sur 100, badge public daté, suivi des progrès et comparaison avec les concurrents. Ce qui est disponible et ce qui est annoncé.',
+  path: '/fonctionnalites',
+  updated: '2026-12-23',
+});
 
 const FEATURES = [
   {
@@ -54,6 +58,7 @@ export default function FeaturesPage() {
       <div className="cm-container">
         <PageHead
           breadcrumb={[{ href: '/', label: 'Accueil' }, { label: 'Fonctionnalités' }]}
+          path="/fonctionnalites"
           eyebrow="Fonctionnalités"
           title="Ce que Clairmark fait, brique par brique"
           lede="Clairmark tient en quatre briques : un score daté et expliqué, un badge public qui prouve vos progrès, un suivi dans le temps et une comparaison avec vos concurrents. Deux sont disponibles aujourd’hui, deux arrivent avec l’offre Pro."

@@ -9,11 +9,15 @@ import { SiteShell } from '@/components/SiteHeader';
 import { SubscoreBars } from '@/components/SubscoreBars';
 import { EXAMPLE_DATE_FR, EXAMPLE_OUTCOME } from '@/lib/clairmark/example';
 
-export const metadata: Metadata = {
+import { pageMetadata } from '@/lib/seo';
+
+export const metadata: Metadata = pageMetadata({
   title: 'Suivi des progrès',
   description:
     'Le suivi Clairmark : plusieurs audits datés sur un même site, l’évolution des cinq piliers et les corrections qui font bouger le score. Annoncé dans l’offre Pro.',
-};
+  path: '/fonctionnalites/suivi',
+  updated: '2026-12-23',
+});
 
 const HISTORY = [
   { date: '18.09.2026', score: 61, band: 'À renforcer', note: 'Premier audit : 2 témoignages, sans photo ni lien.' },
@@ -27,6 +31,7 @@ export default function SuiviFeaturePage() {
       <div className="cm-container">
         <PageHead
           breadcrumb={[{ href: '/', label: 'Accueil' }, { href: '/fonctionnalites', label: 'Fonctionnalités' }, { label: 'Suivi des progrès' }]}
+          path="/fonctionnalites/suivi"
           eyebrow="Fonctionnalité · à venir"
           title="Voir si vos corrections font vraiment bouger le score"
           lede="Un audit isolé dit où vous en êtes. Deux audits datés disent si vous progressez. Le suivi rassemblera vos audits successifs sur un même site, pilier par pilier, avec les corrections qui ont eu un effet et celles qui n’ont rien changé."

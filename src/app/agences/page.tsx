@@ -6,11 +6,15 @@ import { PageHead } from '@/components/PageHead';
 import { SiteShell } from '@/components/SiteHeader';
 import { GRID_LABEL } from '@/lib/clairmark/grid';
 
-export const metadata: Metadata = {
+import { pageMetadata } from '@/lib/seo';
+
+export const metadata: Metadata = pageMetadata({
   title: 'Offre agences',
   description:
     'Clairmark pour les agences : 10 sites, rapports à votre marque, suivi des clients. Offre en cours de conception (version 3), sans promesse non tenue.',
-};
+  path: '/agences',
+  updated: '2026-12-23',
+});
 
 export default function AgenciesPage() {
   return (
@@ -18,6 +22,7 @@ export default function AgenciesPage() {
       <div className="cm-container">
         <PageHead
           breadcrumb={[{ href: '/', label: 'Accueil' }, { label: 'Agences' }]}
+          path="/agences"
           eyebrow="Offre agence · version 3"
           title="Un argument factuel pour vos recommandations"
           lede="Vous conseillez déjà vos clients sur leur site. Clairmark vous donne un score daté, des preuves citées et un langage commun pour dire ce qui freine la confiance, sans juger les équipes en place."

@@ -6,11 +6,15 @@ import { PageHead } from '@/components/PageHead';
 import { SiteShell } from '@/components/SiteHeader';
 import { GRID_LABEL } from '@/lib/clairmark/grid';
 
-export const metadata: Metadata = {
+import { pageMetadata } from '@/lib/seo';
+
+export const metadata: Metadata = pageMetadata({
   title: 'Statut du service',
   description:
     'État simple et honnête de Clairmark : ce qui fonctionne, ce qui n’est pas encore ouvert, et les limites connues du service.',
-};
+  path: '/statut',
+  updated: '2026-12-23',
+});
 
 const COMPONENTS = [
   { name: 'Site public (pages, méthode, ressources, aide)', state: 'operational', detail: 'Disponible en permanence.' },
@@ -30,6 +34,7 @@ export default function StatusPage() {
       <div className="cm-container">
         <PageHead
           breadcrumb={[{ href: '/', label: 'Accueil' }, { label: 'Statut' }]}
+          path="/statut"
           eyebrow="Statut du service"
           title="Ce qui marche, ce qui n’est pas encore ouvert"
           lede="Cette page est mise à jour à la main, à chaque changement notable. Ce n’est pas une supervision en temps réel : elle dit l’état prévu du service, pas la latence d’une requête à l’instant où vous lisez."

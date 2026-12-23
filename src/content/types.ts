@@ -11,6 +11,8 @@ export interface ContentSection {
 export interface Article {
   slug: string;
   title: string;
+  /** Titre court pour les balises <title> et Open Graph (facultatif). */
+  seoTitle?: string;
   excerpt: string;
   category: string;
   /** Date de dernière mise à jour, format AAAA-MM-JJ. */

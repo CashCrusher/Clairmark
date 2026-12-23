@@ -7,12 +7,15 @@ import { SiteShell } from '@/components/SiteHeader';
 import { CRITERIA, GRID_DATE_FR, GRID_LABEL, GRID_VERSION, PILLARS } from '@/lib/clairmark/grid';
 import { SCORE_BANDS } from '@/lib/clairmark/scoring';
 import { effortLabel } from '@/lib/clairmark/scoring';
+import { pageMetadata } from '@/lib/seo';
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: 'Méthode et grille de score v2',
   description:
-    'La méthode Clairmark : cinq piliers pondérés, vingt-et-un critères publics, seuils Solide, À renforcer et Critique, ce que le score ne mesure pas et procédure de contestation.',
-};
+    'Clairmark audite la preuve sociale d’un site SaaS : 21 critères sur 5 piliers pondérés, un score sur 100, des seuils publics (Solide, À renforcer, Critique) et une procédure de contestation.',
+  path: '/methode',
+  updated: '2026-12-23',
+});
 
 export default function MethodePage() {
   return (
@@ -22,7 +25,9 @@ export default function MethodePage() {
           breadcrumb={[{ href: '/', label: 'Accueil' }, { label: 'Méthode' }]}
           eyebrow={`Grille ${GRID_VERSION} · ${GRID_DATE_FR}`}
           title="Comment Clairmark calcule votre score"
-          lede="Un score sur 100, daté, construit sur cinq piliers pondérés et vingt-et-un critères publics. Chaque point repose sur un extrait de votre site, jamais sur une impression. Voici exactement ce que nous mesurons, ce que nous ne mesurons pas, et comment contester un résultat."
+          path="/methode"
+          updated="2026-12-23"
+          lede="Clairmark audite la preuve sociale d’un site SaaS : 21 critères, un score sur 100, un plan d’action daté. Le score repose sur cinq piliers pondérés et vingt-et-un critères publics ; chaque point s’appuie sur un extrait de votre site, jamais sur une impression. Voici ce que nous mesurons, ce que nous ne mesurons pas, et comment contester un résultat."
         >
           <div className="cm-row">
             <span className="cm-pill">Grille {GRID_VERSION} · {GRID_DATE_FR}</span>

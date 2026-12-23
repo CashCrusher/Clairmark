@@ -7,11 +7,15 @@ import { SiteShell } from '@/components/SiteHeader';
 import { CRITERIA, GRID_DATE_FR, GRID_LABEL, GRID_V2, PILLARS } from '@/lib/clairmark/grid';
 import { SCORE_BANDS } from '@/lib/clairmark/scoring';
 
-export const metadata: Metadata = {
+import { pageMetadata } from '@/lib/seo';
+
+export const metadata: Metadata = pageMetadata({
   title: 'Historique de la grille de score',
   description:
     'Versions successives de la grille Clairmark : v2 du 23.12.2026 (5 piliers pondérés, 21 critères, 100 points) et v1 du 22.12.2026 archivée.',
-};
+  path: '/methode/historique',
+  updated: '2026-12-23',
+});
 
 export default function GridHistoryPage() {
   return (
@@ -19,6 +23,7 @@ export default function GridHistoryPage() {
       <div className="cm-container">
         <PageHead
           breadcrumb={[{ href: '/', label: 'Accueil' }, { href: '/methode', label: 'Méthode' }, { label: 'Historique de la grille' }]}
+          path="/methode/historique"
           eyebrow="Historique"
           title="Versions de la grille de score"
           lede="Chaque version de la grille est datée et conservée. Un audit reste toujours rattaché à la version qui a servi à le calculer : un score de 2026 se lit avec la grille de 2026."

@@ -6,10 +6,14 @@ import { SiteShell } from '@/components/SiteHeader';
 import { LEGAL_DOCS } from '@/content/legal';
 import { formatLongDate } from '@/lib/format';
 
-export const metadata: Metadata = {
+import { pageMetadata } from '@/lib/seo';
+
+export const metadata: Metadata = pageMetadata({
   title: 'Informations légales',
   description: 'Mentions légales, conditions, confidentialité, cookies, sous-traitants et politique de retrait de Clairmark.',
-};
+  path: '/legal',
+  updated: '2026-12-23',
+});
 
 export default function LegalHubPage() {
   return (
@@ -17,6 +21,7 @@ export default function LegalHubPage() {
       <div className="cm-container cm-narrow">
         <PageHead
           breadcrumb={[{ href: '/', label: 'Accueil' }, { label: 'Informations légales' }]}
+          path="/legal"
           eyebrow="Informations légales"
           title="Les règles du jeu, sans petites lignes cachées"
           lede="Sept documents courts et lisibles : qui édite Clairmark, ce que vous acceptez en utilisant le site, ce que deviendront les offres payantes, et comment vos données sont traitées. Chaque texte porte la mention « Modèle à faire valider par un juriste » tant que la relecture juridique n’a pas eu lieu."

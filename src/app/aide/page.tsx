@@ -6,10 +6,14 @@ import { SiteShell } from '@/components/SiteHeader';
 import { HELP_ARTICLES } from '@/content/help';
 import { formatLongDate } from '@/lib/format';
 
-export const metadata: Metadata = {
+import { pageMetadata } from '@/lib/seo';
+
+export const metadata: Metadata = pageMetadata({
   title: 'Centre d’aide',
   description: 'Huit articles pratiques : lancer un audit, lire son score, installer le badge, contester un score, facturation.',
-};
+  path: '/aide',
+  updated: '2026-12-23',
+});
 
 const CATEGORIES = Array.from(new Set(HELP_ARTICLES.map((a) => a.category)));
 
@@ -19,6 +23,7 @@ export default function HelpHomePage() {
       <div className="cm-container">
         <PageHead
           breadcrumb={[{ href: '/', label: 'Accueil' }, { label: 'Aide' }]}
+          path="/aide"
           eyebrow="Centre d’aide"
           title="Des réponses courtes, sans détour"
           lede="Huit articles pour utiliser Clairmark sans se tromper : lancer un audit, comprendre le score, installer le badge, contester un résultat, gérer vos données. Si la réponse manque, écrivez-nous."

@@ -5,11 +5,15 @@ import { ContactForm } from '@/components/ContactForm';
 import { PageHead } from '@/components/PageHead';
 import { SiteShell } from '@/components/SiteHeader';
 
-export const metadata: Metadata = {
+import { pageMetadata } from '@/lib/seo';
+
+export const metadata: Metadata = pageMetadata({
   title: 'Contact',
   description:
     'Écrire à Clairmark : question générale, offre agence, contestation d’un score, données personnelles ou facturation. La demande est enregistrée, réponse sous deux jours ouvrés.',
-};
+  path: '/contact',
+  updated: '2026-12-23',
+});
 
 export default async function ContactPage({
   searchParams,
@@ -24,6 +28,7 @@ export default async function ContactPage({
       <div className="cm-container">
         <PageHead
           breadcrumb={[{ href: '/', label: 'Accueil' }, { label: 'Contact' }]}
+          path="/contact"
           eyebrow="Contact"
           title="Écrivez-nous, on vous répond"
           lede="Une question sur un score, l’offre agence, vos données ou l’ouverture prochaine des offres payantes ? Remplissez ce formulaire. Votre demande est enregistrée pour de bon, et un membre de l’équipe y répond en général sous deux jours ouvrés."

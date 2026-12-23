@@ -1,7 +1,13 @@
+import type { Metadata } from 'next';
 import Link from 'next/link';
 import { buttonClass } from '@/components/Button';
 import { Card } from '@/components/Card';
 import { SiteShell } from '@/components/SiteHeader';
+
+export const metadata: Metadata = {
+  title: 'Page introuvable',
+  robots: { index: false, follow: true },
+};
 
 export default function NotFound() {
   return (

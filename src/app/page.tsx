@@ -3,10 +3,12 @@ import Link from 'next/link';
 import { Button, buttonClass } from '@/components/Button';
 import { Card } from '@/components/Card';
 import { Field } from '@/components/Field';
+import { JsonLd } from '@/components/JsonLd';
 import { ScoreBadge } from '@/components/ScoreBadge';
 import { SiteShell } from '@/components/SiteHeader';
 import { CRITERIA, GRID_LABEL, PILLARS } from '@/lib/clairmark/grid';
 import { REAL_AUDIT } from '@/lib/clairmark/real-example';
+import { jsonLdOrganization, jsonLdSoftwareApplication, jsonLdWebSite, pageMetadata, SITE_DESCRIPTION, SITE_UPDATED, SITE_UPDATED_FR } from '@/lib/seo';
 
 const STEPS = [
   {
@@ -23,33 +25,17 @@ const STEPS = [
   },
 ];
 
-const STD_DESCRIPTION =
-  'Clairmark analyse la preuve sociale de votre site SaaS : score sur 100 daté, 21 critères, preuves citées, plan d’action et badge public. Rapport complet gratuit.';
-
-export const metadata: Metadata = {
-  title: 'Clairmark — Voyez ce qui freine la confiance, puis prouvez vos progrès.',
-  description: STD_DESCRIPTION,
-  alternates: { canonical: '/' },
-  openGraph: {
-    type: 'website',
-    locale: 'fr_FR',
-    siteName: 'Clairmark',
-    url: '/',
-    title: 'Clairmark — Voyez ce qui freine la confiance, puis prouvez vos progrès.',
-    description: STD_DESCRIPTION,
-    images: [{ url: '/opengraph-image', width: 1200, height: 630, alt: 'Clairmark — audit de preuve sociale pour SaaS' }],
-  },
-  twitter: {
-    card: 'summary_large_image',
-    title: 'Clairmark — Voyez ce qui freine la confiance, puis prouvez vos progrès.',
-    description: STD_DESCRIPTION,
-    images: ['/opengraph-image'],
-  },
-};
+export const metadata: Metadata = pageMetadata({
+  title: 'Clairmark — Audit de preuve sociale pour SaaS B2B',
+  description: SITE_DESCRIPTION,
+  path: '/',
+  imageAlt: 'Clairmark — audit de preuve sociale pour SaaS',
+});
 
 export default function HomePage() {
   return (
     <SiteShell>
+      <JsonLd data={[jsonLdOrganization(), jsonLdWebSite(), jsonLdSoftwareApplication()]} />
       <section className="cm-hero cm-section">
         <div className="cm-container cm-hero__grid">
           <div className="cm-stack" style={{ gap: 20 }}>
@@ -60,8 +46,11 @@ export default function HomePage() {
               puis prouvez vos progrès.
             </h1>
             <p className="cm-lede">
-              Clairmark analyse les preuves sociales de votre site, leur donne un score sur 100 avec une grille datée, et vous
-              montre quoi corriger en premier. Sans jugement : des pistes concrètes.
+              <strong>Clairmark audite la preuve sociale d’un site SaaS : 21 critères, un score sur 100, un plan d’action daté.</strong>
+            </p>
+            <p className="cm-muted" style={{ maxWidth: '58ch' }}>
+              L’audit lit les pages publiques du site, cite chaque constat par un extrait, puis indique les trois freins à corriger
+              en premier. Gratuit, sans compte, résultat daté.
             </p>
             <form className="cm-hero__form" action="/audit" method="get" role="search" aria-label="Auditer mon site">
               <Field
@@ -88,6 +77,10 @@ export default function HomePage() {
                 Voir un exemple de rapport
               </Link>
             </div>
+            <p className="cm-small cm-muted">
+              Dernière mise à jour : <time dateTime={SITE_UPDATED}>{SITE_UPDATED_FR}</time> · <Link href="/methode">Méthode complète</Link> ·{' '}
+              <Link href="/tarifs">Tarifs</Link> · <Link href="/a-propos">À propos</Link>
+            </p>
           </div>
 
           <aside className="cm-real-card" aria-label="Exemple d’audit réel">
@@ -183,6 +176,31 @@ export default function HomePage() {
         </div>
       </section>
 
+      <section className="cm-section cm-section--tight" aria-labelledby="aller-plus-loin-titre">
+        <div className="cm-container">
+          <Card tone="mint" flat className="cm-stack" style={{ gap: 12 }}>
+            <h2 id="aller-plus-loin-titre" className="cm-h3">
+              Comprendre la grille avant de lancer votre audit
+            </h2>
+            <p className="cm-muted">
+              La grille est publique et versionnée : cinq piliers pondérés, 21 critères, 100 points. Vous pouvez lire les
+              critères, comparer les offres ou parcourir le centre d’aide avant de soumettre votre site.
+            </p>
+            <div className="cm-row">
+              <Link href="/methode" className={buttonClass('secondary')}>
+                Lire la méthode et les 21 critères
+              </Link>
+              <Link href="/aide" className={buttonClass('ghost')}>
+                Consulter l’aide →
+              </Link>
+              <Link href="/agences" className={buttonClass('ghost')}>
+                Offre agences →
+              </Link>
+            </div>
+          </Card>
+        </div>
+      </section>
+
       <section className="cm-section cm-section--tight" aria-labelledby="preuve-reelle-titre">
         <div className="cm-container">
           <div className="cm-proof-strip">
@@ -229,6 +247,50 @@ export default function HomePage() {
                 ))}
               </ul>
             </div>
+          </div>
+        </div>
+      </section>
+
+      <section className="cm-section cm-section--tight" aria-labelledby="maillage-titre">
+        <div className="cm-container">
+          <div className="cm-stack" style={{ gap: 8 }}>
+            <h2 id="maillage-titre" className="cm-h2">
+              Pour aller plus loin
+            </h2>
+          </div>
+          <div className="cm-grid cm-grid--2">
+            <Card className="cm-stack" style={{ gap: 6 }}>
+              <h3 className="cm-h3">
+                <Link href="/ressources/guides">Guides pratiques</Link>
+              </h3>
+              <p className="cm-muted">
+                Rendre ses témoignages crédibles, expliquer sa méthode de collecte et de contrôle des avis : deux guides complets.
+              </p>
+            </Card>
+            <Card className="cm-stack" style={{ gap: 6 }}>
+              <h3 className="cm-h3">
+                <Link href="/aide/lire-son-score">Lire son score</Link>
+              </h3>
+              <p className="cm-muted">
+                Les trois seuils, les cinq piliers, les trois freins prioritaires et ce que le score ne dit pas.
+              </p>
+            </Card>
+            <Card className="cm-stack" style={{ gap: 6 }}>
+              <h3 className="cm-h3">
+                <Link href="/contact">Contacter Clairmark</Link>
+              </h3>
+              <p className="cm-muted">
+                Une question, une contestation ou une demande de retrait : le formulaire de contact est le point d’entrée unique.
+              </p>
+            </Card>
+            <Card className="cm-stack" style={{ gap: 6 }}>
+              <h3 className="cm-h3">
+                <Link href="/fonctionnalites">Fonctionnalités</Link>
+              </h3>
+              <p className="cm-muted">
+                Score, badge public daté, suivi des progrès et comparaison concurrents : ce qui est disponible et ce qui est annoncé.
+              </p>
+            </Card>
           </div>
         </div>
       </section>

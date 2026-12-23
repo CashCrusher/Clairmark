@@ -8,6 +8,8 @@ import { Prose } from '@/components/Prose';
 import { SiteShell } from '@/components/SiteHeader';
 import { BLOG_ARTICLES, BLOG_BY_SLUG } from '@/content/resources';
 import { formatLongDate } from '@/lib/format';
+import { JsonLd } from '@/components/JsonLd';
+import { jsonLdArticle, pageMetadata } from '@/lib/seo';
 
 export const dynamicParams = false;
 
@@ -18,8 +20,14 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: { params: Promise<{ article: string }> }): Promise<Metadata> {
   const { article } = await params;
   const found = BLOG_BY_SLUG.get(article);
-  if (!found) return { title: 'Article introuvable' };
-  return { title: `${found.title} — Blog`, description: found.excerpt };
+  if (!found) return { title: 'Article introuvable', robots: { index: false, follow: false } };
+  return pageMetadata({
+    title: found.seoTitle ?? `${found.title} — Blog`,
+    description: found.excerpt,
+    path: `/ressources/blog/${found.slug}`,
+    type: 'article',
+    updated: found.updated,
+  });
 }
 
 export default async function BlogArticlePage({ params }: { params: Promise<{ article: string }> }) {
@@ -30,6 +38,16 @@ export default async function BlogArticlePage({ params }: { params: Promise<{ ar
 
   return (
     <SiteShell>
+      <JsonLd
+        data={jsonLdArticle({
+          title: doc.title,
+          description: doc.excerpt,
+          path: `/ressources/blog/${doc.slug}`,
+          updated: doc.updated,
+          section: doc.category,
+          type: 'BlogPosting',
+        })}
+      />
       <div className="cm-container cm-narrow">
         <PageHead
           breadcrumb={[
@@ -38,6 +56,7 @@ export default async function BlogArticlePage({ params }: { params: Promise<{ ar
             { href: '/ressources/blog', label: 'Blog' },
             { label: doc.title },
           ]}
+          path={`/ressources/blog/${doc.slug}`}
           eyebrow={doc.category}
           title={doc.title}
           compact
@@ -57,7 +76,7 @@ export default async function BlogArticlePage({ params }: { params: Promise<{ ar
           <Card tone="mint" flat className="cm-stack" style={{ gap: 10 }}>
             <h2 className="cm-h3">Vérifiez où vous en êtes</h2>
             <p>
-              Cet article s’appuie sur la grille publique v1 · 22.12.2026. Un audit gratuit vous montre en quelques secondes
+              Cet article s’appuie sur la grille publique v2 · 23.12.2026. Un audit gratuit vous montre en quelques secondes
               quels critères sont déjà acquis sur votre site et lesquels freinent la confiance.
             </p>
             <div className="cm-row">

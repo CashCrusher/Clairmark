@@ -5,6 +5,7 @@ export const BLOG_ARTICLES: Article[] = [
   {
     slug: 'citation-cachee-en-bas-de-page',
     title: 'Votre meilleure citation est probablement cachée en bas de page',
+    seoTitle: 'Votre meilleure citation est cachée en bas de page',
     excerpt:
       'La plupart des sites SaaS réservent leurs témoignages à une section « Ils nous font confiance » située après les tarifs. Trop tard pour le visiteur qui doute.',
     category: 'Preuve visible',
@@ -52,6 +53,7 @@ export const BLOG_ARTICLES: Article[] = [
   {
     slug: 'temoignages-anonymes',
     title: '« Un client satisfait » : ce que coûtent vraiment les témoignages anonymes',
+    seoTitle: 'Témoignages anonymes : ce qu’ils coûtent vraiment',
     excerpt:
       'Une citation sans nom ni fonction rassure moins qu’une absence de citation. Et elle coûte jusqu’à 10 points sur deux piliers de la grille.',
     category: 'Authenticité',
@@ -97,6 +99,7 @@ export const BLOG_ARTICLES: Article[] = [
   {
     slug: 'chiffres-qui-se-contredisent',
     title: '« Plus de 2 000 clients » sur l’accueil, « 500 clients » sur les tarifs',
+    seoTitle: 'Chiffres qui se contredisent sur un site SaaS',
     excerpt:
       'Les chiffres publics se contredisent souvent sans qu’on s’en aperçoive. Un visiteur attentif le voit, et tout le reste de votre preuve sociale devient suspect.',
     category: 'Fraîcheur et cohérence',
@@ -146,6 +149,7 @@ export const GUIDES: Article[] = [
   {
     slug: 'rendre-ses-temoignages-credibles',
     title: 'Rendre ses témoignages crédibles : le guide en sept étapes',
+    seoTitle: 'Rendre ses témoignages crédibles : guide en 7 étapes',
     excerpt:
       'De la demande au client jusqu’à l’intégration sur le site : un guide complet pour transformer des citations vagues en preuves vérifiables.',
     category: 'Guide pratique',
@@ -213,6 +217,7 @@ export const GUIDES: Article[] = [
   {
     slug: 'expliquer-sa-methode-davis',
     title: 'Expliquer sa méthode de collecte et de contrôle des avis',
+    seoTitle: 'Expliquer sa méthode de collecte et de contrôle des avis',
     excerpt:
       'Un paragraphe clair sur « comment nos avis sont recueillis » vaut jusqu’à 6 points, et rassure le visiteur. Modèle rédactionnel et exemples.',
     category: 'Guide pratique',

@@ -24,6 +24,8 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
   const base: Metadata = {
     title: 'Rapport public',
     description: 'Rapport public d’audit de preuve sociale Clairmark : score daté, preuves citées et pistes de correction.',
+    // Page de client : non indexée par défaut, mais les liens restent suivis.
+    robots: { index: false, follow: true },
   };
   if (!details || !outcome) return base;
   const { audit } = details;

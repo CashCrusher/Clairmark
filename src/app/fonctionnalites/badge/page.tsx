@@ -10,11 +10,15 @@ import { EXAMPLE_DATE_FR, EXAMPLE_OUTCOME } from '@/lib/clairmark/example';
 import { badgeSvgWidth } from '@/lib/clairmark/badge-svg';
 import { BADGE_REFRESH_DAYS } from '@/lib/clairmark/scoring';
 
-export const metadata: Metadata = {
+import { pageMetadata } from '@/lib/seo';
+
+export const metadata: Metadata = pageMetadata({
   title: 'Badge public daté',
   description:
     'Le badge Clairmark : neutre, daté, non modifiable, il renvoie vers le rapport public et affiche « à actualiser » après 90 jours.',
-};
+  path: '/fonctionnalites/badge',
+  updated: '2026-12-23',
+});
 
 export default function BadgeFeaturePage() {
   const score = EXAMPLE_OUTCOME.score;
@@ -27,6 +31,7 @@ export default function BadgeFeaturePage() {
       <div className="cm-container">
         <PageHead
           breadcrumb={[{ href: '/', label: 'Accueil' }, { href: '/fonctionnalites', label: 'Fonctionnalités' }, { label: 'Badge public' }]}
+          path="/fonctionnalites/badge"
           eyebrow="Fonctionnalité · disponible"
           title="Un badge daté, qui renvoie vers votre rapport"
           lede="Le badge Clairmark n’est pas une décoration. Il affiche votre score, la date de l’audit et un lien vers le rapport public. Il reste neutre, le score est le chiffre le plus gros, et personne ne peut le modifier à la main."

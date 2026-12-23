@@ -8,6 +8,8 @@ import { Prose } from '@/components/Prose';
 import { SiteShell } from '@/components/SiteHeader';
 import { HELP_ARTICLES, HELP_BY_SLUG } from '@/content/help';
 import { formatLongDate } from '@/lib/format';
+import { JsonLd } from '@/components/JsonLd';
+import { jsonLdArticle, pageMetadata } from '@/lib/seo';
 
 export const dynamicParams = false;
 
@@ -18,8 +20,14 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: { params: Promise<{ article: string }> }): Promise<Metadata> {
   const { article } = await params;
   const found = HELP_BY_SLUG.get(article);
-  if (!found) return { title: 'Article introuvable' };
-  return { title: `${found.title} — Aide`, description: found.excerpt };
+  if (!found) return { title: 'Article introuvable', robots: { index: false, follow: false } };
+  return pageMetadata({
+    title: `${found.title} — Aide`,
+    description: found.excerpt,
+    path: `/aide/${found.slug}`,
+    type: 'article',
+    updated: found.updated,
+  });
 }
 
 export default async function HelpArticlePage({ params }: { params: Promise<{ article: string }> }) {
@@ -31,9 +39,20 @@ export default async function HelpArticlePage({ params }: { params: Promise<{ ar
 
   return (
     <SiteShell>
+      <JsonLd
+        data={jsonLdArticle({
+          title: doc.title,
+          description: doc.excerpt,
+          path: `/aide/${doc.slug}`,
+          updated: doc.updated,
+          section: doc.category,
+          type: 'TechArticle',
+        })}
+      />
       <div className="cm-container cm-narrow">
         <PageHead
           breadcrumb={[{ href: '/', label: 'Accueil' }, { href: '/aide', label: 'Aide' }, { label: doc.title }]}
+          path={`/aide/${doc.slug}`}
           eyebrow={doc.category}
           title={doc.title}
           compact

@@ -27,7 +27,7 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
   const base: Metadata = {
     title: 'Résultat de l’audit',
     description: 'Résultat d’audit de preuve sociale Clairmark : score daté, preuves citées et plan d’action.',
-    robots: { index: false, follow: false },
+    robots: { index: false, follow: true },
   };
   if (!details) return base;
   const { audit, report } = details;

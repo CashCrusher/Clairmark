@@ -56,6 +56,9 @@ export function SiteHeader() {
               {item.label}
             </Link>
           ))}
+          <Link href="/connexion" className="cm-nav-link" aria-current={isCurrent('/connexion') ? 'page' : undefined}>
+            Connexion
+          </Link>
           <Link href="/audit" className={buttonClass('primary', 'sm')} style={{ marginLeft: 8 }}>
             Auditer mon site
           </Link>
@@ -85,6 +88,9 @@ export function SiteHeader() {
                 {item.label}
               </Link>
             ))}
+            <Link href="/connexion" aria-current={isCurrent('/connexion') ? 'page' : undefined}>
+              Connexion
+            </Link>
             <Link href="/audit" className={buttonClass('primary', 'md')} style={{ marginTop: 10 }}>
               Auditer mon site
             </Link>
@@ -134,6 +140,7 @@ const FOOTER_COLUMNS: { title: string; links: { href: string; label: string }[] 
       { href: '/contact', label: 'Contact' },
       { href: '/exemple-de-rapport', label: 'Exemple de rapport' },
       { href: '/audit', label: 'Auditer mon site' },
+      { href: '/connexion', label: 'Connexion' },
       { href: '/inscription', label: 'Créer un compte' },
     ],
   },

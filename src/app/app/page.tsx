@@ -1,0 +1,200 @@
+import type { Metadata } from 'next';
+import Link from 'next/link';
+import { AddSiteForm, RelaunchButton } from '@/components/AppForms';
+import { getCsrfToken } from '@/lib/clairmark/auth/csrf';
+import { getAuthContext } from '@/lib/clairmark/auth/session';
+import { GRID_LABEL } from '@/lib/clairmark/grid';
+import { planFor } from '@/lib/clairmark/plans';
+import { bandForScore, formatAuditDate } from '@/lib/clairmark/scoring';
+import { getOrgPlan, listSitesForOrg, type SiteSummary } from '@/lib/clairmark/storage/account-repo';
+
+export const metadata: Metadata = { title: 'Mes sites' };
+
+const BAND_LABEL = { solide: 'Solide', 'a-renforcer': 'À renforcer', critique: 'Critique' } as const;
+
+function StatusBadge({ summary }: { summary: SiteSummary }) {
+  if (summary.inProgress) {
+    return <span className="cm-status cm-status--run">Audit en cours</span>;
+  }
+  const latest = summary.latest;
+  if (!latest || latest.score === null || !latest.band) {
+    const last = summary.audits[0];
+    if (last?.status === 'erreur') return <span className="cm-status cm-status--err">Audit interrompu</span>;
+    return <span className="cm-status cm-status--none">À auditer</span>;
+  }
+  const band = latest.band ?? bandForScore(latest.score).id;
+  return (
+    <span className={`cm-status cm-status--${band === 'solide' ? 'ok' : band === 'a-renforcer' ? 'warn' : 'crit'}`}>
+      {BAND_LABEL[band]}
+    </span>
+  );
+}
+
+function Evolution({ value }: { value: number | null }) {
+  if (value === null) return <span className="cm-small cm-muted">Premier audit</span>;
+  if (value === 0) return <span className="cm-evo cm-evo--flat">= 0 pt</span>;
+  const up = value > 0;
+  return (
+    <span className={`cm-evo cm-evo--${up ? 'up' : 'down'}`}>
+      {up ? '▲' : '▼'} {up ? '+' : '−'}
+      {Math.abs(value)} pt{Math.abs(value) > 1 ? 's' : ''}
+    </span>
+  );
+}
+
+export default async function AppDashboardPage({ searchParams }: { searchParams: Promise<{ rattache?: string }> }) {
+  const auth = await getAuthContext();
+  if (!auth) return null;
+  const params = await searchParams;
+  const [summaries, planInfo, csrf] = await Promise.all([
+    listSitesForOrg(auth.organization.id),
+    getOrgPlan(auth.organization.id),
+    getCsrfToken(),
+  ]);
+  const plan = planFor(planInfo.plan);
+  const used = summaries.length;
+  const quotaReached = used >= planInfo.maxSites;
+  const lastAuditDate = summaries
+    .map((s) => s.latest?.completedAt ?? s.latest?.createdAt)
+    .filter(Boolean)
+    .sort()
+    .pop();
+
+  return (
+    <div className="cm-app__inner cm-stack--lg cm-stack">
+      <header className="cm-between" style={{ alignItems: 'flex-end' }}>
+        <div className="cm-stack" style={{ gap: 6 }}>
+          <span className="cm-eyebrow">Espace client</span>
+          <h1 className="cm-app__title">Mes sites</h1>
+          <p className="cm-muted" style={{ maxWidth: '62ch' }}>
+            Suivez vos scores, corrigez les freins un par un et comparez chaque audit au précédent. {GRID_LABEL}.
+          </p>
+        </div>
+        <div className="cm-quota" aria-label={`Quota de sites : ${used} sur ${planInfo.maxSites}`}>
+          <span className="cm-caption cm-muted">Offre {plan.label}</span>
+          <strong className="cm-quota__num cm-tnum">
+            {used} / {planInfo.maxSites}
+          </strong>
+          <span className="cm-small cm-muted">sites utilisés</span>
+          <div className="cm-quota__bar" aria-hidden="true">
+            <span style={{ width: `${Math.min(100, (used / planInfo.maxSites) * 100)}%` }} />
+          </div>
+        </div>
+      </header>
+
+      {params.rattache === 'echec' ? (
+        <p className="cm-notice" role="status">
+          Votre compte est créé, mais le résultat n’a pas pu être rattaché (limite de sites atteinte). Libérez un site puis
+          relancez l’audit depuis votre espace.
+        </p>
+      ) : null}
+
+      <section className="cm-addsite" aria-label="Ajouter un site">
+        <div className="cm-addsite__form">
+          <AddSiteForm csrf={csrf} quotaReached={quotaReached} maxSites={planInfo.maxSites} />
+        </div>
+        <div className="cm-addsite__info">
+          <p className="cm-small" style={{ fontWeight: 600 }}>
+            Offre {plan.label} — {plan.priceLabel}
+            {planInfo.plan === 'gratuit' ? ' · paiement bientôt disponible, aucun débit' : ''}
+          </p>
+          <p className="cm-small cm-muted">{plan.summary}</p>
+          {lastAuditDate ? (
+            <p className="cm-small cm-muted">
+              Dernier audit terminé le <strong className="cm-tnum">{formatAuditDate(lastAuditDate)}</strong>.
+            </p>
+          ) : null}
+        </div>
+      </section>
+
+      {summaries.length === 0 ? (
+        <section className="cm-empty">
+          <h2 className="cm-h2">Aucun site suivi pour l’instant</h2>
+          <p className="cm-muted" style={{ maxWidth: '58ch' }}>
+            Ajoutez l’adresse publique d’un site ci-dessus : Clairmark lance l’audit, l’affiche ici avec son score et son
+            évolution, et vous laisse cocher les actions faites.
+          </p>
+          <p className="cm-small cm-muted">
+            Vous avez déjà lancé un audit sans compte ?{' '}
+            <Link href="/audit">Retrouvez-le et créez un compte pour le rattacher</Link>.
+          </p>
+        </section>
+      ) : (
+        <section className="cm-stack" aria-labelledby="sites-titre">
+          <div className="cm-between">
+            <h2 id="sites-titre" className="cm-h2">
+              {used} site{used > 1 ? 's' : ''} suivi{used > 1 ? 's' : ''}
+            </h2>
+            <span className="cm-small cm-muted">Quota : {planInfo.maxSites} sites sur l’offre {plan.label.toLowerCase()}</span>
+          </div>
+
+          <div className="cm-site-table cm-table-wrap">
+            <table className="cm-table cm-site-table__table">
+              <thead>
+                <tr>
+                  <th scope="col">Site</th>
+                  <th scope="col">Dernier score</th>
+                  <th scope="col">Audité le</th>
+                  <th scope="col">Évolution</th>
+                  <th scope="col">Statut</th>
+                  <th scope="col">
+                    <span className="cm-visually-hidden">Actions</span>
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                {summaries.map((summary) => {
+                  const { site, latest, evolution } = summary;
+                  const date = latest ? formatAuditDate(latest.completedAt ?? latest.createdAt) : null;
+                  return (
+                    <tr key={site.id}>
+                      <td data-label="Site">
+                        <Link href={`/app/sites/${site.id}`} className="cm-site-table__domain">
+                          {site.domain}
+                        </Link>
+                        <span className="cm-small cm-muted cm-site-table__url">{site.url}</span>
+                      </td>
+                      <td data-label="Dernier score">
+                        {latest && latest.score !== null ? (
+                          <span className="cm-site-table__score cm-tnum">
+                            {latest.score}
+                            <span className="cm-small cm-muted">/100</span>
+                          </span>
+                        ) : (
+                          <span className="cm-muted">—</span>
+                        )}
+                      </td>
+                      <td data-label="Audité le" className="cm-tnum">
+                        {date ?? <span className="cm-muted">—</span>}
+                      </td>
+                      <td data-label="Évolution">
+                        <Evolution value={evolution} />
+                      </td>
+                      <td data-label="Statut">
+                        <StatusBadge summary={summary} />
+                      </td>
+                      <td data-label="Actions" className="cm-site-table__actions">
+                        <div className="cm-row" style={{ gap: 8, flexWrap: 'nowrap', justifyContent: 'flex-end' }}>
+                          <RelaunchButton siteId={site.id} csrf={csrf} activeAuditId={summary.inProgress?.id ?? null} />
+                          <Link href={`/app/sites/${site.id}`} className="cm-btn cm-btn--ghost cm-btn--sm">
+                            Ouvrir
+                          </Link>
+                        </div>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+          {quotaReached ? (
+            <p className="cm-notice" role="note">
+              Limite de {planInfo.maxSites} sites atteinte sur l’offre gratuite. Le bouton d’ajout est désactivé tant qu’un site
+              n’est pas supprimé ou que l’offre Pro n’est pas disponible.
+            </p>
+          ) : null}
+        </section>
+      )}
+    </div>
+  );
+}

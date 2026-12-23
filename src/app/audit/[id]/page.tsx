@@ -160,6 +160,26 @@ export default async function AuditResultPage({ params }: { params: Promise<{ id
 
           <RenderNotice render={outcome.render} />
 
+          {audit.organizationId === null ? (
+            <Card tone="mint" flat className="cm-between" style={{ gap: 14 }}>
+              <div className="cm-stack" style={{ gap: 4, maxWidth: '62ch' }}>
+                <h2 className="cm-h3">Suivez ce site dans votre espace</h2>
+                <p className="cm-small">
+                  Créez un compte gratuit (3 sites maximum) pour rattacher cet audit : vous retrouvez ce rapport, le plan
+                  d’action et l’historique sans rien perdre. Aucun paiement maintenant.
+                </p>
+              </div>
+              <div className="cm-row">
+                <Link href={`/inscription?rattacher=${audit.id}`} className={buttonClass('primary', 'sm')}>
+                  Créer un compte et rattacher cet audit
+                </Link>
+                <Link href="/connexion" className={buttonClass('ghost', 'sm')}>
+                  J’ai déjà un compte
+                </Link>
+              </div>
+            </Card>
+          ) : null}
+
           {/* Trois freins prioritaires */}
           <section className="cm-stack" aria-labelledby="freins-titre">
             <div className="cm-stack" style={{ gap: 6 }}>

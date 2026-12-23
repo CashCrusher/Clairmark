@@ -1,0 +1,82 @@
+import type { Metadata } from 'next';
+import Link from 'next/link';
+
+export const metadata: Metadata = { title: 'Aide' };
+
+const STEPS = [
+  {
+    title: '1. Vous ajoutez un domaine public',
+    text: 'Clairmark vérifie l’adresse (https, pas de réseau interne), la normalise, puis lit uniquement des pages publiques : accueil, tarifs, clients, mentions légales. Votre site n’est jamais modifié.',
+  },
+  {
+    title: '2. Le moteur lit, rend et analyse',
+    text: 'Les pages sont lues en HTML et rendues dans un vrai navigateur aux tailles mobile 390 px et bureau 1280 px. Les preuves sociales (témoignages, notes, logos, embeds, chiffres) sont extraites avec leur position et une capture.',
+  },
+  {
+    title: '3. Le score et les freins tomberont de la grille v2',
+    text: '21 critères répartis sur 5 piliers (Preuve visible, Preuves réelles, Autorité, Fraîcheur et cohérence, Confiance et transparence). Un critère non vérifiable ne rapporte et ne retire aucun point.',
+  },
+  {
+    title: '4. Vous agissez, puis vous relancez',
+    text: 'Chaque frein affiche son impact en points, une action concrète et sa preuve. Cochez « Marquer comme fait » : c’est enregistré. Relancez l’audit plus tard : le nouvel audit est comparé au précédent, pilier par pilier.',
+  },
+];
+
+export default function AppAidePage() {
+  return (
+    <div className="cm-app__inner cm-stack--lg cm-stack">
+      <header className="cm-stack" style={{ gap: 6 }}>
+        <span className="cm-eyebrow">Aide</span>
+        <h1 className="cm-app__title">Comment fonctionne l’audit Clairmark</h1>
+        <p className="cm-muted" style={{ maxWidth: '64ch' }}>
+          L’essentiel en une page. Pour la grille complète, les poids et les exemples, consultez la{' '}
+          <Link href="/methode">méthode publique</Link>.
+        </p>
+      </header>
+
+      <ol className="cm-helpsteps">
+        {STEPS.map((step) => (
+          <li key={step.title} className="cm-panel">
+            <h2 className="cm-h3">{step.title}</h2>
+            <p className="cm-small cm-muted">{step.text}</p>
+          </li>
+        ))}
+      </ol>
+
+      <div className="cm-grid cm-grid--2">
+        <section className="cm-panel cm-stack" style={{ gap: 8 }}>
+          <h2 className="cm-h3">Ce que « Marquer comme fait » change</h2>
+          <p className="cm-small cm-muted">
+            La case est liée à l’audit en cours : elle est stockée en base et survit au rechargement et à la reconnexion. Elle ne
+            modifie jamais le score : seul un nouvel audit mesure les progrès réels.
+          </p>
+        </section>
+        <section className="cm-panel cm-stack" style={{ gap: 8 }}>
+          <h2 className="cm-h3">Un seul audit en cours par site</h2>
+          <p className="cm-small cm-muted">
+            Le bouton « Relancer l’audit » se désactive pendant la relance et affiche la progression réelle : lecture, rendu,
+            analyse, rapport. Un second clic pendant l’analyse est refusé.
+          </p>
+        </section>
+        <section className="cm-panel cm-stack" style={{ gap: 8 }}>
+          <h2 className="cm-h3">Rapport public, badge et SVG</h2>
+          <p className="cm-small cm-muted">
+            Le rapport public reste consultable par son lien daté. Le badge et son SVG sont neutres et non modifiables ; copiez
+            le code fourni pour l’afficher sur votre site. Passé 90 jours, le badge indique « à actualiser ».
+          </p>
+        </section>
+        <section className="cm-panel cm-stack" style={{ gap: 8 }}>
+          <h2 className="cm-h3">Historique et comparaison honnête</h2>
+          <p className="cm-small cm-muted">
+            La courbe reprend chaque score daté. La comparaison ne porte que sur les critères présents dans les deux audits et
+            dans la grille en vigueur. Un critère disparu de la grille n’est jamais comparé.
+          </p>
+        </section>
+      </div>
+
+      <p className="cm-small cm-muted">
+        Une question ? <Link href="/contact">Écrivez-nous</Link> ou retournez à <Link href="/app">Mes sites</Link>.
+      </p>
+    </div>
+  );
+}

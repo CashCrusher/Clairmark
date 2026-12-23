@@ -180,8 +180,40 @@ export interface User {
   id: ID;
   email: string;
   name: string;
+  /** Mot de passe haché (scrypt Node), jamais en clair. */
+  passwordHash: string;
   createdAt: ISODate;
   updatedAt: ISODate;
+}
+
+export interface Session {
+  id: ID;
+  userId: ID;
+  /** Empreinte SHA-256 du jeton de session (le jeton brut n'est que dans le cookie). */
+  tokenHash: string;
+  createdAt: ISODate;
+  lastSeenAt: ISODate;
+  expiresAt: ISODate;
+  ipHash?: string;
+}
+
+export interface PasswordResetToken {
+  id: ID;
+  userId: ID;
+  tokenHash: string;
+  /** Lien local de réinitialisation (aucun e-mail n'est envoyé à ce stade). */
+  resetPath: string;
+  createdAt: ISODate;
+  expiresAt: ISODate;
+  usedAt: ISODate | null;
+}
+
+export interface ChecklistItem {
+  id: ID;
+  organizationId: ID;
+  auditId: ID;
+  criterionId: string;
+  doneAt: ISODate;
 }
 
 export interface Organization {
@@ -379,4 +411,7 @@ export interface Database {
   disputes: Dispute[];
   contactRequests: ContactRequest[];
   rateLimitEvents: RateLimitEvent[];
+  sessions: Session[];
+  passwordResetTokens: PasswordResetToken[];
+  checklistItems: ChecklistItem[];
 }

@@ -37,6 +37,9 @@ export function emptyDb(): Database {
     disputes: [],
     contactRequests: [],
     rateLimitEvents: [],
+    sessions: [],
+    passwordResetTokens: [],
+    checklistItems: [],
   };
 }
 
@@ -71,6 +74,9 @@ async function readDbFile(): Promise<Database> {
     ...parsed,
     schemaVersion: 1,
     contactRequests: parsed.contactRequests ?? [],
+    sessions: parsed.sessions ?? [],
+    passwordResetTokens: parsed.passwordResetTokens ?? [],
+    checklistItems: parsed.checklistItems ?? [],
     gridVersions: parsed.gridVersions?.length ? parsed.gridVersions : base.gridVersions,
   };
 }

@@ -47,6 +47,8 @@ export interface SafeFetchResult {
   url: string;
   status: number;
   contentType: string;
+  /** En-têtes HTTP réels de la réponse finale, en minuscules. */
+  headers: Record<string, string>;
   body: string;
   truncated: boolean;
 }
@@ -222,7 +224,11 @@ export async function safeFetch(input: string, options: SafeFetchOptions = {}): 
       }
       throw new SafeFetchError('inaccessible', 'La réponse du site a été interrompue.');
     }
-    return { url: checked.url.toString(), status: response.status, contentType, body, truncated };
+    const headers: Record<string, string> = {};
+    response.headers.forEach((value, key) => {
+      headers[key.toLowerCase()] = value;
+    });
+    return { url: checked.url.toString(), status: response.status, contentType, headers, body, truncated };
   }
   throw new SafeFetchError('trop_de_redirections', 'Trop de redirections successives.');
 }

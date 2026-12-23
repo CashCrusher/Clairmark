@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { AddSiteForm, RelaunchButton } from '@/components/AppForms';
 import { getCsrfToken } from '@/lib/clairmark/auth/csrf';
 import { getAuthContext } from '@/lib/clairmark/auth/session';
-import { GRID_LABEL } from '@/lib/clairmark/grid';
+import { GRID_LABEL } from '@/lib/clairmark/grid-v3';
 import { planFor } from '@/lib/clairmark/plans';
 import { bandForScore, formatAuditDate } from '@/lib/clairmark/scoring';
 import { getOrgPlan, listSitesForOrg, type SiteSummary } from '@/lib/clairmark/storage/account-repo';

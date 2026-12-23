@@ -14,7 +14,7 @@ import { pageMetadata } from '@/lib/seo';
 export const metadata: Metadata = pageMetadata({
   title: 'Suivi des progrès',
   description:
-    'Le suivi Clairmark : plusieurs audits datés sur un même site, l’évolution des cinq piliers et les corrections qui font bouger le score. Annoncé dans l’offre Pro.',
+    'Le suivi Clairmark : plusieurs audits datés sur un même site, l’évolution des six piliers et les corrections qui font bouger le score. Annoncé dans l’offre Pro.',
   path: '/fonctionnalites/suivi',
   updated: '2026-12-23',
 });
@@ -53,7 +53,7 @@ export default function SuiviFeaturePage() {
               <h2 id="historique-exemple-titre" className="cm-h2">
                 Trois audits, une même grille
               </h2>
-              <span className="cm-pill">Grille v2 · 23.12.2026</span>
+              <span className="cm-pill">Grille v3 · 23.12.2026</span>
             </div>
             <div className="cm-table-wrap">
               <table className="cm-table">
@@ -87,7 +87,7 @@ export default function SuiviFeaturePage() {
           </Card>
 
           <Card className="cm-stack" style={{ gap: 14 }}>
-            <h2 className="cm-h2">Les cinq piliers au dernier audit</h2>
+            <h2 className="cm-h2">Les six piliers au dernier audit</h2>
             <p className="cm-muted">
               Le suivi affichera l’évolution de chaque pilier entre deux dates, pas seulement le score global. Un pilier qui
               stagne malgré des corrections signale une correction mal placée ou une page non lue.

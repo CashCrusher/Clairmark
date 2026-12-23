@@ -1,7 +1,8 @@
 import crypto from 'node:crypto';
 import type { Audit, AuditProgress, Badge, ContactRequest, Database, Evidence, Finding, Report, Site } from '../domain';
 import type { AuditRunResult } from '../engine/engine';
-import { CRITERIA_BY_ID, GRID_DATE, GRID_VERSION } from '../grid';
+import { GRID_DATE, GRID_VERSION } from '../grid-v3';
+import { ALL_CRITERIA_BY_ID as CRITERIA_BY_ID } from '../grid-registry';
 import { refreshDate } from '../scoring';
 import { getEnv } from '../env';
 import { normalizePageUrl, validatePublicUrl } from '../engine/url';

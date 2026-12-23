@@ -1,5 +1,5 @@
 import type { Audit, Finding, PillarId } from './domain';
-import { CRITERIA_BY_ID, PILLARS } from './grid';
+import { CRITERIA_BY_ID, PILLARS } from './grid-v3';
 
 /**
  * Comparaison honnête entre deux audits d'un même site : seuls les critères

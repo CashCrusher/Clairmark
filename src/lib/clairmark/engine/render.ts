@@ -5,6 +5,7 @@ import type { AuditErrorCode } from '../domain';
 import { launchBrowser } from './browser';
 import { parsePage, type PageDoc, type RenderDevice, type RenderMetrics } from './html';
 import { assertPublicDns, SafeFetchError } from './safe-fetch';
+import { trackerOf } from './trackers';
 import type { LookupFn } from './safe-fetch';
 import { validatePublicUrl } from './url';
 import { watermarkPngFile, type WatermarkBrowser } from './watermark';
@@ -29,6 +30,12 @@ const MOBILE_UA =
   'Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36';
 const DESKTOP_UA =
   'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36 ClairmarkBot/0.2';
+
+const FIXTURE_HEADERS: Record<string, string> = {
+  'strict-transport-security': 'max-age=31536000; includeSubDomains',
+  'content-security-policy': "default-src 'self'; script-src 'self' 'unsafe-inline'; frame-ancestors 'none'",
+  'x-content-type-options': 'nosniff',
+};
 
 const DEVICE_CONFIG: Record<RenderDevice, { width: number; height: number; mobile: boolean; ua: string }> = {
   mobile: { width: 390, height: 844, mobile: true, ua: MOBILE_UA },
@@ -59,6 +66,7 @@ export type RenderAttempt =
 
 interface PwResponse {
   status(): number;
+  headers?(): Record<string, string>;
 }
 interface PwRequest {
   url(): string;
@@ -68,7 +76,7 @@ interface PwRoute {
   request(): PwRequest;
   continue(): Promise<void>;
   abort(reason?: string): Promise<void>;
-  fulfill(options: { status: number; contentType?: string; body?: string }): Promise<void>;
+  fulfill(options: { status: number; contentType?: string; body?: string; headers?: Record<string, string> }): Promise<void>;
 }
 interface PwLocator {
   first(): PwLocator;
@@ -83,6 +91,7 @@ interface PwPage {
   locator(selector: string): PwLocator;
   screenshot(options: { path: string; fullPage?: boolean; type?: string }): Promise<unknown>;
   url(): string;
+  on?(event: 'request', handler: (request: PwRequest) => void): void;
   close(): Promise<void>;
 }
 interface PwContext {
@@ -188,12 +197,12 @@ export async function openBrowserSession(): Promise<BrowserSession> {
           }
           const body = fixture.pages[pathname];
           if (body === undefined) {
-            await route.fulfill({ status: 404, contentType: 'text/html; charset=utf-8', body: '<html><body>404</body></html>' }).catch(() => undefined);
+            await route.fulfill({ status: 404, contentType: 'text/html; charset=utf-8', headers: FIXTURE_HEADERS, body: '<html><body>404</body></html>' }).catch(() => undefined);
             return;
           }
           const isHtml = route.request().resourceType() === 'document';
           await route
-            .fulfill({ status: 200, contentType: isHtml ? 'text/html; charset=utf-8' : 'text/plain; charset=utf-8', body })
+            .fulfill({ status: 200, contentType: isHtml ? 'text/html; charset=utf-8' : 'text/plain; charset=utf-8', headers: FIXTURE_HEADERS, body })
             .catch(() => undefined);
           return;
         }
@@ -218,6 +227,12 @@ export async function openBrowserSession(): Promise<BrowserSession> {
       });
 
       const page = await context.newPage();
+      const trackerRequests = new Set<string>();
+      page.on?.('request', (request) => {
+        if (trackerRequests.size >= 20) return;
+        const hit = trackerOf(request.url());
+        if (hit) trackerRequests.add(hit.url);
+      });
       let response: PwResponse | null;
       try {
         response = await page.goto(rawUrl, { waitUntil: 'domcontentloaded', timeout: timeoutMs });
@@ -271,8 +286,11 @@ export async function openBrowserSession(): Promise<BrowserSession> {
         return { ok: false, error: { code: 'inaccessible', message: 'Le navigateur n’a pas pu lire le DOM de la page.' } };
       }
 
-      const doc = parsePage(finalUrl, options.role, status, snapshot.html);
-      doc.render = { device, metrics: { ...snapshot.metrics, device } };
+      const rawHeaders = response.headers?.() ?? {};
+      const headers: Record<string, string> = {};
+      for (const [k, v] of Object.entries(rawHeaders)) headers[k.toLowerCase()] = String(v);
+      const doc = parsePage(finalUrl, options.role, status, snapshot.html, headers);
+      doc.render = { device, metrics: { ...snapshot.metrics, device, trackerRequests: Array.from(trackerRequests) } };
 
       const images: Record<string, EvidenceImage> = {};
       const auditId = options.auditId;

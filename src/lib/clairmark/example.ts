@@ -1,145 +1,177 @@
 import type { AuditOutcome, CriterionResult } from './domain';
-import { CRITERIA, CRITERIA_BY_ID, GRID_LABEL, GRID_VERSION } from './grid';
+import { CRITERIA, CRITERIA_BY_ID, GRID_LABEL, GRID_VERSION } from './grid-v3';
 import { summarizeScore } from './scoring';
 
 /**
  * Rapport d'exemple statique (page /exemple-de-rapport).
- * Construit avec la vraie grille v2 et le vrai calcul de score : aucun réseau.
+ * Construit avec la vraie grille v3 et le vrai calcul de score : aucun réseau.
+ * Site fictif : exemple-saas.fr. Chaque constat est une illustration du niveau
+ * de détail du rapport, pas une mesure d'un site réel.
  */
 
 export const EXAMPLE_URL = 'https://exemple-saas.fr';
 export const EXAMPLE_DATE_ISO = '2026-12-23T09:00:00.000Z';
 export const EXAMPLE_DATE_FR = '23.12.2026';
-export const EXAMPLE_SCORE = 91;
+export const EXAMPLE_SCORE = 90;
 
 type Line = { earned: number; note: string; extract: string; source: string };
 
 const LINES: Record<string, Line> = {
-  'pv.preuve-premier-ecran': {
-    earned: 5,
-    note: 'Preuve visible dans le premier écran (position 21 % du contenu, version bureau).',
-    extract: '« Nos équipes ont divisé par deux leur temps de reporting. » — Camille Roy, Directrice financière chez Nordis',
-    source: `${EXAMPLE_URL}/`,
-  },
-  'pv.temoignages-pres-cta': {
-    earned: 4,
-    note: "Un témoignage est placé près d'un bouton d'action.",
-    extract: 'Près du bouton : « Nous avons signé nos trois premiers clients grands comptes en un mois. » — Camille Roy, Directrice financière chez Nordis',
-    source: `${EXAMPLE_URL}/`,
-  },
-  'pv.formats-variés': {
-    earned: 7,
-    note: '4 formats détectés : citation écrite, logos clients, note chiffrée, étude de cas.',
-    extract: 'Note affichée : 4,7/5 · Logos : Nordis, Sylvae, Kap, Bruma',
-    source: `${EXAMPLE_URL}/`,
-  },
-  'pv.lisibilite-mobile': {
-    earned: 10,
-    note: 'Mesures réelles en mobile 390×844 : viewport présent ; police du texte de preuve 15 px (témoignages) ; aucun débordement horizontal ; contraste du texte conforme ; 1 cible tactile sous 40 px.',
-    extract: '<meta name="viewport" content="width=device-width, initial-scale=1">',
-    source: `${EXAMPLE_URL}/`,
-  },
-  'pr.temoignages-nominatifs': {
-    earned: 14,
-    note: "5 témoignages nominatifs (nom et fonction ou entreprise), dont 2 sur l'accueil.",
-    extract: '« Nos équipes ont divisé par deux leur temps de reporting. » — Camille Roy, Directrice financière chez Nordis',
-    source: `${EXAMPLE_URL}/clients`,
-  },
-  'pr.lien-verifiable': {
+  'ed.identite-statut': {
     earned: 6,
-    note: '2 sources vérifiables (linkedin.com, trustpilot.com), dont 2 confirmées joignables ou embarquées.',
-    extract: 'https://www.linkedin.com/in/camille-roy',
+    note: 'Nom de l’éditeur « Exemple SaaS » et statut « SAS » identifiés dans les mentions légales.',
+    extract: 'Mentions légales — Exemple SaaS, SAS au capital de 50 000 €, immatriculée au RCS de Lyon sous le numéro 894 512 307.',
+    source: `${EXAMPLE_URL}/mentions-legales`,
+  },
+  'ed.pays': {
+    earned: 3,
+    note: 'Pays d’établissement mentionné explicitement : France.',
+    extract: 'Siège social : 12 rue de la République, 69002 Lyon, France.',
+    source: `${EXAMPLE_URL}/mentions-legales`,
+  },
+  'ed.contact-reel': {
+    earned: 4,
+    note: 'Adresse e-mail de contact affichée : bonjour@exemple-saas.fr.',
+    extract: 'Contact : bonjour@exemple-saas.fr',
+    source: `${EXAMPLE_URL}/mentions-legales`,
+  },
+  'ed.mentions-legales': {
+    earned: 4,
+    note: 'Page de mentions légales accessible et substantielle (340 mots, identifiants : forme juridique, immatriculation, adresse, responsable de la publication).',
+    extract: 'Mentions légales — Exemple SaaS, SAS au capital de 50 000 €, RCS Lyon 894 512 307, siège social à Lyon.',
+    source: `${EXAMPLE_URL}/mentions-legales`,
+  },
+  'ed.coherence-promesse-offre': {
+    earned: 5,
+    note: 'Promesse d’accueil lisible (« Pilotez vos revenus sans tableur ») et page tarifs accessible ; les prix de l’accueil (19 €) correspondent à ceux de la page tarifs.',
+    extract: 'Prix sur l’accueil : à partir de 19 €/mois · Prix sur la page tarifs : 19 €, 49 €, 99 €',
+    source: `${EXAMPLE_URL}/tarifs`,
+  },
+  'av.volume': {
+    earned: 6,
+    note: '8 témoignages écrits distincts détectés (les citations identiques ne sont comptées qu’une fois).',
+    extract: '« Nos équipes ont divisé par deux leur temps de reporting. » — Camille Roy, Directrice financière chez Nordis',
     source: `${EXAMPLE_URL}/clients`,
   },
-  'pr.date': {
-    earned: 1,
-    note: 'Tous les témoignages sont datés (5/5).',
+  'av.nominatifs': {
+    earned: 6,
+    note: '8 témoignages nominatifs (nom d’une personne identifié) sur 8 témoignages détectés.',
+    extract: 'Camille Roy, Directrice financière chez Nordis — « Nos équipes ont divisé par deux leur temps de reporting. »',
+    source: `${EXAMPLE_URL}/clients`,
+  },
+  'av.preuves-riches': {
+    earned: 4,
+    note: '4 témoignages enrichis (photo, vidéo ou lien vérifiable) sur 8 détectés.',
+    extract: 'Photo et lien vers le profil LinkedIn de Camille Roy à côté de son témoignage.',
+    source: `${EXAMPLE_URL}/clients`,
+  },
+  'av.dates': {
+    earned: 3,
+    note: '4 témoignages datés sur 8 détectés.',
     extract: 'Daté « Octobre 2026 » : « Nous avons signé nos trois premiers clients grands comptes en un mois. »',
     source: `${EXAMPLE_URL}/clients`,
   },
-  'pr.photo-video': {
-    earned: 2,
-    note: 'Une vidéo ou une carte vidéo de témoignage est présente dans une section de clients.',
-    extract: 'Vidéo de témoignage détectée : https://www.youtube.com/embed/exemple-temoignage',
+  'av.source-tierce': {
+    earned: 5,
+    note: 'Source tierce d’avis identifiable : Trustpilot (lien vers la plateforme et widget embarqué).',
+    extract: 'Widget Trustpilot détecté · Lien « Voir nos avis Trustpilot » → https://www.trustpilot.com/review/exemple-saas.fr',
     source: `${EXAMPLE_URL}/clients`,
   },
-  'pr.preuves-visuelles': {
-    earned: 3,
-    note: 'Une preuve visuelle (image dans une section de clients) : texte non lisible automatiquement, preuve non vérifiée par nos règles.',
-    extract: "Preuve visuelle : capture d'un message client (contexte : wall-of-love). Texte non lisible automatiquement.",
-    source: `${EXAMPLE_URL}/clients`,
-  },
-  'ao.logos': {
-    earned: 7,
-    note: 'Deux logos reliés à une preuve. Reliez aussi les autres.',
-    extract: 'Logo « Nordis » → /cas-clients/nordis',
-    source: `${EXAMPLE_URL}/`,
-  },
-  'ao.etudes-cas': {
-    earned: 2,
-    note: "Une étude de cas chiffrée. Ajoutez-en au moins une deuxième.",
+  'qs.preuves-resultats': {
+    earned: 5,
+    note: '2 preuves de résultat chiffré détectées (1 étude de cas, 1 citation avec résultat chiffré).',
     extract: 'Nordis a réduit son temps de reporting de 42 % en 8 semaines et libéré 3 jours-homme par mois.',
-    source: `${EXAMPLE_URL}/cas-clients/nordis`,
-  },
-  'ao.presse-certifications': {
-    earned: 2,
-    note: 'Une seule mention vérifiable (presse ou certification liée).',
-    extract: 'Mention presse : « Maddyness » → https://www.maddyness.com/article-exemple',
-    source: `${EXAMPLE_URL}/`,
-  },
-  'fc.preuves-recentes': {
-    earned: 2,
-    note: '4 preuves datées ont moins de 12 mois (3 témoignages, 1 étude de cas).',
-    extract: 'Daté « Octobre 2026 » : « Nos équipes ont divisé par deux leur temps de reporting. »',
     source: `${EXAMPLE_URL}/clients`,
   },
-  'fc.chiffres-coherents': {
-    earned: 9,
-    note: '5 chiffres de preuve cohérents sur 3 indicateurs.',
-    extract: '« Plus de 1 200 clients » · « 14 pays » · « 35 000 utilisateurs »',
+  'qs.note-moyenne': {
+    earned: 4,
+    note: 'Note moyenne chiffrée affichée : « 4,7/5 sur Trustpilot ».',
+    extract: 'Note de 4,7/5 sur Trustpilot (128 avis)',
+    source: `${EXAMPLE_URL}/`,
+  },
+  'qs.etapes-service': {
+    earned: 5,
+    note: '3 étapes ordonnées du service décrites dans une section dédiée « Comment ça marche ».',
+    extract: '1. Connectez vos sources de revenus — 2. Suivez vos indicateurs en temps réel — 3. Partagez vos prévisions avec votre équipe.',
+    source: `${EXAMPLE_URL}/`,
+  },
+  'qs.remboursement-annulation': {
+    earned: 4,
+    note: 'Politique de remboursement ou d’annulation explicite avec durée ou condition.',
+    extract: 'Conditions générales de vente — remboursement sous 14 jours, résiliation à tout moment sans frais.',
+    source: `${EXAMPLE_URL}/mentions-legales`,
+  },
+  'qs.garanties': {
+    earned: 1,
+    note: 'Le mot « garantie » ou « satisfait ou remboursé » apparaît, mais sans durée ni condition vérifiable.',
+    extract: '« Une solution garantie pour votre tranquillité. »',
     source: `${EXAMPLE_URL}/tarifs`,
   },
-  'fc.liens-fonctionnels': {
-    earned: 4,
-    note: '5 liens sur 7 fonctionnent ; 2 en erreur.',
-    extract: 'Lien cassé (404) : https://exemple-saas.fr/blog/reporting-roi',
-    source: `${EXAMPLE_URL}/`,
-  },
-  'tr.provenance-preuves': {
+  'cp.politique-confidentialite': {
     earned: 3,
-    note: "Les preuves s'appuient sur une plateforme tierce reconnue ou un avis embarqué, sans phrase d'explication.",
-    extract: "Plateforme d'avis : « 4,7/5 sur Trustpilot » → https://www.trustpilot.com/review/exemple-saas.fr",
-    source: `${EXAMPLE_URL}/`,
-  },
-  'tr.confidentialite': {
-    earned: 2,
-    note: 'Politique de confidentialité accessible depuis le pied de page (624 mots).',
+    note: 'Politique de confidentialité accessible (624 mots).',
     extract: 'Politique de confidentialité — données conservées 24 mois, droits d’accès et de suppression décrits.',
     source: `${EXAMPLE_URL}/confidentialite`,
   },
-  'tr.identite-editeur': {
+  'cp.cookies-page-bandeau': {
+    earned: 2,
+    note: 'Support cookies présent (bandeau ou outil de consentement), mais incomplet : page dédiée absente ou contenu trop court.',
+    extract: 'Bandeau : « Nous utilisons des cookies pour mesurer l’audience. Accepter / Refuser / Paramétrer ».',
+    source: `${EXAMPLE_URL}/`,
+  },
+  'cp.finalites': {
+    earned: 2,
+    note: 'Plusieurs usages de cookies sont décrits (fonctionnement / cookies essentiels, mesure d’audience / statistiques), mais le mot « finalités » ou une liste explicite manque.',
+    extract: 'Cookies essentiels au fonctionnement du site et cookies de mesure d’audience.',
+    source: `${EXAMPLE_URL}/confidentialite`,
+  },
+  'cp.consentement-traceurs': {
+    earned: 0,
+    note: 'Traceur tiers non nécessaire chargé sans consentement préalable : Google Analytics.',
+    extract: 'Google Analytics chargé avant toute interaction : https://www.google-analytics.com/g/collect?v=2&tid=G-EXEMPLE',
+    source: `${EXAMPLE_URL}/`,
+  },
+  'cp.sous-traitants': {
+    earned: 2,
+    note: 'Sous-traitants ou prestataires cités : Google Analytics, Stripe, Vercel.',
+    extract: 'Sous-traitants : Vercel (hébergement), Supabase (base de données), Stripe (paiement), Google Analytics (mesure d’audience).',
+    source: `${EXAMPLE_URL}/confidentialite`,
+  },
+  'sd.https-partout': {
+    earned: 4,
+    note: 'URL finale en HTTPS et aucun lien interne actif pointant en HTTP en clair.',
+    extract: 'URL finale analysée : https://exemple-saas.fr/ (HTTPS)',
+    source: `${EXAMPLE_URL}/`,
+  },
+  'sd.en-tetes-securite': {
+    earned: 5,
+    note: 'En-têtes HTTP réels lus sur https://exemple-saas.fr/ : HSTS, CSP, X-Content-Type-Options. Manquant : frame-ancestors.',
+    extract: 'Strict-Transport-Security: max-age=31536000; includeSubDomains · Content-Security-Policy: default-src \'self\' · X-Content-Type-Options: nosniff',
+    source: `${EXAMPLE_URL}/`,
+  },
+  'sd.formulaires-https': {
+    earned: 2,
+    note: '1 formulaire analysé, tous en HTTPS.',
+    extract: 'Formulaire — action HTTPS : https://exemple-saas.fr/contact',
+    source: `${EXAMPLE_URL}/`,
+  },
+  'sd.mentions-chiffrement-conformite': {
     earned: 3,
-    note: "Identité de l'éditeur trouvée (forme juridique, immatriculation, adresse, pays).",
-    extract: 'Mentions légales — immatriculation : immatriculée au RCS de Lyon sous le numéro 894 512 307',
-    source: `${EXAMPLE_URL}/mentions-legales`,
+    note: 'Mentions affichées par le site (non vérifiées par Clairmark) : conformité RGPD/GDPR, chiffrement, hébergement / localisation des données.',
+    extract: 'Données chiffrées en TLS, hébergées en France, traitement conforme au RGPD.',
+    source: `${EXAMPLE_URL}/confidentialite`,
   },
-  'tr.contact-reel': {
-    earned: 2,
-    note: 'E-mail de contact affiché : bonjour@exemple-saas.fr.',
-    extract: 'Contact : bonjour@exemple-saas.fr',
-    source: `${EXAMPLE_URL}/contact`,
-  },
-  'tr.conditions-remboursement': {
+  'lay.lisibilite-mobile': {
     earned: 1,
-    note: 'Conditions ou politique de remboursement accessibles.',
-    extract: 'Conditions générales de vente — remboursement sous 14 jours.',
-    source: `${EXAMPLE_URL}/cgv`,
+    note: 'Mesures réelles en mobile 390×844 : viewport présent ; police du texte 16 px ; aucun débordement horizontal ; contraste conforme ; cibles tactiles assez grandes.',
+    extract: '<meta name="viewport" content="width=device-width, initial-scale=1">',
+    source: `${EXAMPLE_URL}/`,
   },
-  'tr.coherence-prix': {
-    earned: 2,
-    note: "Le prix annoncé sur l'accueil correspond à un prix affiché sur la page tarifs.",
-    extract: "Prix sur l'accueil : à partir de 19 €/mois · Prix sur la page tarifs : 19 €/mois",
-    source: `${EXAMPLE_URL}/tarifs`,
+  'lay.preuve-premier-ecran': {
+    earned: 1,
+    note: 'Preuve visible sans défiler dans le premier écran (mesuré dans le navigateur, version bureau 1280 px et mobile 390 px).',
+    extract: 'Note de 4,7/5 sur Trustpilot et première citation visibles dans le premier écran.',
+    source: `${EXAMPLE_URL}/`,
   },
 };
 

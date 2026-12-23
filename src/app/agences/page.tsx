@@ -4,7 +4,7 @@ import { buttonClass } from '@/components/Button';
 import { Card } from '@/components/Card';
 import { PageHead } from '@/components/PageHead';
 import { SiteShell } from '@/components/SiteHeader';
-import { GRID_LABEL } from '@/lib/clairmark/grid';
+import { GRID_LABEL } from '@/lib/clairmark/grid-v3';
 import { WHOP_CHECKOUT_URLS, WHOP_PAYMENT_MENTION } from '@/lib/clairmark/whop';
 import { pageMetadata } from '@/lib/seo';
 
@@ -76,7 +76,7 @@ export default function AgenciesPage() {
               <span className="cm-pill">Suivi</span>
               <h2 className="cm-h3">Une progression montrable</h2>
               <p className="cm-muted">
-                Avant et après vos corrections : l’évolution des cinq piliers entre deux audits, avec les critères qui ont
+                Avant et après vos corrections : l’évolution des six piliers entre deux audits, avec les critères qui ont
                 bougé. Un support de restitution honnête, sans courbe inventée.
               </p>
             </Card>
@@ -142,7 +142,7 @@ export default function AgenciesPage() {
             <h2 className="cm-h3">Tarif : 79 € HT / mois</h2>
             <p className="cm-muted">
               Prix mensuel de l’offre Agence : <strong>79 € HT / mois</strong> (HT, TVA ajoutée par Whop au paiement). {WHOP_PAYMENT_MENTION}
-              Vous pouvez tester la grille v2 ({GRID_LABEL}) gratuitement sur les sites de vos clients avant de souscrire.
+              Vous pouvez tester la grille en vigueur ({GRID_LABEL}) gratuitement sur les sites de vos clients avant de souscrire.
             </p>
             <div className="cm-row">
               <a

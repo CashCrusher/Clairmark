@@ -24,7 +24,7 @@ export default function BlogIndexPage() {
           path="/ressources/blog"
           eyebrow="Blog"
           title="Le blog Clairmark"
-          lede="Des conseils, pas des prédictions. Chaque article part d’un critère de la grille v2 et montre comment le corriger sur un vrai site."
+          lede="Des conseils, pas des prédictions. Chaque article part d’un critère de confiance et de qualité de la grille v3 et montre comment le corriger sur un vrai site."
           compact
         >
           <div className="cm-row">

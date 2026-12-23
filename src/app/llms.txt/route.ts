@@ -1,6 +1,7 @@
 import { HELP_ARTICLES } from '@/content/help';
 import { LEGAL_DOCS } from '@/content/legal';
 import { BLOG_ARTICLES, GUIDES } from '@/content/resources';
+import { CRITERIA, GRID_LABEL, GRID_VERSION, PILLARS } from '@/lib/clairmark/grid-v3';
 import { absoluteUrl, SITE_DESCRIPTION, SITE_NAME, siteUrl } from '@/lib/seo';
 
 /**
@@ -20,17 +21,17 @@ const PAGES: Entry[] = [
   {
     path: '/',
     title: 'Accueil',
-    description: 'Clairmark audite la preuve sociale d’un site SaaS : 21 critères, un score sur 100, un plan d’action daté.',
+    description: 'Clairmark audite un site SaaS avec une grille orientée confiance et qualité : 26 critères, un score sur 100, un plan d’action daté.',
   },
   {
     path: '/methode',
-    title: 'Méthode et grille de score v2',
-    description: 'Les cinq piliers pondérés (29/26/15/16/14), les 21 critères publics, les seuils et ce que le score ne mesure pas.',
+    title: 'Méthode et grille de score v3',
+    description: 'Les six piliers pondérés (22/24/22/14/16/2), les 26 critères publics, les preuves réelles, les en-têtes HTTP, les traceurs et ce que le score ne mesure pas.',
   },
   {
     path: '/methode/historique',
     title: 'Historique de la grille',
-    description: 'Versions datées de la grille : v2 du 23.12.2026 en vigueur, v1 du 22.12.2026 archivée.',
+    description: 'Versions datées de la grille : v3 du 23.12.2026 en vigueur, v2 du 23.12.2026 et v1 du 22.12.2026 archivées.',
   },
   {
     path: '/fonctionnalites',
@@ -40,17 +41,17 @@ const PAGES: Entry[] = [
   {
     path: '/fonctionnalites/score',
     title: 'Score sur 100',
-    description: 'Comment lire le score : cinq sous-scores pondérés, 21 critères, trois freins prioritaires et preuves citées.',
+    description: 'Comment lire le score : six sous-scores pondérés, 26 critères, trois freins prioritaires et preuves citées.',
   },
   {
     path: '/fonctionnalites/suivi',
     title: 'Suivi des progrès',
-    description: 'Plusieurs audits datés sur un même site, l’évolution des cinq piliers et les corrections qui font bouger le score — annoncé dans l’offre Pro.',
+    description: 'Plusieurs audits datés sur un même site, l’évolution des six piliers et les corrections qui font bouger le score — annoncé dans l’offre Pro.',
   },
   {
     path: '/fonctionnalites/concurrents',
     title: 'Comparaison concurrents',
-    description: 'Comparer sa preuve sociale à celle de ses concurrents sur la même grille v2, sans classement inventé — annoncé dans l’offre Pro.',
+    description: 'Comparer sa preuve sociale à celle de ses concurrents sur la même grille v3, sans classement inventé — annoncé dans l’offre Pro.',
   },
   {
     path: '/fonctionnalites/badge',
@@ -75,7 +76,7 @@ const PAGES: Entry[] = [
   {
     path: '/exemple-de-rapport',
     title: 'Exemple de rapport',
-    description: 'Rapport complet d’illustration pour un site fictif : score, cinq piliers, preuves citées et pistes de correction.',
+    description: 'Rapport complet d’illustration pour un site fictif : score, six piliers, preuves citées et pistes de correction.',
   },
   {
     path: '/aide',
@@ -183,7 +184,8 @@ export function GET(): Response {
   lines.push('');
   lines.push('## Faits vérifiables');
   lines.push('');
-  lines.push('- Grille en vigueur : grille v2 datée du 23.12.2026, 5 piliers pondérés (29/26/15/16/14), 21 critères, 100 points.');
+  lines.push(`- Grille en vigueur : ${GRID_LABEL} (${GRID_VERSION}), ${PILLARS.length} piliers pondérés (${PILLARS.map((p) => p.points).join('/')}), ${CRITERIA.length} critères, 100 points. La v2 (23.12.2026) et la v1 (22.12.2026) restent archivées sur /methode/historique.`);
+  lines.push('- Chaque critère cite sa preuve réelle (extrait, en-tête HTTP, balise ou requête observée) ou indique « non mesuré » ; aucun point n’est deviné.');
   lines.push('- Seuils de lecture : Solide, À renforcer, Critique — détail et bornes sur /methode.');
   lines.push('- Service édité en France par Lucas Ferreira-Costa, particulier (aucune société constituée) ; offres Pro et Agence payables via Whop (paiement sécurisé, résiliable, sans engagement).');
   lines.push('- Les exemples d’audits réels citent le site, la date et l’extrait ; les exemples chiffrés d’illustration sont signalés comme fictifs.');

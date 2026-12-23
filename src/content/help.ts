@@ -8,7 +8,7 @@ export const HELP_ARTICLES: Article[] = [
     excerpt:
       'Entrez l’adresse publique de votre site, suivez les étapes de l’analyse et obtenez un score daté en quelques secondes.',
     category: 'Premiers pas',
-    updated: '2026-12-22',
+    updated: '2026-12-23',
     readMinutes: 3,
     intro:
       'Un audit Clairmark s’appuie sur les pages publiques de votre site. Aucun compte n’est nécessaire pour l’essai gratuit, et rien n’est installé sur votre serveur.',
@@ -51,9 +51,9 @@ export const HELP_ARTICLES: Article[] = [
     slug: 'lire-son-score',
     title: 'Lire son score et ses cinq sous-scores',
     excerpt:
-      'Un score sur 100, un libellé, une date, cinq piliers pondérés (29 / 26 / 15 / 16 / 14) et vingt-et-un critères : comment interpréter le résultat sans le surinterpréter.',
+      'Un score sur 100, un libellé, une date, six piliers pondérés (22 / 24 / 22 / 14 / 16 / 2) et vingt-six critères orientés confiance et qualité : comment interpréter le résultat sans le surinterpréter.',
     category: 'Comprendre le score',
-    updated: '2026-12-22',
+    updated: '2026-12-23',
     readMinutes: 4,
     intro:
       'Le score global résume la qualité de votre preuve sociale sur les pages lues, à la date de l’audit. Il s’accompagne toujours de son libellé, jamais d’une couleur seule.',
@@ -61,15 +61,16 @@ export const HELP_ARTICLES: Article[] = [
       {
         title: 'Les trois seuils',
         bullets: [
-          'Solide (75 à 100) : les preuves rassurent. Il reste à les entretenir et à les dater.',
-          'À renforcer (50 à 74) : la base est là. Trois corrections ciblées changent déjà la perception.',
-          'Critique (0 à 49) : la confiance manque à la première visite. Commencez par les gains les plus rapides.',
+          'Solide (70 à 100) : les preuves rassurent. Il reste à les entretenir et à les dater.',
+          'À renforcer (40 à 69) : la base est là. Trois corrections ciblées changent déjà la perception.',
+          'Critique (0 à 39) : la confiance manque à la première visite. Commencez par les gains les plus rapides.',
         ],
       },
       {
-        title: 'Les cinq piliers',
+        title: 'Les six piliers',
         paragraphs: [
-          'Les cinq piliers sont pondérés (Preuve visible 29, Preuves réelles 26, Autorité 15, Fraîcheur et cohérence 16, Confiance et transparence 14) : Le détail des vingt-et-un critères et de leurs points est public sur la page /methode.',
+          'Les six piliers sont pondérés (Crédibilité de l’éditeur 22, Témoignages et avis 24, Qualité du service 22, Cookies et vie privée 14, Sécurité et données 16, Mise en page secondaire 2) : le détail des vingt-six critères et de leurs points est public sur la page /methode.',
+          'Un critère impossible à mesurer sur les pages lues est marqué « non mesuré » : il vaut 0 point expliqué et sort du potentiel récupérable. Aucun score n’est gonflé.',
           'Un score de 60 avec 20 en Preuve visible et 5 en Transparence ne se corrige pas comme un score de 60 homogène à 12 partout. Regardez d’abord le pilier le plus bas et les points encore récupérables.',
         ],
       },
@@ -96,7 +97,7 @@ export const HELP_ARTICLES: Article[] = [
     excerpt:
       'Le badge affiche votre score et sa date d’audit, et renvoie vers votre rapport public. Voici le code à copier et les règles à respecter.',
     category: 'Badge et rapport',
-    updated: '2026-12-22',
+    updated: '2026-12-23',
     readMinutes: 3,
     intro:
       'Le badge public est une image SVG servie par Clairmark. Il contient votre score, la date de l’audit et un lien vers votre rapport public. Il est neutre : aucune couleur de score, le chiffre reste le plus gros élément.',
@@ -141,7 +142,7 @@ export const HELP_ARTICLES: Article[] = [
     excerpt:
       'Pourquoi revendiquer un domaine, comment cela fonctionnera, et ce que vous pouvez faire en attendant l’ouverture des comptes.',
     category: 'Compte et domaine',
-    updated: '2026-12-22',
+    updated: '2026-12-23',
     readMinutes: 2,
     intro:
       'N’importe qui peut auditer un site public, y compris le vôtre. Revendiquer un domaine permet de rattacher durablement les audits, les badges et les abonnements à votre organisation.',
@@ -177,7 +178,7 @@ export const HELP_ARTICLES: Article[] = [
     excerpt:
       'Vous pensez qu’un constat est faux, mal lu ou injuste ? Voici la procédure, les délais et ce que Clairmark s’engage à faire.',
     category: 'Badge et rapport',
-    updated: '2026-12-22',
+    updated: '2026-12-23',
     readMinutes: 3,
     intro:
       'Un audit analyse des pages publiques de façon automatique. Une règle peut se tromper : une citation mal attribuée, une page non lue, une date mal interprétée. La contestation est prévue pour cela.',
@@ -219,7 +220,7 @@ export const HELP_ARTICLES: Article[] = [
     excerpt:
       'Quelles données Clairmark traite, combien de temps elle les garde, et comment exercer vos droits quand vous êtes cité dans un audit.',
     category: 'Données et vie privée',
-    updated: '2026-12-22',
+    updated: '2026-12-23',
     readMinutes: 3,
     intro:
       'Clairmark analyse des pages publiques. Ces pages peuvent contenir des noms, des photos et des fonctions de personnes citées en témoignage. Voici comment ces informations sont traitées.',
@@ -264,7 +265,7 @@ export const HELP_ARTICLES: Article[] = [
         title: 'Ce qui est gratuit aujourd’hui',
         bullets: [
           'L’audit d’un site public et son score daté.',
-          'Le rapport complet : cinq sous-scores, les 21 critères, chaque preuve citée et le plan d’action.',
+          'Le rapport complet : six sous-scores, les 26 critères, chaque preuve citée et le plan d’action.',
           'Le badge public SVG, le rapport public associé et le suivi de 3 sites avec un compte gratuit.',
         ],
       },
@@ -291,7 +292,7 @@ export const HELP_ARTICLES: Article[] = [
     excerpt:
       'Un score inférieur à 50 n’est pas une sanction. Cinq actions simples, classées par effort, pour remonter la pente en quelques jours.',
     category: 'Comprendre le score',
-    updated: '2026-12-22',
+    updated: '2026-12-23',
     readMinutes: 4,
     intro:
       'Un score critique signifie qu’un visiteur qui découvre votre site trouve peu de preuves vérifiables, ou les trouve trop tard. C’est une bonne nouvelle : les critères concernés se corrigent souvent sans refonte.',

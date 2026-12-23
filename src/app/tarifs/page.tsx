@@ -5,7 +5,7 @@ import { Card } from '@/components/Card';
 import { JsonLd } from '@/components/JsonLd';
 import { PageHead } from '@/components/PageHead';
 import { SiteShell } from '@/components/SiteHeader';
-import { GRID_LABEL } from '@/lib/clairmark/grid';
+import { GRID_LABEL } from '@/lib/clairmark/grid-v3';
 import { AGENCE_FEATURES, PRO_FEATURES } from '@/lib/clairmark/plans';
 import { WHOP_CHECKOUT_URLS, WHOP_PAYMENT_MENTION } from '@/lib/clairmark/whop';
 import { jsonLdFaq, pageMetadata } from '@/lib/seo';
@@ -35,7 +35,7 @@ const FAQ_ITEMS = [
   {
     question: 'Le rapport sera-t-il tronqué un jour ?',
     answer:
-      'Non. Un audit lancé affiche toujours le rapport entier : score global, cinq piliers, 21 critères, preuves citées, plan d’action, historique et badge. Aucun verrou n’est prévu sur le rapport d’un audit.',
+      'Non. Un audit lancé affiche toujours le rapport entier : score global, six piliers, 26 critères, preuves citées, plan d’action, historique et badge. Aucun verrou n’est prévu sur le rapport d’un audit.',
   },
   {
     question: 'Puis-je résilier ou me faire rembourser ?',
@@ -66,7 +66,7 @@ const PLANS: Plan[] = [
     tagline: 'Pour voir où vous en êtes, rapport entier compris.',
     features: [
       'Jusqu’à 3 sites suivis',
-      'Rapport complet : score sur 100, 5 piliers, 21 critères détaillés',
+      'Rapport complet : score sur 100, 6 piliers, 26 critères détaillés',
       'Chaque preuve citée (extrait, capture) et le plan d’action',
       'Historique des audits, comparaison par pilier, plan d’action conservé',
       'Rapport public, badge daté et texte de partage',

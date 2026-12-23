@@ -421,20 +421,20 @@ describe('Comparaison d’audits — aucun chiffre inventé', () => {
     createdAt: '2026-12-23T00:00:00.000Z',
   });
 
-  it('ne compare que les critères présents dans les deux audits et dans la grille v2', () => {
-    const before = [finding('pv.lisibilite-mobile', 5, 13), finding('ao.logos', 10, 10), finding('au.ancien-critere', 4, 8)];
-    const after = [finding('pv.lisibilite-mobile', 13, 13), finding('ao.logos', 4, 10)];
+  it('ne compare que les critères présents dans les deux audits et dans la grille v3', () => {
+    const before = [finding('lay.lisibilite-mobile', 0, 1), finding('ed.identite-statut', 4, 6), finding('au.ancien-critere', 4, 8)];
+    const after = [finding('lay.lisibilite-mobile', 1, 1), finding('ed.identite-statut', 6, 6)];
     const cmp = compareAuditFindings(before, after);
     expect(cmp.comparable).toBe(true);
     expect(cmp.comparedCriteria).toBe(2);
     expect(cmp.skippedCriteria).toEqual(['au.ancien-critere']);
-    const pv = cmp.pillars.find((p) => p.pillarId === 'preuve-visible')!;
-    expect(pv.delta).toBe(8);
-    const ao = cmp.pillars.find((p) => p.pillarId === 'autorite')!;
-    expect(ao.delta).toBe(-6);
-    const tr = cmp.pillars.find((p) => p.pillarId === 'transparence')!;
-    expect(tr.delta).toBe(0);
-    expect(cmp.totalDelta).toBe(2);
+    const lay = cmp.pillars.find((p) => p.pillarId === 'mise-en-page')!;
+    expect(lay.delta).toBe(1);
+    const ed = cmp.pillars.find((p) => p.pillarId === 'credibilite-editeur')!;
+    expect(ed.delta).toBe(2);
+    const cp = cmp.pillars.find((p) => p.pillarId === 'cookies-vie-privee')!;
+    expect(cp.delta).toBe(0);
+    expect(cmp.totalDelta).toBe(3);
   });
 
   it('renvoie « non comparable » quand aucun critère n’est commun', () => {

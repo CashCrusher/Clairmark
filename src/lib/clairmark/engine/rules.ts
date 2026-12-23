@@ -56,7 +56,7 @@ export interface RuleContext {
 /* ------------------------------ Rôles de page ------------------------------ */
 
 const ROLE_PATTERNS: [PageRole, RegExp][] = [
-  ['mentions-legales', /(mentions?[-_]?(?:legales?|légales?)|impressum|legal[-_]?notice)/i],
+  ['mentions-legales', /(mentions?[-_]?(?:legales?|légales?)|impressum|imprint|legal[-_]?notice|(?:^|\/)legal\/mentions(?:\/|$)|^\/mentions(?:\/|$))/i],
   ['cgv', /(^|[/_.-])(cgv|cgu|conditions[-_]?(?:generales?|générales?|de[-_]?vente)|terms)([/_.-]|$)/i],
   ['confidentialite', /(confidentialite|confidentialité|privacy|donnees[-_]?personnelles|rgpd)/i],
   ['cas-clients', /(cas[-_]?clients?|etudes?[-_]?de[-_]?cas|case[-_]?stud|customer[-_]?stor|success[-_]?stor|realisations|réalisations)/i],
@@ -127,7 +127,7 @@ const SHOT_LABEL: Record<ShotCategory, string> = {
   lisibilite: 'Texte de preuve',
 };
 
-function urlKey(url: string): string {
+export function urlKey(url: string): string {
   return url.replace(/[#?].*$/, '').replace(/\/+$/, '');
 }
 
@@ -158,7 +158,7 @@ function findImage(ctx: RuleContext, category: ShotCategory, sourceUrl?: string,
 }
 
 /** Ajoute à une preuve la capture d'écran réelle et sa position dans le DOM. */
-function withShot(
+export function withShot(
   ctx: RuleContext,
   items: EvidenceDraft[],
   category: ShotCategory,
@@ -235,7 +235,7 @@ const ev = (sourceUrl: string, extract: string, type: EvidenceDraft['type'] = 't
 });
 
 /** Fusionne les témoignages des deux appareils : garde la version la mieux documentée. */
-function dedupeTestimonials(items: TestimonialSignals[]): TestimonialSignals[] {
+export function dedupeTestimonials(items: TestimonialSignals[]): TestimonialSignals[] {
   const rank = (t: TestimonialSignals) =>
     (t.author && t.role ? 4 : t.author ? 2 : 0) + (t.date ? 2 : 0) + (t.hasPhoto ? 2 : 0) + (t.externalLinks.length ? 1 : 0) + (t.hasVideo ? 1 : 0);
   const map = new Map<string, TestimonialSignals>();
@@ -258,7 +258,7 @@ function dedupeLogos(items: LogosSignals[]): LogosSignals[] {
   return Array.from(map.values());
 }
 
-function dedupeRatings(items: { text: string; pageUrl: string; device?: RenderDevice }[]): { text: string; pageUrl: string; device?: RenderDevice }[] {
+export function dedupeRatings(items: { text: string; pageUrl: string; device?: RenderDevice }[]): { text: string; pageUrl: string; device?: RenderDevice }[] {
   const seen = new Set<string>();
   const out: { text: string; pageUrl: string; device?: RenderDevice }[] = [];
   for (const r of items) {
@@ -270,19 +270,19 @@ function dedupeRatings(items: { text: string; pageUrl: string; device?: RenderDe
   return out;
 }
 
-function validLink(ctx: RuleContext, re: RegExp): LinkCheck | undefined {
+export function validLink(ctx: RuleContext, re: RegExp): LinkCheck | undefined {
   return ctx.links.find((l) => typeof l.status === 'number' && l.status >= 200 && l.status < 400 && re.test(new URL(l.url).pathname));
 }
 
-function anyAnchor(ctx: RuleContext, re: RegExp): AnchorInfo | undefined {
+export function anyAnchor(ctx: RuleContext, re: RegExp): AnchorInfo | undefined {
   return ctx.anchors.find((a) => !a.external && re.test(a.pathname));
 }
 
-function pageWithRole(ctx: RuleContext, role: PageRole): PageDoc | undefined {
+export function pageWithRole(ctx: RuleContext, role: PageRole): PageDoc | undefined {
   return ctx.pages.find((p) => p.role === role);
 }
 
-function testimonialEvidence(ctx: RuleContext, t: TestimonialSignals, prefix = ''): EvidenceDraft {
+export function testimonialEvidence(ctx: RuleContext, t: TestimonialSignals, prefix = ''): EvidenceDraft {
   const who = [t.author, t.role].filter(Boolean).join(', ');
   const base = ev(
     t.pageUrl,
@@ -293,12 +293,12 @@ function testimonialEvidence(ctx: RuleContext, t: TestimonialSignals, prefix = '
 
 /* ----------------------------- Signaux dérivés ----------------------------- */
 
-const CASE_PATH_RE = /(cas[-_]?clients?|etudes?[-_]?de[-_]?cas|case[-_]?stud|customer[-_]?stor|success[-_]?stor|realisations|réalisations)/i;
+export const CASE_PATH_RE = /(cas[-_]?clients?|etudes?[-_]?de[-_]?cas|case[-_]?stud|customer[-_]?stor|success[-_]?stor|realisations|réalisations)/i;
 const CASE_BLOCK_TOKEN_RE = /(?:^|[-_])(case|study|etude|étude|success|story|resultat|résultat|realisation|réalisation)(?:[-_]|$)/i;
 const RESULT_NUMBER_RE =
   /(\d[\d\s\u00a0\u202f.,]*\s*%|\d[\d\s\u00a0\u202f.,]*\s*(?:€|k€|k\$|\$|£)|\b[×x]\s?\d+(?:[.,]\d+)?\b|\ben\s+\d+\s+(?:jours?|semaines?|mois|points)\b|\+\s?\d+\s*(?:%|points?|heures?|jours?))/i;
 
-interface CaseBlock {
+export interface CaseBlock {
   pageUrl: string;
   extract: string;
   /** Date trouvée dans le bloc (étude de cas datée), sinon null. */
@@ -306,7 +306,7 @@ interface CaseBlock {
   device?: RenderDevice;
 }
 
-function caseStudyBlocks(ctx: RuleContext): CaseBlock[] {
+export function caseStudyBlocks(ctx: RuleContext): CaseBlock[] {
   const blocks: CaseBlock[] = [];
   const seen = new Set<string>();
   for (const page of ctx.pages) {
@@ -361,12 +361,12 @@ function caseStudyBlocks(ctx: RuleContext): CaseBlock[] {
   return blocks;
 }
 
-const REVIEW_PLATFORM_RE =
+export const REVIEW_PLATFORM_RE =
   /(trustpilot\.com|g2\.com|capterra\.com|producthunt\.com|linkedin\.com|crunchbase\.com|societe\.com|app\.apple\.com|play\.google\.com|google\.com\/maps|reviews\.io|feefo\.com|pappers\.fr)/i;
 
 /* -------------------------- Identifiants légaux --------------------------- */
 
-interface LegalId {
+export interface LegalId {
   key: string;
   label: string;
   pageUrl: string;
@@ -406,7 +406,7 @@ const LEGAL_PATTERNS: { key: string; label: string; re: RegExp }[] = [
   },
 ];
 
-function legalIdentifiers(pages: PageDoc[]): LegalId[] {
+export function legalIdentifiers(pages: PageDoc[]): LegalId[] {
   const found: LegalId[] = [];
   const used = new Set<string>();
   for (const page of pages) {
@@ -428,7 +428,7 @@ function legalIdentifiers(pages: PageDoc[]): LegalId[] {
   return found;
 }
 
-const EMAIL_RE = /[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}/;
+export const EMAIL_RE = /[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}/;
 
 /* --------------------------------- Stats ---------------------------------- */
 
@@ -471,14 +471,14 @@ function parseStatNumber(raw: string, suffix: string | undefined): number {
   return value;
 }
 
-interface StatClaim {
+export interface StatClaim {
   unit: string;
   value: number;
   pageUrl: string;
   extract: string;
 }
 
-function statClaims(pages: PageDoc[]): StatClaim[] {
+export function statClaims(pages: PageDoc[]): StatClaim[] {
   const claims: StatClaim[] = [];
   const seen = new Set<string>();
   for (const page of pages) {

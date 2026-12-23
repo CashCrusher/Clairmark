@@ -7,7 +7,7 @@ import { Field } from '@/components/Field';
 import { JsonLd } from '@/components/JsonLd';
 import { ScoreBadge } from '@/components/ScoreBadge';
 import { SiteShell } from '@/components/SiteHeader';
-import { CRITERIA, GRID_LABEL, PILLARS } from '@/lib/clairmark/grid';
+import { CRITERIA, GRID_LABEL, PILLARS } from '@/lib/clairmark/grid-v3';
 import { REAL_AUDIT, SECOND_REAL_AUDIT } from '@/lib/clairmark/real-example';
 import { jsonLdOrganization, jsonLdSoftwareApplication, jsonLdWebSite, pageMetadata, SITE_DESCRIPTION, SITE_UPDATED, SITE_UPDATED_FR } from '@/lib/seo';
 
@@ -17,7 +17,7 @@ const STEPS = [
     body: 'Aucun compte, aucune installation. Clairmark lit les pages publiques comme le ferait un visiteur curieux.',
   },
   {
-    title: 'La grille v2 analyse vos preuves',
+    title: 'La grille v3 analyse vos preuves',
     body: 'Jusqu’à trois pages utiles sans compte (accueil, tarifs, confidentialité ou mentions), quatre avec un compte gratuit. Chaque point s’appuie sur un extrait cité.',
   },
   {
@@ -55,7 +55,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
               puis prouvez vos progrès.
             </h1>
             <p className="cm-lede">
-              <strong>Clairmark audite la preuve sociale d’un site SaaS : 21 critères, un score sur 100, un plan d’action daté.</strong>
+              <strong>Clairmark audite la preuve sociale d’un site SaaS : 26 critères, un score sur 100, un plan d’action daté.</strong>
             </p>
             <p className="cm-muted" style={{ maxWidth: '58ch' }}>
               L’audit lit les pages publiques du site, cite chaque constat par un extrait, puis indique les trois freins à corriger
@@ -137,7 +137,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
           <div className="cm-stack" style={{ gap: 8 }}>
             <span className="cm-eyebrow">{GRID_LABEL}</span>
             <h2 id="piliers-titre" className="cm-h2">
-              Cinq piliers pondérés : 29 / 26 / 15 / 16 / 14
+              Six piliers pondérés : {PILLARS.map((p) => p.points).join(' / ')}
             </h2>
             <p className="cm-muted" style={{ maxWidth: '62ch' }}>
               La grille est publique et versionnée. Chaque critère vaut des points précis, et aucun point n’est bloqué : tout se
@@ -198,7 +198,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
               Comprendre la grille avant de lancer votre audit
             </h2>
             <p className="cm-muted">
-              La grille est publique et versionnée : cinq piliers pondérés, 21 critères, 100 points. Vous pouvez lire les
+              La grille est publique et versionnée : six piliers pondérés, 26 critères, 100 points. La v3 donne la priorité à la crédibilité de l’éditeur, aux avis, à la qualité du service, aux cookies et à la sécurité ; la mise en page ne pèse que 2 points. Vous pouvez lire les
               critères, comparer les offres ou parcourir le centre d’aide avant de soumettre votre site.
             </p>
             <p className="cm-small cm-muted">
@@ -209,7 +209,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
             </p>
             <div className="cm-row">
               <Link href="/methode" className={buttonClass('secondary')}>
-                Lire la méthode et les 21 critères
+                Lire la méthode et les 26 critères
               </Link>
               <Link href="/aide" className={buttonClass('ghost')}>
                 Consulter l’aide →
@@ -246,7 +246,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
               </blockquote>
               <p className="cm-small cm-muted">
                 Exemple réel, sans lien avec Clairmark : ce n’est pas une preuve sociale de Clairmark. Pour voir le détail complet
-                des 21 critères, ouvrez <Link href={REAL_AUDIT.reportUrl}>le rapport public de {REAL_AUDIT.domain}</Link> ou{' '}
+                des constats de cet audit, ouvrez <Link href={REAL_AUDIT.reportUrl}>le rapport public de {REAL_AUDIT.domain}</Link> ou{' '}
                 <Link href="/exemple-de-rapport">le rapport d’exemple</Link>.
               </p>
               <div className="cm-row">
@@ -333,7 +333,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
           </div>
           <p className="cm-small cm-muted">
             Ce sont des cas d’audit, pas des études de cas clients : Clairmark ne publie pas encore de témoignage client.
-            Méthode et grille : <Link href="/methode">voir les 21 critères</Link>.
+            Méthode et grille : <Link href="/methode">voir les 26 critères</Link>.
           </p>
         </div>
       </section>
@@ -359,7 +359,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
                 <Link href="/aide/lire-son-score">Lire son score</Link>
               </h3>
               <p className="cm-muted">
-                Les trois seuils, les cinq piliers, les trois freins prioritaires et ce que le score ne dit pas.
+                Les trois seuils, les six piliers, les trois freins prioritaires et ce que le score ne dit pas.
               </p>
             </Card>
             <Card className="cm-stack" style={{ gap: 6 }}>

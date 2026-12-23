@@ -8,7 +8,8 @@ import { getCsrfToken } from '@/lib/clairmark/auth/csrf';
 import { getAuthContext } from '@/lib/clairmark/auth/session';
 import type { Audit } from '@/lib/clairmark/domain';
 import { getEnv } from '@/lib/clairmark/env';
-import { CRITERIA_BY_ID, GRID_LABEL } from '@/lib/clairmark/grid';
+import { ALL_CRITERIA_BY_ID as CRITERIA_BY_ID } from '@/lib/clairmark/grid-registry';
+import { GRID_LABEL } from '@/lib/clairmark/grid-v3';
 import { compareAuditFindings, scoreHistory } from '@/lib/clairmark/history';
 import { badgeDownloadUrls, badgeIframeSnippet } from '@/lib/clairmark/badge-embed';
 import { bandForScore, effortLabel, formatAuditDate } from '@/lib/clairmark/scoring';
@@ -132,7 +133,7 @@ export default async function AppSitePage({ params }: { params: Promise<{ id: st
 
   const checklistSet = new Set(checklist);
 
-  // Comparaison avec l'audit précédent (uniquement critères présents dans les deux audits et dans la grille v2).
+  // Comparaison avec l'audit précédent (uniquement critères présents dans les deux audits et dans la grille en vigueur).
   const previous = doneAudits[1] ?? null;
   const comparison = latest && previous
     ? compareAuditFindings(findingsByAudit[previous.id] ?? [], findingsByAudit[latest.id] ?? [])

@@ -406,7 +406,7 @@ export function extractTestimonials(
       isCapture,
       nearCta,
       elementIndex: idx,
-      hidden: hasHiddenStyle($, el) || node.find('[hidden], [aria-hidden="true"]').length > 0,
+      hidden: hasHiddenStyle($, el) || $(el).parents('[hidden], [aria-hidden="true"]').length > 0,
     });
   }
   return results;

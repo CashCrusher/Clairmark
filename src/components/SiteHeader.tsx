@@ -119,7 +119,7 @@ const FOOTER_COLUMNS: { title: string; links: { href: string; label: string }[] 
       { href: '/fonctionnalites/concurrents', label: 'Concurrents' },
       { href: '/tarifs', label: 'Tarifs' },
       { href: '/agences', label: 'Offre agences' },
-      { href: '/methode', label: 'Méthode et grille v2' },
+      { href: '/methode', label: 'Méthode et grille v3' },
     ],
   },
   {
@@ -166,7 +166,7 @@ export function SiteFooter() {
           <div className="cm-stack" style={{ gap: 8, maxWidth: 300 }}>
             <Logo href="/" size="sm" />
             <p>Voyez ce qui freine la confiance, puis prouvez vos progrès. Chaque constat cite sa source.</p>
-            <p className="cm-tnum">Grille v2 · 23.12.2026</p>
+            <p className="cm-tnum">Grille v3 · 23.12.2026</p>
           </div>
           {FOOTER_COLUMNS.map((column) => (
             <nav key={column.title} className="cm-footer__col" aria-label={column.title}>

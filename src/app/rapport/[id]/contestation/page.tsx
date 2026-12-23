@@ -4,7 +4,7 @@ import { notFound, redirect } from 'next/navigation';
 import { DisputeForm } from '@/components/DisputeForm';
 import { SiteShell } from '@/components/SiteHeader';
 import { getCsrfToken } from '@/lib/clairmark/auth/csrf';
-import { CRITERIA, PILLAR_BY_ID } from '@/lib/clairmark/grid';
+import { ALL_PILLARS_BY_ID as PILLAR_BY_ID, gridForVersion } from '@/lib/clairmark/grid-registry';
 import { outcomeFromDetails } from '@/lib/clairmark/server/report-data';
 import { findReportBySlug, getAuditDetails } from '@/lib/clairmark/storage/repo';
 
@@ -29,7 +29,7 @@ export default async function ContestationPage({ params }: { params: Promise<{ i
   const { audit } = details;
   const reportId = report?.publicSlug ?? report?.id ?? audit.id;
   const csrf = await getCsrfToken();
-  const criteria = CRITERIA.map((c) => ({ id: c.id, label: c.label, pillarLabel: PILLAR_BY_ID.get(c.pillarId)?.label ?? c.pillarId }));
+  const criteria = gridForVersion(audit.gridVersion).criteria.map((c) => ({ id: c.id, label: c.label, pillarLabel: PILLAR_BY_ID.get(c.pillarId)?.label ?? c.pillarId }));
 
   return (
     <SiteShell>

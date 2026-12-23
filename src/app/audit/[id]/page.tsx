@@ -14,7 +14,7 @@ import { SiteShell } from '@/components/SiteHeader';
 import { badgeDownloadUrls, badgeIframeSnippet } from '@/lib/clairmark/badge-embed';
 import type { PageRole } from '@/lib/clairmark/domain';
 import { getEnv } from '@/lib/clairmark/env';
-import { GRID_LABEL } from '@/lib/clairmark/grid';
+import { gridForVersion } from '@/lib/clairmark/grid-registry';
 import { PRO_FEATURES } from '@/lib/clairmark/plans';
 import { bandForScore, BADGE_REFRESH_DAYS, formatAuditDate } from '@/lib/clairmark/scoring';
 import { fixForCriterion, outcomeFromDetails } from '@/lib/clairmark/server/report-data';
@@ -46,8 +46,9 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
   }
   const date = formatAuditDate(audit.completedAt ?? audit.createdAt);
   const band = bandForScore(audit.score);
+  const grid = gridForVersion(audit.gridVersion);
   const title = `Audit de ${audit.domain} : ${audit.score}/100 · ${band.label}`;
-  const description = `${audit.domain} obtient ${audit.score}/100 (${band.label}) sur la preuve sociale, audité le ${date}. ${GRID_LABEL} : 21 critères, preuves citées et plan d’action.`;
+  const description = `${audit.domain} obtient ${audit.score}/100 (${band.label}) sur la preuve sociale, audité le ${date}. ${grid.label} : ${grid.criteria.length} critères, preuves citées et plan d’action.`;
   return {
     ...base,
     title,
@@ -144,6 +145,7 @@ export default async function AuditResultPage({ params }: { params: Promise<{ id
 
   const outcome = outcomeFromDetails(details);
   if (!outcome) notFound();
+  const grid = gridForVersion(audit.gridVersion);
 
   const auditedAtIso = audit.completedAt ?? audit.createdAt;
   const date = formatAuditDate(auditedAtIso);
@@ -174,7 +176,7 @@ export default async function AuditResultPage({ params }: { params: Promise<{ id
             <div className="cm-report-head">
               <ScoreRing score={outcome.score} band={outcome.band} date={date} size="lg" />
               <div className="cm-stack" style={{ gap: 10 }}>
-                <span className="cm-eyebrow">{GRID_LABEL}</span>
+                <span className="cm-eyebrow">{grid.label}</span>
                 <h1 className="cm-h1" style={{ fontSize: 'clamp(1.9rem, 4.6vw, 2.75rem)' }}>
                   Audit de {audit.domain}
                 </h1>
@@ -262,7 +264,7 @@ export default async function AuditResultPage({ params }: { params: Promise<{ id
                 Le rapport complet
               </h2>
               <p className="cm-muted">
-                Les 21 critères de la grille, regroupés par pilier : état, points, constat et preuve citée pour chacun. Le
+                Les {grid.criteria.length} critères de la grille, regroupés par pilier : état, points, constat et preuve citée pour chacun. Le
                 rapport complet est gratuit et entier, sans verrou ni paiement.
               </p>
             </div>
@@ -394,7 +396,7 @@ export default async function AuditResultPage({ params }: { params: Promise<{ id
                 </p>
               )}
               <p className="cm-small cm-muted">
-                {GRID_LABEL} · analyse par règles, sans IA · contenu des pages traité comme non fiable · chaque preuve cite le DOM
+                {grid.label} · analyse par règles, sans IA · contenu des pages traité comme non fiable · chaque preuve cite le DOM
                 rendu, sa position et sa capture.
               </p>
             </div>

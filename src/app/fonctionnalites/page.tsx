@@ -24,7 +24,7 @@ const FEATURES = [
     href: '/fonctionnalites/score',
     title: 'Score sur 100',
     status: 'Disponible',
-    body: 'Un score global, cinq sous-scores pondérés (29 / 26 / 15 / 16 / 14) et vingt-et-un critères publics. Chaque constat cite sa source. Les trois freins prioritaires sont montrés gratuitement.',
+    body: 'Un score global, six sous-scores pondérés (22 / 24 / 22 / 14 / 16 / 2) et vingt-six critères publics orientés confiance et qualité. Chaque constat cite sa source. Les trois freins prioritaires sont montrés gratuitement.',
   },
   {
     href: '/fonctionnalites/badge',
@@ -46,7 +46,7 @@ const FEATURES = [
   },
   {
     href: '/methode',
-    title: 'Méthode et grille v2',
+    title: 'Méthode et grille v3',
     status: 'Disponible',
     body: 'La grille complète, datée, avec les points, les seuils et ce que le score ne mesure pas. Toute évolution donne lieu à une nouvelle version.',
   },
@@ -104,7 +104,7 @@ export default function FeaturesPage() {
               </h2>
               <p>
                 Un audit terminé donne un score daté, lisible avec son libellé. Le badge reprend ce score sans le changer et
-                pointe vers le rapport public. Le rapport complet détaille les 21 critères, preuve et piste de correction à
+                pointe vers le rapport public. Le rapport complet détaille les 26 critères, preuve et piste de correction à
                 l’appui.
               </p>
               <div className="cm-row">

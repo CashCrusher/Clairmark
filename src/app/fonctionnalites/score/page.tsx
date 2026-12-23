@@ -10,7 +10,7 @@ import { ScoreRing } from '@/components/ScoreRing';
 import { SiteShell } from '@/components/SiteHeader';
 import { SubscoreBars } from '@/components/SubscoreBars';
 import { EXAMPLE_DATE_FR, EXAMPLE_OUTCOME } from '@/lib/clairmark/example';
-import { CRITERIA_BY_ID, GRID_LABEL } from '@/lib/clairmark/grid';
+import { CRITERIA_BY_ID, GRID_LABEL } from '@/lib/clairmark/grid-v3';
 import { bandForScore } from '@/lib/clairmark/scoring';
 
 import { pageMetadata } from '@/lib/seo';
@@ -18,7 +18,7 @@ import { pageMetadata } from '@/lib/seo';
 export const metadata: Metadata = pageMetadata({
   title: 'Score sur 100',
   description:
-    'Le score Clairmark : cinq sous-scores pondérés (29 / 26 / 15 / 16 / 14), vingt-et-un critères publics, trois freins prioritaires et preuves citées.',
+    'Le score Clairmark : six sous-scores pondérés (22 / 24 / 22 / 14 / 16 / 2), vingt-six critères orientés confiance et qualité, trois freins prioritaires et preuves citées.',
   path: '/fonctionnalites/score',
   updated: '2026-12-23',
 });
@@ -26,7 +26,7 @@ export const metadata: Metadata = pageMetadata({
 export default function ScoreFeaturePage() {
   const example = EXAMPLE_OUTCOME;
   const band = bandForScore(example.score);
-  const sampleCriteria = ['pv.preuve-premier-ecran', 'ao.etudes-cas', 'tr.provenance-preuves']
+  const sampleCriteria = ['ed.identite-statut', 'av.source-tierce', 'qs.preuves-resultats']
     .map((id) => ({ def: CRITERIA_BY_ID.get(id)!, result: example.criteria.find((c) => c.criterionId === id)! }))
     .filter((row) => row.def && row.result);
 
@@ -46,7 +46,7 @@ export default function ScoreFeaturePage() {
               Obtenir mon score
             </Button>
             <Link href="/methode" className={buttonClass('secondary')}>
-              Voir les 21 critères
+              Voir les 26 critères
             </Link>
           </div>
         </PageHead>
@@ -66,18 +66,18 @@ export default function ScoreFeaturePage() {
                 Un chiffre, un libellé, une date
               </h2>
               <p className="cm-muted">
-                Le score global est la somme des points obtenus sur les 21 critères. Il s’affiche toujours avec son libellé
+                Le score global est la somme des points obtenus sur les 26 critères. Il s’affiche toujours avec son libellé
                 (Solide, À renforcer ou Critique) et la date de l’audit : la couleur ne porte jamais le sens toute seule.
               </p>
               <p className="cm-small cm-muted">
-                Ici : 84/100, « {band.label} », audité le {EXAMPLE_DATE_FR}.
+                Ici : 90/100, « {band.label} », audité le {EXAMPLE_DATE_FR}.
               </p>
             </div>
             <ScoreRing score={example.score} band={example.band} date={EXAMPLE_DATE_FR} caption={band.hint} />
           </Card>
 
           <Card className="cm-stack" style={{ gap: 16 }}>
-            <h2 className="cm-h2">Cinq sous-scores pondérés (29 / 26 / 15 / 16 / 14)</h2>
+            <h2 className="cm-h2">Six sous-scores pondérés (22 / 24 / 22 / 14 / 16 / 2)</h2>
             <p className="cm-muted">
               Chaque pilier se lit séparément. Un pilier bas indique où concentrer l’effort, sans attendre que le score global
               bouge.
@@ -101,7 +101,7 @@ export default function ScoreFeaturePage() {
           <div className="cm-stack" style={{ gap: 12 }}>
             <h2 className="cm-h2">Le détail par critère (extrait du rapport complet)</h2>
             <p className="cm-muted" style={{ maxWidth: '68ch' }}>
-              Extrait de trois critères du rapport complet. Le rapport complet contient les 21 critères, chacun avec sa preuve
+              Extrait de trois critères du rapport complet. Le rapport complet contient les 26 critères, chacun avec sa preuve
               et une piste de correction.
             </p>
             <div className="cm-criteria">

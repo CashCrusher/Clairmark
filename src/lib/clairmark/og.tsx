@@ -183,7 +183,7 @@ export function ReportOg({ data }: { data: ReportOgData }): ReactElement {
       </div>
 
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: 19, color: COLORS.slate }}>
-        <span>21 critères · preuves citées · score daté et non modifiable</span>
+        <span>26 critères · preuves citées · score daté et non modifiable</span>
         <Watermark />
       </div>
     </div>
@@ -207,7 +207,7 @@ export function HomeOg(): ReactElement {
     >
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
         <LogoMark size={44} />
-        <div style={{ display: 'flex', fontSize: 20, color: COLORS.slate, fontWeight: 600 }}>Grille v2 · 23.12.2026</div>
+        <div style={{ display: 'flex', fontSize: 20, color: COLORS.slate, fontWeight: 600 }}>Grille v3 · 23.12.2026</div>
       </div>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
         <div style={{ display: 'flex', fontSize: 23, color: COLORS.teal, fontWeight: 700, letterSpacing: '1.5px', textTransform: 'uppercase' }}>
@@ -221,7 +221,7 @@ export function HomeOg(): ReactElement {
         </div>
       </div>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: 20, color: COLORS.slate }}>
-        <span>21 critères · rapport complet gratuit · sans compte</span>
+        <span>26 critères · rapport complet gratuit · sans compte</span>
         <Watermark />
       </div>
     </div>

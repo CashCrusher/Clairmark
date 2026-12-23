@@ -6,7 +6,7 @@ import type {
   PageRole,
   RenderSummary,
 } from '../domain';
-import { GRID_VERSION } from '../grid';
+import { GRID_VERSION } from '../grid-v3';
 import { summarizeScore } from '../scoring';
 import { normalizeWhitespace, parsePage, resolveHref, looksLikeAsset } from './html';
 import type { PageDoc, RenderDevice, RenderMetrics } from './html';
@@ -16,7 +16,8 @@ import { openBrowserSession, RENDER_DEVICES } from './render';
 import type { BrowserSession, EvidenceImage, RenderedVariant } from './render';
 import { SafeFetchError, safeFetch } from './safe-fetch';
 import type { LookupFn, SafeFetchOptions, SafeFetchResult } from './safe-fetch';
-import { ROLE_PRIORITY, classifyPath, collectAnchors, evaluateRules } from './rules';
+import { ROLE_PRIORITY, classifyPath, collectAnchors } from './rules';
+import { evaluateRulesV3 } from './rules-v3';
 import type { LinkCheck, RuleContext } from './rules';
 import { extractPageSignals } from './signals';
 import type { PageSignals } from './signals';
@@ -418,7 +419,7 @@ function finalizeOutcome(input: OutcomeInput): AuditRunResult {
       externalStatus,
     },
   };
-  const criteria = evaluateRules(ctx);
+  const criteria = evaluateRulesV3(ctx);
   const summary = summarizeScore(criteria);
 
   core.emit('score', 6, 'Score calculé');
@@ -472,7 +473,7 @@ async function runHtmlAudit(input: RunAuditInput, partialReason: string): Promis
     return fail('http_erreur', `Le site a répondu avec le code HTTP ${homeRes.status}. Vérifiez l’adresse ou réessayez plus tard.`);
   }
   const homeFinalUrl = new URL(homeRes.url);
-  const home = parsePage(homeRes.url, 'accueil', homeRes.status, homeRes.body);
+  const home = parsePage(homeRes.url, 'accueil', homeRes.status, homeRes.body, homeRes.headers);
   if (SOFT_BLOCK_RE.test(home.title)) {
     return fail('inaccessible', 'Le site semble bloquer les visites automatiques (page de protection). Aucun score n’est produit.');
   }
@@ -514,7 +515,7 @@ async function runHtmlAudit(input: RunAuditInput, partialReason: string): Promis
         }
         const res = await safeFetch(candidate.url, core.fetchOpts({ timeoutMs: Math.min(7_000, remaining - 500) }));
         if (res.status >= 200 && res.status < 300) {
-          const page = parsePage(res.url, role, res.status, res.body);
+          const page = parsePage(res.url, role, res.status, res.body, res.headers);
           if (!SOFT_BLOCK_RE.test(page.title)) {
             collected.push({ role, primary: page, variants: [], rendered: false, devices: [], images: {} });
             knownByUrl.set(candidate.url, res.status);
@@ -716,7 +717,7 @@ async function runBrowserAudit(input: RunAuditInput, preparedCore: AuditCore): P
       if (homeRes.status >= 400) {
         return fail('http_erreur', `Le site a répondu avec le code HTTP ${homeRes.status}. Vérifiez l’adresse ou réessayez plus tard.`);
       }
-      const home = parsePage(homeRes.url, 'accueil', homeRes.status, homeRes.body);
+      const home = parsePage(homeRes.url, 'accueil', homeRes.status, homeRes.body, homeRes.headers);
       if (SOFT_BLOCK_RE.test(home.title)) {
         return fail('inaccessible', 'Le site semble bloquer les visites automatiques (page de protection). Aucun score n’est produit.');
       }
@@ -789,7 +790,7 @@ async function runBrowserAudit(input: RunAuditInput, preparedCore: AuditCore): P
         try {
           const res = await safeFetch(candidate.url, core.fetchOpts({ timeoutMs: 7_000 }));
           if (res.status >= 200 && res.status < 300) {
-            const page = parsePage(res.url, role, res.status, res.body);
+            const page = parsePage(res.url, role, res.status, res.body, res.headers);
             if (!SOFT_BLOCK_RE.test(page.title)) {
               collected.push({
                 role,

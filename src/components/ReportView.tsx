@@ -1,5 +1,5 @@
 import type { AuditOutcome, CriterionResult } from '@/lib/clairmark/domain';
-import { CRITERIA, CRITERIA_BY_ID, PILLARS } from '@/lib/clairmark/grid';
+import { ALL_CRITERIA_BY_ID, gridForVersion } from '@/lib/clairmark/grid-registry';
 import { bandForScore } from '@/lib/clairmark/scoring';
 import { CriterionRow } from './CriterionRow';
 import type { CriterionView } from './CriterionRow';
@@ -7,17 +7,17 @@ import { RenderNotice } from './RenderNotice';
 import { SubscoreBars } from './SubscoreBars';
 
 export interface ReportViewProps {
-  outcome: Pick<AuditOutcome, 'score' | 'band' | 'criteria' | 'subscores' | 'pages' | 'topBrakes'> & {
+  outcome: Pick<AuditOutcome, 'score' | 'band' | 'gridVersion' | 'criteria' | 'subscores' | 'pages' | 'topBrakes'> & {
     render?: AuditOutcome['render'];
   };
-  /** Fournit l'exemple de correction d'un critère (grille v2). */
+  /** Fournit l'exemple de correction d'un critère (grille de l'audit). */
   fixFor?: (criterionId: string) => string;
   /** Affiche les 5 sous-scores au-dessus du détail par pilier. */
   showSubscores?: boolean;
 }
 
 function toView(result: CriterionResult, fixFor?: (id: string) => string): CriterionView {
-  const def = CRITERIA_BY_ID.get(result.criterionId);
+  const def = ALL_CRITERIA_BY_ID.get(result.criterionId);
   return {
     state: result.state,
     earned: result.earned,
@@ -28,8 +28,10 @@ function toView(result: CriterionResult, fixFor?: (id: string) => string): Crite
   };
 }
 
-/** Rapport complet : sous-scores, puis les 21 critères regroupés par pilier. */
+/** Rapport complet : sous-scores, puis les critères de la grille de l'audit regroupés par pilier. */
 export function ReportView({ outcome, fixFor, showSubscores = true }: ReportViewProps) {
+  const grid = gridForVersion(outcome.gridVersion);
+  const pillarCountLabel = grid.pillars.length === 6 ? 'Six' : 'Cinq';
   const byId = new Map(outcome.criteria.map((c) => [c.criterionId, c]));
   const recoverable = outcome.criteria.reduce((sum, c) => {
     if (c.state === 'non_verifiable') return sum;
@@ -41,7 +43,7 @@ export function ReportView({ outcome, fixFor, showSubscores = true }: ReportView
       {showSubscores ? (
         <section className="cm-stack" aria-labelledby="sous-scores-titre">
           <h2 id="sous-scores-titre" className="cm-h2">
-            Cinq piliers, {PILLARS.map((p) => p.points).join(' / ')} points
+            {pillarCountLabel} piliers, {grid.pillars.map((p) => p.points).join(' / ')} points
           </h2>
           <p className="cm-small cm-muted cm-tnum">
             Points encore récupérables : <strong>{recoverable} points</strong> sur 100 (somme des points manquants par critère, hors critères non vérifiables).
@@ -50,8 +52,8 @@ export function ReportView({ outcome, fixFor, showSubscores = true }: ReportView
         </section>
       ) : null}
 
-      {PILLARS.map((pillar) => {
-        const rows = CRITERIA.filter((c) => c.pillarId === pillar.id);
+      {grid.pillars.map((pillar) => {
+        const rows = grid.criteria.filter((c) => c.pillarId === pillar.id);
         const earned = rows.reduce((s, c) => s + (byId.get(c.id)?.earned ?? 0), 0);
         return (
           <section key={pillar.id} className="cm-stack" aria-labelledby={`pilier-${pillar.id}`}>

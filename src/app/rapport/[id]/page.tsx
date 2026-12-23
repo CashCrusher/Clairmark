@@ -8,7 +8,7 @@ import { ScoreBadge } from '@/components/ScoreBadge';
 import { ScoreRing } from '@/components/ScoreRing';
 import { SiteShell } from '@/components/SiteHeader';
 import type { PageRole } from '@/lib/clairmark/domain';
-import { CRITERIA_BY_ID, GRID_LABEL } from '@/lib/clairmark/grid';
+import { ALL_CRITERIA_BY_ID, gridForVersion } from '@/lib/clairmark/grid-registry';
 import { BADGE_REFRESH_DAYS, bandForScore, formatAuditDate } from '@/lib/clairmark/scoring';
 import { fixForCriterion, outcomeFromDetails } from '@/lib/clairmark/server/report-data';
 import { getNewerAuditVersion, getOpenDisputesForAudit } from '@/lib/clairmark/storage/admin-repo';
@@ -32,7 +32,8 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
   const date = formatAuditDate(audit.completedAt ?? audit.createdAt);
   const band = bandForScore(outcome.score);
   const title = `${audit.domain} : ${outcome.score}/100 (${band.label}) — audit de preuve sociale`;
-  const description = `Rapport public de ${audit.domain} : ${outcome.score}/100, ${band.label.toLowerCase()}, audité le ${date}. ${GRID_LABEL} : 21 critères, preuves citées et actions concrètes.`;
+  const gridMeta = gridForVersion(audit.gridVersion);
+  const description = `Rapport public de ${audit.domain} : ${outcome.score}/100, ${band.label.toLowerCase()}, audité le ${date}. ${gridMeta.label} : ${gridMeta.criteria.length} critères, preuves citées et actions concrètes.`;
   const image = `/rapport/${id}/opengraph-image`;
   return {
     ...base,
@@ -92,6 +93,7 @@ export default async function PublicReportPage({
   if (!outcome) notFound();
 
   const { audit } = details;
+  const grid = gridForVersion(audit.gridVersion);
   const auditedAtIso = audit.completedAt ?? audit.createdAt;
   const date = formatAuditDate(auditedAtIso);
   const stale = Math.floor((Date.now() - new Date(auditedAtIso).getTime()) / 86_400_000) > BADGE_REFRESH_DAYS;
@@ -118,7 +120,7 @@ export default async function PublicReportPage({
                 {openDisputes.length === 1 ? 'Le constat suivant fait' : `Les ${openDisputes.length} constats suivants font`}{' '}
                 l’objet d’une contestation ouverte :{' '}
                 {openDisputes
-                  .map((d) => `« ${CRITERIA_BY_ID.get(d.criterionId)?.label ?? d.criterionId} »`)
+                  .map((d) => `« ${ALL_CRITERIA_BY_ID.get(d.criterionId)?.label ?? d.criterionId} »`)
                   .join(', ')}
                 . Le rapport publié conserve ses constats et son score : seule une nouvelle version, issue d’un nouvel audit,
                 pourra les faire évoluer.
@@ -130,7 +132,7 @@ export default async function PublicReportPage({
             <div className="cm-report-head">
               <ScoreRing score={outcome.score} band={outcome.band} date={date} size="lg" />
               <div className="cm-stack" style={{ gap: 10 }}>
-                <span className="cm-eyebrow">Rapport public · {GRID_LABEL}</span>
+                <span className="cm-eyebrow">Rapport public · {gridForVersion(outcome.gridVersion).label}</span>
                 <h1 className="cm-h1" style={{ fontSize: 'clamp(1.9rem, 4.6vw, 2.75rem)' }}>
                   Preuve sociale de {audit.domain}
                 </h1>
@@ -145,7 +147,7 @@ export default async function PublicReportPage({
                     Audité le <strong className="cm-tnum">{date}</strong>
                   </span>
                   <span>
-                    <strong>{GRID_LABEL}</strong>
+                    <strong>{grid.label}</strong>
                   </span>
                   <span>
                     Pages analysées : <strong className="cm-tnum">{outcome.pages.length}</strong>
@@ -197,7 +199,7 @@ export default async function PublicReportPage({
               ))}
             </ul>
             <p className="cm-small cm-muted">
-              Méthode : analyse par règles de la {GRID_LABEL}, sans IA. Chaque constat cite un extrait, une URL source ou une
+              Méthode : analyse par règles de la {grid.label}, sans IA. Chaque constat cite un extrait, une URL source ou une
               capture. Le score n’est pas modifiable par le site audité.
             </p>
           </Card>

@@ -11,7 +11,7 @@ export const SITE_NAME = 'Clairmark';
 export const SITE_LOCALE = 'fr_FR';
 export const SITE_LANG = 'fr-FR';
 export const SITE_DESCRIPTION =
-  'Clairmark audite la preuve sociale d’un site SaaS : 21 critères, un score sur 100, un plan d’action daté et un badge public. Rapport complet gratuit.';
+  'Clairmark audite la preuve sociale d’un site SaaS : 26 critères orientés confiance et qualité, un score sur 100, un plan d’action daté et un badge public. Rapport complet gratuit.';
 /** Date de dernière révision éditoriale des pages piliers (AAAA-MM-JJ). */
 export const SITE_UPDATED = '2026-12-23';
 export const SITE_UPDATED_FR = '23 décembre 2026';
@@ -96,7 +96,7 @@ export function jsonLdOrganization(): Json {
     name: SITE_NAME,
     url: `${siteUrl()}/`,
     description:
-      'Clairmark est un service indépendant édité en France qui audite la preuve sociale des sites SaaS avec une grille publique de 21 critères, un score sur 100 et un plan d’action daté.',
+      'Clairmark est un service indépendant édité en France qui audite la preuve sociale des sites SaaS avec une grille publique de 26 critères, un score sur 100 et un plan d’action daté.',
     inLanguage: SITE_LANG,
     areaServed: { '@type': 'Country', name: 'France' },
     contactPoint: [
@@ -129,7 +129,7 @@ export const SOFTWARE_OFFERS = [
     name: 'Gratuit',
     price: '0',
     priceCurrency: 'EUR',
-    description: 'Jusqu’à 3 sites suivis, rapport complet (21 critères et preuves), plan d’action, historique, rapport public et badge daté.',
+    description: 'Jusqu’à 3 sites suivis, rapport complet (26 critères et preuves), plan d’action, historique, rapport public et badge daté.',
     url: '/audit',
   },
   {
@@ -163,10 +163,10 @@ export function jsonLdSoftwareApplication(): Json {
     inLanguage: SITE_LANG,
     publisher: { '@id': organizationId() },
     featureList: [
-      'Audit de 21 critères de preuve sociale sur 5 piliers pondérés',
+      'Audit de 26 critères de preuve sociale sur 6 piliers pondérés',
       'Score sur 100 daté avec preuves citées (extraits et captures)',
       'Plan d’action priorisé et badge public daté',
-      'Grille publique et versionnée (grille v2 du 23.12.2026)',
+      'Grille publique et versionnée (grille v3 du 23.12.2026)',
     ],
     offers: SOFTWARE_OFFERS.map((offer) => ({
       '@type': 'Offer',

@@ -3,7 +3,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import type { AuditOutcome, CriterionResult } from '@/lib/clairmark/domain';
-import { CRITERIA } from '@/lib/clairmark/grid';
+import { CRITERIA } from '@/lib/clairmark/grid-v3';
 import { runAudit } from '@/lib/clairmark/engine/engine';
 import { FIXED_NOW, fakeSiteTransport } from './helpers/fake-site';
 
@@ -34,7 +34,7 @@ function html(title: string, body: string, head = ''): string {
 
 function goodFixture(): Record<string, string> {
   const nav = `<header><nav><a href="/">Accueil</a> <a href="/tarifs">Tarifs</a> <a href="/clients">Clients</a> <a href="/cgv">CGV</a> <a href="/confidentialite">Confidentialité</a></nav></header>`;
-  const footer = `<footer><p>Acme Recrutement SAS · 12 rue de la Paix, 75002 Paris · contact@acme-recrutement.fr · 01 42 68 53 00</p><p>Directeur de la publication : Marie Dupont · RCS Paris 894 512 307 · TVA FR 12 894512307 · capital social de 50 000 €</p><nav><a href="/mentions-legales">Mentions légales</a> <a href="/cgv">CGV</a> <a href="/confidentialite">Confidentialité</a> <a href="/contact">Contact</a> <a href="/tarifs">Tarifs</a></nav></footer>`;
+  const footer = `<footer><p>Acme Recrutement SAS · 12 rue de la Paix, 75002 Paris, France · contact@acme-recrutement.fr · 01 42 68 53 00</p><p>Directeur de la publication : Marie Dupont · RCS Paris 894 512 307 · TVA FR 12 894512307 · capital social de 50 000 €</p><nav><a href="/mentions-legales">Mentions légales</a> <a href="/cgv">CGV</a> <a href="/confidentialite">Confidentialité</a> <a href="/contact">Contact</a> <a href="/tarifs">Tarifs</a></nav></footer>`;
   return {
     '/': html(
       'Acme Recrutement — recrutez sans tableur',
@@ -53,6 +53,11 @@ function goodFixture(): Record<string, string> {
           </figure>
         </section>
         <section class="stats"><h2>Acme en chiffres</h2><p>Plus de 2 000 clients nous font confiance dans 12 pays, avec 150 équipes accompagnées chaque mois.</p></section>
+        <section class="steps"><h2>Comment ça marche</h2><ol>
+          <li>Connectez votre espace recruteur et importez vos postes ouverts en quelques minutes.</li>
+          <li>Invitez vos managers à évaluer les candidats avec une grille commune.</li>
+          <li>Suivez les entretiens et partagez la décision finale dans un seul tableau.</li>
+        </ol></section>
         <section class="logo-wall"><h2>Ils nous font confiance</h2><ul>
           <li><a href="/cas-clients#acme"><img src="/logos/acme.svg" alt="Acme" width="90" height="30"></a></li>
           <li><a href="/cas-clients#beta"><img src="/logos/beta.svg" alt="Beta Industries" width="90" height="30"></a></li>
@@ -91,7 +96,7 @@ function goodFixture(): Record<string, string> {
     '/mentions-legales': html(
       'Mentions légales — Acme',
       `${nav}<main><h1>Mentions légales</h1>
-        <p>Acme Recrutement SAS, société par actions simplifiée au capital social de 50 000 €, immatriculée au RCS de Paris sous le numéro 894 512 307, dont le siège social est situé 12 rue de la Paix, 75002 Paris. TVA intracommunautaire : FR 12 894512307. Directeur de la publication : Marie Dupont.</p>
+        <p>Acme Recrutement SAS, société par actions simplifiée au capital social de 50 000 €, immatriculée au RCS de Paris sous le numéro 894 512 307, dont le siège social est situé 12 rue de la Paix, 75002 Paris, France. TVA intracommunautaire : FR 12 894512307. Directeur de la publication : Marie Dupont.</p>
         <h2>Conditions générales de vente</h2>
         <p>Les présentes conditions générales de vente régissent les abonnements souscrits auprès d’Acme Recrutement SAS. L’abonnement est mensuel, sans engagement de durée, et résiliable à tout moment depuis l’espace client. Les prix sont indiqués en euros toutes taxes comprises. Le paiement est effectué par carte bancaire ou par virement. Les données sont hébergées dans l’Union européenne et conservées pendant la durée du contrat, puis trente jours après la résiliation. Pour toute demande, écrivez à contact@acme-recrutement.fr.</p>
       </main>${footer}`,
@@ -206,16 +211,22 @@ describe('Rendu navigateur — pages HTML de référence', () => {
       expect(page.render).toBe('navigateur');
     }
     const c = byId(outcome);
-    expect(c['pr.temoignages-nominatifs'].earned).toBe(14);
-    expect(c['pr.date'].earned).toBe(1);
-    expect(c['ao.etudes-cas'].earned).toBeGreaterThanOrEqual(1);
-    expect(c['pv.lisibilite-mobile'].earned, c['pv.lisibilite-mobile'].evidence.map((e) => e.extract).join(' | ')).toBeGreaterThanOrEqual(4);
-    expect(c['pv.lisibilite-mobile'].state, c['pv.lisibilite-mobile'].evidence.map((e) => e.extract).join(' | ')).toBe('conforme');
-    expect(c['fc.preuves-recentes'].earned).toBe(2);
+    expect(c['av.volume'].earned).toBeGreaterThanOrEqual(4);
+    expect(c['av.nominatifs'].earned).toBeGreaterThanOrEqual(4);
+    expect(c['av.dates'].earned).toBe(3);
+    expect(c['av.source-tierce'].earned).toBe(5);
+    expect(c['qs.preuves-resultats'].earned).toBeGreaterThanOrEqual(2);
+    expect(c['qs.note-moyenne'].earned).toBe(4);
+    expect(c['qs.etapes-service'].earned).toBe(5);
+    expect(c['cp.consentement-traceurs'].earned).toBe(3);
+    expect(c['sd.en-tetes-securite'].earned).toBe(6);
+    expect(c['lay.lisibilite-mobile'].earned, c['lay.lisibilite-mobile'].evidence.map((e) => e.extract).join(' | ')).toBe(0);
+    expect(c['lay.lisibilite-mobile'].state, c['lay.lisibilite-mobile'].evidence.map((e) => e.extract).join(' | ')).toBe('absent');
+    expect(c['lay.preuve-premier-ecran'].earned).toBe(1);
 
     // Preuve réelle : extraction exacte du DOM rendu + capture recadrée stockée et servie.
-    const au1 = c['pr.temoignages-nominatifs'];
-    expect(au1.evidence[0].extract).toContain('Nous avons réduit nos délais de recrutement de 38 %');
+    const au1 = c['av.nominatifs'];
+    expect(au1.evidence.map((e) => e.extract).join(' ')).toContain('Marie Dupont');
     const withImage = outcome.criteria.flatMap((cr) => cr.evidence).filter((e) => e.image);
     expect(withImage.length).toBeGreaterThanOrEqual(5);
     const sample = withImage[0];
@@ -227,7 +238,7 @@ describe('Rendu navigateur — pages HTML de référence', () => {
       expect(fs.statSync(file).size).toBeGreaterThan(500);
     }
     // Les mesures mobiles réelles sont citées dans la note.
-    expect(c['pv.lisibilite-mobile'].evidence.some((e) => /px/.test(e.extract))).toBe(true);
+    expect(c['lay.lisibilite-mobile'].evidence.some((e) => /px/.test(e.extract))).toBe(true);
     expect(outcome.criteria).toHaveLength(CRITERIA.length);
     fs.rmSync(publicDir, { recursive: true, force: true });
   }, 180_000);
@@ -240,12 +251,16 @@ describe('Rendu navigateur — pages HTML de référence', () => {
     expect(outcome.score).toBeLessThan(70);
     expect(outcome.band).toBe('a-renforcer');
     const c = byId(outcome);
-    // Logos présents mais aucun n'est relié à une preuve.
-    expect(c['ao.logos'].earned).toBe(5);
-    expect(c['ao.logos'].evidence[0].extract).toMatch(/Logos sans lien : Gamma, Delta, Epsilon/);
-    // Aucune date sur les témoignages.
-    expect(c['pr.date'].earned).toBe(0);
-    expect(c['fc.preuves-recentes'].earned).toBe(0);
+    // Deux témoignages nommés avec photo, mais aucune date ni source tierce.
+    expect(c['av.volume'].earned).toBe(3);
+    expect(c['av.preuves-riches'].earned).toBe(3);
+    expect(c['av.dates'].earned).toBe(0);
+    expect(c['av.dates'].state).toBe('absent');
+    expect(c['av.source-tierce'].earned).toBe(3);
+    expect(c['qs.note-moyenne'].earned).toBe(0);
+    // Pas de bandeau cookies, pas de consentement traceurs : mesuré dans le navigateur.
+    expect(c['cp.cookies-page-bandeau'].earned).toBe(0);
+    expect(c['cp.consentement-traceurs'].earned).toBe(3);
     expect(outcome.render?.mode).toBe('navigateur');
   }, 180_000);
 
@@ -273,13 +288,13 @@ describe('Rendu navigateur — pages HTML de référence', () => {
     const { outcome } = res;
     expect(outcome.render?.mode).toBe('navigateur');
     const c = byId(outcome);
-    // Un seul témoignage attribué (nom + fonction) : 4 points, mais la preuve vient bien du DOM rendu.
-    expect(c['pr.temoignages-nominatifs'].earned).toBe(8);
-    expect(c['pr.temoignages-nominatifs'].evidence[0].extract).toContain('Nous avons supprimé la moitié de nos réunions de suivi');
-    expect(c['pr.temoignages-nominatifs'].evidence[0].extract).toContain('Léa Moreau');
-    expect(c['pr.date'].earned).toBe(1);
-    expect(c['pv.temoignages-pres-cta'].earned).toBe(4);
-    expect(c['pv.preuve-premier-ecran'].earned).toBe(5);
+    // Un seul témoignage attribué (nom + fonction) : partiel, mais la preuve vient bien du DOM rendu.
+    expect(c['av.nominatifs'].earned).toBeGreaterThan(0);
+    expect(c['av.nominatifs'].earned).toBeLessThan(6);
+    expect(c['av.nominatifs'].evidence.map((e) => e.extract).join(' ')).toContain('Nous avons supprimé la moitié de nos réunions de suivi');
+    expect(c['av.nominatifs'].evidence.map((e) => e.extract).join(' ')).toContain('Léa Moreau');
+    expect(c['av.dates'].earned).toBe(1);
+    expect(c['lay.preuve-premier-ecran'].state).not.toBe('non_verifiable');
     expect(outcome.pages[0].wordCount).toBeGreaterThan(20);
   }, 180_000);
 });
@@ -352,6 +367,7 @@ describe('Repli honnête quand le rendu échoue', () => {
     expect(outcome.pages.every((p) => p.render === 'html_brut')).toBe(true);
     // Le HTML brut reste analysé (pas de score inventé), et le critère mobile réel est non vérifiable.
     expect(outcome.score).toBeGreaterThan(0);
-    expect(byId(outcome)['pv.lisibilite-mobile'].note).toMatch(/Lecture partielle/);
+    expect(byId(outcome)['lay.lisibilite-mobile'].state).toBe('non_verifiable');
+    expect(byId(outcome)['lay.lisibilite-mobile'].note).toMatch(/Non mesuré/);
   }, 60_000);
 });

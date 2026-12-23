@@ -45,7 +45,7 @@ export const PLANS: Record<PlanId, PlanLimits> = {
     maxSites: 3,
     historyDays: null,
     summary:
-      'Jusqu’à 3 sites suivis : rapport complet (21 critères et preuves), plan d’action, historique, badge. Relance manuelle.',
+      'Jusqu’à 3 sites suivis : rapport complet (26 critères et preuves), plan d’action, historique, badge. Relance manuelle.',
     proFeatures: [...PRO_FEATURES],
   },
   pro: {

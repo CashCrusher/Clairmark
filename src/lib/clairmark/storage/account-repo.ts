@@ -10,7 +10,8 @@ import type {
   Site,
   User,
 } from '../domain';
-import { CRITERIA_BY_ID, GRID_DATE, GRID_VERSION } from '../grid';
+import { GRID_DATE, GRID_VERSION } from '../grid-v3';
+import { ALL_CRITERIA_BY_ID as CRITERIA_BY_ID } from '../grid-registry';
 import { getEnv } from '../env';
 import { DEFAULT_PLAN, siteQuotaFor } from '../plans';
 import { refreshDate } from '../scoring';

@@ -31,6 +31,8 @@ export interface RenderMetrics {
   firstProofTop: number | null;
   /** Vrai si une preuve de preuve sociale est visible dans le premier écran (sans défiler). */
   firstProofInViewport: boolean;
+  /** URL des traceurs tiers non nécessaires demandés avant toute interaction (browser uniquement). */
+  trackerRequests?: string[];
 }
 
 export interface PageDoc {
@@ -41,6 +43,8 @@ export interface PageDoc {
   status: number;
   title: string;
   description: string;
+  /** En-têtes HTTP réels de la réponse finale, en minuscules (absents en fixture ou si non capturés). */
+  headers?: Record<string, string>;
   html: string;
   /** Texte visible complet (sans script/style). */
   text: string;
@@ -59,7 +63,7 @@ export function normalizeWhitespace(input: string): string {
 const NON_CONTENT_SELECTOR = 'script, style, noscript, template, svg, canvas';
 
 /** Parse une page HTML. Le contenu est traité comme non fiable : aucun script exécuté. */
-export function parsePage(url: string, role: PageRole, status: number, html: string): PageDoc {
+export function parsePage(url: string, role: PageRole, status: number, html: string, headers?: Record<string, string>): PageDoc {
   const $ = cheerio.load(html);
   const title = normalizeWhitespace($('title').first().text());
   const description = normalizeWhitespace($('meta[name="description"]').attr('content') ?? '');
@@ -88,7 +92,7 @@ export function parsePage(url: string, role: PageRole, status: number, html: str
 
   const wordCount = text ? text.split(' ').filter(Boolean).length : 0;
 
-  return { url, role, status, title, description, html, text, wordCount, contentText, viewport, lang, $ };
+  return { url, role, status, title, description, headers, html, text, wordCount, contentText, viewport, lang, $ };
 }
 
 export function resolveHref(baseUrl: string, href: string | undefined | null): URL | null {

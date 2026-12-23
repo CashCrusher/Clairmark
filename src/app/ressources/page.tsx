@@ -27,7 +27,7 @@ export default function ResourcesHubPage() {
           path="/ressources"
           eyebrow="Ressources"
           title="Des conseils pour rendre votre preuve sociale crédible"
-          lede="Trois articles et deux guides écrits à partir de la grille v2. Pas de tendances éphémères : des actions concrètes, testables, que vous pouvez vérifier avec un audit avant et après."
+          lede="Trois articles et deux guides écrits à partir de nos critères de confiance et de qualité. Pas de tendances éphémères : des actions concrètes, testables, que vous pouvez vérifier avec un audit avant et après."
           compact
         />
       </div>
@@ -90,7 +90,7 @@ export default function ResourcesHubPage() {
           <Card tone="mint" flat className="cm-stack" style={{ gap: 10 }}>
             <h2 className="cm-h3">Mesurez avant et après</h2>
             <p>
-              Tous ces conseils se vérifient avec la grille v2 : lancez un audit avant de modifier votre site, puis un autre
+              Tous ces conseils se vérifient avec la grille v3 : lancez un audit avant de modifier votre site, puis un autre
               après. Les scores sont datés, donc comparables.
             </p>
             <div className="cm-row">
@@ -98,7 +98,7 @@ export default function ResourcesHubPage() {
                 Auditer mon site
               </Link>
               <Link href="/methode" className={buttonClass('secondary')}>
-                Lire la grille v2
+                Lire la grille v3
               </Link>
             </div>
           </Card>

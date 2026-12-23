@@ -6,7 +6,7 @@ const BAND_LABEL: Record<PillarScore['status'], string> = {
   critique: 'Critique',
 };
 
-/** Les cinq sous-scores (poids v2 : 29 / 26 / 15 / 16 / 14) : chiffre, libellé et jauge. */
+/** Les sous-scores par pilier (poids v3 : 22 / 24 / 22 / 14 / 16 / 2) : chiffre, libellé et jauge. */
 export function SubscoreBars({ subscores }: { subscores: PillarScore[] }) {
   return (
     <div className="cm-grid cm-grid--2" style={{ gap: '18px 28px' }}>

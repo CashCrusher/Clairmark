@@ -12,9 +12,9 @@ import {
   GRID_VERSION,
   MAX_SCORE,
   PILLARS,
-} from './grid';
+} from './grid-v3';
 
-/** Seuils officiels de la grille v2. */
+/** Seuils officiels de la grille v3 (identiques à la v2, documentés). */
 export interface ScoreBand {
   id: ScoreBandId;
   label: string;
@@ -90,7 +90,7 @@ export function stateFor(earned: number, max: number): CriterionResult['state'] 
   return 'absent';
 }
 
-/** Sous-scores par pilier (poids v2 : 24 / 26 / 18 / 18 / 14). */
+/** Sous-scores par pilier (poids v3 : 22 / 24 / 22 / 14 / 16 / 2). */
 export function pillarScores(criteria: CriterionResult[]): PillarScore[] {
   const byId = new Map(criteria.map((c) => [c.criterionId, c]));
   return PILLARS.map((pillar) => {
@@ -179,11 +179,7 @@ export interface ScoreSummary {
 export function summarizeScore(criteria: CriterionResult[]): ScoreSummary {
   const earned = criteria.reduce((sum, c) => sum + c.earned, 0);
   const max = criteria.reduce((sum, c) => sum + c.max, 0);
-  let score = max === MAX_SCORE ? clamp(Math.round(earned), 0, MAX_SCORE) : clamp(Math.round((earned / max) * MAX_SCORE), 0, MAX_SCORE);
-  const namedProofs = criteria.find((c) => c.criterionId === NAMED_PROOF_CRITERION);
-  if (namedProofs && namedProofs.earned >= namedProofs.max) {
-    score = Math.max(score, NAMED_PROOF_FLOOR);
-  }
+  const score = max === MAX_SCORE ? clamp(Math.round(earned), 0, MAX_SCORE) : clamp(Math.round((earned / max) * MAX_SCORE), 0, MAX_SCORE);
   return {
     score,
     band: bandForScore(score),

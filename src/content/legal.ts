@@ -79,7 +79,7 @@ export const LEGAL_DOCS: LegalDocument[] = [
         title: 'Accès au service',
         paragraphs: [
           'L’essai gratuit ne nécessite aucun compte. Il est soumis à des limites raisonnables, affichées sur la page /audit : nombre d’audits par heure et par adresse, et délai entre deux audits d’un même domaine. Ces limites peuvent évoluer pour préserver le service.',
-          'Le rapport complet d’un audit (score, piliers, 21 critères et preuves) est gratuit et sans verrou. Un compte gratuit permet de suivre jusqu’à 3 sites, avec leur historique et leur plan d’action. Les offres payantes (Pro : plus de 3 sites, audits illimités, suivi automatique, comparatif concurrents, export PDF ; Agence : 10 sites clients, rapports à la marque) sont souscrites via la page /tarifs et réglées en ligne par Whop.',
+          'Le rapport complet d’un audit (score, piliers, 26 critères et preuves) est gratuit et sans verrou. Un compte gratuit permet de suivre jusqu’à 3 sites, avec leur historique et leur plan d’action. Les offres payantes (Pro : plus de 3 sites, audits illimités, suivi automatique, comparatif concurrents, export PDF ; Agence : 10 sites clients, rapports à la marque) sont souscrites via la page /tarifs et réglées en ligne par Whop.',
         ],
       },
       {
@@ -124,7 +124,7 @@ export const LEGAL_DOCS: LegalDocument[] = [
       {
         title: 'Offres et prix',
         bullets: [
-          'Gratuit — 0 € : jusqu’à 3 sites suivis, rapport complet à chaque audit (score, cinq sous-scores, 21 critères et preuves), plan d’action, historique, rapport public et badge.',
+          'Gratuit — 0 € : jusqu’à 3 sites suivis, rapport complet à chaque audit (score, cinq sous-scores, 26 critères et preuves), plan d’action, historique, rapport public et badge.',
           'Pro — 19 € HT / mois (HT, TVA ajoutée au paiement) : plus de 3 sites, audits illimités, suivi automatique et relances planifiées, comparatif concurrents, export PDF du rapport.',
           'Agence — 79 € HT / mois (HT, TVA ajoutée au paiement) : jusqu’à 10 sites clients, rapports à la marque de l’agence, vue multi-sites, suivi et comparaison.',
         ],

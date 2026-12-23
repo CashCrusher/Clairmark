@@ -76,7 +76,7 @@ export default async function BlogArticlePage({ params }: { params: Promise<{ ar
           <Card tone="mint" flat className="cm-stack" style={{ gap: 10 }}>
             <h2 className="cm-h3">Vérifiez où vous en êtes</h2>
             <p>
-              Cet article s’appuie sur la grille publique v2 · 23.12.2026. Un audit gratuit vous montre en quelques secondes
+              Cet article s’appuie sur la grille publique v3 · 23.12.2026. Un audit gratuit vous montre en quelques secondes
               quels critères sont déjà acquis sur votre site et lesquels freinent la confiance.
             </p>
             <div className="cm-row">

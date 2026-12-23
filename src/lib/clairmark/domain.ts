@@ -12,11 +12,19 @@ export type ISODate = string;
 /* ------------------------------------------------------------------ */
 
 export type PillarId =
+  // Grille v2 (historique)
   | 'preuve-visible'
   | 'authenticite'
   | 'autorite'
   | 'transparence'
-  | 'fraicheur-coherence';
+  | 'fraicheur-coherence'
+  // Grille v3 (en vigueur)
+  | 'credibilite-editeur'
+  | 'avis-temoignages'
+  | 'qualite-service'
+  | 'cookies-vie-privee'
+  | 'securite-donnees'
+  | 'mise-en-page';
 
 export type Effort = 'faible' | 'moyen' | 'eleve';
 

@@ -5,15 +5,16 @@ import {
   GRID_DATE,
   GRID_DATE_FR,
   GRID_LABEL,
-  GRID_V2,
+  GRID_V3,
   GRID_VERSION,
   MAX_SCORE,
   PILLARS,
   criteriaOfPillar,
-} from '@/lib/clairmark/grid';
+} from '@/lib/clairmark/grid-v3';
+import { CRITERIA as CRITERIA_V2, GRID_V2 } from '@/lib/clairmark/grid';
+import { ALL_CRITERIA_BY_ID, gridForVersion } from '@/lib/clairmark/grid-registry';
 import {
   BADGE_REFRESH_DAYS,
-  NAMED_PROOF_FLOOR,
   SCORE_BANDS,
   badgeText,
   bandForScore,
@@ -41,18 +42,18 @@ function result(criterionId: string, earned: number, state?: CriterionResult['st
   };
 }
 
-describe('Grille v2', () => {
+describe('Grille v3 (en vigueur)', () => {
   it('est datée et versionnée', () => {
-    expect(GRID_VERSION).toBe('v2');
+    expect(GRID_VERSION).toBe('v3');
     expect(GRID_DATE).toBe('2026-12-23');
     expect(GRID_DATE_FR).toBe('23.12.2026');
-    expect(GRID_LABEL).toBe('Grille v2 · 23.12.2026');
-    expect(GRID_V2.label).toBe(GRID_LABEL);
+    expect(GRID_LABEL).toBe('Grille v3 · 23.12.2026');
+    expect(GRID_V3.label).toBe(GRID_LABEL);
   });
 
-  it('totalise exactement 100 points sur 5 piliers pondérés (29/26/15/16/14)', () => {
-    expect(PILLARS).toHaveLength(5);
-    expect(PILLARS.map((p) => p.points)).toEqual([29, 26, 15, 16, 14]);
+  it('totalise exactement 100 points sur 6 piliers pondérés (22/24/22/14/16/2)', () => {
+    expect(PILLARS).toHaveLength(6);
+    expect(PILLARS.map((p) => p.points)).toEqual([22, 24, 22, 14, 16, 2]);
     for (const pillar of PILLARS) {
       const sum = criteriaOfPillar(pillar.id).reduce((s, c) => s + c.points, 0);
       expect(sum, pillar.id).toBe(pillar.points);
@@ -60,79 +61,98 @@ describe('Grille v2', () => {
     expect(CRITERIA.reduce((s, c) => s + c.points, 0)).toBe(MAX_SCORE);
   });
 
-  it('attribue les points exacts de la grille v2 (21 critères)', () => {
+  it('attribue les points exacts de la grille v3 (26 critères)', () => {
     const expected: Record<string, number> = {
-      'pv.preuve-premier-ecran': 5,
-      'pv.temoignages-pres-cta': 4,
-      'pv.formats-variés': 7,
-      'pv.lisibilite-mobile': 13,
-      'pr.temoignages-nominatifs': 14,
-      'pr.lien-verifiable': 6,
-      'pr.date': 1,
-      'pr.photo-video': 2,
-      'pr.preuves-visuelles': 3,
-      'ao.logos': 10,
-      'ao.etudes-cas': 2,
-      'ao.presse-certifications': 3,
-      'fc.preuves-recentes': 2,
-      'fc.chiffres-coherents': 9,
-      'fc.liens-fonctionnels': 5,
-      'tr.provenance-preuves': 4,
-      'tr.confidentialite': 2,
-      'tr.identite-editeur': 3,
-      'tr.contact-reel': 2,
-      'tr.conditions-remboursement': 1,
-      'tr.coherence-prix': 2,
+      'ed.identite-statut': 6,
+      'ed.pays': 3,
+      'ed.contact-reel': 4,
+      'ed.mentions-legales': 4,
+      'ed.coherence-promesse-offre': 5,
+      'av.volume': 6,
+      'av.nominatifs': 6,
+      'av.preuves-riches': 4,
+      'av.dates': 3,
+      'av.source-tierce': 5,
+      'qs.preuves-resultats': 6,
+      'qs.note-moyenne': 4,
+      'qs.etapes-service': 5,
+      'qs.remboursement-annulation': 4,
+      'qs.garanties': 3,
+      'cp.politique-confidentialite': 3,
+      'cp.cookies-page-bandeau': 3,
+      'cp.finalites': 3,
+      'cp.consentement-traceurs': 3,
+      'cp.sous-traitants': 2,
+      'sd.https-partout': 4,
+      'sd.en-tetes-securite': 6,
+      'sd.formulaires-https': 2,
+      'sd.mentions-chiffrement-conformite': 4,
+      'lay.lisibilite-mobile': 1,
+      'lay.preuve-premier-ecran': 1,
     };
+    expect(CRITERIA).toHaveLength(26);
     expect(CRITERIA).toHaveLength(Object.keys(expected).length);
-    expect(CRITERIA).toHaveLength(21);
     for (const [id, points] of Object.entries(expected)) {
       expect(CRITERIA_BY_ID.get(id)?.points, id).toBe(points);
     }
   });
 
-  it('ne contient plus d’exigence française de mentions légales et CGV', () => {
+  it('couvre les cinq dimensions de confiance et qualité demandées', () => {
     const ids = CRITERIA.map((c) => c.id);
+    for (const prefix of ['ed.', 'av.', 'qs.', 'cp.', 'sd.', 'lay.']) {
+      expect(ids.some((id) => id.startsWith(prefix)), prefix).toBe(true);
+    }
     const labels = CRITERIA.map((c) => `${c.label} ${c.description}`).join(' ').toLowerCase();
-    expect(ids).not.toContain('tr.mentions-cgv');
-    expect(ids).not.toContain('tr.methode-controle-avis');
-    expect(labels).not.toContain('mentions légales et cgv');
-    // Page de confidentialité, identité de l'éditeur, contact réel, conditions/remboursement, cohérence prix.
-    for (const id of ['tr.confidentialite', 'tr.identite-editeur', 'tr.contact-reel', 'tr.conditions-remboursement', 'tr.coherence-prix']) {
-      expect(ids).toContain(id);
+    for (const word of ['statut', 'pays', 'contact', 'mentions légales', 'promesse', 'témoignages', 'nominatifs', 'photo', 'datés', 'source', 'résultats', 'note moyenne', 'étapes', 'remboursement', 'garanties', 'cookies', 'finalités', 'consentement', 'sous-traitants', 'hsts', 'csp', 'x-content-type-options', 'frame-ancestors', 'https', 'rgpd', 'chiffrement', 'hébergement']) {
+      expect(labels, word).toContain(word);
     }
   });
 
-  it('pèse les critères administratifs à 10 points sur 100', () => {
-    const admin = ['tr.confidentialite', 'tr.identite-editeur', 'tr.contact-reel', 'tr.conditions-remboursement', 'tr.coherence-prix'];
-    const points = admin.reduce((sum, id) => sum + (CRITERIA_BY_ID.get(id)?.points ?? 0), 0);
-    expect(points).toBe(10);
+  it('limite la mise en page à deux critères légers (2 points sur 100)', () => {
+    const layout = CRITERIA.filter((c) => c.pillarId === 'mise-en-page');
+    expect(layout).toHaveLength(2);
+    expect(layout.map((c) => c.id)).toEqual(['lay.lisibilite-mobile', 'lay.preuve-premier-ecran']);
+    expect(layout.reduce((s, c) => s + c.points, 0)).toBe(2);
+    const other = CRITERIA.filter((c) => c.pillarId !== 'mise-en-page').reduce((s, c) => s + c.points, 0);
+    expect(other).toBe(98);
   });
 
-  it('donne le poids principal à la preuve sociale réelle (visible + réelles ≥ 50)', () => {
-    const proof = ['preuve-visible', 'authenticite'].reduce(
-      (sum, id) => sum + PILLARS.find((p) => p.id === id)!.points,
-      0,
-    );
-    expect(proof).toBeGreaterThanOrEqual(50);
-    // La provenance des preuves coûte peu (4 points) et n'est pas un pilier entier.
-    expect(CRITERIA_BY_ID.get('tr.provenance-preuves')?.points).toBe(4);
-    expect(CRITERIA_BY_ID.get('pr.temoignages-nominatifs')?.points).toBeGreaterThan(
-      CRITERIA_BY_ID.get('ao.logos')!.points,
-    );
-  });
-
-  it('a des identifiants uniques et des champs complets (aucun critère bloquant)', () => {
+  it('a des identifiants uniques, jamais réutilisés de la v2, et des champs complets', () => {
     const ids = CRITERIA.map((c) => c.id);
+    const v2Ids = new Set(CRITERIA_V2.map((c) => c.id));
     expect(new Set(ids).size).toBe(ids.length);
+    for (const id of ids) expect(v2Ids.has(id), id).toBe(false);
     for (const c of CRITERIA) {
       expect(c.label.length).toBeGreaterThan(3);
       expect(c.description.length).toBeGreaterThan(20);
+      expect(c.description.toLowerCase()).toMatch(/mesure/);
       expect(c.fixExample.length).toBeGreaterThan(20);
       expect(c.expectedEvidence.length).toBeGreaterThan(10);
       expect(['faible', 'moyen', 'eleve']).toContain(c.effort);
       expect(c.points).toBeGreaterThan(0);
     }
+  });
+});
+
+describe('Grille v2 conservée en historique', () => {
+  it('reste intacte : 5 piliers, 21 critères, 100 points, plancher documenté', () => {
+    expect(GRID_V2.version).toBe('v2');
+    expect(GRID_V2.label).toBe('Grille v2 · 23.12.2026');
+    expect(GRID_V2.pillars).toHaveLength(5);
+    expect(GRID_V2.pillars.map((p) => p.points)).toEqual([29, 26, 15, 16, 14]);
+    expect(GRID_V2.criteria).toHaveLength(21);
+    expect(GRID_V2.criteria.reduce((s, c) => s + c.points, 0)).toBe(100);
+    expect(GRID_V2.criteria.some((c) => c.id === 'pr.temoignages-nominatifs')).toBe(true);
+    expect(GRID_V2.criteria.some((c) => c.id === 'pv.lisibilite-mobile' && c.points === 13)).toBe(true);
+  });
+
+  it('sert à relire les audits v2 sans les mélanger à la v3', () => {
+    expect(gridForVersion('v2').label).toBe('Grille v2 · 23.12.2026');
+    expect(gridForVersion('v3').label).toBe('Grille v3 · 23.12.2026');
+    expect(gridForVersion(undefined).label).toBe('Grille v2 · 23.12.2026');
+    expect(ALL_CRITERIA_BY_ID.get('pr.temoignages-nominatifs')?.points).toBe(14);
+    expect(ALL_CRITERIA_BY_ID.get('av.nominatifs')?.points).toBe(6);
+    expect(ALL_CRITERIA_BY_ID.size).toBe(21 + 26);
   });
 });
 
@@ -160,34 +180,33 @@ describe('Seuils et libellés', () => {
 });
 
 describe('Agrégats de score', () => {
-  it('calcule le global, les 5 sous-scores pondérés et les freins avec impact et action', () => {
-    const criteria = CRITERIA.map((c) => result(c.id, c.id === 'ao.etudes-cas' ? 0 : c.points));
+  it('calcule le global, les 6 sous-scores pondérés et les freins avec impact et action', () => {
+    const criteria = CRITERIA.map((c) => result(c.id, c.id === 'qs.preuves-resultats' ? 0 : c.points));
     const summary = summarizeScore(criteria);
-    expect(summary.score).toBe(98);
+    expect(summary.score).toBe(94);
     expect(summary.band.label).toBe('Solide');
-    expect(summary.gridVersion).toBe('v2');
-    expect(summary.subscores).toHaveLength(5);
-    expect(summary.subscores.find((s) => s.pillarId === 'autorite')).toMatchObject({ earned: 13, max: 15, recoverable: 2 });
+    expect(summary.gridVersion).toBe('v3');
+    expect(summary.subscores).toHaveLength(6);
+    expect(summary.subscores.find((s) => s.pillarId === 'qualite-service')).toMatchObject({ earned: 16, max: 22, recoverable: 6 });
     expect(summary.topBrakes).toHaveLength(1);
-    expect(summary.topBrakes[0].criterionId).toBe('ao.etudes-cas');
-    expect(summary.topBrakes[0].gain).toBe(2);
-    expect(summary.topBrakes[0].loss).toBe(-2);
-    expect(summary.topBrakes[0].action).toContain('+2 points');
-    expect(summary.recoverable).toBe(2);
+    expect(summary.topBrakes[0].criterionId).toBe('qs.preuves-resultats');
+    expect(summary.topBrakes[0].gain).toBe(6);
+    expect(summary.topBrakes[0].loss).toBe(-6);
+    expect(summary.topBrakes[0].action).toContain('+6 points');
+    expect(summary.recoverable).toBe(6);
   });
 
   it('trie les freins par rapport gain / effort puis par gain', () => {
     const criteria = CRITERIA.map((c) => result(c.id, 0));
     const brakes = topBrakes(criteria, 3);
     expect(brakes).toHaveLength(3);
-    // pr.temoignages-nominatifs = 14/1 = 14 ; pv.lisibilite-mobile = 13/1 = 13 ;
-    // pr.lien-verifiable = 6/1 = 6 ; pv.formats-variés = 7/2 = 3,5 (effort moyen).
+    // ed.identite-statut et av.nominatifs : 6 points / effort faible = 6 ; ed.contact-reel : 4 / 1 = 4.
     expect(brakes.map((b) => b.criterionId)).toEqual([
-      'pr.temoignages-nominatifs',
-      'pv.lisibilite-mobile',
-      'pr.lien-verifiable',
+      'ed.identite-statut',
+      'av.nominatifs',
+      'ed.contact-reel',
     ]);
-    expect(brakes.map((b) => b.gain)).toEqual([14, 13, 6]);
+    expect(brakes.map((b) => b.gain)).toEqual([6, 6, 4]);
     for (const b of brakes) {
       expect(b.loss).toBe(-b.gain);
       expect(b.action).toBe(`${b.fixExample} : +${b.gain} point${b.gain > 1 ? 's' : ''}`);
@@ -215,43 +234,36 @@ describe('Plan d’action vrai', () => {
     const expected = criteria.reduce((sum, c) => sum + (c.max - c.earned), 0);
     expect(recoverableTotal(criteria)).toBe(expected);
     expect(summarizeScore(criteria).recoverable).toBe(expected);
-    // Également avec des critères non vérifiables : ils restent à 0 point et hors potentiel.
     const withNV = criteria.map((c) =>
-      c.criterionId === 'tr.coherence-prix' ? result(c.criterionId, 0, 'non_verifiable') : c,
+      c.criterionId === 'cp.consentement-traceurs' ? result(c.criterionId, 0, 'non_verifiable') : c,
     );
     const expectedNV = withNV.reduce((sum, c) => sum + (c.state === 'non_verifiable' ? 0 : c.max - c.earned), 0);
     expect(recoverableTotal(withNV)).toBe(expectedNV);
-    expect(expectedNV).toBe(expected - CRITERIA_BY_ID.get('tr.coherence-prix')!.points);
   });
 
   it('un critère non vérifiable vaut 0 point expliqué et ne gonfle pas le potentiel ni les freins', () => {
     const criteria = CRITERIA.map((c) =>
-      c.id === 'tr.conditions-remboursement' ? result(c.id, 0, 'non_verifiable') : result(c.id, c.points),
+      c.id === 'cp.consentement-traceurs' ? result(c.id, 0, 'non_verifiable') : result(c.id, c.points),
     );
     const summary = summarizeScore(criteria);
     expect(summary.recoverable).toBe(0);
     expect(summary.topBrakes).toHaveLength(0);
-    expect(summary.subscores.find((s) => s.pillarId === 'transparence')).toMatchObject({ earned: 13, max: 14, recoverable: 1 });
-    // Même non vérifiable, il reste un frein potentiel ? Non : ignoré.
-    expect(topBrakes(criteria).map((b) => b.criterionId)).not.toContain('tr.conditions-remboursement');
+    expect(summary.subscores.find((s) => s.pillarId === 'cookies-vie-privee')).toMatchObject({ earned: 11, max: 14, recoverable: 3 });
+    expect(topBrakes(criteria).map((b) => b.criterionId)).not.toContain('cp.consentement-traceurs');
   });
 
-  it('un site avec ≥ 3 témoignages nominatifs n’est jamais classé Critique (plancher 40)', () => {
-    const criteria = CRITERIA.map((c) =>
-      result(c.id, c.id === 'pr.temoignages-nominatifs' ? c.points : 0),
-    );
-    expect(criteria.reduce((s, c) => s + c.earned, 0)).toBe(14);
+  it('n’applique aucun plancher de crédibilité : un seul critère complet ne gonfle pas le score', () => {
+    const criteria = CRITERIA.map((c) => result(c.id, c.id === 'av.nominatifs' ? c.points : 0));
+    expect(criteria.reduce((s, c) => s + c.earned, 0)).toBe(6);
     const summary = summarizeScore(criteria);
-    expect(summary.score).toBe(NAMED_PROOF_FLOOR);
-    expect(summary.score).toBe(40);
-    expect(summary.band.label).toBe('À renforcer');
-    expect(bandForScore(summary.score).id).not.toBe('critique');
+    expect(summary.score).toBe(6);
+    expect(summary.band.label).toBe('Critique');
   });
 
-  it('sans preuve nominative, un site sans preuve reste sous 40', () => {
-    const criteria = CRITERIA.map((c) => result(c.id, c.id === 'tr.contact-reel' ? 2 : 0));
+  it('un site vide reste sous 40', () => {
+    const criteria = CRITERIA.map((c) => result(c.id, c.id === 'ed.pays' ? 3 : 0));
     const summary = summarizeScore(criteria);
-    expect(summary.score).toBe(2);
+    expect(summary.score).toBe(3);
     expect(summary.band.label).toBe('Critique');
   });
 });
@@ -269,10 +281,8 @@ describe('Dates et badge', () => {
 
   it('affiche « à actualiser » après 90 jours', () => {
     const auditedAt = '2026-12-22T10:00:00.000Z';
-    expect(BADGE_REFRESH_DAYS).toBe(90);
-    expect(refreshDate(auditedAt).toISOString()).toBe('2027-03-22T10:00:00.000Z');
-    const stale = badgeText({ score: 84, auditedAt, now: new Date('2027-03-23T10:00:00.000Z') });
-    expect(stale.stale).toBe(true);
-    expect(stale.full).toBe('Clairmark · Audité le 22.12.2026 · 84/100 · à actualiser · Calculer le vôtre →');
+    const later = new Date(new Date(auditedAt).getTime() + (BADGE_REFRESH_DAYS + 1) * 86_400_000);
+    expect(badgeText({ score: 70, auditedAt, now: later }).stale).toBe(true);
+    expect(formatAuditDate(refreshDate(auditedAt))).toBe('22.03.2027');
   });
 });

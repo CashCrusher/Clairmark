@@ -5,14 +5,14 @@ import { Card } from '@/components/Card';
 import { DemoTag, SoonNotice } from '@/components/DemoTag';
 import { PageHead } from '@/components/PageHead';
 import { SiteShell } from '@/components/SiteHeader';
-import { CRITERIA, PILLARS } from '@/lib/clairmark/grid';
+import { CRITERIA, PILLARS } from '@/lib/clairmark/grid-v3';
 
 import { pageMetadata } from '@/lib/seo';
 
 export const metadata: Metadata = pageMetadata({
   title: 'Concurrents',
   description:
-    'Comparer sa preuve sociale à celle de ses concurrents sur la même grille v2, sans classement inventé. Annoncé dans l’offre Pro.',
+    'Comparer sa preuve sociale à celle de ses concurrents sur la même grille v3, sans classement inventé. Annoncé dans l’offre Pro.',
   path: '/fonctionnalites/concurrents',
   updated: '2026-12-23',
 });
@@ -71,7 +71,7 @@ export default function ConcurrentsFeaturePage() {
               ))}
             </div>
             <p className="cm-small cm-muted">
-              Lecture : les quatre sites sont notés avec la grille v2 complète (5 piliers, 21 critères). Le chiffre affiché est
+              Lecture : les quatre sites sont notés avec la grille v3 complète (6 piliers, 26 critères). Le chiffre affiché est
               toujours accompagné de son libellé dans le vrai rapport.
             </p>
           </Card>

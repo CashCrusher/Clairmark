@@ -5,7 +5,7 @@ import { redirect } from 'next/navigation';
 import { verifyCsrfFromFormData } from '../auth/csrf';
 import { checkMemoryRateLimit } from '../auth/rate-limit';
 import { isValidEmail, normalizeEmail } from '../auth/tokens';
-import { CRITERIA_BY_ID } from '../grid';
+import { ALL_CRITERIA_BY_ID as CRITERIA_BY_ID } from '../grid-registry';
 import { createDispute } from '../storage/admin-repo';
 import { findReportBySlug } from '../storage/repo';
 import { clientIpFromHeaders } from './audit-service';

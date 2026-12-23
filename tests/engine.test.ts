@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { CRITERIA } from '@/lib/clairmark/grid';
+import { CRITERIA } from '@/lib/clairmark/grid-v3';
 import { bandForScore } from '@/lib/clairmark/scoring';
 import { runAudit } from '@/lib/clairmark/engine/engine';
 import { FIXED_NOW, fakeSiteTransport, loadSiteFiles } from './helpers/fake-site';
@@ -20,9 +20,9 @@ describe('Moteur d’audit — site « bonne »', () => {
     const { outcome } = res;
     expect(outcome.score).toBeGreaterThanOrEqual(70);
     expect(outcome.band).toBe(bandForScore(outcome.score).id);
-    expect(outcome.gridVersion).toBe('v2');
+    expect(outcome.gridVersion).toBe('v3');
     expect(outcome.criteria).toHaveLength(CRITERIA.length);
-    expect(outcome.subscores).toHaveLength(5);
+    expect(outcome.subscores).toHaveLength(6);
     expect(outcome.topBrakes.length).toBeLessThanOrEqual(3);
     expect(outcome.subscores.reduce((s, p) => s + p.earned, 0)).toBe(outcome.score);
     // 4 pages maximum, accueil compris
@@ -39,13 +39,23 @@ describe('Moteur d’audit — site « bonne »', () => {
     const missingNonVerifiable = outcome.criteria.reduce((s, c) => s + (c.state === 'non_verifiable' ? c.max : 0), 0);
     expect(recoverable).toBe(100 - outcome.score - missingNonVerifiable);
     const byId = Object.fromEntries(outcome.criteria.map((c) => [c.criterionId, c]));
-    expect(byId['pv.preuve-premier-ecran'].earned).toBe(5);
-    expect(byId['pr.temoignages-nominatifs'].earned).toBe(14);
-    expect(byId['pr.lien-verifiable'].earned).toBe(6);
-    expect(byId['ao.etudes-cas'].earned).toBe(2);
-    expect(byId['ao.presse-certifications'].earned).toBe(3);
-    expect(byId['tr.provenance-preuves'].earned).toBe(4);
-    expect(byId['fc.liens-fonctionnels'].earned).toBe(5);
+    expect(byId['ed.identite-statut'].earned).toBe(6);
+    expect(byId['ed.pays'].earned).toBe(3);
+    expect(byId['ed.contact-reel'].earned).toBe(4);
+    expect(byId['ed.mentions-legales'].earned).toBe(4);
+    expect(byId['av.volume'].earned).toBe(5);
+    expect(byId['av.nominatifs'].earned).toBe(6);
+    expect(byId['av.preuves-riches'].earned).toBe(4);
+    expect(byId['av.dates'].earned).toBe(3);
+    expect(byId['av.source-tierce'].earned).toBe(5);
+    expect(byId['qs.preuves-resultats'].earned).toBe(6);
+    expect(byId['qs.note-moyenne'].earned).toBe(4);
+    expect(byId['qs.etapes-service'].earned).toBe(5);
+    expect(byId['cp.politique-confidentialite'].earned).toBe(1);
+    expect(byId['sd.en-tetes-securite'].earned).toBe(6);
+    expect(byId['sd.https-partout'].earned).toBe(4);
+    expect(byId['lay.lisibilite-mobile'].state).toBe('non_verifiable');
+    expect(byId['lay.preuve-premier-ecran'].state).toBe('non_verifiable');
     for (const brake of outcome.topBrakes) {
       expect(brake.loss).toBe(-brake.gain);
       expect(brake.action).toContain(`+${brake.gain} point`);
@@ -69,10 +79,18 @@ describe('Moteur d’audit — site « moyen »', () => {
       expect(brake.action).toBe(`${brake.fixExample} : +${brake.gain} point${brake.gain > 1 ? 's' : ''}`);
     }
     const byId = Object.fromEntries(outcome.criteria.map((c) => [c.criterionId, c]));
-    // Chiffres contradictoires (500 vs 800 clients)
-    expect(byId['fc.chiffres-coherents'].earned).toBe(1);
-    // Un lien cassé sur les liens vérifiés
-    expect(byId['fc.liens-fonctionnels'].state).not.toBe('conforme');
+    // Mentions légales trop courtes, sans identifiants nets : score partiel honnête.
+    expect(byId['ed.mentions-legales'].earned).toBe(3);
+    // Deux témoignages datés sur deux détectés.
+    expect(byId['av.dates'].earned).toBe(2);
+    // Aucune source tierce ni note moyenne.
+    expect(byId['av.source-tierce'].earned).toBe(3);
+    expect(byId['qs.note-moyenne'].earned).toBe(0);
+    // En-têtes de sécurité réels lus sur le transport.
+    expect(byId['sd.en-tetes-securite'].earned).toBe(6);
+    // Mise en page non mesurée en HTML brut : 0 point, hors potentiel.
+    expect(byId['lay.lisibilite-mobile'].state).toBe('non_verifiable');
+    expect(byId['lay.preuve-premier-ecran'].state).toBe('non_verifiable');
   });
 });
 
@@ -127,8 +145,8 @@ describe('Erreurs : aucun score inventé', () => {
   });
 });
 
-describe('Grille v2 — neutralité internationale, preuves visuelles et avis embarqués', () => {
-  it('accepte Privacy / Imprint, logos sans alt dans une section clients, avis embarqué et preuve visuelle', async () => {
+describe('Grille v3 — neutralité internationale, avis embarqués et mesures réelles', () => {
+  it('accepte Privacy / Imprint, avis embarqué et marque « non mesuré » ce qui ne l’est pas', async () => {
     const site: Record<string, string> = {
       '/': `<html><head><meta name="viewport" content="width=device-width, initial-scale=1"><title>Acme</title></head><body><main>
         <h1>Acme helps teams ship</h1>
@@ -152,30 +170,32 @@ describe('Grille v2 — neutralité internationale, preuves visuelles et avis em
     if (!res.ok) throw new Error(res.error.message);
     const { outcome } = res;
     const c = Object.fromEntries(outcome.criteria.map((x) => [x.criterionId, x]));
-    expect(outcome.gridVersion).toBe('v2');
+    expect(outcome.gridVersion).toBe('v3');
     // Politique de confidentialité accessible (lien Privacy), identité de l'éditeur en anglais
-    expect(c['tr.confidentialite'].earned).toBeGreaterThanOrEqual(1);
-    expect(c['tr.identite-editeur'].earned).toBe(3);
-    // Logos wordmark sans alt dans une section clients identifiable : 2 reliés → 6
-    expect(c['ao.logos'].earned).toBe(7);
-    expect(c['ao.logos'].note).toContain('Deux logos reliés');
-    // Preuve visuelle : signalée sans inventer le contenu
-    expect(c['pr.preuves-visuelles'].earned).toBe(3);
-    expect(c['pr.preuves-visuelles'].note).toContain('texte non lisible automatiquement');
-    // Avis embarqué Trustpilot via iframe : compte comme source vérifiable
-    expect(c['pr.lien-verifiable'].earned).toBeGreaterThanOrEqual(3);
-    // Offre gratuite sans page tarifs ni prix : conditions et cohérence prix non vérifiables,
-    // 0 point, et hors potentiel récupérable.
-    expect(c['tr.conditions-remboursement'].state).toBe('non_verifiable');
-    expect(c['tr.conditions-remboursement'].recoverable).toBe(0);
-    expect(c['tr.coherence-prix'].state).toBe('non_verifiable');
-    expect(c['tr.coherence-prix'].recoverable).toBe(0);
+    expect(c['cp.politique-confidentialite'].earned).toBeGreaterThanOrEqual(1);
+    expect(c['ed.identite-statut'].earned).toBeGreaterThanOrEqual(4);
+    expect(c['ed.mentions-legales'].earned).toBeGreaterThanOrEqual(2);
+    expect(c['ed.mentions-legales'].note).toContain('peu détaillée');
+    // Avis embarqué Trustpilot via iframe : source tierce identifiable
+    expect(c['av.source-tierce'].earned).toBe(5);
+    // En-têtes réels du transport factice
+    expect(c['sd.en-tetes-securite'].earned).toBe(6);
+    expect(c['sd.https-partout'].earned).toBe(4);
+    // Aucune offre payante : remboursement non mesurable, 0 point, hors potentiel récupérable.
+    expect(c['qs.remboursement-annulation'].state).toBe('non_verifiable');
+    expect(c['qs.remboursement-annulation'].recoverable).toBe(0);
+    // En HTML brut, consentement traceurs et mise en page ne sont pas mesurables.
+    expect(c['cp.consentement-traceurs'].state).toBe('non_verifiable');
+    expect(c['cp.consentement-traceurs'].recoverable).toBe(0);
+    expect(c['lay.lisibilite-mobile'].state).toBe('non_verifiable');
+    expect(c['lay.preuve-premier-ecran'].state).toBe('non_verifiable');
     const recoverable = outcome.criteria.reduce((s, x) => s + x.recoverable, 0);
     const nvMissing = outcome.criteria.reduce((s, x) => s + (x.state === 'non_verifiable' ? x.max : 0), 0);
     expect(recoverable).toBe(100 - outcome.score - nvMissing);
     for (const brake of outcome.topBrakes) {
-      expect(brake.criterionId).not.toBe('tr.conditions-remboursement');
-      expect(brake.criterionId).not.toBe('tr.coherence-prix');
+      expect(brake.criterionId).not.toBe('qs.remboursement-annulation');
+      expect(brake.criterionId).not.toBe('cp.consentement-traceurs');
+      expect(brake.criterionId).not.toBe('lay.lisibilite-mobile');
     }
   });
 });

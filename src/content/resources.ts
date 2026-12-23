@@ -18,7 +18,7 @@ export const BLOG_ARTICLES: Article[] = [
         title: 'Le premier écran décide de la lecture',
         paragraphs: [
           'Sur mobile, le premier écran représente environ 650 pixels de haut. Il contient votre logo, votre titre, deux ou trois lignes et un bouton. Si la première preuve sociale arrive au troisième écran, une partie des visiteurs ne la verra jamais.',
-          'C’est le premier critère de la grille v2, et il pèse 6 points : une preuve avant le premier défilement. Une citation courte avec prénom, fonction et entreprise, ou une note agrégée (« 4,8/5 sur 120 avis »), suffit.',
+          'La grille v3 a réduit la mise en page à deux critères légers : la preuve au premier écran ne pèse qu’un point sur 100. Elle reste utile au visiteur : une citation courte avec prénom, fonction et entreprise, ou une note agrégée (« 4,8/5 sur 120 avis »), suffit.',
         ],
       },
       {
@@ -36,7 +36,7 @@ export const BLOG_ARTICLES: Article[] = [
         title: 'Le placer près du bouton, pas dans une page dédiée',
         paragraphs: [
           'Une page « Témoignages » complète est utile, mais elle ne sert que ceux qui la visitent. Le moment où le doute est le plus fort, c’est quand le doigt hésite au-dessus du bouton « Demander une démo » ou « Essayer gratuitement ». Une citation à cet endroit pèse plus qu’une page entière de citations.',
-          'Notre grille consacre 5 points aux témoignages près des appels à l’action. Elle vérifie si une citation partage la même section ou se trouve à quelques éléments d’un bouton d’action.',
+          'La grille v3 ne mesure plus la proximité avec le bouton : elle privilégie le volume de témoignages, les noms, les preuves enrichies, les dates et la source tierce identifiable (Trustpilot, G2, Product Hunt, Google ou widget). Placer une citation près du bouton reste un bon réflexe de conversion.',
         ],
       },
       {
@@ -55,7 +55,7 @@ export const BLOG_ARTICLES: Article[] = [
     title: '« Un client satisfait » : ce que coûtent vraiment les témoignages anonymes',
     seoTitle: 'Témoignages anonymes : ce qu’ils coûtent vraiment',
     excerpt:
-      'Une citation sans nom ni fonction rassure moins qu’une absence de citation. Et elle coûte jusqu’à 10 points sur deux piliers de la grille.',
+      'Une citation sans nom ni fonction rassure moins qu’une absence de citation. La grille v3 valorise les témoignages nominatifs (6 points) et les preuves enrichies (4 points) : une citation anonyme ne rapporte presque rien.',
     category: 'Authenticité',
     updated: '2026-12-10',
     readMinutes: 5,
@@ -70,7 +70,7 @@ export const BLOG_ARTICLES: Article[] = [
           'Une date : mois et année suffisent. Une citation de 2022 lue en 2026 demande au visiteur un effort qu’il ne fera pas.',
         ],
         paragraphs: [
-          'La grille v2 y consacre 16 points sur le pilier Authenticité : 6 pour le nom et la fonction, 4 pour la photo ou la vidéo, 6 pour le lien vérifiable, 4 pour la date. Et 8 points de plus pour la fraîcheur des preuves datées.',
+          'La grille v3 consacre 24 points au pilier Témoignages et avis : 6 pour le volume, 6 pour les témoignages nominatifs, 4 pour les preuves enrichies (photo, vidéo ou lien vérifiable), 3 pour les dates et 5 pour une source tierce identifiable (Trustpilot, G2, Product Hunt, Google ou widget).',
         ],
       },
       {
@@ -112,7 +112,7 @@ export const BLOG_ARTICLES: Article[] = [
         title: 'Pourquoi c’est un problème',
         paragraphs: [
           'Un visiteur qui compare deux pages et trouve deux nombres différents pour la même chose ne peut plus croire aucun des deux. Le doute ne porte pas seulement sur le chiffre : il s’étend à vos témoignages et à vos résultats.',
-          'La grille v2 consacre 7 points à la cohérence des chiffres entre pages. Elle repère les nombres associés à un indicateur (clients, utilisateurs, équipes, pays, abonnés…) et signale les contradictions.',
+          'La grille v3 ne compare plus les chiffres entre pages : elle vérifie la cohérence entre la promesse d’accueil et l’offre (5 points) et les preuves de résultats chiffrés (6 points). Un chiffre contradictoire reste un signal d’alerte pour l’acheteur.',
         ],
       },
       {
@@ -156,7 +156,7 @@ export const GUIDES: Article[] = [
     updated: '2026-12-20',
     readMinutes: 9,
     intro:
-      'Ce guide part du principe que vous avez quelques clients satisfaits et peu de temps. Il reprend les critères des piliers Preuve visible, Authenticité et Autorité de la grille v2, dans l’ordre où ils se corrigent le plus facilement.',
+      'Ce guide part du principe que vous avez quelques clients satisfaits et peu de temps. Il reprend les critères des piliers Témoignages et avis et Qualité du service de la grille v3, dans l’ordre où ils se corrigent le plus facilement.',
     sections: [
       {
         title: '1. Choisissez le bon client et le bon moment',
@@ -209,7 +209,7 @@ export const GUIDES: Article[] = [
         title: '7. Désenez et expliquez votre méthode',
         paragraphs: [
           'Affichez la date de recueil de chaque citation et rafraîchissez les plus anciennes tous les douze mois. Expliquez en trois phrases comment vous recueillez et contrôlez les avis, et ce que vous faites des demandes de retrait.',
-          'La grille v2 donne 8 points à la présence de preuves récentes et 6 points à une méthode de contrôle des avis. Ce n’est pas du marketing : c’est ce qui distingue une preuve d’une affirmation.',
+          'La grille v3 donne 3 points aux témoignages datés et 5 points à une source d’avis tierce identifiable (Trustpilot, G2, Product Hunt, Google ou widget). Ce n’est pas du marketing : c’est ce qui distingue une preuve d’une affirmation.',
         ],
       },
     ],
@@ -230,7 +230,7 @@ export const GUIDES: Article[] = [
         title: 'Pourquoi une méthode ?',
         paragraphs: [
           'Un visiteur ne sait pas d’où viennent les citations qu’il lit. Est-ce une sélection des meilleurs retours ? Un texte réécrit par l’équipe ? Le résultat d’un sondage de satisfaction ? Sans réponse, il suppose le pire.',
-          'La grille v2 consacre 6 points à une explication substantielle de la méthode de contrôle des avis, et 3 points à une simple mention « avis vérifiés » sans explication.',
+          'La grille v3 récompense surtout la présence d’une source tierce identifiable (5 points) et des témoignages nominatifs, datés et enrichis. Expliquer votre méthode reste utile au visiteur, même si ce n’est plus un critère distinct.',
         ],
       },
       {
@@ -274,13 +274,32 @@ export const GUIDES_BY_SLUG: ReadonlyMap<string, Article> = new Map(GUIDES.map((
 /** Nouveautés produit (ordre antéchronologique). */
 export const CHANGELOG: ChangelogEntry[] = [
   {
-    date: '22.12.2026',
+    date: '23.12.2026',
+    version: 'Grille v3',
+    title: 'Grille v3 orientée confiance et qualité',
+    items: [
+      'Six piliers pondérés (22 / 24 / 22 / 14 / 16 / 2) : Crédibilité de l’éditeur, Témoignages et avis, Qualité du service, Cookies et vie privée, Sécurité et données, Mise en page secondaire.',
+      'Vingt-six critères : en-têtes HTTP réels, traceurs avant consentement, preuves de résultats, remboursement, garanties ; la mise en page ne pèse que 2 points.',
+      'Chaque critère cite sa preuve réelle ou indique « non mesuré ». La grille v2 reste archivée dans grid_versions et n’est pas modifiée.',
+    ],
+  },
+  {
+    date: '23.12.2026',
     version: 'Grille v2',
+    title: 'Publication de la grille de score v2',
+    items: [
+      'Cinq piliers pondérés (29 / 26 / 15 / 16 / 14) : Preuve visible, Preuves réelles, Autorité, Fraîcheur et cohérence, Confiance et transparence.',
+      'Vingt-et-un critères publics, avec leurs points, la preuve attendue et un exemple de correction.',
+      'Seuils : Solide 70-100, À renforcer 40-69, Critique 0-39. Toute évolution donne lieu à une nouvelle version datée.',
+    ],
+  },
+  {
+    date: '22.12.2026',
+    version: 'Grille v1',
     title: 'Publication de la grille de score v1',
     items: [
-      'Cinq piliers pondérés (29 / 26 / 15 / 16 / 14) : Preuve visible, Authenticité, Autorité, Transparence, Fraîcheur et cohérence.',
-      'Dix-huit critères publics, avec leurs points, la preuve attendue et un exemple de correction.',
-      'Seuils : Solide 75-100, À renforcer 50-74, Critique 0-49. Toute évolution donnera lieu à une nouvelle version datée.',
+      'Cinq piliers de 20 points et dix-huit critères publics.',
+      'Seuils : Solide 75-100, À renforcer 50-74, Critique 0-49.',
     ],
   },
   {

@@ -10,7 +10,8 @@ import type {
   Report,
   Site,
 } from '../domain';
-import { CRITERIA_BY_ID, GRID_DATE, GRID_VERSION } from '../grid';
+import { GRID_DATE, GRID_VERSION } from '../grid-v3';
+import { ALL_CRITERIA_BY_ID as CRITERIA_BY_ID } from '../grid-registry';
 import { getEnv } from '../env';
 import { refreshDate } from '../scoring';
 import { newId, readDb, updateDb } from './json-store';
@@ -480,7 +481,7 @@ export async function getDisputeDetail(id: string): Promise<DisputeDetail | null
     : null;
   let pillarLabel = '';
   if (def) {
-    const { PILLAR_BY_ID } = await import('../grid');
+    const { ALL_PILLARS_BY_ID: PILLAR_BY_ID } = await import('../grid-registry');
     pillarLabel = PILLAR_BY_ID.get(def.pillarId)?.label ?? def.pillarId;
   }
   const reaudit = dispute.reauditAuditId ? db.audits.find((a) => a.id === dispute.reauditAuditId) ?? null : null;

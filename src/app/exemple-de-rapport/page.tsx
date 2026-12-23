@@ -14,7 +14,7 @@ import {
   EXAMPLE_URL,
   exampleFixExample,
 } from '@/lib/clairmark/example';
-import { GRID_LABEL } from '@/lib/clairmark/grid';
+import { GRID_LABEL } from '@/lib/clairmark/grid-v3';
 import { bandForScore } from '@/lib/clairmark/scoring';
 
 import { JsonLd } from '@/components/JsonLd';
@@ -23,7 +23,7 @@ import { jsonLdArticle, pageMetadata } from '@/lib/seo';
 export const metadata: Metadata = pageMetadata({
   title: 'Exemple de rapport',
   description:
-    'Exemple de rapport complet Clairmark : score 91/100, cinq piliers, preuves citées et pistes de correction pour un site SaaS fictif.',
+    'Exemple de rapport complet Clairmark : score 90/100, six piliers, preuves citées et pistes de correction pour un site SaaS fictif.',
   path: '/exemple-de-rapport',
   updated: '2026-12-23',
 });
@@ -37,7 +37,7 @@ export default function ExampleReportPage() {
         data={jsonLdArticle({
           title: 'Exemple de rapport d’audit de preuve sociale',
           description:
-            'Rapport complet d’illustration pour un site SaaS fictif : score 91/100, cinq piliers, preuves citées et pistes de correction.',
+            'Rapport complet d’illustration pour un site SaaS fictif : score 90/100, six piliers, preuves citées et pistes de correction.',
           path: '/exemple-de-rapport',
           updated: '2026-12-23',
           section: 'Exemple',
@@ -73,7 +73,7 @@ export default function ExampleReportPage() {
                     Audité le <strong className="cm-tnum">{EXAMPLE_DATE_FR}</strong>
                   </span>
                   <span>
-                    Grille <strong className="cm-tnum">v2 · 23.12.2026</strong>
+                    Grille <strong className="cm-tnum">v3 · 23.12.2026</strong>
                   </span>
                   <span>
                     Pages analysées : <strong className="cm-tnum">{outcome.pages.length}</strong>

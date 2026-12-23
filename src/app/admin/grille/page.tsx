@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
-import { CRITERIA, GRID_DATE_FR, GRID_LABEL, GRID_VERSION, PILLARS } from '@/lib/clairmark/grid';
-import { NAMED_PROOF_CRITERION, NAMED_PROOF_FLOOR, SCORE_BANDS } from '@/lib/clairmark/scoring';
+import { CRITERIA, GRID_DATE_FR, GRID_LABEL, GRID_VERSION, PILLARS } from '@/lib/clairmark/grid-v3';
+import { SCORE_BANDS } from '@/lib/clairmark/scoring';
 
 export const metadata: Metadata = { title: 'Grille' };
 
@@ -51,7 +51,7 @@ export default function AdminGrillePage() {
 
       <section className="cm-panel cm-stack" aria-labelledby="seuils-titre">
         <h2 id="seuils-titre" className="cm-h3">
-          Seuils et plancher
+          Seuils
         </h2>
         <ul className="cm-list">
           {SCORE_BANDS.map((band) => (
@@ -69,8 +69,7 @@ export default function AdminGrillePage() {
               —
             </span>
             <span>
-              Plancher de crédibilité : si <code>{NAMED_PROOF_CRITERION}</code> est complet, le score est porté au minimum à{' '}
-              <strong className="cm-tnum">{NAMED_PROOF_FLOOR}</strong> (bande « À renforcer »).
+              Aucun plancher en v3 : le score est la somme exacte des points obtenus. Un critère marqué « non mesuré » reste à 0 point et sort du potentiel récupérable.
             </span>
           </li>
         </ul>

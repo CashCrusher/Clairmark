@@ -1,13 +1,14 @@
 import type { AuditOutcome, CriterionResult } from '../domain';
-import { CRITERIA, CRITERIA_BY_ID } from '../grid';
+import { ALL_CRITERIA_BY_ID as CRITERIA_BY_ID, gridForVersion } from '../grid-registry';
 import type { AuditDetails } from '../storage/repo';
 
 /** Reconstruit la vue « outcome » d'un audit terminé à partir des constats persistés. */
 export function outcomeFromDetails(details: AuditDetails): AuditOutcome | null {
   const { audit, findings } = details;
   if (audit.status !== 'termine' || audit.score === null || !audit.band) return null;
+  const grid = gridForVersion(audit.gridVersion);
   const byCriterion = new Map(findings.map((f) => [f.criterionId, f]));
-  const criteria: CriterionResult[] = CRITERIA.map((def) => {
+  const criteria: CriterionResult[] = grid.criteria.map((def) => {
     const finding = byCriterion.get(def.id);
     const earned = finding?.earned ?? 0;
     const state = finding?.state ?? 'absent';

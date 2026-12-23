@@ -154,3 +154,36 @@ Distribution triée des scores : 26, 27, 28, 34, 34, 35, 37, 37, 41, 46, 47, 48,
 - Les sites très « produit » dont l'accueil n'affiche aucune citation écrite (vercel.com, framer.com, clerk.com, intercom.com) restent « Critique » : le rapport montre la preuve visuelle ou les logos détectés, sans inventer de témoignage (ex. intercom.com : 6 citations anonymes à 3/14 ; mintlify.com : 8 noms sans fonction à 5/14).
 - Les preuves uniquement en image ou en vidéo sont comptées comme preuve visuelle (3 pts) ou photo/vidéo (2 pts), jamais comme témoignage nominatif écrit.
 - Les audits v1 restent rattachés à la v1 dans l'historique ; ils ne sont pas recalculés en silence.
+
+
+# Étape 14 — grille v3 orientée confiance et qualité (23.12.2026)
+
+## Pourquoi une grille v3
+
+La v2 consacrait 29 points sur 100 à la preuve visible, dont 13 à la lisibilité mobile. Les rapports montraient donc surtout des détails de mise en page. La v3 recentre l’analyse sur ce qui inquiète un acheteur : qui édite le site, ce que valent les avis, ce que le service promet et garantit, comment les cookies et les données sont traités, et si les protections HTTP existent réellement.
+
+La grille v2 reste inchangée dans `src/lib/clairmark/grid.ts` et dans `grid_versions` (`[GRID_V2, GRID_V3]`). Les audits v2 restent affichés avec `Grille v2 · 23.12.2026` et sont relus avec `gridForVersion()` (`src/lib/clairmark/grid-registry.ts`).
+
+## Structure de la grille v3 (100 points, 26 critères)
+
+- **Crédibilité de l’éditeur — 22 pts** : nom et statut identifiables (`ed.identite-statut`, 6), pays d’établissement explicite (`ed.pays`, 3), moyen de contact réel (`ed.contact-reel`, 4), mentions légales substantielles (`ed.mentions-legales`, 4), cohérence promesse/offre (`ed.coherence-promesse-offre`, 5).
+- **Témoignages et avis — 24 pts** : volume distinct (`av.volume`, 6), témoignages nominatifs (`av.nominatifs`, 6), preuves enrichies photo/vidéo/lien (`av.preuves-riches`, 4), dates (`av.dates`, 3), source tierce identifiable ou page elle-même (`av.source-tierce`, 5).
+- **Qualité du service — 22 pts** : preuves de résultats chiffrés (`qs.preuves-resultats`, 6), note moyenne réelle (`qs.note-moyenne`, 4), étapes du service (`qs.etapes-service`, 5), remboursement ou annulation (`qs.remboursement-annulation`, 4), garanties (`qs.garanties`, 3).
+- **Cookies et vie privée — 14 pts** : politique de confidentialité (`cp.politique-confidentialite`, 3), page ou bandeau cookies (`cp.cookies-page-bandeau`, 3), finalités listées (`cp.finalites`, 3), consentement avant traceurs non nécessaires (`cp.consentement-traceurs`, 3), sous-traitants cités (`cp.sous-traitants`, 2).
+- **Sécurité et données — 16 pts** : HTTPS partout (`sd.https-partout`, 4), en-têtes HTTP réels HSTS/CSP/X-Content-Type-Options/frame-ancestors (`sd.en-tetes-securite`, 6), formulaires HTTPS (`sd.formulaires-https`, 2), mentions de chiffrement ou de conformité affichées par le site (`sd.mentions-chiffrement-conformite`, 4).
+- **Mise en page secondaire — 2 pts** : lisibilité mobile 390×844 (`lay.lisibilite-mobile`, 1), preuve visible au premier écran (`lay.preuve-premier-ecran`, 1).
+
+## Mesures réelles et « non mesuré »
+
+- `safeFetch` renvoie les en-têtes HTTP réels (`headers`) et `parsePage` les conserve dans `PageDoc.headers` ; en mode navigateur, `render.ts` normalise aussi `response.headers()`.
+- `render.ts` écoute `page.on('request')` avant toute interaction et enregistre les URL de traceurs tiers non nécessaires (`src/lib/clairmark/engine/trackers.ts` : Google Analytics, GTM, DoubleClick, Meta Pixel, Hotjar, Clarity, LinkedIn, Bing, X, TikTok, etc.) dans `RenderMetrics.trackerRequests`. En HTML brut, le consentement est `non_verifiable`.
+- `X-Frame-Options` n’est pas compté comme `frame-ancestors`.
+- Si les en-têtes ne sont pas capturés, si aucun formulaire n’existe, si le navigateur n’a pas rendu le mobile ou si aucune offre payante n’est détectée pour le remboursement, le critère vaut 0 point avec l’état `non_verifiable`, la note commence par « Non mesuré » et le critère sort du potentiel récupérable.
+- Le plancher de crédibilité v2 (score porté à 40 si 3 témoignages nominatifs) n’est plus appliqué : la v3 ne gonfle aucun score.
+
+## Ce qui reste non mesurable ou non vérifié
+
+- Clairmark lit les mentions RGPD, chiffrement, hébergement ou certification affichées par le site sans les vérifier.
+- Les avis contenus dans un widget tiers non lisible dans le HTML rendu (iframe) ne sont pas comptés individuellement ; le volume et les témoignages nominatifs sont alors « non mesurés » et la source tierce est citée.
+- En repli HTML brut, le consentement avant traceurs et la lisibilité mobile réelle sont « non mesurés ».
+- Les pages non lues (au-delà de 4) ne sont pas inventées : les critères concernés restent partiels ou non mesurés selon la preuve disponible.

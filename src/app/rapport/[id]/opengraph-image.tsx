@@ -1,5 +1,5 @@
 import { ImageResponse } from 'next/og';
-import { GRID_LABEL } from '@/lib/clairmark/grid';
+import { GRID_LABEL } from '@/lib/clairmark/grid-v3';
 import { ReportOg, OG_HEADERS, OG_SIZE } from '@/lib/clairmark/og';
 import { loadDisplayFonts } from '@/lib/clairmark/og-fonts';
 import { bandForScore, formatAuditDate } from '@/lib/clairmark/scoring';

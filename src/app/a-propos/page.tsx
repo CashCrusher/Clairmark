@@ -5,7 +5,7 @@ import { Card } from '@/components/Card';
 import { JsonLd } from '@/components/JsonLd';
 import { PageHead } from '@/components/PageHead';
 import { SiteShell } from '@/components/SiteHeader';
-import { GRID_LABEL } from '@/lib/clairmark/grid';
+import { GRID_LABEL } from '@/lib/clairmark/grid-v3';
 import { absoluteUrl, jsonLdOrganization, organizationId, pageMetadata } from '@/lib/seo';
 
 export const metadata: Metadata = pageMetadata({
@@ -25,7 +25,7 @@ const FACT_SHEET = [
   {
     label: 'Quoi',
     value:
-      'Un audit de la preuve sociale d’un site SaaS : 21 critères répartis sur 5 piliers pondérés, un score sur 100, un plan d’action daté, un rapport public et un badge daté.',
+      'Un audit de la preuve sociale d’un site SaaS : 26 critères répartis sur 6 piliers pondérés, un score sur 100, un plan d’action daté, un rapport public et un badge daté.',
   },
   {
     label: 'Où',
@@ -35,7 +35,7 @@ const FACT_SHEET = [
   {
     label: 'Depuis quand',
     value:
-      'Site public et grille v1 en ligne le 22 décembre 2026 ; grille v2 en vigueur depuis le 23 décembre 2026. Le service est en phase d’essai public.',
+      'Site public et grille v1 en ligne le 22 décembre 2026 ; grilles v2 (23 décembre 2026) et v3 (23 décembre 2026) publiées, la v3 étant en vigueur. Le service est en phase d’essai public.',
   },
   {
     label: 'Contact',
@@ -70,7 +70,7 @@ export default function AboutPage() {
           path="/a-propos"
           updated="2026-12-23"
           title="Une mesure simple de la confiance affichée"
-          lede="Clairmark est un service indépendant édité en France par Lucas Ferreira-Costa, particulier. Il audite la preuve sociale des sites SaaS : 21 critères, un score sur 100, un plan d’action daté. Le service part d’un constat simple : beaucoup de sites demandent la confiance sans montrer grand-chose de vérifiable ; une grille publique et datée rend ces constats discutables."
+          lede="Clairmark est un service indépendant édité en France par Lucas Ferreira-Costa, particulier. Il audite la preuve sociale des sites SaaS : 26 critères, un score sur 100, un plan d’action daté. Le service part d’un constat simple : beaucoup de sites demandent la confiance sans montrer grand-chose de vérifiable ; une grille publique et datée rend ces constats discutables."
         >
           <div className="cm-row">
             <Link href="/methode" className={buttonClass('primary')}>
@@ -130,7 +130,7 @@ export default function AboutPage() {
               </h2>
               <p>
                 Les agences et les fondateurs passent des heures à discuter de « la crédibilité » d’une page d’accueil. Sans
-                grille commune, ces discussions tournent souvent au goût personnel. Nous proposons une grille à 21 critères,
+                grille commune, ces discussions tournent souvent au goût personnel. Nous proposons une grille à 26 critères,
                 chacun avec ses points, pour que la conversation porte sur des faits : ce qui est affiché, où, et depuis quand.
               </p>
               <p>

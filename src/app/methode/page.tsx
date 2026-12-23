@@ -4,15 +4,15 @@ import { buttonClass } from '@/components/Button';
 import { Card } from '@/components/Card';
 import { PageHead } from '@/components/PageHead';
 import { SiteShell } from '@/components/SiteHeader';
-import { CRITERIA, GRID_DATE_FR, GRID_LABEL, GRID_VERSION, PILLARS } from '@/lib/clairmark/grid';
+import { CRITERIA, GRID_DATE_FR, GRID_LABEL, GRID_VERSION, PILLARS } from '@/lib/clairmark/grid-v3';
 import { SCORE_BANDS } from '@/lib/clairmark/scoring';
 import { effortLabel } from '@/lib/clairmark/scoring';
 import { pageMetadata } from '@/lib/seo';
 
 export const metadata: Metadata = pageMetadata({
-  title: 'Méthode et grille de score v2',
+  title: 'Méthode et grille de score v3',
   description:
-    'Clairmark audite la preuve sociale d’un site SaaS : 21 critères sur 5 piliers pondérés, un score sur 100, des seuils publics (Solide, À renforcer, Critique) et une procédure de contestation.',
+    'Clairmark audite un site SaaS avec une grille v3 orientée confiance et qualité : 26 critères sur 6 piliers pondérés, un score sur 100, des seuils publics (Solide, À renforcer, Critique) et une procédure de contestation.',
   path: '/methode',
   updated: '2026-12-23',
 });
@@ -27,11 +27,11 @@ export default function MethodePage() {
           title="Comment Clairmark calcule votre score"
           path="/methode"
           updated="2026-12-23"
-          lede="Clairmark audite la preuve sociale d’un site SaaS : 21 critères, un score sur 100, un plan d’action daté. Le score repose sur cinq piliers pondérés et vingt-et-un critères publics ; chaque point s’appuie sur un extrait de votre site, jamais sur une impression. Voici ce que nous mesurons, ce que nous ne mesurons pas, et comment contester un résultat."
+          lede="Clairmark audite un site SaaS avec une grille v3 orientée confiance et qualité : 26 critères, un score sur 100, un plan d’action daté. Le score repose sur six piliers pondérés — crédibilité de l’éditeur, témoignages et avis, qualité du service, cookies et vie privée, sécurité et données — et la mise en page ne pèse que 2 points. Chaque point s’appuie sur un extrait, un en-tête HTTP, une balise ou une requête réellement observés ; sinon le critère est marqué « non mesuré »."
         >
           <div className="cm-row">
             <span className="cm-pill">Grille {GRID_VERSION} · {GRID_DATE_FR}</span>
-            <span className="cm-pill cm-pill--outline">21 critères · 100 points</span>
+            <span className="cm-pill cm-pill--outline">26 critères · 100 points</span>
             <Link href="/methode/historique" className={buttonClass('ghost', 'sm')}>
               Historique de la grille →
             </Link>
@@ -43,12 +43,13 @@ export default function MethodePage() {
         <div className="cm-container cm-stack--lg cm-stack">
           <div className="cm-stack" style={{ gap: 8 }}>
             <h2 id="piliers-titre" className="cm-h2">
-              Les cinq piliers
+              Les six piliers
             </h2>
             <p className="cm-muted" style={{ maxWidth: '68ch' }}>
-              Chaque pilier a un poids propre (preuve visible 29, preuves réelles 26, autorité 15, fraîcheur et cohérence 16,
-              confiance et transparence 14). Les critères administratifs pèsent 10 points au total. Aucun critère n’est bloquant :
-              tous les points sont récupérables, et chaque critère indique la preuve attendue ainsi qu’un exemple de correction.
+              Chaque pilier a un poids propre : crédibilité de l’éditeur 22, témoignages et avis 24, qualité du service 22, cookies et
+              vie privée 14, sécurité et données 16, mise en page secondaire 2. Les critères de mise en page sont volontairement
+              limités à deux critères légers (lisibilité mobile, preuve au premier écran). Aucun critère n’est bloquant : chaque
+              critère indique ce qui est mesuré, la preuve réelle attendue et une action concrète pour progresser.
             </p>
           </div>
           <div className="cm-ledger" role="list">
@@ -76,11 +77,12 @@ export default function MethodePage() {
         <div className="cm-container cm-stack--lg cm-stack">
           <div className="cm-stack" style={{ gap: 8 }}>
             <h2 id="criteres-titre" className="cm-h2">
-              Les 21 critères et leurs points
+              Les 26 critères et leurs points
             </h2>
             <p className="cm-muted" style={{ maxWidth: '68ch' }}>
-              Dépliez un critère pour voir ce qu’il mesure, la preuve attendue et un exemple de correction. Les points sont
-              entiers ; certains critères peuvent être partiellement acquis.
+              Dépliez un critère pour voir ce qui est mesuré, la preuve réelle attendue (extrait, en-tête HTTP, balise ou requête)
+              et une action concrète. Les points sont entiers ; certains critères peuvent être partiellement acquis ou marqués
+              « non mesuré » lorsque la mesure est impossible.
             </p>
           </div>
 
@@ -203,8 +205,9 @@ export default function MethodePage() {
                   —
                 </span>
                 <span>
-                  <strong>Le contenu invisible sans JavaScript.</strong> L’analyse lit le HTML envoyé par le serveur. Un
-                  témoignage affiché uniquement après exécution de scripts n’est pas vu.
+                  <strong>Le contenu invisible sans JavaScript.</strong> Le moteur rend les pages dans un navigateur (Chromium) en
+                  mobile et en bureau ; en repli HTML brut, le contenu affiché uniquement après exécution de scripts n’est pas vu et
+                  certains critères sont marqués « non mesuré ».
                 </span>
               </li>
               <li className="cm-list__item">
@@ -221,9 +224,20 @@ export default function MethodePage() {
                   —
                 </span>
                 <span>
-                  <strong>La conformité juridique ou la sécurité.</strong> Clairmark n’est ni un audit légal, ni un organisme de
-                  certification. Les mentions « vérifié » ou « certifié » sont réservées à des tiers qui réalisent un contrôle
-                  réel.
+                  <strong>Ce qui ne peut pas être mesuré.</strong> Un critère impossible à mesurer (en-têtes non capturés, lecture
+                  HTML brut sans navigateur, aucune offre payante pour le remboursement) est marqué « Non mesuré » : 0 point, mais
+                  exclu du potentiel récupérable. Aucun point n’est deviné.
+                </span>
+              </li>
+              <li className="cm-list__item">
+                <span className="cm-list__dash" aria-hidden="true">
+                  —
+                </span>
+                <span>
+                  <strong>La conformité juridique ou la certification.</strong> Clairmark lit les en-têtes HTTP réellement renvoyés et
+                  les mentions affichées par le site (RGPD, chiffrement, hébergement, certifications), sans les vérifier. Il n’est ni
+                  un audit légal, ni un organisme de certification ; les mentions « vérifié » ou « certifié » sont réservées à des
+                  tiers qui réalisent un contrôle réel.
                 </span>
               </li>
             </ul>
@@ -299,9 +313,9 @@ export default function MethodePage() {
               Version de la grille
             </h2>
             <p>
-              La grille en vigueur est la <strong>{GRID_LABEL}</strong>. Chaque rapport l’affiche et chaque audit conserve la
-              version avec laquelle il a été calculé. Toute modification des critères ou des points donne lieu à une nouvelle
-              version datée.
+              La grille en vigueur est la <strong>{GRID_LABEL}</strong>, orientée confiance et qualité. La grille v2 (23.12.2026)
+              reste conservée en historique dans <code>grid_versions</code> et n’est pas modifiée : chaque audit conserve la version
+              avec laquelle il a été calculé. Toute modification des critères ou des points donne lieu à une nouvelle version datée.
             </p>
             <div className="cm-row">
               <Link href="/methode/historique" className={buttonClass('secondary')}>

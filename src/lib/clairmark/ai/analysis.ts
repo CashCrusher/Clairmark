@@ -320,6 +320,7 @@ export function buildAnalysisMessages(outcome: AuditOutcome, lost: LostCriterion
       '- decisionGaps : 1 à 3 manques pour décider d’acheter, du plus au moins bloquant. Rien de cosmétique ni de générique.',
       '- PREUVE : chaque fait (sauf « Non mesuré ») exige sourceUrl exacte d’une page/trace fournie ET quote copiée mot pour mot d’un extrait de cette source. Sinon texte « Non mesuré : ... » avec sourceUrl "" et quote "". N’invente rien.',
       '- Chaque objet de qualitative doit contenir TOUS les champs : text, refs, sourceUrl, quote (et question pour unansweredQuestions). Ne les omets jamais.',
+      '- Ne dis jamais qu’une information manque (prix, engagement, résiliation) si elle figure dans les critères ou les extraits fournis : vérifie-les avant d’écrire « non précisé ».',
       '',
       `Critères perdus (ordre) : ${lostIds.join(', ') || 'aucun'}`,
       'PAQUET :',

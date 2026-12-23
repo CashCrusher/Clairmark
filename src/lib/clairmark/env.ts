@@ -18,6 +18,8 @@ export interface FeatureFlags {
 export interface AppEnv {
   appUrl: string;
   dataDir: string;
+  /** E-mails (séparés par des virgules) qui deviennent admin à la création du compte. */
+  adminEmails: string[];
   rateLimit: {
     ipPerHour: number;
     domainCooldownMinutes: number;
@@ -43,6 +45,10 @@ export function getEnv(): AppEnv {
   return {
     appUrl: (process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3001').replace(/\/+$/, ''),
     dataDir: process.env.CLAIRMARK_DATA_DIR || './data',
+    adminEmails: (process.env.CLAIRMARK_ADMIN_EMAIL || '')
+      .split(',')
+      .map((value) => value.trim().toLowerCase())
+      .filter(Boolean),
     rateLimit: {
       ipPerHour: num(process.env.CLAIRMARK_RATE_LIMIT_IP_PER_HOUR, 5),
       domainCooldownMinutes: num(process.env.CLAIRMARK_RATE_LIMIT_DOMAIN_COOLDOWN_MIN, 30, true),

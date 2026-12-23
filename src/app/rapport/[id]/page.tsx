@@ -8,17 +8,52 @@ import { ScoreBadge } from '@/components/ScoreBadge';
 import { ScoreRing } from '@/components/ScoreRing';
 import { SiteShell } from '@/components/SiteHeader';
 import type { PageRole } from '@/lib/clairmark/domain';
-import { GRID_LABEL } from '@/lib/clairmark/grid';
+import { CRITERIA_BY_ID, GRID_LABEL } from '@/lib/clairmark/grid';
 import { BADGE_REFRESH_DAYS, bandForScore, formatAuditDate } from '@/lib/clairmark/scoring';
 import { fixForCriterion, outcomeFromDetails } from '@/lib/clairmark/server/report-data';
+import { getNewerAuditVersion, getOpenDisputesForAudit } from '@/lib/clairmark/storage/admin-repo';
 import { findReportBySlug, getAuditDetails } from '@/lib/clairmark/storage/repo';
 
 export const dynamic = 'force-dynamic';
 
-export const metadata: Metadata = {
-  title: 'Rapport public',
-  description: 'Rapport public d’audit de preuve sociale Clairmark : score daté, preuves citées et pistes de correction.',
-};
+export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
+  const { id } = await params;
+  const report = await findReportBySlug(id);
+  const details = await getAuditDetails(report?.auditId ?? id);
+  const outcome = details ? outcomeFromDetails(details) : null;
+  const base: Metadata = {
+    title: 'Rapport public',
+    description: 'Rapport public d’audit de preuve sociale Clairmark : score daté, preuves citées et pistes de correction.',
+  };
+  if (!details || !outcome) return base;
+  const { audit } = details;
+  const date = formatAuditDate(audit.completedAt ?? audit.createdAt);
+  const band = bandForScore(outcome.score);
+  const title = `${audit.domain} : ${outcome.score}/100 (${band.label}) — audit de preuve sociale`;
+  const description = `Rapport public de ${audit.domain} : ${outcome.score}/100, ${band.label.toLowerCase()}, audité le ${date}. ${GRID_LABEL} : 21 critères, preuves citées et actions concrètes.`;
+  const image = `/rapport/${id}/opengraph-image`;
+  return {
+    ...base,
+    title,
+    description,
+    alternates: { canonical: `/rapport/${id}` },
+    openGraph: {
+      type: 'article',
+      locale: 'fr_FR',
+      siteName: 'Clairmark',
+      url: `/rapport/${id}`,
+      title,
+      description,
+      images: [{ url: image, width: 1200, height: 630, alt: `Rapport public Clairmark de ${audit.domain} : ${outcome.score}/100` }],
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title,
+      description,
+      images: [image],
+    },
+  };
+}
 
 const ROLE_LABEL: Record<PageRole, string> = {
   accueil: 'Accueil',
@@ -33,8 +68,15 @@ const ROLE_LABEL: Record<PageRole, string> = {
   autre: 'Autre',
 };
 
-export default async function PublicReportPage({ params }: { params: Promise<{ id: string }> }) {
+export default async function PublicReportPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ id: string }>;
+  searchParams: Promise<{ contestation?: string }>;
+}) {
   const { id } = await params;
+  const query = await searchParams;
   const report = await findReportBySlug(id);
   const auditId = report?.auditId ?? id;
   const details = await getAuditDetails(auditId);
@@ -52,11 +94,36 @@ export default async function PublicReportPage({ params }: { params: Promise<{ i
   const date = formatAuditDate(auditedAtIso);
   const stale = Math.floor((Date.now() - new Date(auditedAtIso).getTime()) / 86_400_000) > BADGE_REFRESH_DAYS;
   const band = bandForScore(outcome.score);
+  const openDisputes = await getOpenDisputesForAudit(audit.id);
+  const newerVersion = await getNewerAuditVersion(audit.id);
+  const reportId = report?.publicSlug ?? report?.id ?? audit.id;
 
   return (
     <SiteShell>
       <section className="cm-section cm-section--tight">
         <div className="cm-container cm-stack--lg cm-stack">
+          {query.contestation === 'envoyee' ? (
+            <p className="cm-notice cm-notice--success" role="status">
+              Contestation envoyée. Le rapport publié garde ses constats ; un bandeau « constat contesté, en cours d’examen »
+              s’affiche tant que la contestation est ouverte.
+            </p>
+          ) : null}
+
+          {openDisputes.length > 0 ? (
+            <div className="cm-dispute-banner" role="status" data-testid="dispute-banner">
+              <span className="cm-dispute-banner__tag">Constat contesté, en cours d’examen</span>
+              <p className="cm-small">
+                {openDisputes.length === 1 ? 'Le constat suivant fait' : `Les ${openDisputes.length} constats suivants font`}{' '}
+                l’objet d’une contestation ouverte :{' '}
+                {openDisputes
+                  .map((d) => `« ${CRITERIA_BY_ID.get(d.criterionId)?.label ?? d.criterionId} »`)
+                  .join(', ')}
+                . Le rapport publié conserve ses constats et son score : seule une nouvelle version, issue d’un nouvel audit,
+                pourra les faire évoluer.
+              </p>
+            </div>
+          ) : null}
+
           <Card hero>
             <div className="cm-report-head">
               <ScoreRing score={outcome.score} band={outcome.band} date={date} size="lg" />
@@ -81,7 +148,18 @@ export default async function PublicReportPage({ params }: { params: Promise<{ i
                   <span>
                     Pages analysées : <strong className="cm-tnum">{outcome.pages.length}</strong>
                   </span>
+                  <span>
+                    Version : <strong>{audit.id}</strong>
+                  </span>
                 </div>
+                {newerVersion ? (
+                  <p className="cm-small" data-testid="newer-version">
+                    Une version plus récente de cet audit existe (auditée le{' '}
+                    <strong className="cm-tnum">{formatAuditDate(newerVersion.date)}</strong>
+                    {newerVersion.score !== null ? `, score ${newerVersion.score}/100` : ''}) :{' '}
+                    <Link href={`/rapport/${newerVersion.auditId}`}>consulter la nouvelle version</Link>.
+                  </p>
+                ) : null}
                 {stale ? (
                   <p className="cm-small" style={{ fontWeight: 600 }}>
                     Rapport de plus de {BADGE_REFRESH_DAYS} jours : les preuves peuvent avoir changé depuis.
@@ -130,6 +208,13 @@ export default async function PublicReportPage({ params }: { params: Promise<{ i
               Voir un exemple de rapport
             </Link>
           </div>
+
+          <p className="cm-small cm-muted cm-dispute-link">
+            Un constat est faux ?{' '}
+            <Link href={`/rapport/${reportId}/contestation`} data-testid="contestation-link">
+              Signaler un constat contesté
+            </Link>
+          </p>
         </div>
       </section>
     </SiteShell>

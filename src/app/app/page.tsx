@@ -96,9 +96,13 @@ export default async function AppDashboardPage({ searchParams }: { searchParams:
         <div className="cm-addsite__info">
           <p className="cm-small" style={{ fontWeight: 600 }}>
             Offre {plan.label} — {plan.priceLabel}
-            {planInfo.plan === 'gratuit' ? ' · paiement bientôt disponible, aucun débit' : ''}
+            {planInfo.plan === 'gratuit' ? ' · rapport complet gratuit' : ''}
           </p>
           <p className="cm-small cm-muted">{plan.summary}</p>
+          <p className="cm-small cm-muted">
+            Prévu sur l’offre Pro (plus tard, paiement non branché) : plus de 3 sites, audits illimités, suivi automatique,
+            comparatif concurrents, export PDF.
+          </p>
           {lastAuditDate ? (
             <p className="cm-small cm-muted">
               Dernier audit terminé le <strong className="cm-tnum">{formatAuditDate(lastAuditDate)}</strong>.
@@ -190,7 +194,8 @@ export default async function AppDashboardPage({ searchParams }: { searchParams:
           {quotaReached ? (
             <p className="cm-notice" role="note">
               Limite de {planInfo.maxSites} sites atteinte sur l’offre gratuite. Le bouton d’ajout est désactivé tant qu’un site
-              n’est pas supprimé ou que l’offre Pro n’est pas disponible.
+              n’est pas supprimé. Plus de sites, les audits illimités, le suivi automatique, le comparatif concurrents et
+              l’export PDF sont prévus sur l’offre Pro (paiement bientôt disponible).
             </p>
           ) : null}
         </section>

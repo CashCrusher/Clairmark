@@ -67,16 +67,43 @@ async function readDbFile(): Promise<Database> {
     if ((error as NodeJS.ErrnoException).code === 'ENOENT') return emptyDb();
     throw error;
   }
-  const parsed = JSON.parse(raw) as Partial<Database>;
+  type RawChecklistItem = {
+    id?: string;
+    organizationId?: string;
+    siteId?: string;
+    auditId?: string;
+    criterionId?: string;
+    doneAt?: string;
+  };
+  const parsed = JSON.parse(raw) as Partial<Database> & { checklistItems?: RawChecklistItem[] };
   const base = emptyDb();
+  const audits = parsed.audits ?? [];
+  // Migration douce : les cases du plan d'action étaient liées à l'audit, elles sont
+  // désormais rattachées à l'organisation + au site + au critère.
+  const checklistItems = (parsed.checklistItems ?? [])
+    .map((item) => {
+      if (item.siteId) return item as Database['checklistItems'][number];
+      const audit = audits.find((a) => a.id === (item as RawChecklistItem).auditId);
+      if (!audit) return null;
+      return {
+        id: item.id ?? `chk_${Math.random().toString(36).slice(2, 14)}`,
+        organizationId: item.organizationId ?? audit.organizationId ?? '',
+        siteId: audit.siteId,
+        criterionId: item.criterionId ?? '',
+        doneAt: item.doneAt ?? new Date().toISOString(),
+      };
+    })
+    .filter((item): item is Database['checklistItems'][number] => Boolean(item && item.siteId && item.criterionId));
   return {
     ...base,
     ...parsed,
     schemaVersion: 1,
+    users: (parsed.users ?? []).map((u) => ({ ...u, role: u.role === 'admin' ? 'admin' : 'user' })),
     contactRequests: parsed.contactRequests ?? [],
     sessions: parsed.sessions ?? [],
     passwordResetTokens: parsed.passwordResetTokens ?? [],
-    checklistItems: parsed.checklistItems ?? [],
+    checklistItems,
+    disputes: parsed.disputes ?? [],
     gridVersions: parsed.gridVersions?.length ? parsed.gridVersions : base.gridVersions,
   };
 }

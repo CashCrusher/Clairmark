@@ -72,9 +72,15 @@ export default async function AppComptePage() {
               <dt>Offre</dt>
               <dd>
                 <strong>{plan.label}</strong> · {plan.priceLabel}
-                <span className="cm-pill cm-pill--outline" style={{ marginLeft: 8 }}>
-                  paiement bientôt disponible
-                </span>
+                {planInfo.plan === 'gratuit' ? (
+                  <span className="cm-pill cm-pill--outline" style={{ marginLeft: 8 }}>
+                    rapport complet inclus
+                  </span>
+                ) : (
+                  <span className="cm-pill cm-pill--outline" style={{ marginLeft: 8 }}>
+                    paiement bientôt disponible
+                  </span>
+                )}
               </dd>
             </div>
             <div>
@@ -92,8 +98,9 @@ export default async function AppComptePage() {
             <span style={{ width: `${Math.min(100, (used / planInfo.maxSites) * 100)}%` }} />
           </div>
           <p className="cm-small cm-muted">
-            Le champ « plan » est enregistré côté serveur : l’ouverture du paiement activera les offres Rapport unique et Pro
-            sans changer vos sites ni votre historique.
+            Le rapport complet est gratuit sur toutes les offres. Le champ « plan » est enregistré côté serveur : l’ouverture du
+            paiement activera l’offre Pro (plus de 3 sites, audits illimités, suivi automatique, comparatif concurrents, export
+            PDF) sans changer vos sites ni votre historique.
           </p>
         </section>
 

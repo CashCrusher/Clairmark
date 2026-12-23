@@ -19,6 +19,7 @@ npm test                        # Vitest : grille, moteur (3 sites HTML), SSRF, 
 npm run verify:ui               # Playwright : captures 390/1280 px + parcours complet (serveur lancé)
 node scripts/verify-app.mjs     # Playwright : parcours réel de l'espace client /app (serveur lancé, voir ci-dessous)
 node scripts/verify-public.mjs  # Playwright : crawl des pages publiques, 404, débordements, contact
+node scripts/verify-step6.mjs   # Playwright : admin, contestations, rapport non verrouillé, plan reporté, partage
 ```
 
 `verify-app.mjs` a besoin d'un serveur lancé avec `CLAIRMARK_RATE_LIMIT_DOMAIN_COOLDOWN_MIN=0` (deux audits successifs
@@ -27,6 +28,14 @@ du même site de test, `example.com` par défaut) et `CLAIRMARK_RATE_LIMIT_IP_PE
 inscription → ajout de site → audit → rapport public et badge SVG → case du plan d'action cochée et rechargée →
 relance (anti-double-clic, progression réelle) → historique, courbe et comparaison → déconnexion → connexion avec
 retour à la page demandée → audit toujours présent → suppression du compte → plus aucun accès.
+
+`verify-step6.mjs` attend un serveur lancé avec `CLAIRMARK_ADMIN_EMAIL=admin-e2e@example.fr`,
+`CLAIRMARK_RATE_LIMIT_DOMAIN_COOLDOWN_MIN=0`, `CLAIRMARK_RATE_LIMIT_IP_PER_HOUR=200` et
+`NEXT_PUBLIC_APP_URL=http://localhost:3001`. Il vérifie : `/admin` en 404 (anonyme et compte normal), le rapport complet
+non verrouillé, la case du plan d'action conservée avec sa date après relance, le message LinkedIn copié depuis les vrais
+freins, la contestation envoyée depuis un rapport public puis traitée en admin (re-audit → bandeau maintenu → corrigée →
+bandeau retiré, nouvelle version signalée), la suppression d'audit avec confirmation, les demandes lues/traitées, la
+grille en lecture seule, l'image OG 1200×630 et les balises meta de `/rapport/[id]`, `/audit/[id]`, `/badge/[id]` et `/`.
 
 `npm run verify:ui` attend le serveur sur `http://localhost:3001` (ou `BASE_URL`), accepte `AUDIT_ID=aud_…`
 et écrit ses captures dans `shots/`. Playwright est une dépendance de développement ; si le navigateur manque :
@@ -38,8 +47,13 @@ et écrit ses captures dans `shots/`. Playwright est une dépendance de dévelop
 src/app/                     Pages et routes (App Router)
   page.tsx                   Accueil : promesse, champ URL, 5 piliers, exemple de score, badge
   audit/page.tsx             Formulaire + écran d'analyse (démarre l'audit depuis ?url=…)
-  audit/[id]/page.tsx        Résultat gratuit : score, 5 sous-scores, 3 freins, reste verrouillé, badge,
-                             et CTA de rattachement de l'audit pour un visiteur sans compte
+  audit/[id]/page.tsx        Rapport complet public (aucun verrou) : score, 5 piliers, 21 critères, preuves,
+                             plan d'action, badge, et CTA de rattachement pour un visiteur sans compte
+  admin/                     Administration (layout 404 pour tout non-admin) : tableau de bord, audits
+                             (filtres, relance, suppression), sites, demandes, contestations, grille en lecture seule
+  rapport/[id]/opengraph-image.tsx  Image OG/Twitter 1200×630 par rapport (next/og, cache 1 h)
+  rapport/[id]/contestation/ Formulaire de contestation d'un constat (CSRF + limitation de débit)
+  opengraph-image.tsx        Image OG/Twitter de l'accueil
   (auth)/connexion/          Connexion (retour à la page demandée via ?next=)
   (auth)/inscription/        Inscription e-mail + mot de passe (et rattachement d'un audit via ?rattacher=)
   (auth)/mot-de-passe-oublie/        Demande de lien (jeton 30 min stocké côté serveur, aucun e-mail envoyé)
@@ -57,7 +71,7 @@ src/app/                     Pages et routes (App Router)
   globals.css                Design system (tokens couleur, typo, composants)
 src/components/              Logo, Button, Card, Field, ScoreRing, ScoreBadge, EvidenceList,
                              ProgressBar, AuditLauncher, CriterionRow, SubscoreBars, BrakeCard,
-                             ReportView, LockedPreview, SiteHeader/SiteFooter
+                             ReportView, DisputeForm, AdminNav, AdminForms, SiteHeader/SiteFooter
 src/lib/clairmark/
   grid.ts                    Grille v2 datée (23.12.2026) : 5 piliers pondérés 29/26/15/16/14, 21 critères, plancher 40 si preuve nominative
   scoring.ts                 Seuils, libellés, sous-scores, 3 freins, dates, texte du badge
@@ -76,24 +90,32 @@ src/lib/clairmark/
     url.ts                   Validation d'URL et refus des hôtes/IP internes
     robots.ts                Lecture de robots.txt
     screenshots.ts           Captures Playwright facultatives (CLAIRMARK_SCREENSHOTS=1)
-  plans.ts                   Offres et quotas (gratuit : 3 sites ; rapport/pro préparés) — champ Organization.plan
+  plans.ts                   Offres et quotas (gratuit : 3 sites, rapport complet ; PRO_LATER : limites annoncées pour Pro)
   history.ts                 Comparaison honnête de deux audits (critères communs à la grille seulement) + série de scores
+  share.ts                   Message LinkedIn court construit depuis le score, le libellé et le premier frein réel
+  og.tsx                     Gabarits JSX de l'image Open Graph / Twitter (rapport et accueil)
   auth/password.ts           Hachage scrypt Node (sel aléatoire, comparaison à temps constant), 8 caractères minimum
   auth/session.ts            Sessions serveur : jeton aléatoire en cookie httpOnly/secure/lax, empreinte SHA-256 en base,
                              expiration glissante 30 jours, rotation à la connexion, révocation par session ou toutes
   auth/csrf.ts               Jeton CSRF double soumission (cookie cm_csrf posé par middleware.ts + champ/en-tête)
   auth/rate-limit.ts         Limitation de débit en mémoire (inscription, connexion, mot de passe oublié : IP et compte)
-  storage/json-store.ts      Fichier JSON unique, écriture atomique, accès sérialisés
+  storage/json-store.ts      Fichier JSON unique, écriture atomique, accès sérialisés (migration douce des cases du plan)
   storage/repo.ts            Dépôt : audits, constats, preuves, rapports, badges, limites
-  storage/account-repo.ts    Comptes, sessions, réinitialisation, sites (quota, normalisation), relance d'audit,
-                             rattachement d'audit anonyme, plan d'action, suppression de compte en cascade (RGPD)
-  server/                    Service d'audit (job en arrière-plan), actions serveur (auth, compte, site), vue rapport
+  storage/account-repo.ts    Comptes (rôle admin via CLAIRMARK_ADMIN_EMAIL), sessions, réinitialisation, sites (quota,
+                             normalisation), relance d'audit, rattachement d'audit anonyme, plan d'action rattaché au site
+                             (reporté sur les relances, date de cochage conservée), suppression de compte en cascade (RGPD)
+  storage/admin-repo.ts      Statistiques admin, liste/filtres d'audits, relance/suppression admin, sites, demandes,
+                             contestations (création, détail avec preuve, clôture journalisée, re-audit = nouvelle version)
+  server/                    Service d'audit (job en arrière-plan), actions serveur (auth, compte, site, contestations,
+                             admin), vue rapport
+  api/admin/…                Routes internes admin : relance d'audit, suppression (DELETE), statut d'une demande (PATCH)
 src/middleware.ts            Pose le cookie CSRF et redirige /app vers /connexion?next=… sans cookie de session
 src/fonts/                   Inter Variable + Inter Display (OFL, licence incluse)
 tests/                       Tests Vitest et fixtures HTML (good, medium, empty) ; tests/auth.test.ts pour les
                              sessions, quotas, rattachement, protection des routes, CSRF, suppression de compte
 scripts/verify-ui.mjs        Vérification Playwright (rendu + parcours public)
 scripts/verify-app.mjs       Vérification Playwright de l'espace client /app (parcours complet + 10 captures)
+scripts/verify-step6.mjs     Vérification Playwright de l'étape 6 (admin, contestations, partage, OG)
 data/                        Base JSON locale (créée au 1er audit, ignorée par git)
 ```
 
@@ -109,9 +131,10 @@ data/                        Base JSON locale (créée au 1er audit, ignorée pa
   Pour Supabase : réécrire ces fonctions avec le même contrat ; les types de `domain.ts` sont déjà normalisés
   (`audits`, `findings`, `evidence`, `reports`, `badges`, `rateLimitEvents`). `users`, `organizations`,
   `subscriptions`, `disputes` existent dans le schéma mais ne sont pas encore écrits.
-- **Stripe** (déblocage du rapport complet) : `env.ts` (`flags.stripe`, `STRIPE_SECRET_KEY`, `STRIPE_PRICE_*`).
-  Le verrou est `LockedPreview` dans `src/app/audit/[id]/page.tsx` + `Report.fullAccess` ; à brancher avec un
-  webhook qui passe `fullAccess` à `true` et crée un `Subscription`.
+- **Stripe** (offre Pro : plus de 3 sites, audits illimités, suivi automatique, comparatif concurrents, export PDF) :
+  `env.ts` (`flags.stripe`, `STRIPE_SECRET_KEY`, `STRIPE_PRICE_*`). Le rapport complet est toujours gratuit et
+  `Report.fullAccess` vaut `true` à la création ; les limites Pro sont listées dans `plans.ts` (`PRO_LATER`). À brancher
+  avec un webhook qui passe `Organization.plan` à `pro` et crée un `Subscription`.
 - **E-mails** : `env.ts` (`flags.email`, `RESEND_API_KEY`, `EMAIL_FROM`). Appeler l'envoi à la fin de
   `runAuditJob` (`src/lib/clairmark/server/audit-service.ts`).
 - **Auth / Supabase** : `env.ts` (`flags.supabase`). Remplacer `clientIpFromHeaders` par la session utilisateur,
@@ -126,9 +149,15 @@ data/                        Base JSON locale (créée au 1er audit, ignorée pa
   des formulaires d'authentification est en mémoire de processus (à déplacer dans un stockage partagé en multi-instances).
 - **E-mail non branché** : aucun e-mail réel n'est envoyé (mot de passe oublié, rapport prêt). Le lien de réinitialisation
   (valable 30 min, usage unique) est stocké en base (`PasswordResetToken.resetPath`) et attend le branchement d'un fournisseur.
-- **Paiement non branché** : le champ `Organization.plan` et les quotas (`plans.ts`) sont en place (gratuit = 3 sites,
-  rapport/pro préparés), mais aucune souscription ni débit n'est possible : l'offre affiche « paiement bientôt disponible ».
-  Le rapport complet reste verrouillé pour les audits hors espace client.
+- **Paiement non branché** : le champ `Organization.plan` et les quotas (`plans.ts`) sont en place (gratuit = 3 sites),
+  mais aucune souscription ni débit n'est possible : les limites Pro (plus de 3 sites, audits illimités, suivi
+  automatique, comparatif concurrents, export PDF) sont affichées « prévu sur l'offre Pro » / « paiement bientôt
+  disponible ». Le rapport complet, lui, n'est jamais verrouillé, avec ou sans compte.
+- **Administration** : le rôle `admin` est attribué à la création du compte si l'e-mail figure dans
+  `CLAIRMARK_ADMIN_EMAIL` (liste séparée par des virgules) ; aucune interface d'auto-promotion. Les pages `/admin`
+  répondent 404 pour tout autre visiteur. Les contestations ne modifient jamais le rapport publié : un re-audit crée
+  une nouvelle version, et le rapport d'origine affiche un bandeau tant que la contestation est ouverte.
+- **Images OG** : générées à la demande par `next/og` (1200×630, cache `max-age=3600`), sans police externe.
 - L'analyse lit le HTML servi (pas de rendu JavaScript) ; les sites entièrement rendus côté client obtiennent un score bas.
 - Détection par heuristiques (blockquotes, classes `testimonial`/`review`/`quote`…, sections « ils nous parlent ») :
   les mises en page inhabituelles peuvent échapper aux règles.

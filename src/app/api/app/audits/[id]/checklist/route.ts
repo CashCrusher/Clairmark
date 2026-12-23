@@ -27,5 +27,5 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
   const { id } = await context.params;
   const result = await setChecklistItem({ orgId: auth.organization.id, auditId: id, criterionId, done });
   if (!result.ok) return NextResponse.json({ error: result.message ?? 'Action impossible.' }, { status: 404 });
-  return NextResponse.json({ ok: true, done: result.done }, { headers: { 'cache-control': 'no-store' } });
+  return NextResponse.json({ ok: true, done: result.done, doneAt: result.doneAt ?? null }, { headers: { 'cache-control': 'no-store' } });
 }

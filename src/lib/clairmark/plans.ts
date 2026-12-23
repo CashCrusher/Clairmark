@@ -4,6 +4,10 @@ import type { Organization } from './domain';
  * Offres et quotas Clairmark. Le paiement n'est pas branché : le plan est un
  * champ persisté (Organization.plan) et les quotas s'appuient dessus, prêts pour
  * l'ajout d'un fournisseur de paiement sans refonte.
+ *
+ * Le rapport complet est toujours gratuit : ce qui reste payant plus tard, c'est
+ * ce qui coûte de la ressource (plus de 3 sites, audits illimités, suivi
+ * automatique, comparatif concurrents, export PDF).
  */
 
 export type PlanId = Organization['plan'];
@@ -16,7 +20,18 @@ export interface PlanLimits {
   /** Nombre d'audits conservés par site dans l'historique (illimité en pratique ici). */
   historyDays: number | null;
   summary: string;
+  /** Ce qui est annoncé pour plus tard sur l'offre Pro. */
+  proFeatures: string[];
 }
+
+/** Limites annoncées comme « prévu sur l'offre Pro » (jamais bloquantes pour un rapport). */
+export const PRO_LATER = [
+  'Plus de 3 sites suivis',
+  'Audits illimités et enchaînés sans limite horaire',
+  'Suivi automatique et relances planifiées',
+  'Comparatif concurrents sur la même grille',
+  'Export PDF du rapport',
+] as const;
 
 export const PLANS: Record<PlanId, PlanLimits> = {
   gratuit: {
@@ -25,15 +40,9 @@ export const PLANS: Record<PlanId, PlanLimits> = {
     priceLabel: '0 €',
     maxSites: 3,
     historyDays: null,
-    summary: 'Jusqu’à 3 sites suivis, audits illimités dans le temps, historique complet.',
-  },
-  rapport: {
-    id: 'rapport',
-    label: 'Rapport unique',
-    priceLabel: '29 €',
-    maxSites: 3,
-    historyDays: null,
-    summary: 'Rapport complet d’un audit, paiement unique (bientôt disponible).',
+    summary:
+      'Jusqu’à 3 sites suivis : rapport complet (21 critères et preuves), plan d’action, historique, badge. Relance manuelle.',
+    proFeatures: [...PRO_LATER],
   },
   pro: {
     id: 'pro',
@@ -41,7 +50,8 @@ export const PLANS: Record<PlanId, PlanLimits> = {
     priceLabel: '19 €/mois',
     maxSites: 10,
     historyDays: null,
-    summary: 'Suivi de 10 sites, historique, concurrents (bientôt disponible).',
+    summary: 'Prévu sur l’offre Pro : plus de 3 sites, audits illimités, suivi automatique, comparatif concurrents, export PDF.',
+    proFeatures: [...PRO_LATER],
   },
 };
 

@@ -2722,3 +2722,112 @@ textarea.cm-input {
   flex-direction: column;
   gap: 8px;
 }
+
+/* ==========================================================================
+   Étape 6 — contestations, administration, partage
+   ========================================================================== */
+
+.cm-dispute-banner {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 14px 18px;
+  border-radius: 14px;
+  border: 1px solid rgba(223, 161, 31, 0.65);
+  border-left: 4px solid var(--cm-warning);
+  background: rgba(223, 161, 31, 0.12);
+  color: var(--cm-ink);
+}
+
+.cm-dispute-banner__tag {
+  font-family: var(--cm-font-display);
+  font-weight: 700;
+  font-size: 0.95rem;
+  color: var(--cm-ink);
+}
+
+.cm-dispute-link {
+  border-top: 1px solid var(--cm-line);
+  padding-top: 14px;
+}
+
+.cm-admin-tabs {
+  display: flex;
+  gap: 4px;
+  overflow-x: auto;
+  padding: 8px 12px;
+  background: var(--cm-white);
+  border-bottom: 1px solid var(--cm-line);
+  position: sticky;
+  top: 60px;
+  z-index: 30;
+}
+
+.cm-admin-tabs__link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  padding: 0 12px;
+  border-radius: 999px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--cm-slate);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.cm-admin-tabs__link.is-active {
+  background: var(--cm-mint);
+  color: var(--cm-teal-deep);
+}
+
+.cm-kpi-grid {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 170px), 1fr));
+}
+
+.cm-kpi {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 14px 16px;
+  border: 1px solid var(--cm-line);
+  border-radius: var(--cm-radius-sm);
+  background: var(--cm-white);
+  min-width: 0;
+}
+
+.cm-kpi__value {
+  font-family: var(--cm-font-sans);
+  font-weight: 800;
+  font-optical-sizing: auto;
+  letter-spacing: -0.03em;
+  font-size: 1.7rem;
+  line-height: 1.1;
+  color: var(--cm-ink);
+}
+
+.cm-admin-grid {
+  display: grid;
+  gap: 18px;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr));
+  align-items: start;
+}
+
+.cm-admin-filters {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 160px), 1fr));
+  align-items: end;
+}
+
+.cm-admin-filters__actions {
+  grid-column: 1 / -1;
+}
+
+@media (min-width: 980px) {
+  .cm-admin-tabs {
+    display: none;
+  }
+}

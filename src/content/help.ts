@@ -264,15 +264,14 @@ export const HELP_ARTICLES: Article[] = [
         title: 'Ce qui est gratuit aujourd’hui',
         bullets: [
           'L’audit d’un site public et son score daté.',
-          'Les cinq sous-scores et les trois freins prioritaires avec leurs preuves.',
-          'Le badge public SVG et le rapport public associé.',
+          'Le rapport complet : cinq sous-scores, les 21 critères, chaque preuve citée et le plan d’action.',
+          'Le badge public SVG, le rapport public associé et le suivi de 3 sites avec un compte gratuit.',
         ],
       },
       {
         title: 'Ce qui est annoncé',
         bullets: [
-          'Rapport unique à 29 € : le rapport complet d’un audit, sans abonnement.',
-          'Pro à 19 € par mois : un site, des analyses illimitées dans la limite d’un usage raisonnable, le suivi et la comparaison avec les concurrents.',
+          'Pro à 19 € par mois : plus de 3 sites, audits illimités, suivi automatique, comparatif concurrents, export PDF.',
           'Agence à 79 € par mois : dix sites, des rapports à votre marque (offre prévue pour la version 3).',
         ],
       },

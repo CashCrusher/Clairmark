@@ -225,7 +225,7 @@ export async function createAuditWithLimit(params: {
       organizationId: null,
       publicSlug: auditId,
       publishedAt: nowIso,
-      fullAccess: false,
+      fullAccess: true,
       scoreAtPublication: 0,
     };
     const badge: Badge = {

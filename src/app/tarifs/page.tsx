@@ -5,11 +5,12 @@ import { Card } from '@/components/Card';
 import { PageHead } from '@/components/PageHead';
 import { SiteShell } from '@/components/SiteHeader';
 import { GRID_LABEL } from '@/lib/clairmark/grid';
+import { PRO_LATER } from '@/lib/clairmark/plans';
 
 export const metadata: Metadata = {
   title: 'Tarifs',
   description:
-    'Tarifs Clairmark : Gratuit 0 €, Rapport unique 29 €, Pro 19 €/mois, Agence 79 €/mois (V3). Paiement bientôt disponible, aucun débit aujourd’hui.',
+    'Tarifs Clairmark : rapport complet gratuit (jusqu’à 3 sites), Pro 19 €/mois prévu (plus de 3 sites, audits illimités, suivi automatique, comparatif concurrents, export PDF), Agence 79 €/mois (V3). Paiement bientôt disponible, aucun débit aujourd’hui.',
 };
 
 interface Plan {
@@ -29,51 +30,37 @@ const PLANS: Plan[] = [
   {
     name: 'Gratuit',
     price: '0 €',
-    tagline: 'Pour voir où vous en êtes.',
+    tagline: 'Pour voir où vous en êtes, rapport entier compris.',
     features: [
-      'Un audit d’un site public',
-      'Score sur 100, daté, avec son libellé',
-      'Cinq sous-scores pondérés (29 / 26 / 15 / 16 / 14)',
-      'Trois freins prioritaires avec preuves',
-      'Rapport public et badge daté',
-      'Limite : 5 audits par heure, 1 par domaine toutes les 30 minutes',
+      'Jusqu’à 3 sites suivis',
+      'Rapport complet : score sur 100, 5 piliers, 21 critères détaillés',
+      'Chaque preuve citée (extrait, capture) et le plan d’action',
+      'Historique des audits, comparaison par pilier, plan d’action conservé',
+      'Rapport public, badge daté et texte de partage',
+      'Limites d’essai sans compte : 5 audits par heure, 1 par domaine toutes les 30 minutes',
     ],
     ctaLabel: 'Auditer mon site',
     ctaHref: '/audit',
-    ctaNote: 'Disponible tout de suite, sans compte.',
-  },
-  {
-    name: 'Rapport unique',
-    price: '29 €',
-    period: 'paiement unique',
-    tagline: 'Pour tout voir une fois, sans abonnement.',
-    features: [
-      'Tout l’essai gratuit',
-      'Rapport complet : les 21 critères détaillés',
-      'Preuve citée et piste de correction pour chaque critère',
-      'Le rapport reste consultable à son adresse datée',
-    ],
-    ctaLabel: 'Commencer',
-    ctaHref: '/inscription?offre=rapport',
-    ctaNote: 'Paiement bientôt disponible. Aucun débit aujourd’hui.',
+    ctaNote: 'Disponible tout de suite, sans compte ou avec un compte gratuit.',
   },
   {
     name: 'Pro',
     price: '19 €',
     period: 'par mois',
-    tagline: 'Pour progresser et le montrer.',
+    tagline: 'Pour celles et ceux qui suivent plusieurs sites dans la durée.',
     featured: true,
-    badge: 'Le plus utile dans la durée',
+    badge: 'Prévu sur l’offre Pro',
     features: [
-      'Un site, analyses illimitées dans la limite d’un usage raisonnable',
-      'Tout le rapport complet à chaque audit',
-      'Suivi des progrès : historique, évolution par pilier, rappel de badge',
-      'Comparaison avec vos concurrents sur la même grille',
-      'Badge toujours à jour, sans relance manuelle',
+      'Plus de 3 sites suivis',
+      'Audits illimités, enchaînés sans limite horaire',
+      'Suivi automatique et relances planifiées',
+      'Comparatif concurrents sur la même grille',
+      'Export PDF du rapport',
+      'Tout le gratuit, avec le rapport complet à chaque audit',
     ],
     ctaLabel: 'Choisir Pro',
     ctaHref: '/inscription?offre=pro',
-    ctaNote: 'Paiement bientôt disponible. Suivi et concurrents arrivent avec l’offre.',
+    ctaNote: 'Paiement bientôt disponible. Aucun débit aujourd’hui.',
   },
   {
     name: 'Agence',
@@ -101,15 +88,15 @@ export default function PricingPage() {
         <PageHead
           breadcrumb={[{ href: '/', label: 'Accueil' }, { label: 'Tarifs' }]}
           eyebrow="Tarifs"
-          title="Gratuit pour commencer, payant pour aller au bout"
-          lede="L’audit et le badge sont gratuits, sans compte. Le rapport complet, le suivi dans le temps et la comparaison avec les concurrents sont annoncés ci-dessous. Le paiement n’est pas encore ouvert : aucun bouton ne demande de carte bancaire aujourd’hui."
+          title="Le rapport complet est gratuit. Le paiement viendra pour ce qui coûte de la ressource."
+          lede="Clairmark se vend sur la confiance et des audits vrais : un rapport tronqué derrière un paiement non branché rendrait le produit inutile. Tous les audits affichent donc le rapport entier, sans verrou. Ce qui reste payant plus tard, c’est ce qui consomme des ressources : plus de 3 sites, audits illimités, suivi automatique, comparatif concurrents, export PDF. Le paiement n’est pas encore ouvert : aucun bouton ne demande de carte bancaire aujourd’hui."
         >
           <div className="cm-legal-banner" role="note">
             <span className="cm-dot cm-dot--teal" aria-hidden="true" />
             <p>
               <strong>Paiement bientôt disponible.</strong> Les prix affichés sont les tarifs annoncés, en euros TTC. Aucun
-              montant n’est débité tant que le paiement n’est pas ouvert. Les offres payantes mènent à la création de compte
-              ou à l’audit.
+              montant n’est débité tant que le paiement n’est pas ouvert. Les offres payantes mènent à la création de compte ou
+              à l’audit.
             </p>
           </div>
         </PageHead>
@@ -154,7 +141,7 @@ export default function PricingPage() {
       </section>
 
       <section className="cm-section cm-section--tight" aria-labelledby="tarifs-details-titre">
-        <div className="cm-container cm-stack-lg cm-stack" style={{ gap: 20 }}>
+        <div className="cm-container cm-stack--lg cm-stack" style={{ gap: 20 }}>
           <h2 id="tarifs-details-titre" className="cm-h2">
             Les questions qu’on se pose avant de payer
           </h2>
@@ -162,24 +149,30 @@ export default function PricingPage() {
             <Card className="cm-stack" style={{ gap: 8 }}>
               <h3 className="cm-h3">Est-ce que je paie quelque chose aujourd’hui ?</h3>
               <p className="cm-muted">
-                Non. Le paiement n’est pas encore branché. L’audit, le score, les trois freins, le rapport public et le badge
-                sont gratuits et fonctionnent. Cliquer sur une offre payante vous mène à la page de création de compte, qui
-                explique l’ouverture prochaine.
+                Non. Le paiement n’est pas encore branché. L’audit, le score, le rapport complet (les 21 critères et toutes
+                les preuves), le rapport public et le badge sont gratuits et fonctionnent. Cliquer sur une offre payante vous
+                mène à la page de création de compte, qui explique l’ouverture prochaine.
               </p>
             </Card>
             <Card className="cm-stack" style={{ gap: 8 }}>
-              <h3 className="cm-h3">Que veut dire « analyses illimitées raisonnables » ?</h3>
-              <p className="cm-muted">
-                Relancer l’audit de votre site quand vous voulez, sans compter les audits. « Raisonnable » veut dire : pas
-                d’automatisation en boucle ni d’usage qui mettrait le service en difficulté pour les autres. Les limites
-                précises seront publiées avant l’ouverture du paiement.
-              </p>
+              <h3 className="cm-h3">Qu’est-ce qui sera payant plus tard ?</h3>
+              <p className="cm-muted">Uniquement ce qui coûte de la ressource, sur l’offre Pro :</p>
+              <ul className="cm-list">
+                {PRO_LATER.map((item) => (
+                  <li key={item} className="cm-list__item">
+                    <span className="cm-list__dash" aria-hidden="true">
+                      —
+                    </span>
+                    <span>{item}</span>
+                  </li>
+                ))}
+              </ul>
             </Card>
             <Card className="cm-stack" style={{ gap: 8 }}>
-              <h3 className="cm-h3">Qu’est-ce qui est déjà là, et qu’est-ce qui arrive ?</h3>
+              <h3 className="cm-h3">Le rapport sera-t-il tronqué un jour ?</h3>
               <p className="cm-muted">
-                Déjà là : le score, les sous-scores, les trois freins, le rapport public, le badge et le rapport d’exemple.
-                Annoncés : le rapport unique, le suivi des progrès, la comparaison avec les concurrents et l’offre Agence.
+                Non. Un audit lancé affiche toujours le rapport entier : score global, cinq piliers, 21 critères, preuves
+                citées, plan d’action, historique et badge. Aucun verrou n’est prévu sur le rapport d’un audit.
               </p>
             </Card>
             <Card className="cm-stack" style={{ gap: 8 }}>

@@ -5,8 +5,8 @@ import { AuditLauncher } from '@/components/AuditLauncher';
 import { BrakeCard } from '@/components/BrakeCard';
 import { Button, buttonClass } from '@/components/Button';
 import { Card } from '@/components/Card';
-import { LockedPreview } from '@/components/LockedPreview';
 import { RenderNotice } from '@/components/RenderNotice';
+import { ReportView } from '@/components/ReportView';
 import { ScoreBadge } from '@/components/ScoreBadge';
 import { ScoreRing } from '@/components/ScoreRing';
 import { SiteShell } from '@/components/SiteHeader';
@@ -14,16 +14,55 @@ import { badgeSvgWidth } from '@/lib/clairmark/badge-svg';
 import type { PageRole } from '@/lib/clairmark/domain';
 import { getEnv } from '@/lib/clairmark/env';
 import { GRID_LABEL } from '@/lib/clairmark/grid';
+import { PRO_LATER } from '@/lib/clairmark/plans';
 import { bandForScore, BADGE_REFRESH_DAYS, formatAuditDate } from '@/lib/clairmark/scoring';
-import { outcomeFromDetails } from '@/lib/clairmark/server/report-data';
+import { fixForCriterion, outcomeFromDetails } from '@/lib/clairmark/server/report-data';
 import { getAuditDetails } from '@/lib/clairmark/storage/repo';
 
 export const dynamic = 'force-dynamic';
 
-export const metadata: Metadata = {
-  title: 'Résultat de l’audit',
-  robots: { index: false, follow: false },
-};
+export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
+  const { id } = await params;
+  const details = await getAuditDetails(id);
+  const base: Metadata = {
+    title: 'Résultat de l’audit',
+    description: 'Résultat d’audit de preuve sociale Clairmark : score daté, preuves citées et plan d’action.',
+    robots: { index: false, follow: false },
+  };
+  if (!details) return base;
+  const { audit, report } = details;
+  const slug = report?.publicSlug ?? report?.id ?? audit.id;
+  const image = `/rapport/${slug}/opengraph-image`;
+  if (audit.status !== 'termine' || audit.score === null || !audit.band) {
+    return {
+      ...base,
+      title: audit.status === 'erreur' ? `Audit interrompu — ${audit.domain}` : `Audit en cours — ${audit.domain}`,
+      description:
+        audit.status === 'erreur'
+          ? `L’audit de ${audit.domain} n’a pas abouti : aucun score n’a été produit.`
+          : `L’audit de ${audit.domain} est en cours d’analyse par Clairmark.`,
+    };
+  }
+  const date = formatAuditDate(audit.completedAt ?? audit.createdAt);
+  const band = bandForScore(audit.score);
+  const title = `Audit de ${audit.domain} : ${audit.score}/100 · ${band.label}`;
+  const description = `${audit.domain} obtient ${audit.score}/100 (${band.label}) sur la preuve sociale, audité le ${date}. ${GRID_LABEL} : 21 critères, preuves citées et plan d’action.`;
+  return {
+    ...base,
+    title,
+    description,
+    openGraph: {
+      type: 'article',
+      locale: 'fr_FR',
+      siteName: 'Clairmark',
+      title,
+      description,
+      url: `/audit/${audit.id}`,
+      images: [{ url: image, width: 1200, height: 630, alt: `Audit de ${audit.domain} : ${audit.score}/100` }],
+    },
+    twitter: { card: 'summary_large_image', title, description, images: [image] },
+  };
+}
 
 const ROLE_LABEL: Record<PageRole, string> = {
   accueil: 'Accueil',
@@ -207,19 +246,41 @@ export default async function AuditResultPage({ params }: { params: Promise<{ id
             )}
           </section>
 
-          {/* Aperçu du reste (verrouillé) */}
-          <LockedPreview criteria={outcome.criteria} topBrakes={outcome.topBrakes} />
+          {/* Rapport complet : tous les critères, toutes les preuves, aucun verrou */}
+          <section className="cm-stack" aria-labelledby="rapport-complet-titre" data-testid="full-report">
+            <div className="cm-stack" style={{ gap: 6 }}>
+              <h2 id="rapport-complet-titre" className="cm-h2">
+                Le rapport complet
+              </h2>
+              <p className="cm-muted">
+                Les 21 critères de la grille, regroupés par pilier : état, points, constat et preuve citée pour chacun. Le
+                rapport complet est gratuit et entier, sans verrou ni paiement.
+              </p>
+            </div>
+            <ReportView outcome={outcome} fixFor={fixForCriterion} />
+          </section>
+
           <Card tone="mint" flat className="cm-stack" style={{ gap: 12 }}>
-            <h2 className="cm-h3">Le rapport complet est verrouillé pour l’instant</h2>
-            <p>
-              Le déblocage du rapport complet (achat à l’unité ou abonnement) n’est pas encore activé : aucun paiement ne vous sera
-              demandé aujourd’hui. Le rapport public lié à votre badge reste consultable.
+            <h2 className="cm-h3">Prévu sur l’offre Pro (plus tard)</h2>
+            <p className="cm-small">
+              Le rapport de cet audit reste complet et gratuit. Ce qui coûte de la ressource sera proposé sur l’offre Pro,
+              quand le paiement sera branché — aujourd’hui, aucun débit n’est possible :
             </p>
+            <ul className="cm-list">
+              {PRO_LATER.map((item) => (
+                <li key={item} className="cm-list__item">
+                  <span className="cm-list__dash" aria-hidden="true">
+                    —
+                  </span>
+                  <span>{item}</span>
+                </li>
+              ))}
+            </ul>
             <div className="cm-row">
-              <Link href="/exemple-de-rapport" className={buttonClass('secondary')}>
-                Voir un exemple de rapport complet
+              <Link href="/exemple-de-rapport" className={buttonClass('secondary', 'sm')}>
+                Voir un exemple de rapport
               </Link>
-              <Link href={`/rapport/${publicReportId}`} className={buttonClass('ghost')}>
+              <Link href={`/rapport/${publicReportId}`} className={buttonClass('ghost', 'sm')}>
                 Ouvrir le rapport public →
               </Link>
             </div>

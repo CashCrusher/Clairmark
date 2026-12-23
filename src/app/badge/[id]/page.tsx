@@ -6,15 +6,39 @@ import { Logo } from '@/components/Logo';
 import { ScoreBadge } from '@/components/ScoreBadge';
 import { badgeSvgWidth } from '@/lib/clairmark/badge-svg';
 import { getEnv } from '@/lib/clairmark/env';
-import { BADGE_REFRESH_DAYS, formatAuditDate } from '@/lib/clairmark/scoring';
+import { BADGE_REFRESH_DAYS, bandForScore, formatAuditDate } from '@/lib/clairmark/scoring';
 import { getAuditDetails } from '@/lib/clairmark/storage/repo';
 
 export const dynamic = 'force-dynamic';
 
-export const metadata: Metadata = {
-  title: 'Badge public',
-  robots: { index: false, follow: false },
-};
+export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
+  const { id } = await params;
+  const details = await getAuditDetails(id);
+  const base: Metadata = { title: 'Badge public', robots: { index: false, follow: false } };
+  if (!details || details.audit.status !== 'termine' || details.audit.score === null) return base;
+  const { audit, report } = details;
+  const score: number = details.audit.score;
+  const band = bandForScore(score);
+  const date = formatAuditDate(audit.completedAt ?? audit.createdAt);
+  const slug = report?.publicSlug ?? report?.id ?? audit.id;
+  const title = `Badge public de ${audit.domain} : ${score}/100 · ${band.label}`;
+  const description = `Badge Clairmark de ${audit.domain} : ${score}/100, audité le ${date}. Badge neutre et daté, il renvoie vers le rapport public complet.`;
+  const image = `/rapport/${slug}/opengraph-image`;
+  return {
+    ...base,
+    title,
+    description,
+    openGraph: {
+      type: 'website',
+      locale: 'fr_FR',
+      siteName: 'Clairmark',
+      title,
+      description,
+      images: [{ url: image, width: 1200, height: 630, alt: `Badge Clairmark de ${audit.domain} : ${score}/100` }],
+    },
+    twitter: { card: 'summary_large_image', title, description, images: [image] },
+  };
+}
 
 export default async function BadgePage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;

@@ -29,7 +29,9 @@ export default function AppAidePage() {
         <span className="cm-eyebrow">Aide</span>
         <h1 className="cm-app__title">Comment fonctionne l’audit Clairmark</h1>
         <p className="cm-muted" style={{ maxWidth: '64ch' }}>
-          L’essentiel en une page. Pour la grille complète, les poids et les exemples, consultez la{' '}
+          L’essentiel en une page. Le rapport complet est toujours gratuit : score, cinq piliers, 21 critères, preuves et plan
+          d’action. Ce qui coûte de la ressource (plus de 3 sites, audits illimités, suivi automatique, comparatif concurrents,
+          export PDF) est prévu sur l’offre Pro, quand le paiement sera branché. Pour la grille complète, consultez la{' '}
           <Link href="/methode">méthode publique</Link>.
         </p>
       </header>
@@ -47,8 +49,9 @@ export default function AppAidePage() {
         <section className="cm-panel cm-stack" style={{ gap: 8 }}>
           <h2 className="cm-h3">Ce que « Marquer comme fait » change</h2>
           <p className="cm-small cm-muted">
-            La case est liée à l’audit en cours : elle est stockée en base et survit au rechargement et à la reconnexion. Elle ne
-            modifie jamais le score : seul un nouvel audit mesure les progrès réels.
+            La case est liée à votre site et au critère : elle est stockée en base, survit au rechargement, à la reconnexion
+            et à une relance (un critère toujours en échec reste coché avec sa date de cochage ; un critère réussi sort de la
+            liste). Elle ne modifie jamais le score : seul un nouvel audit mesure les progrès réels.
           </p>
         </section>
         <section className="cm-panel cm-stack" style={{ gap: 8 }}>

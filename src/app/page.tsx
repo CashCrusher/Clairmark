@@ -1,3 +1,4 @@
+import type { Metadata } from 'next';
 import Link from 'next/link';
 import { Button, buttonClass } from '@/components/Button';
 import { Card } from '@/components/Card';
@@ -23,6 +24,30 @@ const STEPS = [
     body: 'Un score sur 100, daté, avec les trois freins à corriger en premier et un badge public à afficher.',
   },
 ];
+
+const STD_DESCRIPTION =
+  'Clairmark analyse la preuve sociale de votre site SaaS : score sur 100 daté, 21 critères, preuves citées, plan d’action et badge public. Rapport complet gratuit.';
+
+export const metadata: Metadata = {
+  title: 'Clairmark — Voyez ce qui freine la confiance, puis prouvez vos progrès.',
+  description: STD_DESCRIPTION,
+  alternates: { canonical: '/' },
+  openGraph: {
+    type: 'website',
+    locale: 'fr_FR',
+    siteName: 'Clairmark',
+    url: '/',
+    title: 'Clairmark — Voyez ce qui freine la confiance, puis prouvez vos progrès.',
+    description: STD_DESCRIPTION,
+    images: [{ url: '/opengraph-image', width: 1200, height: 630, alt: 'Clairmark — audit de preuve sociale pour SaaS' }],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'Clairmark — Voyez ce qui freine la confiance, puis prouvez vos progrès.',
+    description: STD_DESCRIPTION,
+    images: ['/opengraph-image'],
+  },
+};
 
 export default function HomePage() {
   const exampleBand = bandForScore(EXAMPLE_OUTCOME.score);

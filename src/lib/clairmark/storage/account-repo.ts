@@ -11,6 +11,7 @@ import type {
   User,
 } from '../domain';
 import { CRITERIA_BY_ID, GRID_DATE, GRID_VERSION } from '../grid';
+import { getEnv } from '../env';
 import { DEFAULT_PLAN, siteQuotaFor } from '../plans';
 import { refreshDate } from '../scoring';
 import { normalizePageUrl, validatePublicUrl } from '../engine/url';
@@ -55,6 +56,9 @@ export async function createAccount(params: {
       email: params.email,
       name: params.name,
       passwordHash: params.passwordHash,
+      // Rôle admin uniquement si l'e-mail est déclaré dans CLAIRMARK_ADMIN_EMAIL.
+      // Aucune interface ne permet de s'auto-promouvoir.
+      role: getEnv().adminEmails.includes(params.email.toLowerCase()) ? 'admin' : 'user',
       createdAt: nowIso,
       updatedAt: nowIso,
     };
@@ -160,7 +164,7 @@ export async function deleteAccount(userId: string): Promise<{ deletedAudits: nu
     const deletedSites = siteIds.size;
     const deletedAudits = auditIds.size;
 
-    db.checklistItems = db.checklistItems.filter((c) => !orgIds.has(c.organizationId) && !auditIds.has(c.auditId));
+    db.checklistItems = db.checklistItems.filter((c) => !orgIds.has(c.organizationId) && !siteIds.has(c.siteId));
     db.findings = db.findings.filter((f) => !auditIds.has(f.auditId));
     db.evidence = db.evidence.filter((e) => !auditIds.has(e.auditId));
     db.reports = db.reports.filter((r) => !auditIds.has(r.auditId) && !(r.organizationId && orgIds.has(r.organizationId)));
@@ -168,7 +172,9 @@ export async function deleteAccount(userId: string): Promise<{ deletedAudits: nu
     db.audits = db.audits.filter((a) => !auditIds.has(a.id));
     db.sites = db.sites.filter((s) => !siteIds.has(s.id));
     db.subscriptions = db.subscriptions.filter((s) => !orgIds.has(s.organizationId));
-    db.disputes = db.disputes.filter((d) => !(d.organizationId && orgIds.has(d.organizationId)));
+    db.disputes = db.disputes.filter(
+      (d) => !auditIds.has(d.auditId) && !siteIds.has(d.siteId) && !(d.organizationId && orgIds.has(d.organizationId)),
+    );
     db.organizations = db.organizations.filter((o) => !orgIds.has(o.id));
     db.sessions = db.sessions.filter((s) => s.userId !== userId);
     db.passwordResetTokens = db.passwordResetTokens.filter((t) => t.userId !== userId);
@@ -302,7 +308,7 @@ function buildAudit(db: Database, site: Site, orgId: string, nowIso: string): Au
     organizationId: orgId,
     publicSlug: auditId,
     publishedAt: nowIso,
-    fullAccess: false,
+    fullAccess: true,
     scoreAtPublication: 0,
   };
   const badge: Badge = {
@@ -389,7 +395,10 @@ export interface SiteDetail {
   audits: Audit[];
   latest: Audit | null;
   findingsByAudit: Record<string, (Finding & { evidence: Evidence[] })[]>;
+  /** Critères cochés (organisation + site + critère) qui sont toujours en échec sur le dernier audit. */
   checklist: string[];
+  /** Date du cochage par critère (conservée lors des relances). */
+  checklistDates: Record<string, string>;
   reportId: string | null;
 }
 
@@ -405,42 +414,69 @@ export async function getSiteDetailForOrg(orgId: string, siteId: string): Promis
       .filter((f) => f.auditId === audit.id)
       .map((f) => ({ ...f, evidence: db.evidence.filter((e) => e.findingId === f.id) }));
   }
-  const checklist = latest
-    ? db.checklistItems.filter((c) => c.auditId === latest.id && c.organizationId === orgId).map((c) => c.criterionId)
-    : [];
+  // Le plan d'action est rattaché à l'organisation + au site + au critère : il est
+  // reporté sur le nouvel audit. Un critère coché qui passe à réussi sort de la liste
+  // (il n'est plus un frein), sans perdre sa date de cochage pour autant.
+  const failingIds = new Set(
+    latest
+      ? (findingsByAudit[latest.id] ?? [])
+          .filter((f) => f.state !== 'non_verifiable' && f.earned < f.max && CRITERIA_BY_ID.has(f.criterionId))
+          .map((f) => f.criterionId)
+      : [],
+  );
+  const siteItems = db.checklistItems.filter((c) => c.organizationId === orgId && c.siteId === site.id);
+  const checklist = latest ? siteItems.filter((c) => failingIds.has(c.criterionId)).map((c) => c.criterionId) : [];
+  const checklistDates: Record<string, string> = {};
+  for (const item of siteItems) checklistDates[item.criterionId] = item.doneAt;
   const report = latest ? db.reports.find((r) => r.auditId === latest.id) : null;
-  return { site, audits, latest, findingsByAudit, checklist, reportId: report?.publicSlug ?? latest?.id ?? null };
+  return { site, audits, latest, findingsByAudit, checklist, checklistDates, reportId: report?.publicSlug ?? latest?.id ?? null };
 }
 
-/** Coche ou décoche une action du plan pour un audit de l'organisation. */
+/**
+ * Coche ou décoche une action du plan. L'état appartient à l'organisation + au
+ * site + au critère : il est reporté sur chaque nouvel audit. La date du premier
+ * cochage est conservée tant que la case reste cochée.
+ */
 export async function setChecklistItem(params: {
   orgId: string;
-  auditId: string;
+  auditId?: string;
+  siteId?: string;
   criterionId: string;
   done: boolean;
   now?: Date;
-}): Promise<{ ok: boolean; done: boolean; message?: string }> {
+}): Promise<{ ok: boolean; done: boolean; message?: string; doneAt?: string }> {
   if (!CRITERIA_BY_ID.has(params.criterionId)) return { ok: false, done: false, message: 'Critère inconnu dans la grille en vigueur.' };
   const nowIso = (params.now ?? new Date()).toISOString();
   return updateDb((db) => {
-    const audit = db.audits.find((a) => a.id === params.auditId);
-    const site = audit ? db.sites.find((s) => s.id === audit.siteId) : undefined;
-    const owns = audit && site && site.organizationId === params.orgId;
-    if (!owns) return { ok: false, done: false, message: 'Audit introuvable dans votre espace.' };
-    const existing = db.checklistItems.find((c) => c.auditId === params.auditId && c.criterionId === params.criterionId);
+    let siteId = params.siteId;
+    if (!siteId && params.auditId) {
+      const audit = db.audits.find((a) => a.id === params.auditId);
+      siteId = audit?.siteId;
+    }
+    const site = siteId ? db.sites.find((s) => s.id === siteId) : undefined;
+    if (!site || site.organizationId !== params.orgId) {
+      return { ok: false, done: false, message: 'Site introuvable dans votre espace.' };
+    }
+    const existing = db.checklistItems.find(
+      (c) => c.organizationId === params.orgId && c.siteId === site.id && c.criterionId === params.criterionId,
+    );
     if (params.done) {
       if (!existing) {
         db.checklistItems.push({
           id: newId('chk'),
           organizationId: params.orgId,
-          auditId: params.auditId,
+          siteId: site.id,
           criterionId: params.criterionId,
           doneAt: nowIso,
         });
+        return { ok: true, done: true, doneAt: nowIso };
       }
-      return { ok: true, done: true };
+      // Déjà coché : on conserve la date du cochage d'origine.
+      return { ok: true, done: true, doneAt: existing.doneAt };
     }
-    db.checklistItems = db.checklistItems.filter((c) => !(c.auditId === params.auditId && c.criterionId === params.criterionId));
+    db.checklistItems = db.checklistItems.filter(
+      (c) => !(c.organizationId === params.orgId && c.siteId === site.id && c.criterionId === params.criterionId),
+    );
     return { ok: true, done: false };
   });
 }

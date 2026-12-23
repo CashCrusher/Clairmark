@@ -176,12 +176,16 @@ export interface AuditOutcome {
 /* Entités persistées                                                  */
 /* ------------------------------------------------------------------ */
 
+export type UserRole = 'user' | 'admin';
+
 export interface User {
   id: ID;
   email: string;
   name: string;
   /** Mot de passe haché (scrypt Node), jamais en clair. */
   passwordHash: string;
+  /** Rôle admin : attribué uniquement à la création si l'e-mail figure dans CLAIRMARK_ADMIN_EMAIL. */
+  role: UserRole;
   createdAt: ISODate;
   updatedAt: ISODate;
 }
@@ -208,10 +212,15 @@ export interface PasswordResetToken {
   usedAt: ISODate | null;
 }
 
+/**
+ * Action du plan d'action, rattachée à l'organisation + au site + au critère
+ * (et non à un audit) : elle survit aux relances et garde sa date de cochage.
+ * Un critère coché qui passe à réussi sort simplement de la liste des freins.
+ */
 export interface ChecklistItem {
   id: ID;
   organizationId: ID;
-  auditId: ID;
+  siteId: ID;
   criterionId: string;
   doneAt: ISODate;
 }
@@ -221,7 +230,7 @@ export interface Organization {
   name: string;
   slug: string;
   ownerUserId: ID | null;
-  plan: 'gratuit' | 'rapport' | 'pro';
+  plan: 'gratuit' | 'pro';
   createdAt: ISODate;
   updatedAt: ISODate;
 }
@@ -325,7 +334,7 @@ export interface Report {
   organizationId: ID | null;
   publicSlug: string;
   publishedAt: ISODate;
-  /** Accès complet (payé ou exemple). */
+  /** Rapport complet accessible à tous (gratuit) : le verrou de paiement n'existe plus. */
   fullAccess: boolean;
   scoreAtPublication: number;
 }
@@ -361,15 +370,32 @@ export interface Subscription {
   updatedAt: ISODate;
 }
 
+export type DisputeStatus = 'ouverte' | 'en_cours' | 'sans_suite' | 'corrigee';
+export type DisputeResolutionAction = 'sans_suite' | 'reaudite' | 'corrigee';
+
 export interface Dispute {
   id: ID;
   auditId: ID;
+  siteId: ID;
   organizationId: ID | null;
-  status: 'ouverte' | 'en_cours' | 'acceptee' | 'refusee';
+  /** Critère contesté (id de la grille). */
+  criterionId: string;
+  /** Explication de la personne qui conteste. */
   message: string;
+  email: string;
+  /** URL d'une preuve fournie par la personne (facultative). */
+  proofUrl: string | null;
+  /** « ouverte » et « en_cours » affichent le bandeau d'examen sur le rapport public. */
+  status: DisputeStatus;
+  resolutionAction: DisputeResolutionAction | null;
+  resolutionNote: string | null;
+  /** E-mail de l'admin qui a traité la contestation, et date du traitement. */
+  handledBy: string | null;
+  handledAt: ISODate | null;
+  /** Nouvel audit créé quand la contestation a déclenché une re-audit (nouvelle version du rapport). */
+  reauditAuditId: ID | null;
   createdAt: ISODate;
   resolvedAt: ISODate | null;
-  resolutionNote: string | null;
 }
 
 export interface ContactRequest {
@@ -381,7 +407,7 @@ export interface ContactRequest {
   site: string | null;
   /** Empreinte de l'IP (jamais l'IP en clair). */
   ipHash: string;
-  status: 'nouvelle' | 'traitee';
+  status: 'nouvelle' | 'lue' | 'traitee';
   createdAt: ISODate;
 }
 

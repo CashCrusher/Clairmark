@@ -20,6 +20,7 @@ const interDisplay = localFont({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL((process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3001').replace(/\/+$/, '')),
   title: {
     default: 'Clairmark — Voyez ce qui freine la confiance, puis prouvez vos progrès.',
     template: '%s · Clairmark',
@@ -27,6 +28,22 @@ export const metadata: Metadata = {
   description:
     'Clairmark analyse la preuve sociale de votre site SaaS, lui donne un score sur 100, explique quoi corriger et propose un badge daté qui renvoie vers un rapport public.',
   applicationName: 'Clairmark',
+  openGraph: {
+    type: 'website',
+    locale: 'fr_FR',
+    siteName: 'Clairmark',
+    title: 'Clairmark — Voyez ce qui freine la confiance, puis prouvez vos progrès.',
+    description:
+      'Audit de preuve sociale pour SaaS : un score sur 100, daté, avec les preuves citées et les actions concrètes à mener.',
+    images: [{ url: '/opengraph-image', width: 1200, height: 630, alt: 'Clairmark — audit de preuve sociale' }],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'Clairmark — Voyez ce qui freine la confiance, puis prouvez vos progrès.',
+    description:
+      'Audit de preuve sociale pour SaaS : un score sur 100, daté, avec les preuves citées et les actions concrètes à mener.',
+    images: ['/opengraph-image'],
+  },
 };
 
 export const viewport: Viewport = {

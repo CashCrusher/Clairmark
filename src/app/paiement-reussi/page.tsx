@@ -37,8 +37,8 @@ export default function PaymentSuccessPage() {
                   —
                 </span>
                 <span>
-                  Les offres payantes (Rapport unique, Pro, Agence) sont annoncées sur la page <Link href="/tarifs">Tarifs</Link>,
-                  avec la mention « paiement bientôt disponible ».
+                  Les offres payantes (Pro, Agence) sont annoncées sur la page <Link href="/tarifs">Tarifs</Link>, avec la
+                  mention « paiement bientôt disponible ». Le rapport complet reste gratuit sur toutes les offres.
                 </span>
               </li>
               <li className="cm-list__item">
@@ -46,8 +46,8 @@ export default function PaymentSuccessPage() {
                   —
                 </span>
                 <span>
-                  En attendant, l’audit, le score, les trois freins, le rapport public et le badge sont gratuits et
-                  fonctionnent sans compte.
+                  En attendant, l’audit, le score, le rapport complet (21 critères et preuves), le rapport public et le badge
+                  sont gratuits et fonctionnent sans compte.
                 </span>
               </li>
             </ul>

@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { ChecklistToggle, CopyBadgeButton, PlanProgress, RelaunchButton } from '@/components/AppForms';
+import { ChecklistToggle, CopyBadgeButton, CopyLinkedInButton, PlanProgress, RelaunchButton } from '@/components/AppForms';
 import { EvidenceList } from '@/components/EvidenceList';
 import { ScoreRing } from '@/components/ScoreRing';
 import { getCsrfToken } from '@/lib/clairmark/auth/csrf';
@@ -11,7 +11,8 @@ import { getEnv } from '@/lib/clairmark/env';
 import { CRITERIA_BY_ID, GRID_LABEL } from '@/lib/clairmark/grid';
 import { compareAuditFindings, scoreHistory } from '@/lib/clairmark/history';
 import { badgeSvgWidth } from '@/lib/clairmark/badge-svg';
-import { effortLabel, formatAuditDate } from '@/lib/clairmark/scoring';
+import { bandForScore, effortLabel, formatAuditDate } from '@/lib/clairmark/scoring';
+import { buildLinkedInMessage } from '@/lib/clairmark/share';
 import { outcomeFromDetails } from '@/lib/clairmark/server/report-data';
 import { getSiteDetailForOrg } from '@/lib/clairmark/storage/account-repo';
 
@@ -84,7 +85,7 @@ export default async function AppSitePage({ params }: { params: Promise<{ id: st
   const detail = await getSiteDetailForOrg(auth.organization.id, id);
   if (!detail) notFound();
   const csrf = await getCsrfToken();
-  const { site, audits, latest, findingsByAudit, checklist, reportId } = detail;
+  const { site, audits, latest, findingsByAudit, checklist, checklistDates, reportId } = detail;
   const inProgress = audits.find((a) => a.status === 'en_attente' || a.status === 'en_cours') ?? null;
   const doneAudits = audits.filter((a) => a.status === 'termine' && a.score !== null);
   const lastError = audits.find((a) => a.status === 'erreur') ?? null;
@@ -131,6 +132,16 @@ export default async function AppSitePage({ params }: { params: Promise<{ id: st
   const skippedUnknown = comparison ? comparison.skippedCriteria.filter((cid) => !CRITERIA_BY_ID.has(cid)).length : 0;
 
   const points = scoreHistory(audits);
+  const topBrake = brakes[0] ?? null;
+  const linkedInMessage = outcome && reportId
+    ? buildLinkedInMessage({
+        domain: site.domain,
+        score: outcome.score,
+        bandLabel: bandForScore(outcome.score).label,
+        topBrake: topBrake ? { label: topBrake.label, gain: topBrake.gain } : null,
+        reportUrl: `${appUrl}/rapport/${reportId}`,
+      })
+    : '';
 
   return (
     <div className="cm-app__inner cm-stack--lg cm-stack">
@@ -181,6 +192,7 @@ export default async function AppSitePage({ params }: { params: Promise<{ id: st
                 <a href={`/badge/${latest.id}/svg`} download={`badge-clairmark-${site.domain}.svg`} className="cm-btn cm-btn--ghost cm-btn--sm">
                   Télécharger le SVG
                 </a>
+                <CopyLinkedInButton message={linkedInMessage} />
               </div>
               <ul className="cm-pillars" aria-label="Points par pilier">
                 {outcome.subscores.map((pillar) => (
@@ -254,7 +266,13 @@ export default async function AppSitePage({ params }: { params: Promise<{ id: st
                         <span>{brake.action}</span>
                       </div>
                       <div className="cm-plan__foot">
-                        <ChecklistToggle auditId={latest.id} criterionId={brake.criterionId} csrf={csrf} initialDone={done} />
+                        <ChecklistToggle
+                          auditId={latest.id}
+                          criterionId={brake.criterionId}
+                          csrf={csrf}
+                          initialDone={done}
+                          initialDoneAt={checklistDates[brake.criterionId] ?? null}
+                        />
                       </div>
                     </li>
                   );

@@ -70,7 +70,7 @@ export const LEGAL_DOCS: LegalDocument[] = [
         title: 'Accès au service',
         paragraphs: [
           'L’essai gratuit ne nécessite aucun compte. Il est soumis à des limites raisonnables, affichées sur la page /audit : nombre d’audits par heure et par adresse, et délai entre deux audits d’un même domaine. Ces limites peuvent évoluer pour préserver le service.',
-          'Certaines pages, comme le rapport complet verrouillé ou les offres payantes, ne sont pas encore ouvertes. Aucun paiement n’est demandé tant que le dispositif de paiement ne l’indique pas explicitement.',
+          'Le rapport complet d’un audit (score, piliers, 21 critères et preuves) est gratuit et sans verrou. Seules les offres payantes (plus de 3 sites, audits illimités, suivi automatique, comparatif concurrents, export PDF, offre Agence) ne sont pas encore ouvertes : aucun paiement n’est demandé tant que le dispositif de paiement ne l’indique pas explicitement.',
         ],
       },
       {
@@ -116,8 +116,8 @@ export const LEGAL_DOCS: LegalDocument[] = [
         title: 'Offres et prix',
         bullets: [
           'Gratuit — 0 € : un audit, le score, les cinq sous-scores, trois freins prioritaires, le badge public et le rapport public.',
-          'Rapport unique — 29 € TTC, paiement ponctuel : le rapport complet d’un audit, sans abonnement.',
-          'Pro — 19 € TTC par mois : un site, des analyses illimitées dans la limite d’un usage raisonnable, le suivi des progrès et la comparaison avec les concurrents.',
+          'Gratuit — 0 € : jusqu’à 3 sites suivis, rapport complet à chaque audit, plan d’action, historique, rapport public et badge.',
+          'Pro — 19 € TTC par mois : plus de 3 sites, audits illimités, suivi automatique et relances planifiées, comparatif concurrents, export PDF du rapport.',
           'Agence — 79 € TTC par mois : dix sites et des rapports à la marque de l’agence. Cette offre est annoncée pour la version 3 et n’est pas encore disponible.',
         ],
         note: 'Les prix sont indiqués toutes taxes comprises pour la France métropolitaine. La TVA applicable est celle du pays de consommation pour les particuliers de l’Union européenne. Ces montants seront confirmés avant l’ouverture du paiement.',

@@ -11,6 +11,7 @@ import {
 } from '@/lib/clairmark/server/account-actions';
 import { addSiteAction, type SiteFormState } from '@/lib/clairmark/server/site-actions';
 import type { AuditProgress, AuditStatus } from '@/lib/clairmark/domain';
+import { formatAuditDate } from '@/lib/clairmark/scoring';
 
 /* ------------------------------- Ajout de site ---------------------------- */
 
@@ -196,13 +197,16 @@ export function ChecklistToggle({
   criterionId,
   csrf,
   initialDone,
+  initialDoneAt,
 }: {
   auditId: string;
   criterionId: string;
   csrf: string;
   initialDone: boolean;
+  initialDoneAt?: string | null;
 }) {
   const [done, setDone] = useState(initialDone);
+  const [doneAt, setDoneAt] = useState<string | null>(initialDoneAt ?? null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -223,6 +227,9 @@ export function ChecklistToggle({
         setDone(previous);
         setError(data.error ?? 'Enregistrement impossible.');
       } else {
+        const data = (await res.json().catch(() => ({}))) as { doneAt?: string };
+        // La date du cochage d'origine est conservée si la case était déjà cochée.
+        setDoneAt(next ? data.doneAt ?? new Date().toISOString() : null);
         // Prévient le compteur du plan d'action sans recharger la page.
         window.dispatchEvent(new CustomEvent('cm-checklist-change', { detail: { criterionId, done: next } }));
       }
@@ -245,7 +252,10 @@ export function ChecklistToggle({
           onChange={(event) => void toggle(event.target.checked)}
           data-testid={`check-${criterionId}`}
         />
-        <span>{done ? 'Fait' : 'Marquer comme fait'}</span>
+        <span>
+          {done ? 'Fait' : 'Marquer comme fait'}
+          {done && doneAt ? <span className="cm-small cm-muted"> · fait le {formatAuditDate(doneAt)}</span> : null}
+        </span>
       </label>
       {error ? (
         <p className="cm-small cm-field__error" role="alert">
@@ -279,6 +289,29 @@ export function PlanProgress({ initialDoneIds, total }: { initialDoneIds: string
     <span className="cm-pill cm-tnum" data-testid="plan-progress" aria-live="polite">
       {done} / {total} fait{done > 1 ? 's' : ''}
     </span>
+  );
+}
+
+/* --------------------------- Copie message LinkedIn ------------------------ */
+
+export function CopyLinkedInButton({ message }: { message: string }) {
+  const [copied, setCopied] = useState<'idle' | 'ok' | 'error'>('idle');
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(message);
+      setCopied('ok');
+    } catch {
+      setCopied('error');
+    }
+    setTimeout(() => setCopied('idle'), 2500);
+  };
+  return (
+    <div className="cm-stack" style={{ gap: 8 }}>
+      <button type="button" className="cm-btn cm-btn--secondary cm-btn--sm" onClick={() => void copy()} data-testid="copy-linkedin">
+        {copied === 'ok' ? 'Message LinkedIn copié ✓' : copied === 'error' ? 'Copie refusée par le navigateur' : 'Copier un message LinkedIn'}
+      </button>
+      {copied === 'error' ? <code className="cm-code">{message}</code> : null}
+    </div>
   );
 }
 

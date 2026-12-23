@@ -330,10 +330,27 @@ describe('Rattachement d’un audit anonyme', () => {
   });
 });
 
-describe('Plan d’action persisté', () => {
-  it('coche puis décoche une action, retrouvée après relecture', async () => {
+describe('Plan d’action persisté et reporté après relance', () => {
+  function addFinding(auditId: string, criterionId: string, earned: number, max: number) {
+    return updateDb((db) => {
+      db.findings.push({
+        id: `fnd_${auditId}_${criterionId}`,
+        auditId,
+        criterionId,
+        state: earned >= max ? 'conforme' : earned > 0 ? 'partiel' : 'absent',
+        earned,
+        max,
+        note: 'test',
+        fixExample: '',
+        createdAt: new Date().toISOString(),
+      });
+    });
+  }
+
+  it('coche puis décoche une action, retrouvée après relecture, rattachée au site', async () => {
     const orgId = accountA.organization.id;
     const summary = (await listSitesForOrg(orgId)).find((s) => s.site.domain === 'claim.example.fr')!;
+    const siteId = summary.site.id;
     const auditId = summary.audits[0].id;
     await updateDb((db) => {
       const a = db.audits.find((x) => x.id === auditId);
@@ -343,22 +360,93 @@ describe('Plan d’action persisté', () => {
         a.completedAt = new Date().toISOString();
       }
     });
+    await addFinding(auditId, 'pv.lisibilite-mobile', 0, 13);
     const done = await setChecklistItem({ orgId, auditId, criterionId: 'pv.lisibilite-mobile', done: true });
-    expect(done).toEqual({ ok: true, done: true });
-    let detail = await getSiteDetailForOrg(orgId, summary.site.id);
+    expect(done.ok).toBe(true);
+    expect(done.done).toBe(true);
+    expect(done.doneAt).toBeTruthy();
+    let detail = await getSiteDetailForOrg(orgId, siteId);
     expect(detail?.checklist).toContain('pv.lisibilite-mobile');
 
-    // Persisté en base : une nouvelle lecture (équivalent rechargement) le retrouve.
+    // Persisté en base sur organisation + site + critère (pas sur l'audit).
     const db = await readDb();
-    expect(db.checklistItems.some((c) => c.auditId === auditId && c.criterionId === 'pv.lisibilite-mobile')).toBe(true);
+    const stored = db.checklistItems.find((c) => c.criterionId === 'pv.lisibilite-mobile' && c.siteId === siteId);
+    expect(stored).toBeTruthy();
+    expect(stored?.organizationId).toBe(orgId);
+    expect(JSON.stringify(stored)).not.toContain(auditId);
 
     const undone = await setChecklistItem({ orgId, auditId, criterionId: 'pv.lisibilite-mobile', done: false });
-    expect(undone).toEqual({ ok: true, done: false });
-    detail = await getSiteDetailForOrg(orgId, summary.site.id);
+    expect(undone.done).toBe(false);
+    detail = await getSiteDetailForOrg(orgId, siteId);
     expect(detail?.checklist).not.toContain('pv.lisibilite-mobile');
   });
 
-  it('refuse un critère inconnu ou l’audit d’un autre compte', async () => {
+  it('survit à une relance : reste cochée avec sa date si le critère échoue encore, sort de la liste s’il réussit', async () => {
+    const orgId = accountA.organization.id;
+    const summary = (await listSitesForOrg(orgId)).find((s) => s.site.domain === 'claim.example.fr')!;
+    const siteId = summary.site.id;
+    // Aucun audit actif ne doit bloquer la relance.
+    await updateDb((db) => {
+      for (const a of db.audits) {
+        if (a.siteId === siteId && (a.status === 'en_attente' || a.status === 'en_cours')) {
+          a.status = 'termine';
+          a.score = 50;
+          a.completedAt = new Date().toISOString();
+        }
+      }
+    });
+    // Nouvel audit terminé, critère toujours en échec.
+    const relaunched = await startSiteAudit({ orgId, siteId });
+    expect(relaunched.ok).toBe(true);
+    if (!relaunched.ok) return;
+    const secondAuditId = relaunched.audit.id;
+    const checkedAt = '2026-12-20T09:00:00.000Z';
+    await updateDb((db) => {
+      const a = db.audits.find((x) => x.id === secondAuditId)!;
+      a.status = 'termine';
+      a.score = 61;
+      a.completedAt = new Date().toISOString();
+    });
+    await addFinding(secondAuditId, 'pv.lisibilite-mobile', 0, 13);
+    await addFinding(secondAuditId, 'ao.logos', 10, 10);
+    const first = await setChecklistItem({ orgId, siteId, criterionId: 'pv.lisibilite-mobile', done: true, now: new Date(checkedAt) });
+    expect(first.doneAt).toBe(checkedAt);
+    const logoDone = await setChecklistItem({ orgId, siteId, criterionId: 'ao.logos', done: true });
+    expect(logoDone.ok).toBe(true);
+
+    let detail = await getSiteDetailForOrg(orgId, siteId);
+    expect(detail?.latest?.id).toBe(secondAuditId);
+    expect(detail?.checklist).toContain('pv.lisibilite-mobile');
+    // `ao.logos` est réussi sur ce nouvel audit : il sort de la liste des freins.
+    expect(detail?.checklist).not.toContain('ao.logos');
+    expect(detail?.checklistDates['pv.lisibilite-mobile']).toBe(checkedAt);
+
+    // Relance suivante : le critère est enfin réussi → il sort de la liste, la date est conservée.
+    const third = await startSiteAudit({ orgId, siteId });
+    expect(third.ok).toBe(true);
+    if (!third.ok) return;
+    const thirdAuditId = third.audit.id;
+    await updateDb((db) => {
+      const a = db.audits.find((x) => x.id === thirdAuditId)!;
+      a.status = 'termine';
+      a.score = 74;
+      a.completedAt = new Date().toISOString();
+    });
+    await addFinding(thirdAuditId, 'pv.lisibilite-mobile', 13, 13);
+    detail = await getSiteDetailForOrg(orgId, siteId);
+    expect(detail?.latest?.id).toBe(thirdAuditId);
+    expect(detail?.checklist).not.toContain('pv.lisibilite-mobile');
+    expect(detail?.checklistDates['pv.lisibilite-mobile']).toBe(checkedAt);
+
+    // Re-cocher un critère déjà coché conserve la date d'origine.
+    const again = await setChecklistItem({ orgId, siteId, criterionId: 'ao.logos', done: true, now: new Date('2026-12-23T10:00:00.000Z') });
+    expect(again.ok).toBe(true);
+    const db = await readDb();
+    const logosItem = db.checklistItems.find((c) => c.siteId === siteId && c.criterionId === 'ao.logos');
+    expect(logosItem?.doneAt).toBe(logoDone.doneAt);
+  });
+
+  it('refuse un critère inconnu ou le site d’un autre compte', async () => {
     const orgId = accountA.organization.id;
     const summary = (await listSitesForOrg(orgId))[0];
     const auditId = summary.audits[0].id;
@@ -506,7 +594,7 @@ describe('Suppression de compte (RGPD)', () => {
     expect(db.evidence.some((e) => e.id === 'evd_suppr')).toBe(false);
     expect(db.reports.some((r) => r.auditId === auditId)).toBe(false);
     expect(db.badges.some((b) => b.auditId === auditId)).toBe(false);
-    expect(db.checklistItems.some((c) => c.auditId === auditId)).toBe(false);
+    expect(db.checklistItems.some((c) => c.siteId === added.site.id)).toBe(false);
     expect(db.contactRequests.some((c) => c.id === 'dem_suppr')).toBe(false);
     expect(db.sessions.some((s) => s.userId === user.id)).toBe(false);
     expect(db.passwordResetTokens.some((t) => t.userId === user.id)).toBe(false);

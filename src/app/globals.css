@@ -3441,3 +3441,109 @@ textarea.cm-input {
   font-weight: 700;
   letter-spacing: -0.035em;
 }
+
+/* Exemple d'audit sur l'accueil : mention explicite « site tiers, pas un client ». */
+.cm-real-card__disclaimer {
+  margin-top: 4px;
+  font-size: 0.75rem;
+  line-height: 1.35;
+  color: var(--cm-slate);
+  max-width: 30ch;
+}
+
+.cm-real-card__link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  font-weight: 600;
+  font-size: 0.9375rem;
+}
+
+/* Cas d'audit réels (accueil) : articles datés et chiffrés, captures de rapports réels. */
+.cm-case {
+  align-items: flex-start;
+  height: 100%;
+}
+
+.cm-case__figure {
+  margin: 4px 0 2px;
+  width: 100%;
+  border: 1px solid var(--cm-line);
+  border-radius: 10px;
+  overflow: hidden;
+  background: var(--cm-paper);
+}
+
+.cm-case__figure img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.cm-case__figure figcaption {
+  padding: 7px 10px;
+  font-size: 0.75rem;
+  color: var(--cm-slate);
+  background: var(--cm-white);
+  border-top: 1px solid var(--cm-line);
+}
+
+/* Liens de titre dans les cartes : cible tactile d'au moins 40 px. */
+.cm-card .cm-h3 a,
+.cm-card h3 a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+}
+
+/* Formulaire de contact sur l'accueil : case à cocher avec zone tactile 40 px. */
+.cm-contact-home .cm-checkline {
+  position: relative;
+  padding-left: 48px;
+}
+
+.cm-contact-home .cm-checkline .cm-checkbox {
+  position: absolute;
+  left: -9px;
+  top: -8px;
+  width: 40px;
+  height: 40px;
+  opacity: 0;
+  margin: 0;
+}
+
+.cm-contact-home .cm-checkline::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 1px;
+  width: 22px;
+  height: 22px;
+  border: 1.5px solid var(--cm-line);
+  border-radius: 6px;
+  background: var(--cm-white);
+}
+
+.cm-contact-home .cm-checkline:has(.cm-checkbox:checked)::before {
+  background: var(--cm-teal-strong);
+  border-color: var(--cm-teal-strong);
+}
+
+.cm-contact-home .cm-checkline:has(.cm-checkbox:checked)::after {
+  content: '✓';
+  position: absolute;
+  left: 5px;
+  top: 1px;
+  width: 12px;
+  height: 22px;
+  color: var(--cm-white);
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 22px;
+  text-align: center;
+}
+
+.cm-contact-home .cm-checkline:has(.cm-checkbox:focus-visible)::before {
+  outline: 3px solid var(--cm-focus);
+  outline-offset: 2px;
+}

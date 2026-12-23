@@ -53,6 +53,14 @@ export default async function LegalDocumentPage({ params }: { params: Promise<{ 
         <div className="cm-container cm-narrow cm-stack--lg cm-stack">
           <Prose sections={doc.sections} toc />
 
+          {doc.slug === 'confidentialite' ? (
+            <p className="cm-small cm-muted">
+              Droits prévus par le RGPD :{' '}
+              <Link href="/legal/retrait">exercer vos droits RGPD (contestation et retrait)</Link>, ou écrire via la page{' '}
+              <Link href="/contact">contact</Link>.
+            </p>
+          ) : null}
+
           <nav className="cm-card cm-stack" aria-label="Autres documents légaux" style={{ gap: 10 }}>
             <h2 className="cm-h3">Autres documents</h2>
             <ul className="cm-list">

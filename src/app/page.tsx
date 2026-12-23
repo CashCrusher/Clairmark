@@ -2,12 +2,13 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { Button, buttonClass } from '@/components/Button';
 import { Card } from '@/components/Card';
+import { ContactForm } from '@/components/ContactForm';
 import { Field } from '@/components/Field';
 import { JsonLd } from '@/components/JsonLd';
 import { ScoreBadge } from '@/components/ScoreBadge';
 import { SiteShell } from '@/components/SiteHeader';
 import { CRITERIA, GRID_LABEL, PILLARS } from '@/lib/clairmark/grid';
-import { REAL_AUDIT } from '@/lib/clairmark/real-example';
+import { REAL_AUDIT, SECOND_REAL_AUDIT } from '@/lib/clairmark/real-example';
 import { jsonLdOrganization, jsonLdSoftwareApplication, jsonLdWebSite, pageMetadata, SITE_DESCRIPTION, SITE_UPDATED, SITE_UPDATED_FR } from '@/lib/seo';
 
 const STEPS = [
@@ -17,7 +18,7 @@ const STEPS = [
   },
   {
     title: 'La grille v2 analyse vos preuves',
-    body: 'Jusqu’à quatre pages utiles : accueil, clients, tarifs et mentions légales. Chaque point s’appuie sur un extrait cité.',
+    body: 'Jusqu’à trois pages utiles sans compte (accueil, tarifs, confidentialité ou mentions), quatre avec un compte gratuit. Chaque point s’appuie sur un extrait cité.',
   },
   {
     title: 'Vous obtenez un score et trois priorités',
@@ -57,7 +58,7 @@ export default function HomePage() {
                 id="home-url"
                 name="url"
                 label="L’adresse de votre site"
-                hint="Gratuit · 4 pages analysées au maximum · Aucun compte requis"
+                hint="Gratuit · 3 pages analysées sans compte (4 avec un compte) · Aucun compte requis"
                 placeholder="exemple.fr"
                 type="text"
                 inputMode="url"
@@ -83,9 +84,9 @@ export default function HomePage() {
             </p>
           </div>
 
-          <aside className="cm-real-card" aria-label="Exemple d’audit réel">
+          <aside className="cm-real-card" aria-label="Exemple d’audit réel — site tiers, pas un client Clairmark">
             <header className="cm-real-card__head">
-              <span className="cm-real-card__tag">Audit réel</span>
+              <span className="cm-real-card__tag">Exemple d’audit réel</span>
               <span className="cm-real-card__meta cm-tnum">{REAL_AUDIT.gridLabel}</span>
             </header>
             <div className="cm-real-card__top">
@@ -95,6 +96,9 @@ export default function HomePage() {
                   <span className={`cm-dot cm-dot--${REAL_AUDIT.bandTone}`} aria-hidden="true" />
                   {REAL_AUDIT.bandLabel} · audité le <span className="cm-tnum">{REAL_AUDIT.dateFr}</span>
                 </div>
+                <p className="cm-real-card__disclaimer">
+                  Site tiers public, sans lien avec Clairmark : ce n’est pas un client ni un témoignage.
+                </p>
               </div>
               <div className="cm-real-card__score">
                 <span className="cm-real-card__num cm-tnum">{REAL_AUDIT.score}</span>
@@ -104,7 +108,7 @@ export default function HomePage() {
             <figure className="cm-real-card__shot">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={REAL_AUDIT.evidence.image} alt={REAL_AUDIT.evidence.alt} width={1280} height={800} loading="eager" />
-              <figcaption>Capture réelle de la page d’accueil pendant l’audit.</figcaption>
+              <figcaption>Capture réelle de la page d’accueil pendant l’audit (filigrane Clairmark).</figcaption>
             </figure>
             <div className="cm-real-card__brake">
               <span className="cm-real-card__brake-label">Frein principal</span>
@@ -113,6 +117,9 @@ export default function HomePage() {
               </strong>
               <p>{REAL_AUDIT.brake.note}</p>
             </div>
+            <Link href={REAL_AUDIT.reportUrl} className="cm-real-card__link">
+              Voir le rapport public de {REAL_AUDIT.domain} →
+            </Link>
           </aside>
         </div>
       </section>
@@ -186,6 +193,11 @@ export default function HomePage() {
               La grille est publique et versionnée : cinq piliers pondérés, 21 critères, 100 points. Vous pouvez lire les
               critères, comparer les offres ou parcourir le centre d’aide avant de soumettre votre site.
             </p>
+            <p className="cm-small cm-muted">
+              Aujourd’hui : audit et rapport complet gratuits, sans compte (jusqu’à {REAL_AUDIT.checkedPages} pages analysées sans
+              compte, 4 avec un compte gratuit). L’offre Pro est annoncée à <strong>19 €/mois</strong>, paiement pas encore
+              ouvert : aucun débit aujourd’hui. <Link href="/tarifs">Voir les tarifs</Link>.
+            </p>
             <div className="cm-row">
               <Link href="/methode" className={buttonClass('secondary')}>
                 Lire la méthode et les 21 critères
@@ -214,14 +226,18 @@ export default function HomePage() {
                 {REAL_AUDIT.domain} lors de l’audit réel du <span className="cm-tnum">{REAL_AUDIT.dateFr}</span>.
               </p>
               <blockquote className="cm-proof-strip__quote">
-                <span className="cm-proof-strip__label">Extrait cité</span>
+                <span className="cm-proof-strip__label">Extrait cité — exemple d’audit, pas un client</span>
                 <p>{REAL_AUDIT.evidence.extract}</p>
                 <footer className="cm-small cm-muted">
-                  {REAL_AUDIT.evidence.position} · <span className="cm-tnum">source : {REAL_AUDIT.evidence.sourceUrl}</span>
+                  {REAL_AUDIT.evidence.position} · relevé le <span className="cm-tnum">{REAL_AUDIT.observationDateFr}</span> ·{' '}
+                  <a href={REAL_AUDIT.evidence.sourceUrl} target="_blank" rel="noopener noreferrer">
+                    Vérifier la source sur linear.app
+                  </a>
                 </footer>
               </blockquote>
               <p className="cm-small cm-muted">
-                Exemple réel, sans lien avec Clairmark. Pour voir le détail complet des 21 critères, ouvrez{' '}
+                Exemple réel, sans lien avec Clairmark : ce n’est pas une preuve sociale de Clairmark. Pour voir le détail complet
+                des 21 critères, ouvrez <Link href={REAL_AUDIT.reportUrl}>le rapport public de {REAL_AUDIT.domain}</Link> ou{' '}
                 <Link href="/exemple-de-rapport">le rapport d’exemple</Link>.
               </p>
             </div>
@@ -248,6 +264,60 @@ export default function HomePage() {
               </ul>
             </div>
           </div>
+        </div>
+      </section>
+
+      <section className="cm-section cm-section--tight" aria-labelledby="cas-titre">
+        <div className="cm-container cm-stack--lg cm-stack">
+          <div className="cm-stack" style={{ gap: 8 }}>
+            <span className="cm-eyebrow">Cas d’audit réels</span>
+            <h2 id="cas-titre" className="cm-h2">
+              Deux sites tiers passés à la grille, rapports publics
+            </h2>
+            <p className="cm-muted" style={{ maxWidth: '66ch' }}>
+              Ces deux exemples sont des audits réels de sites publics, sans lien avec Clairmark : ce ne sont ni des clients ni
+              des témoignages. Chaque rapport est daté et consultable en entier, avec ses extraits et ses captures.
+            </p>
+          </div>
+          <div className="cm-grid cm-grid--2">
+            <article className="cm-case cm-card cm-stack" style={{ gap: 10 }}>
+              <span className="cm-eyebrow">Cas d’audit public · {REAL_AUDIT.domain}</span>
+              <h3 className="cm-h3">
+                {REAL_AUDIT.domain} : {REAL_AUDIT.score}/100, « {REAL_AUDIT.bandLabel} », audité le{' '}
+                {REAL_AUDIT.observationDateFr}
+              </h3>
+              <p className="cm-muted">
+                Preuve visible : <strong className="cm-tnum">23 points sur 29</strong>, soit 79 % du pilier. Preuves réelles : 17
+                points sur 26. Il reste 35 points récupérables, dont 6 sur « Preuve vérifiable ».
+              </p>
+              <figure className="cm-case__figure">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={REAL_AUDIT.reportImage.src} alt={REAL_AUDIT.reportImage.alt} width={1280} height={800} loading="lazy" />
+                <figcaption>Capture réelle du rapport public de {REAL_AUDIT.domain} pendant l’audit.</figcaption>
+              </figure>
+              <Link href={REAL_AUDIT.reportUrl} className={buttonClass('secondary', 'sm')}>
+                Lire le rapport public de {REAL_AUDIT.domain}
+              </Link>
+            </article>
+            <article className="cm-case cm-card cm-stack" style={{ gap: 10 }}>
+              <span className="cm-eyebrow">Cas d’audit public · {SECOND_REAL_AUDIT.domain}</span>
+              <h3 className="cm-h3">
+                {SECOND_REAL_AUDIT.domain} : {SECOND_REAL_AUDIT.score}/100, « {SECOND_REAL_AUDIT.bandLabel} », audité le{' '}
+                {SECOND_REAL_AUDIT.observationDateFr}
+              </h3>
+              <p className="cm-muted">
+                Preuve visible : <strong className="cm-tnum">12 points sur 29</strong>, soit 41 % du pilier. Preuves réelles : 0
+                point sur 26. Il reste 64 points récupérables, dont 6 sur « Preuve vérifiable ».
+              </p>
+              <Link href={SECOND_REAL_AUDIT.reportUrl} className={buttonClass('secondary', 'sm')}>
+                Lire le rapport public de {SECOND_REAL_AUDIT.domain}
+              </Link>
+            </article>
+          </div>
+          <p className="cm-small cm-muted">
+            Ce sont des cas d’audit, pas des études de cas clients : Clairmark ne publie pas encore de témoignage client.
+            Méthode et grille : <Link href="/methode">voir les 21 critères</Link>.
+          </p>
         </div>
       </section>
 
@@ -322,6 +392,25 @@ export default function HomePage() {
               </p>
             </div>
           </Card>
+        </div>
+      </section>
+
+      <section className="cm-section cm-section--tight" aria-labelledby="contact-accueil-titre">
+        <div className="cm-container">
+          <div className="cm-contact-home" style={{ maxWidth: 760 }}>
+            <Card className="cm-stack" style={{ gap: 12 }}>
+              <span className="cm-eyebrow">Contact</span>
+              <h2 id="contact-accueil-titre" className="cm-h2">
+                Une question ou un constat à contester ?
+              </h2>
+              <p className="cm-muted">
+                Écrivez directement à Clairmark : la demande est enregistrée et nous répondons en général sous deux jours ouvrés.
+                Aucun e-mail automatique n’est envoyé pour l’instant. Vous pouvez aussi lire la{' '}
+                <Link href="/methode">méthode complète</Link> ou la page <Link href="/contact">contact</Link>.
+              </p>
+              <ContactForm />
+            </Card>
+          </div>
         </div>
       </section>
     </SiteShell>

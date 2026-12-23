@@ -116,10 +116,10 @@ export const LEGAL_DOCS: LegalDocument[] = [
         title: 'Offres et prix',
         bullets: [
           'Gratuit — 0 € : jusqu’à 3 sites suivis, rapport complet à chaque audit (score, cinq sous-scores, 21 critères et preuves), plan d’action, historique, rapport public et badge.',
-          'Pro — 22,80 € TTC par mois (TVA incluse, 19 € HT) : plus de 3 sites, audits illimités, suivi automatique et relances planifiées, comparatif concurrents, export PDF du rapport.',
-          'Agence — 94,80 € TTC par mois (TVA incluse, 79 € HT) : jusqu’à 10 sites clients, rapports à la marque de l’agence, vue multi-sites, suivi et comparaison.',
+          'Pro — 19 € HT / mois (HT, TVA ajoutée au paiement) : plus de 3 sites, audits illimités, suivi automatique et relances planifiées, comparatif concurrents, export PDF du rapport.',
+          'Agence — 79 € HT / mois (HT, TVA ajoutée au paiement) : jusqu’à 10 sites clients, rapports à la marque de l’agence, vue multi-sites, suivi et comparaison.',
         ],
-        note: 'Les prix sont indiqués toutes taxes comprises pour la France métropolitaine ; la TVA applicable est celle du pays de consommation. Le paiement est opéré par Whop, qui ajoute la TVA de 20 % aux prix hors taxes indiqués.',
+        note: 'Les prix sont indiqués hors taxes ; la TVA applicable est celle du pays de consommation et est ajoutée par Whop au paiement.',
       },
       {
         title: 'Commande et paiement',

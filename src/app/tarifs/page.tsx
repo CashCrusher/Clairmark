@@ -13,7 +13,7 @@ import { jsonLdFaq, pageMetadata } from '@/lib/seo';
 export const metadata: Metadata = pageMetadata({
   title: 'Tarifs',
   description:
-    'Tarifs Clairmark : rapport complet gratuit (jusqu’à 3 sites), Pro 22,80 €/mois TTC (TVA incluse, 19 € HT), Agence 94,80 €/mois TTC (TVA incluse, 79 € HT). Paiement sécurisé par Whop, résiliable, sans engagement.',
+    'Tarifs Clairmark : rapport complet gratuit (jusqu’à 3 sites), Pro 19 € HT / mois et Agence 79 € HT / mois (HT, TVA ajoutée au paiement). Paiement sécurisé par Whop, résiliable, sans engagement.',
   path: '/tarifs',
   updated: '2026-12-23',
 });
@@ -26,11 +26,11 @@ const FAQ_ITEMS = [
   },
   {
     question: 'Que comprend l’offre Pro ?',
-    answer: `Pro à 22,80 € TTC par mois (TVA incluse, 19 € HT) : ${PRO_FEATURES.join(' ; ')}. Le rapport complet reste gratuit sur toutes les offres.`,
+    answer: `Pro à 19 € HT / mois (HT, TVA ajoutée au paiement) : ${PRO_FEATURES.join(' ; ')}. Le rapport complet reste gratuit sur toutes les offres.`,
   },
   {
     question: 'Que comprend l’offre Agence ?',
-    answer: `Agence à 94,80 € TTC par mois (TVA incluse, 79 € HT) : ${AGENCE_FEATURES.join(' ; ')}.`,
+    answer: `Agence à 79 € HT / mois (HT, TVA ajoutée au paiement) : ${AGENCE_FEATURES.join(' ; ')}.`,
   },
   {
     question: 'Le rapport sera-t-il tronqué un jour ?',
@@ -78,9 +78,9 @@ const PLANS: Plan[] = [
   },
   {
     name: 'Pro',
-    price: '22,80 €',
-    period: 'par mois TTC',
-    priceNote: 'TVA incluse, 19 € HT',
+    price: '19 €',
+    period: 'HT / mois',
+    priceNote: 'HT, TVA ajoutée au paiement',
     tagline: 'Pour celles et ceux qui suivent plusieurs sites dans la durée.',
     featured: true,
     badge: 'Sans engagement',
@@ -95,9 +95,9 @@ const PLANS: Plan[] = [
   },
   {
     name: 'Agence',
-    price: '94,80 €',
-    period: 'par mois TTC',
-    priceNote: 'TVA incluse, 79 € HT',
+    price: '79 €',
+    period: 'HT / mois',
+    priceNote: 'HT, TVA ajoutée au paiement',
     tagline: 'Pour plusieurs sites clients, à votre marque.',
     badge: 'Sans engagement',
     features: [
@@ -138,13 +138,13 @@ export default function PricingPage() {
           path="/tarifs"
           updated="2026-12-23"
           title="Le rapport complet est gratuit. Les offres Pro et Agence sont disponibles."
-          lede="Clairmark se vend sur la confiance et des audits vrais : le rapport entier reste gratuit et sans verrou. Les offres payantes financent ce qui consomme des ressources : plus de 3 sites, audits illimités, suivi automatique, comparatif concurrents, export PDF, et l’offre Agence pour plusieurs sites clients. Le paiement est opéré par Whop, en euros TTC."
+          lede="Clairmark se vend sur la confiance et des audits vrais : le rapport entier reste gratuit et sans verrou. Les offres payantes financent ce qui consomme des ressources : plus de 3 sites, audits illimités, suivi automatique, comparatif concurrents, export PDF, et l’offre Agence pour plusieurs sites clients. Le paiement est opéré par Whop, en euros HT ; la TVA est ajoutée par Whop au paiement."
         >
           <div className="cm-legal-banner" role="note">
             <span className="cm-dot cm-dot--teal" aria-hidden="true" />
             <p>
-              <strong>Paiement sécurisé par Whop.</strong> Pro : 22,80 € TTC/mois (TVA incluse, 19 € HT). Agence :
-              94,80 € TTC/mois (TVA incluse, 79 € HT). Abonnement mensuel, résiliable, sans engagement.
+              <strong>Paiement sécurisé par Whop.</strong> Pro : 19 € HT / mois. Agence : 79 € HT / mois. HT, TVA ajoutée au paiement.
+              Abonnement mensuel, résiliable, sans engagement.
             </p>
           </div>
         </PageHead>
@@ -211,8 +211,8 @@ export default function PricingPage() {
             </Link>
           </div>
           <p className="cm-small cm-muted">
-            Tous les audits utilisent la même grille publique : {GRID_LABEL}. Les montants sont indiqués en euros TTC pour la
-            France métropolitaine ; la TVA applicable est celle du pays de consommation. Les conditions de vente
+            Tous les audits utilisent la même grille publique : {GRID_LABEL}. Les montants sont indiqués en euros HT ; la TVA
+            applicable est celle du pays de consommation et est ajoutée par Whop au paiement. Les conditions de vente
             (/legal/cgv) s’appliquent à tout abonnement.
           </p>
         </div>

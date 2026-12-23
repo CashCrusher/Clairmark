@@ -122,8 +122,8 @@ export default async function AppDashboardPage({
           <p className="cm-small cm-muted">{plan.summary}</p>
           <p className="cm-small cm-muted">
             {planInfo.plan === 'gratuit'
-              ? 'Offres payantes : Pro 22,80 €/mois TTC (TVA incluse, 19 € HT) et Agence 94,80 €/mois TTC (TVA incluse, 79 € HT). Paiement sécurisé par Whop, résiliable, sans engagement.'
-              : 'Abonnement géré par Whop, résiliable, sans engagement. TVA incluse dans le prix affiché.'}{' '}
+              ? 'Offres payantes : Pro 19 € HT / mois et Agence 79 € HT / mois. HT, TVA ajoutée au paiement. Paiement sécurisé par Whop, résiliable, sans engagement.'
+              : 'Abonnement géré par Whop, résiliable, sans engagement. Prix hors taxes, TVA ajoutée par Whop au paiement.'}{' '}
             <Link href="/tarifs">Voir les tarifs</Link>.
           </p>
           {lastAuditDate ? (
@@ -217,8 +217,8 @@ export default async function AppDashboardPage({
           {quotaReached ? (
             <p className="cm-notice" role="note">
               Limite de {planInfo.maxSites} sites atteinte sur votre offre {plan.label.toLowerCase()}. Le bouton d’ajout est
-              désactivé tant qu’un site n’est pas supprimé. Pour suivre plus de sites, passez à l’offre Pro (22,80 €/mois TTC,
-              TVA incluse, 19 € HT) ou Agence (94,80 €/mois TTC, TVA incluse, 79 € HT), paiement sécurisé par Whop :{' '}
+              désactivé tant qu’un site n’est pas supprimé. Pour suivre plus de sites, passez à l’offre Pro (19 € HT / mois) ou
+              Agence (79 € HT / mois), HT, TVA ajoutée au paiement, paiement sécurisé par Whop :{' '}
               <Link href="/tarifs">voir les tarifs</Link>.
             </p>
           ) : null}

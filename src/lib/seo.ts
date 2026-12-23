@@ -123,7 +123,7 @@ export function jsonLdWebSite(): Json {
   };
 }
 
-/** Offres Clairmark : Gratuit (0 €), Pro (22,80 € TTC/mois), Agence (94,80 € TTC/mois), paiement Whop. */
+/** Offres Clairmark : Gratuit (0 €), Pro (19 € HT/mois), Agence (79 € HT/mois), paiement Whop. */
 export const SOFTWARE_OFFERS = [
   {
     name: 'Gratuit',
@@ -134,18 +134,18 @@ export const SOFTWARE_OFFERS = [
   },
   {
     name: 'Pro',
-    price: '22.80',
+    price: '19',
     priceCurrency: 'EUR',
     description:
-      '22,80 € TTC par mois (TVA incluse, 19 € HT), paiement sécurisé par Whop, résiliable, sans engagement : plus de 3 sites, audits illimités, suivi automatique, comparatif concurrents, export PDF.',
+      '19 € HT par mois (HT, TVA ajoutée au paiement), paiement sécurisé par Whop, résiliable, sans engagement : plus de 3 sites, audits illimités, suivi automatique, comparatif concurrents, export PDF.',
     url: '/tarifs',
   },
   {
     name: 'Agence',
-    price: '94.80',
+    price: '79',
     priceCurrency: 'EUR',
     description:
-      '94,80 € TTC par mois (TVA incluse, 79 € HT), paiement sécurisé par Whop, résiliable, sans engagement : jusqu’à 10 sites clients, rapports à la marque de l’agence, suivi et comparaison.',
+      '79 € HT par mois (HT, TVA ajoutée au paiement), paiement sécurisé par Whop, résiliable, sans engagement : jusqu’à 10 sites clients, rapports à la marque de l’agence, suivi et comparaison.',
     url: '/agences',
   },
 ] as const;

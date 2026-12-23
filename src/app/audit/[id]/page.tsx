@@ -273,8 +273,8 @@ export default async function AuditResultPage({ params }: { params: Promise<{ id
             <h2 className="cm-h3">Offres Pro et Agence</h2>
             <p className="cm-small">
               Le rapport de cet audit reste complet et gratuit. Ce qui coûte de la ressource est proposé sur l’offre Pro
-              (22,80 €/mois TTC, TVA incluse, 19 € HT) et l’offre Agence (94,80 €/mois TTC, TVA incluse, 79 € HT), paiement
-              sécurisé par Whop, résiliable, sans engagement :
+              (19 € HT / mois) et l’offre Agence (79 € HT / mois), HT, TVA ajoutée au paiement. Paiement sécurisé par Whop,
+              résiliable, sans engagement :
             </p>
             <ul className="cm-list">
               {PRO_FEATURES.map((item) => (

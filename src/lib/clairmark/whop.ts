@@ -2,26 +2,31 @@ import crypto from 'node:crypto';
 
 /**
  * Intégration Whop (paiement des offres Pro et Agence).
- * - liens de checkout et identifiants de plans réels du business FastPoint ;
+ * - liens de checkout et identifiants de plans réels du business Clairmark ;
  * - vérification de la signature des webhooks (Standard Webhooks, HMAC-SHA256) ;
  * - lecture des événements d'abonnement (paiement, activation, désactivation).
  */
 
 export type WhopPlan = 'pro' | 'agence';
 
-export const WHOP_PRODUCT_ID = 'prod_Sh5Wtc8UicFOg';
+export const WHOP_COMPANY_ID = 'biz_XuvRkzihtXfJw1';
+export const WHOP_PRODUCT_ID = 'prod_Lqo4SfAK0OqQU';
 
 export const WHOP_PLAN_IDS: Record<string, WhopPlan> = {
-  plan_rcqY8eZYFyEOZ: 'pro',
-  plan_hf2qKnH2QwM1v: 'agence',
+  plan_DTLRyqnijgR9h: 'pro',
+  plan_hEopiKex9ZFSR: 'agence',
 };
 
 export const WHOP_CHECKOUT_URLS: Record<WhopPlan, string> = {
-  pro: 'https://whop.com/checkout/ch_SqCGahrkP2ItC1n/',
-  agence: 'https://whop.com/checkout/ch_u7VYge9eDnNCvEX/',
+  pro: 'https://whop.com/checkout/ch_NwJckEzRXIAu11K/',
+  agence: 'https://whop.com/checkout/ch_Lejy1QOyPEkSf3x/',
 };
 
 export const WHOP_PAYMENT_MENTION = 'Paiement sécurisé par Whop, résiliable, sans engagement.';
+
+/** Mention obligatoire à côté des prix : ils sont affichés hors taxes. */
+export const WHOP_TAX_MENTION = 'HT, TVA ajoutée au paiement';
+export const WHOP_TAX_NOTE = 'Prix hors taxes, TVA ajoutée par Whop au paiement.';
 
 export const WHOP_HANDLED_EVENTS = [
   'payment.succeeded',

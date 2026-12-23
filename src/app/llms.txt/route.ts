@@ -60,12 +60,12 @@ const PAGES: Entry[] = [
   {
     path: '/tarifs',
     title: 'Tarifs',
-    description: 'Rapport complet gratuit ; Pro 22,80 € TTC/mois (TVA incluse, 19 € HT) et Agence 94,80 € TTC/mois (TVA incluse, 79 € HT), paiement sécurisé par Whop, résiliable, sans engagement.',
+    description: 'Rapport complet gratuit ; Pro 19 € HT / mois et Agence 79 € HT / mois (HT, TVA ajoutée au paiement), paiement sécurisé par Whop, résiliable, sans engagement.',
   },
   {
     path: '/agences',
     title: 'Offre agences',
-    description: 'Offre Agence à 94,80 € TTC/mois (TVA incluse, 79 € HT) : jusqu’à 10 sites clients, rapports à la marque de l’agence, suivi et comparaison.',
+    description: 'Offre Agence à 79 € HT / mois (HT, TVA ajoutée au paiement) : jusqu’à 10 sites clients, rapports à la marque de l’agence, suivi et comparaison.',
   },
   {
     path: '/audit',

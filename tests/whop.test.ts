@@ -16,7 +16,7 @@ delete process.env.DATABASE_URL;
 import { POST } from '@/app/api/whop/webhook/route';
 import { createAccount } from '@/lib/clairmark/storage/account-repo';
 import { readDb } from '@/lib/clairmark/storage/json-store';
-import { verifyWhopSignature } from '@/lib/clairmark/whop';
+import { resolveWhopPlan, verifyWhopSignature } from '@/lib/clairmark/whop';
 
 const SECRET = process.env.WHOP_WEBHOOK_SECRET!;
 let orgId = '';
@@ -72,12 +72,12 @@ function paymentEvent(id: string, data: Record<string, unknown> = {}) {
     type: 'payment.succeeded',
     api_version: 'v1',
     timestamp: new Date().toISOString(),
-    account_id: 'biz_Jh4ruUtuTBC9MV',
+    account_id: 'biz_XuvRkzihtXfJw1',
     data: {
       id: 'pay_test_1',
       status: 'succeeded',
       membership_id: 'mem_test_pro',
-      variant_id: 'plan_rcqY8eZYFyEOZ',
+      variant_id: 'plan_DTLRyqnijgR9h',
       customer_email: 'lulu.whop@example.fr',
       metadata: { produit: 'clairmark', offre: 'pro' },
       ...data,
@@ -175,8 +175,7 @@ describe('Webhook /api/whop/webhook', () => {
       data: {
         id: 'mem_test_agence',
         status: 'active',
-        variant_id: 'plan_hf2qKnH2QwM1v',
-        plan: { id: 'plan_hf2qKnH2QwM1v' },
+        plan_id: 'plan_hEopiKex9ZFSR',
         user: { id: 'user_whop_1', email: 'agence.whop@example.fr', username: 'agence' },
         metadata: {},
         renewal_period_end: '2027-01-23T12:00:00.000Z',
@@ -195,6 +194,13 @@ describe('Webhook /api/whop/webhook', () => {
     expect(db.organizations.find((o) => o.ownerUserId === userId)?.plan).toBe('pro');
   });
 
+  it('utilise uniquement les plans du business Clairmark : les anciens identifiants FastPoint ne donnent aucun plan', () => {
+    expect(resolveWhopPlan({ metadata: {}, variantId: 'plan_DTLRyqnijgR9h' })).toBe('pro');
+    expect(resolveWhopPlan({ metadata: {}, variantId: 'plan_hEopiKex9ZFSR' })).toBe('agence');
+    expect(resolveWhopPlan({ metadata: {}, variantId: 'plan_rcqY8eZYFyEOZ' })).toBeNull();
+    expect(resolveWhopPlan({ metadata: {}, variantId: 'plan_hf2qKnH2QwM1v' })).toBeNull();
+  });
+
   it('membership.deactivated repasse le compte en offre gratuite et l’abonnement en canceled', async () => {
     const event = {
       id: 'msg_desactive_1',
@@ -202,8 +208,7 @@ describe('Webhook /api/whop/webhook', () => {
       data: {
         id: 'mem_test_agence',
         status: 'canceled',
-        variant_id: 'plan_hf2qKnH2QwM1v',
-        plan: { id: 'plan_hf2qKnH2QwM1v' },
+        plan_id: 'plan_hEopiKex9ZFSR',
         metadata: {},
       },
     };
@@ -224,8 +229,7 @@ describe('Webhook /api/whop/webhook', () => {
       data: {
         id: 'mem_test_pro',
         status: 'expired',
-        variant_id: 'plan_rcqY8eZYFyEOZ',
-        plan: { id: 'plan_rcqY8eZYFyEOZ' },
+        plan_id: 'plan_DTLRyqnijgR9h',
         metadata: {},
       },
     };

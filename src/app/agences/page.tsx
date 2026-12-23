@@ -11,7 +11,7 @@ import { pageMetadata } from '@/lib/seo';
 export const metadata: Metadata = pageMetadata({
   title: 'Offre agences',
   description:
-    'Clairmark pour les agences : 10 sites, rapports à votre marque, suivi des clients. Offre Agence à 94,80 € TTC/mois (TVA incluse, 79 € HT), paiement sécurisé par Whop, résiliable, sans engagement.',
+    'Clairmark pour les agences : 10 sites, rapports à votre marque, suivi des clients. Offre Agence à 79 € HT / mois (HT, TVA ajoutée au paiement), paiement sécurisé par Whop, résiliable, sans engagement.',
   path: '/agences',
   updated: '2026-12-23',
 });
@@ -49,7 +49,7 @@ export default function AgenciesPage() {
           <Card tone="mint" flat className="cm-stack" style={{ gap: 10 }}>
             <h2 className="cm-h3">Soyons clairs sur l’offre</h2>
             <p>
-              L’offre Agence est disponible à <strong>94,80 € TTC par mois</strong> (TVA incluse, 79 € HT), sans engagement.
+              L’offre Agence est disponible à <strong>79 € HT / mois</strong> (HT, TVA ajoutée au paiement), sans engagement.
               Le paiement est opéré par Whop. Ce qui reste gratuit — l’audit, le score, le rapport complet, le rapport public et
               le badge — continue de fonctionner sans limite d’offre pour regarder quelques sites clients.
             </p>
@@ -139,9 +139,9 @@ export default function AgenciesPage() {
           </Card>
 
           <Card className="cm-stack" style={{ gap: 12 }}>
-            <h2 className="cm-h3">Tarif : 94,80 € par mois TTC</h2>
+            <h2 className="cm-h3">Tarif : 79 € HT / mois</h2>
             <p className="cm-muted">
-              Prix mensuel de l’offre Agence : <strong>94,80 € TTC</strong>, soit 79 € HT (TVA 20 % incluse). {WHOP_PAYMENT_MENTION}
+              Prix mensuel de l’offre Agence : <strong>79 € HT / mois</strong> (HT, TVA ajoutée par Whop au paiement). {WHOP_PAYMENT_MENTION}
               Vous pouvez tester la grille v2 ({GRID_LABEL}) gratuitement sur les sites de vos clients avant de souscrire.
             </p>
             <div className="cm-row">

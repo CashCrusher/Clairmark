@@ -44,8 +44,7 @@ export default function PaymentFailedPage() {
                   —
                 </span>
                 <span>
-                  Les prix sont indiqués TTC : Pro 22,80 €/mois (TVA incluse, 19 € HT), Agence 94,80 €/mois (TVA incluse, 79 €
-                  HT).
+                  Les prix sont indiqués hors taxes : Pro 19 € HT / mois, Agence 79 € HT / mois ; HT, TVA ajoutée au paiement.
                 </span>
               </li>
               <li className="cm-list__item">

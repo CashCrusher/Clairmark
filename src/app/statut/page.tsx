@@ -22,7 +22,7 @@ const COMPONENTS = [
   { name: 'Rapports publics et badges SVG', state: 'operational', detail: 'Disponible. Un badge signale « à actualiser » après 90 jours.' },
   { name: 'Formulaire de contact', state: 'operational', detail: 'Les demandes sont enregistrées. Aucun e-mail automatique n’est envoyé.' },
   { name: 'Comptes et espaces clients', state: 'operational', detail: 'Connexion e-mail et Google, espace client, plan d’action et historique disponibles.' },
-  { name: 'Paiement en ligne et abonnements', state: 'operational', detail: 'Offres Pro et Agence payables via Whop : 22,80 € et 94,80 € TTC par mois, résiliable, sans engagement.' },
+  { name: 'Paiement en ligne et abonnements', state: 'operational', detail: 'Offres Pro et Agence payables via Whop : 19 € et 79 € HT par mois (HT, TVA ajoutée au paiement), résiliable, sans engagement.' },
   { name: 'Suivi des progrès et comparaison concurrents', state: 'partial', detail: 'Historique et comparaison par pilier disponibles ; fonctions avancées en cours de déploiement.' },
   { name: 'Offre agence (multi-sites, marque blanche)', state: 'partial', detail: 'Souscription Agence disponible sur /tarifs ; fonctions multi-sites et marque blanche en cours de déploiement.' },
   { name: 'API publique', state: 'soon', detail: 'À l’étude. Aucune clé ni endpoint public n’est disponible.' },

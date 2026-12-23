@@ -104,8 +104,8 @@ export default async function AppComptePage() {
             <span style={{ width: `${Math.min(100, (used / planInfo.maxSites) * 100)}%` }} />
           </div>
           <p className="cm-small cm-muted">
-            Le rapport complet est gratuit sur toutes les offres. Les offres Pro (22,80 €/mois TTC, TVA incluse, 19 € HT) et
-            Agence (94,80 €/mois TTC, TVA incluse, 79 € HT) sont payables en ligne via Whop, sans engagement ; le changement
+            Le rapport complet est gratuit sur toutes les offres. Les offres Pro (19 € HT / mois) et Agence (79 € HT / mois) sont
+            payables en ligne via Whop, sans engagement ; HT, TVA ajoutée au paiement. Le changement
             d’offre conserve vos sites et votre historique. <Link href="/tarifs">Voir les tarifs</Link>.
           </p>
         </section>

@@ -253,7 +253,7 @@ export const HELP_ARTICLES: Article[] = [
     slug: 'facturation',
     title: 'Facturation, paiement et abonnements',
     excerpt:
-      'Ce que couvrent les offres Pro et Agence, leur prix TTC et HT, et comment le paiement sécurisé par Whop fonctionne.',
+      'Ce que couvrent les offres Pro et Agence, leur prix HT, la TVA ajoutée au paiement et comment le paiement sécurisé par Whop fonctionne.',
     category: 'Compte et domaine',
     updated: '2026-12-23',
     readMinutes: 2,
@@ -271,8 +271,8 @@ export const HELP_ARTICLES: Article[] = [
       {
         title: 'Les offres payantes',
         bullets: [
-          'Pro — 22,80 € TTC par mois (TVA incluse, 19 € HT) : plus de 3 sites, audits illimités, suivi automatique, comparatif concurrents, export PDF.',
-          'Agence — 94,80 € TTC par mois (TVA incluse, 79 € HT) : jusqu’à 10 sites clients, rapports à la marque de l’agence, vue multi-sites, suivi et comparaison.',
+          'Pro — 19 € HT / mois (HT, TVA ajoutée au paiement) : plus de 3 sites, audits illimités, suivi automatique, comparatif concurrents, export PDF.',
+          'Agence — 79 € HT / mois (HT, TVA ajoutée au paiement) : jusqu’à 10 sites clients, rapports à la marque de l’agence, vue multi-sites, suivi et comparaison.',
         ],
       },
       {

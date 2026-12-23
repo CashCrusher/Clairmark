@@ -31,8 +31,8 @@ export default function AppAidePage() {
         <p className="cm-muted" style={{ maxWidth: '64ch' }}>
           L’essentiel en une page. Le rapport complet est toujours gratuit : score, cinq piliers, 21 critères, preuves et plan
           d’action. Ce qui coûte de la ressource (plus de 3 sites, audits illimités, suivi automatique, comparatif concurrents,
-          export PDF) est proposé sur l’offre Pro (22,80 €/mois TTC, TVA incluse, 19 € HT), et l’offre Agence (94,80 €/mois
-          TTC, TVA incluse, 79 € HT) ajoute jusqu’à 10 sites clients et les rapports à votre marque. Paiement sécurisé par Whop,
+          export PDF) est proposé sur l’offre Pro (19 € HT / mois) et l’offre Agence (79 € HT / mois), HT, TVA ajoutée au
+          paiement. L’offre Agence ajoute jusqu’à 10 sites clients et les rapports à votre marque. Paiement sécurisé par Whop,
           résiliable, sans engagement. Pour la grille complète, consultez la{' '}
           <Link href="/methode">méthode publique</Link>.
         </p>

@@ -48,8 +48,8 @@ export default function PaymentSuccessPage() {
                   —
                 </span>
                 <span>
-                  Les tarifs et le détail des offres sont sur la page <Link href="/tarifs">Tarifs</Link> : Pro 22,80 €/mois TTC
-                  (TVA incluse, 19 € HT), Agence 94,80 €/mois TTC (TVA incluse, 79 € HT).
+                  Les tarifs et le détail des offres sont sur la page <Link href="/tarifs">Tarifs</Link> : Pro 19 € HT / mois,
+                  Agence 79 € HT / mois, HT, TVA ajoutée au paiement.
                 </span>
               </li>
               <li className="cm-list__item">

@@ -195,9 +195,9 @@ export default function HomePage() {
             </p>
             <p className="cm-small cm-muted">
               Audit et rapport complet gratuits, sans compte (jusqu’à {REAL_AUDIT.checkedPages} pages analysées sans compte, 4
-              avec un compte gratuit). Les offres payantes sont disponibles : <strong>Pro à 22,80 €/mois TTC</strong> (TVA
-              incluse, 19 € HT) et <strong>Agence à 94,80 €/mois TTC</strong> (TVA incluse, 79 € HT), paiement sécurisé par Whop,
-              résiliable, sans engagement. <Link href="/tarifs">Voir les tarifs</Link>.
+              avec un compte gratuit). Les offres payantes sont disponibles : <strong>Pro à 19 € HT / mois</strong> et
+              <strong>Agence à 79 € HT / mois</strong>, HT, TVA ajoutée au paiement, paiement sécurisé par Whop, résiliable, sans
+              engagement. <Link href="/tarifs">Voir les tarifs</Link>.
             </p>
             <div className="cm-row">
               <Link href="/methode" className={buttonClass('secondary')}>

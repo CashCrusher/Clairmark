@@ -89,6 +89,26 @@ export default function DevelopersPage() {
         </div>
       </section>
 
+      <section className="cm-section cm-section--tight" aria-labelledby="widget-titre">
+        <div className="cm-container cm-stack--lg cm-stack">
+          <h2 id="widget-titre" className="cm-h2">
+            Widget auto-actualisé (offres Pro et Agence)
+          </h2>
+          <p className="cm-muted">
+            Un badge qui suit automatiquement le dernier audit terminé du site. Le client colle le code une seule fois ; le widget
+            affiche toujours le score le plus récent, sans modifier le site hôte.
+          </p>
+          <Card className="cm-stack" style={{ gap: 8 }}>
+            <code className="cm-inline-code">{`<script src="https://votre-domaine/widget.js" data-site="st_7f3a9c" data-theme="auto" data-format="compact" async></script>`}</code>
+            <p className="cm-small cm-muted">
+              Le script crée lui-même son emplacement, rend dans un Shadow DOM, vérifie l’ETag toutes les 15 minutes et à chaque
+              retour sur l’onglet, et se met en pause si le widget n’est pas visible. Aucun cookie ni localStorage. Si l’audit a
+              plus de 90 jours, il affiche « À actualiser ».
+            </p>
+          </Card>
+        </div>
+      </section>
+
       <section className="cm-section cm-section--tight" aria-labelledby="api-principes-titre">
         <div className="cm-container cm-stack--lg cm-stack">
           <h2 id="api-principes-titre" className="cm-h2">

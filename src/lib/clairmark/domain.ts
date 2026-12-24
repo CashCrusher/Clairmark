@@ -331,6 +331,8 @@ export interface Site {
   domain: string;
   createdAt: ISODate;
   updatedAt: ISODate;
+  /** Clé publique du widget auto-actualisé (préfixe st_), uniquement pour les sites Pro et Agence. */
+  widgetKey?: string | null;
 }
 
 export type AuditStatus = 'en_attente' | 'en_cours' | 'termine' | 'erreur';

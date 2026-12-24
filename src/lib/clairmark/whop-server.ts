@@ -1,4 +1,5 @@
 import type { Organization, Subscription } from './domain';
+import crypto from 'node:crypto';
 import { newId, readDb, updateDb } from './storage/json-store';
 import {
   interpretWhopEvent,
@@ -111,6 +112,19 @@ function applyEventToDb(
     const nextPlan: Organization['plan'] = top === 'agence' ? 'agence' : top === 'pro' ? 'pro' : 'gratuit';
     organization.plan = nextPlan;
     organization.updatedAt = timestamp;
+    // Clé widget : présente pour les offres payantes, retirée pour le gratuit.
+    for (const site of db.sites.filter((s) => s.organizationId === organizationId)) {
+      if (nextPlan === 'gratuit') site.widgetKey = null;
+      else if (!site.widgetKey) {
+        // Génération locale unique (même logique que account-repo).
+        let key = '';
+        do {
+          key = `st_${crypto.randomUUID().replace(/-/g, '').slice(0, 10)}`;
+        } while (db.sites.some((s) => s.widgetKey === key));
+        site.widgetKey = key;
+      }
+      site.updatedAt = timestamp;
+    }
   }
   return subscription;
 }
@@ -252,8 +266,20 @@ export async function refreshWhopSubscriptionForOrg(orgId: string): Promise<bool
       const org = tx.organizations.find((o) => o.id === orgId);
       if (org) {
         const activePlan = plan ?? (subscription.plan === 'agence' ? 'agence' : subscription.plan === 'pro' ? 'pro' : null);
-        org.plan = mapped.grantsAccess && activePlan ? activePlan : 'gratuit';
+        const nextPlan: Organization['plan'] = mapped.grantsAccess && activePlan ? activePlan : 'gratuit';
+        org.plan = nextPlan;
         org.updatedAt = timestamp;
+        for (const site of tx.sites.filter((s) => s.organizationId === orgId)) {
+          if (nextPlan === 'gratuit') site.widgetKey = null;
+          else if (!site.widgetKey) {
+            let key = '';
+            do {
+              key = `st_${crypto.randomUUID().replace(/-/g, '').slice(0, 10)}`;
+            } while (tx.sites.some((s) => s.widgetKey === key));
+            site.widgetKey = key;
+          }
+          site.updatedAt = timestamp;
+        }
       }
     });
     return true;

@@ -11,6 +11,7 @@ import type {
   User,
 } from '../domain';
 import { GRID_DATE, GRID_VERSION } from '../grid-v3';
+import { bandForScore } from '../scoring';
 import { ALL_CRITERIA_BY_ID as CRITERIA_BY_ID } from '../grid-registry';
 import { getEnv } from '../env';
 import { DEFAULT_PLAN, siteQuotaFor } from '../plans';
@@ -18,6 +19,7 @@ import { refreshDate } from '../scoring';
 import { normalizePageUrl, validatePublicUrl } from '../engine/url';
 import { newId, parseJsonRow, readDb, updateDb, usesPostgres } from './json-store';
 import { getSql } from './pg';
+import crypto from 'node:crypto';
 
 /* ------------------------------- Comptes ---------------------------------- */
 
@@ -197,6 +199,14 @@ export interface SiteSummary {
   inProgress: Audit | null;
 }
 
+function newWidgetKey(db: Database): string {
+  let key = '';
+  do {
+    key = `st_${crypto.randomUUID().replace(/-/g, '').slice(0, 10)}`;
+  } while (db.sites.some((site) => site.widgetKey === key));
+  return key;
+}
+
 function auditsOfSite(db: Database, siteId: string): Audit[] {
   return db.audits
     .filter((a) => a.siteId === siteId)
@@ -258,6 +268,7 @@ export async function addSiteForOrg(params: { orgId: string; rawUrl: string; now
       domain,
       createdAt: nowIso,
       updatedAt: nowIso,
+      widgetKey: org.plan === 'pro' || org.plan === 'agence' ? newWidgetKey(db) : null,
     };
     db.sites.push(site);
     return { ok: true, site };
@@ -501,4 +512,75 @@ export async function getAuditStatusForOrg(orgId: string, auditId: string): Prom
   const site = db.sites.find((s) => s.id === audit.siteId);
   if (!site || site.organizationId !== orgId) return null;
   return { status: audit.status, audit };
+}
+
+/* ------------------------------ Widget auto-actualisé --------------------- */
+
+/** Renvoie la clé widget d'un site (la génère si le plan est payant et absent). */
+export async function getWidgetKeyForSite(orgId: string, siteId: string): Promise<string | null> {
+  return updateDb((db) => {
+    const site = db.sites.find((s) => s.id === siteId && s.organizationId === orgId);
+    if (!site) return null;
+    const org = site.organizationId ? db.organizations.find((o) => o.id === site.organizationId) : null;
+    const paid = org?.plan === 'pro' || org?.plan === 'agence';
+    if (!paid) {
+      site.widgetKey = null;
+      return null;
+    }
+    if (!site.widgetKey) site.widgetKey = newWidgetKey(db);
+    site.updatedAt = new Date().toISOString();
+    return site.widgetKey ?? null;
+  });
+}
+
+/** Invalide l'ancienne clé et en génère une nouvelle (sites payants uniquement). */
+export async function renewWidgetKey(orgId: string, siteId: string): Promise<string | null> {
+  return updateDb((db) => {
+    const site = db.sites.find((s) => s.id === siteId && s.organizationId === orgId);
+    if (!site) return null;
+    const org = site.organizationId ? db.organizations.find((o) => o.id === site.organizationId) : null;
+    if (org?.plan !== 'pro' && org?.plan !== 'agence') return null;
+    site.widgetKey = newWidgetKey(db);
+    site.updatedAt = new Date().toISOString();
+    return site.widgetKey;
+  });
+}
+
+/** Retrouve le site associé à une clé widget publique. */
+export async function findSiteByWidgetKey(key: string): Promise<Site | null> {
+  const db = await readDb();
+  return db.sites.find((s) => s.widgetKey === key) ?? null;
+}
+
+/** Données publiques du widget pour la clé donnée (dernier audit terminé). */
+export async function getWidgetPayload(key: string, appUrl: string): Promise<{
+  score: number;
+  verdict: string;
+  date: string;
+  domain: string;
+  reportUrl: string;
+  updatedAt: string;
+  etag: string;
+} | null> {
+  const db = await readDb();
+  const site = db.sites.find((s) => s.widgetKey === key);
+  if (!site) return null;
+  const org = site.organizationId ? db.organizations.find((o) => o.id === site.organizationId) : null;
+  if (!org || (org.plan !== 'pro' && org.plan !== 'agence')) return null;
+  const audits = auditsOfSite(db, site.id).filter((a) => a.status === 'termine' && a.score !== null);
+  const latest = audits[0];
+  if (!latest || latest.score === null) return null;
+  const report = db.reports.find((r) => r.auditId === latest.id);
+  const reportUrl = report ? `${appUrl}/rapport/${report.publicSlug}` : `${appUrl}/audit/${latest.id}`;
+  const band = bandForScore(latest.score);
+  const updatedAt = latest.completedAt ?? latest.createdAt;
+  return {
+    score: latest.score,
+    verdict: band.label,
+    date: updatedAt,
+    domain: site.domain,
+    reportUrl,
+    updatedAt,
+    etag: `"${latest.id}:${updatedAt}"`,
+  };
 }

@@ -126,16 +126,17 @@ const TABLE_SPECS: Record<CollectionKey, TableSpec> = {
   sites: {
     table: 'sites',
     id: (s) => String(s.id),
-    upsert: `insert into sites (id, organization_id, url, domain, created_at, updated_at, data)
-      select id, organization_id, url, domain, coalesce(created_at, now()), coalesce(updated_at, now()), data
+    upsert: `insert into sites (id, organization_id, url, domain, widget_key, created_at, updated_at, data)
+      select id, organization_id, url, domain, widget_key, coalesce(created_at, now()), coalesce(updated_at, now()), data
       from jsonb_populate_recordset(null::sites, $1::jsonb)
       on conflict (id) do update set organization_id = excluded.organization_id, url = excluded.url, domain = excluded.domain,
-        updated_at = excluded.updated_at, data = excluded.data`,
+        widget_key = excluded.widget_key, updated_at = excluded.updated_at, data = excluded.data`,
     row: (s) => ({
       id: String(s.id),
       organization_id: (s.organizationId as string | null) ?? null,
       url: String(s.url),
       domain: String(s.domain),
+      widget_key: (s.widgetKey as string | null) ?? null,
       created_at: iso(s.createdAt),
       updated_at: iso(s.updatedAt),
       data: s,

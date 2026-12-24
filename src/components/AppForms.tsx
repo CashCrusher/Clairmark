@@ -338,6 +338,29 @@ export function CopyBadgeButton({ code }: { code: string }) {
   );
 }
 
+/* ------------------------------ Copie d'un code ---------------------------- */
+
+export function CopyCodeButton({ code }: { code: string }) {
+  const [copied, setCopied] = useState<'idle' | 'ok' | 'error'>('idle');
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(code);
+      setCopied('ok');
+    } catch {
+      setCopied('error');
+    }
+    setTimeout(() => setCopied('idle'), 2500);
+  };
+  return (
+    <div className="cm-stack" style={{ gap: 8 }}>
+      <button type="button" className="cm-btn cm-btn--secondary cm-btn--sm" onClick={() => void copy()} data-testid="copy-widget">
+        {copied === 'ok' ? 'Code copié ✓' : copied === 'error' ? 'Copie refusée par le navigateur' : 'Copier le code'}
+      </button>
+      {copied === 'error' ? <code className="cm-code">{code}</code> : null}
+    </div>
+  );
+}
+
 /* ------------------------------ Formulaires compte ------------------------- */
 
 const accountInitial: AccountFormState = {};

@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { ChecklistToggle, CopyBadgeButton, CopyLinkedInButton, PlanProgress, RelaunchButton } from '@/components/AppForms';
+import { ChecklistToggle, CopyBadgeButton, CopyCodeButton, CopyLinkedInButton, PlanProgress, RelaunchButton } from '@/components/AppForms';
 import { EvidenceList } from '@/components/EvidenceList';
 import { ScoreRing } from '@/components/ScoreRing';
 import { getCsrfToken } from '@/lib/clairmark/auth/csrf';
@@ -15,7 +15,8 @@ import { badgeDownloadUrls, badgeIframeSnippet } from '@/lib/clairmark/badge-emb
 import { bandForScore, effortLabel, formatAuditDate } from '@/lib/clairmark/scoring';
 import { buildLinkedInMessage } from '@/lib/clairmark/share';
 import { outcomeFromDetails } from '@/lib/clairmark/server/report-data';
-import { getSiteDetailForOrg } from '@/lib/clairmark/storage/account-repo';
+import { getSiteDetailForOrg, getWidgetKeyForSite, getOrgPlan } from '@/lib/clairmark/storage/account-repo';
+import { renewWidgetKeyAction } from '@/lib/clairmark/server/site-actions';
 
 export const metadata: Metadata = { title: 'Site suivi' };
 
@@ -87,6 +88,12 @@ export default async function AppSitePage({ params }: { params: Promise<{ id: st
   if (!detail) notFound();
   const csrf = await getCsrfToken();
   const { site, audits, latest, findingsByAudit, checklist, checklistDates, reportId } = detail;
+  const orgPlanInfo = await getOrgPlan(auth.organization.id);
+  const isPaid = orgPlanInfo.plan === 'pro' || orgPlanInfo.plan === 'agence';
+  const widgetKey = isPaid ? await getWidgetKeyForSite(auth.organization.id, id) : null;
+  const widgetCode = widgetKey
+    ? `<script src="${getEnv().appUrl}/widget.js" data-site="${widgetKey}" data-theme="auto" data-format="compact" async></script>`
+    : '';
   const inProgress = audits.find((a) => a.status === 'en_attente' || a.status === 'en_cours') ?? null;
   const doneAudits = audits.filter((a) => a.status === 'termine' && a.score !== null);
   const lastError = audits.find((a) => a.status === 'erreur') ?? null;
@@ -426,6 +433,46 @@ export default async function AppSitePage({ params }: { params: Promise<{ id: st
           </p>
         </section>
       )}
+
+      <section className="cm-card cm-stack" aria-labelledby="widget-titre">
+        <div className="cm-stack" style={{ gap: 6 }}>
+          <h2 id="widget-titre" className="cm-h2">
+            Widget auto-actualisé
+          </h2>
+          <p className="cm-muted">
+            Un badge qui suit automatiquement le dernier audit terminé de ce site. Collez le code une seule fois sur votre site.
+          </p>
+        </div>
+        {isPaid && widgetKey ? (
+          <>
+            <code className="cm-code" style={{ whiteSpace: 'pre-wrap', wordBreak: 'break-all' }}>
+              {widgetCode}
+            </code>
+            <div className="cm-row" style={{ gap: 8, flexWrap: 'wrap' }}>
+              <CopyCodeButton code={widgetCode} />
+              <form action={renewWidgetKeyAction}>
+                <input type="hidden" name="csrf" value={csrf} />
+                <input type="hidden" name="siteId" value={site.id} />
+                <button type="submit" className="cm-btn cm-btn--ghost cm-btn--sm">
+                  Renouveler la clé
+                </button>
+              </form>
+            </div>
+            <p className="cm-small cm-muted">
+              La clé actuelle est <code className="cm-inline-code">{widgetKey}</code>. Renouveler l’invalide l’ancienne.
+            </p>
+          </>
+        ) : (
+          <>
+            <p className="cm-small cm-muted">
+              Le widget auto-actualisé est disponible avec les offres Pro et Agence. Un site gratuit n’a pas de clé.
+            </p>
+            <Link href="/tarifs" className="cm-btn cm-btn--secondary cm-btn--sm">
+              Voir les offres
+            </Link>
+          </>
+        )}
+      </section>
     </div>
   );
 }

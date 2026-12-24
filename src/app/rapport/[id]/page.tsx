@@ -11,8 +11,10 @@ import type { PageRole } from '@/lib/clairmark/domain';
 import { ALL_CRITERIA_BY_ID, gridForVersion } from '@/lib/clairmark/grid-registry';
 import { BADGE_REFRESH_DAYS, bandForScore, formatAuditDate } from '@/lib/clairmark/scoring';
 import { fixForCriterion, outcomeFromDetails } from '@/lib/clairmark/server/report-data';
+import { getAuthContext } from '@/lib/clairmark/auth/session';
 import { getNewerAuditVersion, getOpenDisputesForAudit } from '@/lib/clairmark/storage/admin-repo';
 import { findReportBySlug, getAuditDetails } from '@/lib/clairmark/storage/repo';
+import { getOrgPlan } from '@/lib/clairmark/storage/account-repo';
 
 export const dynamic = 'force-dynamic';
 
@@ -101,6 +103,9 @@ export default async function PublicReportPage({
   const openDisputes = await getOpenDisputesForAudit(audit.id);
   const newerVersion = await getNewerAuditVersion(audit.id);
   const reportId = report?.publicSlug ?? report?.id ?? audit.id;
+  const authCtx = await getAuthContext().catch(() => null);
+  const orgPlan = authCtx ? (await getOrgPlan(authCtx.organization.id)).plan : 'gratuit';
+  const canDownloadCert = orgPlan === 'pro' || orgPlan === 'agence';
 
   return (
     <SiteShell>
@@ -172,6 +177,30 @@ export default async function PublicReportPage({
               </div>
             </div>
           </Card>
+
+          <section className="cm-stack" aria-labelledby="certificat-titre">
+            <div className="cm-stack" style={{ gap: 6 }}>
+              <h2 id="certificat-titre" className="cm-h2">
+                Certificat de preuve sociale
+              </h2>
+              <p className="cm-muted">
+                Image générée à partir des données réelles de cet audit, à afficher ou à télécharger.
+              </p>
+            </div>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={`/rapport/${id}/certificat`}
+              alt={`Certificat de preuve sociale de ${audit.domain}`}
+              style={{ maxWidth: '100%', borderRadius: 8, border: '1px solid var(--cm-line, #D5E3E1)' }}
+            />
+            {canDownloadCert ? (
+              <a href={`/rapport/${id}/certificat`} download className={buttonClass('secondary')}>
+                Télécharger le certificat
+              </a>
+            ) : (
+              <p className="cm-small cm-muted">Téléchargement réservé aux offres Pro et Agence.</p>
+            )}
+          </section>
 
           <ReportView outcome={outcome} fixFor={fixForCriterion} aiAnalysis={audit.aiAnalysis} webSearch={audit.webSearch} />
 

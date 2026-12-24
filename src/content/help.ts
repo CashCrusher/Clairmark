@@ -329,6 +329,42 @@ export const HELP_ARTICLES: Article[] = [
       },
     ],
   },
+  {
+    slug: 'widget-auto-actualise',
+    title: 'Installer le widget auto-actualisé',
+    excerpt:
+      'Un badge qui suit automatiquement le dernier audit terminé du site, sans recoller le code à chaque audit.',
+    category: 'Badge et rapport',
+    updated: '2026-12-23',
+    readMinutes: 2,
+    intro:
+      'Le widget auto-actualisé est disponible pour les offres Pro et Agence. Il affiche toujours le score le plus récent du site, sans intervention manuelle.',
+    sections: [
+      {
+        title: 'Récupérer le code',
+        paragraphs: [
+          'Dans votre espace, ouvrez un site suivi. Si votre offre est Pro ou Agence, la section « Widget auto-actualisé » affiche le code à copier.',
+        ],
+        bullets: [
+          'Collez le code une seule fois sur votre site (pied de page ou en-tête).',
+          'Le script crée lui-même son emplacement et rend dans un Shadow DOM : aucun style du site hôte ne le casse.',
+          'Aucun cookie ni localStorage n’est utilisé.',
+        ],
+      },
+      {
+        title: 'Comment il se met à jour',
+        paragraphs: [
+          'Le widget vérifie l’ETag toutes les 15 minutes et à chaque retour sur l’onglet. Il se met en pause s’il n’est pas visible. Si l’audit a plus de 90 jours, il affiche « À actualiser ».',
+        ],
+      },
+      {
+        title: 'Renouveler la clé',
+        paragraphs: [
+          'Le bouton « Renouveler la clé » invalide l’ancienne clé et en génère une nouvelle. Un site gratuit n’a pas de clé et voit l’écran d’offre Pro à la place.',
+        ],
+      },
+    ],
+  },
 ];
 
 export const HELP_BY_SLUG: ReadonlyMap<string, Article> = new Map(HELP_ARTICLES.map((a) => [a.slug, a]));

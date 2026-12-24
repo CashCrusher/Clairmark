@@ -1,13 +1,24 @@
 'use server';
 
 import { redirect } from 'next/navigation';
+import { revalidatePath } from 'next/cache';
 import { verifyCsrfFromFormData } from '../auth/csrf';
 import { getAuthContext } from '../auth/session';
-import { addSiteForOrg, startSiteAudit } from '../storage/account-repo';
+import { addSiteForOrg, startSiteAudit, renewWidgetKey } from '../storage/account-repo';
 import { scheduleAuditJob } from './audit-service';
 
 export interface SiteFormState {
   error?: string;
+}
+
+export async function renewWidgetKeyAction(formData: FormData): Promise<void> {
+  if (!(await verifyCsrfFromFormData(formData))) return;
+  const auth = await getAuthContext();
+  if (!auth) return;
+  const siteId = String(formData.get('siteId') ?? '');
+  if (!siteId) return;
+  await renewWidgetKey(auth.organization.id, siteId);
+  revalidatePath(`/app/sites/${siteId}`);
 }
 
 export async function addSiteAction(_prev: SiteFormState, formData: FormData): Promise<SiteFormState> {

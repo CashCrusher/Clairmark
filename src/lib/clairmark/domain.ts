@@ -334,6 +334,21 @@ export interface Organization {
   updatedAt: ISODate;
 }
 
+export interface WidgetConfig {
+  /** Thème du widget embarqué. */
+  theme?: 'auto' | 'light' | 'dark';
+  /** Format d'affichage. */
+  format?: 'compact' | 'full';
+  /** Style de bordure. */
+  style?: 'rounded' | 'sharp' | 'pill';
+  /** Couleur principale (hex). */
+  color?: string;
+  /** Couleur de fond (hex ou 'transparent'). */
+  background?: string;
+  /** Fond transparent. */
+  transparent?: boolean;
+}
+
 export interface Site {
   id: ID;
   organizationId: ID | null;
@@ -344,6 +359,8 @@ export interface Site {
   updatedAt: ISODate;
   /** Clé publique du widget auto-actualisé (préfixe st_), uniquement pour les sites Pro et Agence. */
   widgetKey?: string | null;
+  /** Personnalisation persistée du widget embarqué (thème, format, style, couleur, fond, transparence). */
+  widgetConfig?: WidgetConfig | null;
 }
 
 export type AuditStatus = 'en_attente' | 'en_cours' | 'termine' | 'erreur';

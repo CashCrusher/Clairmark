@@ -5,6 +5,7 @@ import { notFound } from 'next/navigation';
 import { ChecklistToggle, CopyBadgeButton, CopyCodeButton, PlanProgress, RelaunchButton } from '@/components/AppForms';
 import { EvidenceList } from '@/components/EvidenceList';
 import { ReportView } from '@/components/ReportView';
+import { WidgetCustomizer } from '@/components/WidgetCustomizer';
 import { ScoreRing } from '@/components/ScoreRing';
 import { getCsrfToken } from '@/lib/clairmark/auth/csrf';
 import { getAuthContext } from '@/lib/clairmark/auth/session';
@@ -100,8 +101,9 @@ export default async function AppSitePage({ params }: { params: Promise<{ id: st
   const isPaid = orgPlanInfo.plan === 'pro' || orgPlanInfo.plan === 'agence';
   const widgetMode = widgetModeForPlan(orgPlanInfo.plan);
   const widgetKey = isPaid ? await getWidgetKeyForSite(auth.organization.id, id) : null;
+  const widgetConfig = site.widgetConfig ?? null;
   const widgetCode = widgetKey
-    ? `<script src="${getEnv().appUrl}/widget.js" data-site="${widgetKey}" data-lang="${locale}" data-theme="auto" data-format="compact" async></script>`
+    ? `<script src="${getEnv().appUrl}/widget.js" data-site="${widgetKey}" data-lang="${locale}" data-theme="${widgetConfig?.theme ?? 'auto'}" data-format="${widgetConfig?.format ?? 'compact'}" data-style="${widgetConfig?.style ?? 'rounded'}" data-color="${widgetConfig?.color ?? '#0E8C87'}" data-bg="${widgetConfig?.background ?? 'transparent'}" data-transparent="${widgetConfig?.transparent ? '1' : '0'}" async></script>`
     : '';
   const inProgress = audits.find((a) => a.status === 'en_attente' || a.status === 'en_cours') ?? null;
   const doneAudits = audits.filter((a) => a.status === 'termine' && a.score !== null);
@@ -484,6 +486,7 @@ export default async function AppSitePage({ params }: { params: Promise<{ id: st
             <p className="cm-small cm-muted">
               {t("La clé actuelle est")}{' '}<code className="cm-inline-code">{widgetKey}</code>{' '}{t("Renouveler l’invalide l’ancienne.")}{' '}
             </p>
+            <WidgetCustomizer mode="auto" appUrl={appUrl} locale={locale} widgetKey={widgetKey} isPaid={isPaid} siteId={site.id} csrf={csrf} initialConfig={site.widgetConfig ?? null} widgetConfig={site.widgetConfig ?? null} />
           </>
         ) : embed ? (
           <>

@@ -9,6 +9,7 @@ import type {
   Report,
   Site,
   User,
+  WidgetConfig,
 } from '../domain';
 import { GRID_DATE, GRID_VERSION } from '../grid-v4';
 import { bandForScore } from '../scoring';
@@ -556,6 +557,39 @@ export async function renewWidgetKey(orgId: string, siteId: string): Promise<str
     return site.widgetKey;
   });
 }
+
+/**
+ * Enregistre la personnalisation du widget d'un site (thème, format, style,
+ * couleur, fond, transparence). Réservé aux sites de l'organisation.
+ */
+export async function updateWidgetConfigForSite(
+  orgId: string,
+  siteId: string,
+  config: Partial<WidgetConfig>,
+  now?: Date,
+): Promise<boolean> {
+  return updateDb((db) => {
+    const site = db.sites.find((s) => s.id === siteId && s.organizationId === orgId);
+    if (!site) return false;
+    const previous = site.widgetConfig ?? {};
+    site.widgetConfig = {
+      theme: (config.theme ?? previous.theme ?? 'auto') as WidgetConfig['theme'],
+      format: (config.format ?? previous.format ?? 'compact') as WidgetConfig['format'],
+      style: (config.style ?? previous.style ?? 'rounded') as WidgetConfig['style'],
+      color: config.color ?? previous.color ?? '#0E8C87',
+      background: config.background ?? previous.background ?? 'transparent',
+      transparent: config.transparent ?? previous.transparent ?? false,
+    };
+    site.updatedAt = (now ?? new Date()).toISOString();
+    return true;
+  });
+}
+
+// Alias pour compatibilité avec d'éventuels noms attendus.
+export const updateSiteWidgetConfig = updateWidgetConfigForSite;
+export const setWidgetConfig = updateWidgetConfigForSite;
+export const saveWidgetConfig = updateWidgetConfigForSite;
+export const setSiteWidgetConfig = updateWidgetConfigForSite;
 
 /** Retrouve le site associé à une clé widget publique. */
 export async function findSiteByWidgetKey(key: string): Promise<Site | null> {

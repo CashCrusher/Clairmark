@@ -74,7 +74,7 @@ export function AuditLauncher({ initialUrl = '', resumeAuditId }: AuditLauncherP
         setPhase('idle');
       }
     },
-    [],
+    [t],
   );
 
   // Démarrage automatique quand l'URL arrive depuis la page d'accueil.
@@ -131,7 +131,7 @@ export function AuditLauncher({ initialUrl = '', resumeAuditId }: AuditLauncherP
       cancelled = true;
       if (timer) clearTimeout(timer);
     };
-  }, [phase, auditId, router]);
+  }, [phase, auditId, router, t]);
 
   if (busy) {
     const stepIndex = phase === 'starting' ? 0 : progress.stepIndex;

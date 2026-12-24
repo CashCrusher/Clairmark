@@ -9,6 +9,10 @@
     var themeAttr = script.getAttribute('data-theme') || 'auto';
     var format = script.getAttribute('data-format') || 'compact';
     var lang = script.getAttribute('data-lang') || 'en';
+    var styleAttr = script.getAttribute('data-style') || 'rounded';
+    var colorAttr = script.getAttribute('data-color') || '';
+    var bgAttr = script.getAttribute('data-bg') || script.getAttribute('data-background') || '';
+    var transparentAttr = script.getAttribute('data-transparent') === '1';
     var origin;
     try { origin = new URL(script.src).origin; } catch (e) { origin = window.location.origin; }
     var api = origin + '/api/widget/site/' + encodeURIComponent(key) + '?lang=' + encodeURIComponent(lang);
@@ -54,7 +58,21 @@
     function applyTheme() {
       a.className = 'w ' + (format === 'compact' ? '' : 'full ') + (isDark() ? 'dark' : 'light');
     }
+    function applyCustomization() {
+      var radius = styleAttr === 'sharp' ? '4px' : styleAttr === 'pill' ? '999px' : '12px';
+      a.style.borderRadius = radius;
+      if (transparentAttr) {
+        a.style.background = 'transparent';
+        a.style.borderColor = 'transparent';
+      } else if (bgAttr && bgAttr !== 'transparent') {
+        a.style.background = bgAttr;
+      }
+      if (colorAttr) {
+        a.style.color = colorAttr;
+      }
+    }
     applyTheme();
+    applyCustomization();
     if (themeAttr === 'auto' && window.matchMedia) {
       window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', applyTheme);
     }

@@ -1,38 +1,17 @@
 import { ImageResponse } from 'next/og';
-import fs from 'node:fs/promises';
-import path from 'node:path';
 import { notFound } from 'next/navigation';
 import { findReportBySlug, getAuditDetails } from '@/lib/clairmark/storage/repo';
 import { outcomeFromDetails } from '@/lib/clairmark/server/report-data';
 import { bandForScore, formatAuditDate } from '@/lib/clairmark/scoring';
 import { BADGE_REFRESH_DAYS } from '@/lib/clairmark/scoring';
+import { loadDisplayFonts } from '@/lib/clairmark/og-fonts';
 
 export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';
 
-async function loadFonts() {
-  const displayDir = path.join(process.cwd(), 'src', 'fonts', 'og');
-  const display = await Promise.all(
-    [
-      { file: 'InterDisplay-Medium.ttf', weight: 500 },
-      { file: 'InterDisplay-SemiBold.ttf', weight: 600 },
-      { file: 'InterDisplay-Bold.ttf', weight: 700 },
-    ].map(async ({ file, weight }) => {
-      const buf = await fs.readFile(path.join(displayDir, file));
-      const data = buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.byteLength) as ArrayBuffer;
-      return { name: 'Inter Display', data, weight, style: 'normal' as const };
-    }),
-  );
-  let mono: { name: string; data: ArrayBuffer; weight: 400 | 500; style: 'normal' }[] = [];
-  try {
-    const monoBuf = await fs.readFile(path.join(process.cwd(), 'src', 'fonts', 'JetBrainsMono-Regular.woff2'));
-    const data = monoBuf.buffer.slice(monoBuf.byteOffset, monoBuf.byteOffset + monoBuf.byteLength) as ArrayBuffer;
-    mono = [{ name: 'JetBrains Mono', data, weight: 400, style: 'normal' }];
-  } catch {
-    mono = [];
-  }
-  return [...display, ...mono];
-}
+/* ImageResponse ne sait pas lire les .woff2 : on utilise les TTF embarqués
+   (mêmes fichiers que l'image Open Graph) et Inter Display pour les chiffres. */
+const monoFamily = 'Inter Display';
 
 function auditNumber(auditId: string, year: number): string {
   let hash = 0;
@@ -58,8 +37,7 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
   const reportId = report?.publicSlug ?? report?.id ?? audit.id;
   const appUrl = process.env.NEXT_PUBLIC_APP_URL || 'https://clairmark.fr';
   const reportUrl = `${appUrl}/rapport/${reportId}`;
-  const fonts = await loadFonts();
-  const monoFamily = fonts.some((f) => f.name === 'JetBrains Mono') ? 'JetBrains Mono' : 'Inter Display';
+  const fonts = await loadDisplayFonts();
 
   const pillars = outcome.subscores;
 

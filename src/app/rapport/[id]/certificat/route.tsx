@@ -2,16 +2,42 @@ import { ImageResponse } from 'next/og';
 import { notFound } from 'next/navigation';
 import { findReportBySlug, getAuditDetails } from '@/lib/clairmark/storage/repo';
 import { outcomeFromDetails } from '@/lib/clairmark/server/report-data';
-import { bandForScore, formatAuditDate } from '@/lib/clairmark/scoring';
-import { BADGE_REFRESH_DAYS } from '@/lib/clairmark/scoring';
+import { BADGE_REFRESH_DAYS, bandForScore } from '@/lib/clairmark/scoring';
 import { loadDisplayFonts } from '@/lib/clairmark/og-fonts';
 
 export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';
 
-/* ImageResponse ne sait pas lire les .woff2 : on utilise les TTF embarqués
-   (mêmes fichiers que l'image Open Graph) et Inter Display pour les chiffres. */
-const monoFamily = 'Inter Display';
+/* ImageResponse ne lit pas les woff2 : on réutilise les TTF embarqués,
+   les mêmes que l'image Open Graph. Aucune requête vers Google Fonts. */
+
+const INK = '#070A09';
+const PAPER = '#F4F1EA';
+const DIM = 'rgba(244,241,234,0.55)';
+const FAINT = 'rgba(244,241,234,0.10)';
+const TEAL = '#7FD9CC';
+const GOLD = '#D9C69A';
+const CORAL = '#FF6B5A';
+
+const MONTHS = [
+  'janvier',
+  'février',
+  'mars',
+  'avril',
+  'mai',
+  'juin',
+  'juillet',
+  'août',
+  'septembre',
+  'octobre',
+  'novembre',
+  'décembre',
+];
+
+function frenchDate(iso: string): string {
+  const d = new Date(iso);
+  return `${d.getDate()} ${MONTHS[d.getMonth()]} ${d.getFullYear()}`;
+}
 
 function auditNumber(auditId: string, year: number): string {
   let hash = 0;
@@ -19,27 +45,26 @@ function auditNumber(auditId: string, year: number): string {
   return `CM-${year}-${String((hash % 99999) + 1).padStart(5, '0')}`;
 }
 
-export async function GET(_request: Request, { params }: { params: Promise<{ id: string }> }) {
+export async function GET(request: Request, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const report = await findReportBySlug(id);
   const details = await getAuditDetails(report?.auditId ?? id);
   if (!details || details.audit.status !== 'termine') notFound();
   const outcome = outcomeFromDetails(details);
   if (!outcome) notFound();
+
   const { audit } = details;
   const auditedAtIso = audit.completedAt ?? audit.createdAt;
-  const date = formatAuditDate(auditedAtIso);
-  const year = new Date(auditedAtIso).getFullYear();
-  const number = auditNumber(audit.id, year);
+  const date = frenchDate(auditedAtIso);
+  const number = auditNumber(audit.id, new Date(auditedAtIso).getFullYear());
   const band = bandForScore(outcome.score);
   const stale = Math.floor((Date.now() - new Date(auditedAtIso).getTime()) / 86_400_000) > BADGE_REFRESH_DAYS;
   const topBrakesCount = outcome.topBrakes?.length ?? 0;
   const reportId = report?.publicSlug ?? report?.id ?? audit.id;
-  const appUrl = process.env.NEXT_PUBLIC_APP_URL || 'https://clairmark.fr';
+  const appUrl = (process.env.NEXT_PUBLIC_APP_URL || new URL(request.url).origin).replace(/\/$/, '');
   const reportUrl = `${appUrl}/rapport/${reportId}`;
   const fonts = await loadDisplayFonts();
-
-  const pillars = outcome.subscores;
+  const pillars = outcome.subscores ?? [];
 
   return new ImageResponse(
     (
@@ -49,39 +74,35 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
           height: 1000,
           display: 'flex',
           position: 'relative',
-          background: 'linear-gradient(135deg, #070A09 0%, #080B0A 100%)',
-          color: '#F4F1EA',
+          background: `linear-gradient(135deg, ${INK} 0%, #080B0A 100%)`,
+          color: PAPER,
           fontFamily: 'Inter Display',
-          padding: 0,
         }}
       >
-        {/* halo teal haut */}
         <div
           style={{
             position: 'absolute',
-            top: -120,
-            left: -80,
-            width: 420,
-            height: 420,
+            top: -140,
+            left: -100,
+            width: 460,
+            height: 460,
             borderRadius: 999,
             background: 'radial-gradient(circle, rgba(127,217,204,0.12) 0%, rgba(127,217,204,0) 70%)',
             display: 'flex',
           }}
         />
-        {/* halo corail bas droite */}
         <div
           style={{
             position: 'absolute',
-            bottom: -160,
-            right: -120,
-            width: 520,
-            height: 520,
+            bottom: -180,
+            right: -140,
+            width: 560,
+            height: 560,
             borderRadius: 999,
             background: 'radial-gradient(circle, rgba(255,107,90,0.10) 0%, rgba(255,107,90,0) 70%)',
             display: 'flex',
           }}
         />
-        {/* filet bord */}
         <div
           style={{
             position: 'absolute',
@@ -89,7 +110,7 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
             left: 14,
             right: 14,
             bottom: 14,
-            border: '1px solid rgba(255,255,255,0.08)',
+            border: `1px solid ${FAINT}`,
             borderRadius: 4,
             display: 'flex',
           }}
@@ -98,98 +119,125 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
         <div
           style={{
             position: 'absolute',
-            top: 40,
-            left: 56,
-            right: 56,
-            bottom: 40,
+            top: 52,
+            left: 64,
+            right: 64,
+            bottom: 44,
             display: 'flex',
             flexDirection: 'column',
-            justifyContent: 'space-between',
           }}
         >
-          {/* header */}
+          {/* En-tête */}
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                <div style={{ display: 'flex', fontFamily: 'Inter Display', fontSize: 26, fontWeight: 700, letterSpacing: '-0.05em' }}>clairmark</div>
-                <div style={{ display: 'flex', width: 34, height: 3, borderRadius: 2, background: '#FF6B5A', marginLeft: 4 }} />
+            <div style={{ display: 'flex', flexDirection: 'column' }}>
+              <div style={{ display: 'flex', flexDirection: 'column' }}>
+                <div style={{ display: 'flex', fontSize: 34, fontWeight: 700, letterSpacing: '-0.05em', color: PAPER }}>
+                  clairmark
+                </div>
+                <div style={{ display: 'flex', width: 124, height: 5, borderRadius: 3, background: CORAL, marginTop: 3 }} />
               </div>
-              <div style={{ display: 'flex', fontSize: 11, letterSpacing: '3px', textTransform: 'uppercase', color: 'rgba(244,241,234,0.55)', fontFamily: monoFamily, fontWeight: 400 }}>
+              <div
+                style={{
+                  display: 'flex',
+                  marginTop: 16,
+                  fontSize: 11,
+                  letterSpacing: '4px',
+                  textTransform: 'uppercase',
+                  color: DIM,
+                }}
+              >
                 Certificat de preuve sociale
               </div>
             </div>
-            <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 4, fontFamily: monoFamily, fontSize: 11, color: 'rgba(244,241,234,0.55)' }}>
-              <div style={{ display: 'flex', color: '#F4F1EA', fontSize: 13, fontWeight: 500 }}>N° {number}</div>
+            <div
+              style={{
+                display: 'flex',
+                flexDirection: 'column',
+                alignItems: 'flex-end',
+                gap: 6,
+                fontSize: 11,
+                letterSpacing: '1px',
+                color: DIM,
+              }}
+            >
+              <div style={{ display: 'flex', fontSize: 13, fontWeight: 600, letterSpacing: '2px', color: PAPER }}>
+                N° {number}
+              </div>
               <div style={{ display: 'flex' }}>Grille v3 · 6 piliers · 26 critères</div>
               <div style={{ display: 'flex' }}>Vérifiable en ligne</div>
             </div>
           </div>
 
-          {/* body */}
-          <div style={{ display: 'flex', gap: 48, flex: 1, marginTop: 24 }}>
-            {/* left */}
-            <div style={{ display: 'flex', flexDirection: 'column', flex: 1.1, justifyContent: 'center', gap: 18 }}>
-              <div style={{ display: 'flex', fontSize: 13, letterSpacing: '4px', textTransform: 'uppercase', color: '#7FD9CC', fontFamily: monoFamily }}>
+          {/* Corps */}
+          <div style={{ display: 'flex', flex: 1, alignItems: 'center', gap: 56 }}>
+            <div style={{ display: 'flex', flexDirection: 'column', flex: 1 }}>
+              <div
+                style={{
+                  display: 'flex',
+                  fontSize: 14,
+                  letterSpacing: '6px',
+                  textTransform: 'uppercase',
+                  color: TEAL,
+                }}
+              >
                 {audit.domain}
               </div>
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-                <div style={{ display: 'flex', fontSize: 40, fontWeight: 600, lineHeight: 1.1, color: '#F4F1EA' }}>
-                  Rapport daté du {date}.
-                </div>
-                <div style={{ display: 'flex', fontSize: 40, fontWeight: 600, lineHeight: 1.1, color: 'rgba(244,241,234,0.55)' }}>
-                  Score de crédibilité vérifié à la source.
-                </div>
+              <div style={{ display: 'flex', fontSize: 46, fontWeight: 600, lineHeight: 1.12, letterSpacing: '-0.02em', marginTop: 26 }}>
+                Rapport daté du {date}.
               </div>
-              <div style={{ display: 'flex', alignItems: 'baseline', gap: 12, marginTop: 8 }}>
-                <div style={{ display: 'flex', fontSize: 220, fontWeight: 700, lineHeight: 0.9, fontVariantNumeric: 'tabular-nums' }}>
+              <div style={{ display: 'flex', fontSize: 46, fontWeight: 500, lineHeight: 1.12, letterSpacing: '-0.02em', color: DIM }}>
+                Score de crédibilité vérifié à la source.
+              </div>
+
+              <div style={{ display: 'flex', alignItems: 'flex-end', marginTop: 40 }}>
+                <div style={{ display: 'flex', fontSize: 240, fontWeight: 700, lineHeight: 0.82, letterSpacing: '-0.06em' }}>
                   {outcome.score}
                 </div>
-                <div style={{ display: 'flex', fontSize: 40, color: 'rgba(244,241,234,0.55)', marginBottom: 18 }}>/100</div>
+                <div style={{ display: 'flex', fontSize: 44, color: 'rgba(244,241,234,0.35)', marginBottom: 26, marginLeft: 8 }}>
+                  /100
+                </div>
                 <div
                   style={{
                     display: 'flex',
-                    marginLeft: 18,
-                    border: '1px solid #D9C69A',
-                    color: '#D9C69A',
-                    padding: '6px 14px',
-                    borderRadius: 999,
+                    marginLeft: 28,
+                    marginBottom: 44,
+                    border: `1px solid ${GOLD}`,
+                    color: GOLD,
+                    padding: '8px 16px',
+                    borderRadius: 2,
                     fontSize: 13,
-                    letterSpacing: '1px',
+                    letterSpacing: '2px',
                     textTransform: 'uppercase',
-                    fontFamily: monoFamily,
-                    alignSelf: 'center',
                   }}
                 >
                   {band.label}
                 </div>
               </div>
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 6, marginTop: 4 }}>
-                <div style={{ display: 'flex', fontSize: 13, color: 'rgba(244,241,234,0.55)' }}>
+
+              <div style={{ display: 'flex', gap: 40, marginTop: 18, fontSize: 13, color: DIM }}>
+                <div style={{ display: 'flex' }}>
                   {topBrakesCount === 0
                     ? 'Aucune priorité ouverte'
                     : `Éditeur identifié · ${topBrakesCount} priorité${topBrakesCount > 1 ? 's' : ''} ouverte${topBrakesCount > 1 ? 's' : ''}`}
                 </div>
-                <div style={{ display: 'flex', fontSize: 13, color: 'rgba(244,241,234,0.55)' }}>
-                  {stale ? 'Badge à actualiser dans 90 jours' : 'Badge à jour'}
-                </div>
+                <div style={{ display: 'flex' }}>{stale ? 'Badge à actualiser dans 90 jours' : 'Badge à jour'}</div>
               </div>
 
-              {/* pillars */}
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 14, marginTop: 16 }}>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 18, marginTop: 34, width: 760 }}>
                 {[pillars.slice(0, 3), pillars.slice(3, 6)].map((row, ri) => (
-                  <div key={ri} style={{ display: 'flex', gap: 16 }}>
+                  <div key={ri} style={{ display: 'flex', gap: 26 }}>
                     {row.map((p) => {
                       const pct = p.max > 0 ? Math.round((p.earned / p.max) * 100) : 0;
                       return (
-                        <div key={p.pillarId} style={{ display: 'flex', flexDirection: 'column', gap: 6, flex: 1 }}>
-                          <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12 }}>
-                            <span style={{ color: 'rgba(244,241,234,0.8)' }}>{p.label}</span>
-                            <span style={{ fontFamily: monoFamily, color: 'rgba(244,241,234,0.55)' }}>
+                        <div key={p.pillarId} style={{ display: 'flex', flexDirection: 'column', gap: 8, flex: 1 }}>
+                          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', fontSize: 13 }}>
+                            <span style={{ color: 'rgba(244,241,234,0.78)' }}>{p.label}</span>
+                            <span style={{ color: DIM }}>
                               {p.earned}/{p.max}
                             </span>
                           </div>
-                          <div style={{ display: 'flex', height: 3, background: 'rgba(255,255,255,0.08)', borderRadius: 2, width: '100%' }}>
-                            <div style={{ display: 'flex', height: 3, background: '#7FD9CC', width: `${pct}%`, borderRadius: 2 }} />
+                          <div style={{ display: 'flex', height: 2, background: 'rgba(255,255,255,0.09)', width: '100%' }}>
+                            <div style={{ display: 'flex', height: 2, background: TEAL, width: `${pct}%` }} />
                           </div>
                         </div>
                       );
@@ -199,32 +247,20 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
               </div>
             </div>
 
-            {/* right: seal */}
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', width: 340 }}>
+            {/* Sceau */}
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', width: 330 }}>
               <div
                 style={{
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
-                  width: 290,
-                  height: 290,
+                  width: 300,
+                  height: 300,
                   borderRadius: 999,
-                  border: '1px solid rgba(255,255,255,0.25)',
+                  border: '1px solid rgba(255,255,255,0.35)',
                   position: 'relative',
                 }}
               >
-                <div
-                  style={{
-                    position: 'absolute',
-                    top: 0,
-                    left: 0,
-                    right: 0,
-                    bottom: 0,
-                    borderRadius: 999,
-                    border: '1px solid rgba(255,255,255,0.12)',
-                    display: 'flex',
-                  }}
-                />
                 <div
                   style={{
                     position: 'absolute',
@@ -233,87 +269,59 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
                     right: 14,
                     bottom: 14,
                     borderRadius: 999,
-                    border: '1px dashed rgba(255,255,255,0.18)',
+                    border: '1px dashed rgba(255,255,255,0.16)',
                     display: 'flex',
                   }}
                 />
                 <div
                   style={{
                     position: 'absolute',
-                    top: 0,
-                    left: 0,
-                    right: 0,
-                    bottom: 0,
+                    top: 34,
+                    left: 34,
+                    right: 34,
+                    bottom: 34,
+                    borderRadius: 999,
+                    border: '1px solid rgba(255,255,255,0.10)',
                     display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
                   }}
-                >
-                  <div
-                    style={{
-                      display: 'flex',
-                      flexDirection: 'column',
-                      alignItems: 'center',
-                      gap: 4,
-                    }}
-                  >
-                    <div style={{ display: 'flex', fontSize: 10, letterSpacing: '3px', color: 'rgba(244,241,234,0.55)', fontFamily: monoFamily }}>
-                      SCORE
-                    </div>
-                    <div style={{ display: 'flex', fontSize: 72, fontWeight: 700, lineHeight: 0.9, fontVariantNumeric: 'tabular-nums' }}>
-                      {outcome.score}
-                    </div>
-                    <div style={{ display: 'flex', width: 40, height: 1, background: 'rgba(255,255,255,0.25)', margin: '6px 0' }} />
-                    <div style={{ display: 'flex', fontSize: 12, color: '#7FD9CC', fontFamily: monoFamily }}>{date}</div>
-                    <div style={{ display: 'flex', width: 6, height: 6, borderRadius: 99, background: '#FF6B5A', marginTop: 8 }} />
+                />
+                <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
+                  <div style={{ display: 'flex', fontSize: 10, letterSpacing: '4px', color: DIM }}>CLAIRMARK</div>
+                  <div style={{ display: 'flex', fontSize: 8, letterSpacing: '2px', color: 'rgba(244,241,234,0.35)', marginTop: 6 }}>
+                    CONTRÔLE DE PREUVE
                   </div>
-                </div>
-                {/* rotating text ring */}
-                <div
-                  style={{
-                    position: 'absolute',
-                    top: 0,
-                    left: 0,
-                    right: 0,
-                    bottom: 0,
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    fontSize: 10,
-                    letterSpacing: '2px',
-                    color: 'rgba(244,241,234,0.45)',
-                    fontFamily: monoFamily,
-                  }}
-                >
-                  <div style={{ display: 'flex', transform: 'rotate(-90deg)', transformOrigin: 'center' }}>
-                    CLAIRMARK · CONTRÔLE DE PREUVE SOCIALE · RAPPORT DATÉ · SOURCE CITÉE ·
+                  <div style={{ display: 'flex', fontSize: 86, fontWeight: 700, lineHeight: 1, letterSpacing: '-0.05em', marginTop: 10 }}>
+                    {outcome.score}
                   </div>
+                  <div style={{ display: 'flex', width: 46, height: 1, background: 'rgba(255,255,255,0.3)', marginTop: 12 }} />
+                  <div style={{ display: 'flex', fontSize: 11, letterSpacing: '3px', color: TEAL, marginTop: 12 }}>{date}</div>
+                  <div style={{ display: 'flex', width: 6, height: 6, borderRadius: 99, background: CORAL, marginTop: 16 }} />
                 </div>
               </div>
             </div>
           </div>
 
-          {/* footer */}
+          {/* Pied */}
           <div
             style={{
               display: 'flex',
               justifyContent: 'space-between',
               alignItems: 'flex-end',
-              borderTop: '1px solid rgba(255,255,255,0.08)',
-              paddingTop: 18,
-              marginTop: 12,
+              borderTop: `1px solid ${FAINT}`,
+              paddingTop: 20,
               gap: 24,
+              fontSize: 11,
             }}
           >
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 4, fontSize: 11, color: 'rgba(244,241,234,0.5)' }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 6, color: 'rgba(244,241,234,0.42)' }}>
               <div style={{ display: 'flex' }}>Édité par Paul Dumas · particulier · Paris, France</div>
               <div style={{ display: 'flex' }}>
                 Ce certificat atteste uniquement des constats de l’audit à cette date. Ce n’est pas une certification.
               </div>
             </div>
-            <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 4, fontSize: 11 }}>
-              <div style={{ display: 'flex', color: 'rgba(244,241,234,0.5)' }}>Rapport public et preuves</div>
-              <div style={{ display: 'flex', color: '#7FD9CC' }}>{reportUrl}</div>
+            <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 6 }}>
+              <div style={{ display: 'flex', color: 'rgba(244,241,234,0.42)' }}>Rapport public et preuves</div>
+              <div style={{ display: 'flex', color: TEAL }}>{reportUrl}</div>
             </div>
           </div>
         </div>

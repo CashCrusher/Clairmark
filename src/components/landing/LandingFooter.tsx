@@ -9,7 +9,7 @@ const COLUMNS: { title: string; links: { href: string; label: string }[] }[] = [
     title: 'Produit',
     links: [
       { href: '/fonctionnalites', label: 'Fonctionnalités' },
-      { href: '/methode', label: 'Méthode et grille v3' },
+      { href: '/methode', label: 'Méthode et grille v4' },
       { href: '/tarifs', label: 'Tarifs' },
       { href: '/exemple-de-rapport', label: 'Exemple de rapport' },
     ],

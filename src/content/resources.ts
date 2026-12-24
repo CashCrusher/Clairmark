@@ -274,6 +274,16 @@ export const GUIDES_BY_SLUG: ReadonlyMap<string, Article> = new Map(GUIDES.map((
 /** Nouveautés produit (ordre antéchronologique). */
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    date: '24.12.2026',
+    version: 'Grille v4',
+    title: 'Grille v4 : ce qui compte vraiment pour un SaaS',
+    items: [
+      'Sept piliers pondérés (18 / 26 / 14 / 10 / 9 / 11 / 12) : Promesse et offre, Preuve sociale, Crédibilité de l’éditeur, Transparence et confiance, Cookies et vie privée, Sécurité et données, Expérience et parcours.',
+      'Vingt-trois critères : promesse claire, offre et tarifs lisibles, essai, avis tiers vérifiables (Trustpilot, G2, Product Hunt, Google), note et volume, témoignages attribués, résultats chiffrés et logos. Les critères peu utiles (pays, mentions légales substantielles, étapes numérotées, remboursement obligatoire, garanties) sont retirés.',
+      'Poids adaptés au type de site détecté (SaaS, e-commerce, agence, local, générique) ; un critère impossible à mesurer sort du dénominateur au lieu de compter zéro ; le rendu navigateur lit les sites en JavaScript ; les grilles v2 et v3 restent archivées dans grid_versions.',
+    ],
+  },
+  {
     date: '23.12.2026',
     version: 'Grille v3',
     title: 'Grille v3 orientée confiance et qualité',

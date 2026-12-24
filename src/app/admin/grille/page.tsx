@@ -1,6 +1,6 @@
 import { getI18n, getT } from '@/i18n/server';
 import type { Metadata } from 'next';
-import { CRITERIA, GRID_DATE_FR, GRID_LABEL, GRID_VERSION, PILLARS } from '@/lib/clairmark/grid-v3';
+import { CRITERIA, GRID_DATE_FR, GRID_LABEL, GRID_VERSION, PILLARS } from '@/lib/clairmark/grid-v4';
 import { SCORE_BANDS } from '@/lib/clairmark/scoring';
 
 export async function generateMetadata(): Promise<Metadata> {

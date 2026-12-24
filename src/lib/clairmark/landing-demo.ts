@@ -1,8 +1,8 @@
-import { CRITERIA_BY_ID, PILLARS } from './grid-v3';
+import { CRITERIA_BY_ID, PILLARS } from './grid-v4';
 
 /**
  * Données de démonstration de la landing.
- * Site fictif : fluxline.fr. Tous les points viennent de la grille v3 réelle
+ * Site fictif : fluxline.fr. Tous les points viennent de la grille v4 réelle
  * (CRITERIA_BY_ID) : la démo, le simulateur et l'anatomie du rapport ne
  * contiennent aucun chiffre inventé hors de la grille. Les gains, les libellés
  * de critères et les corrections sont ceux du moteur.
@@ -10,25 +10,26 @@ import { CRITERIA_BY_ID, PILLARS } from './grid-v3';
 
 export const DEMO_SITE = {
   domain: 'fluxline.fr',
-  dateFr: '23.12.2026',
-  dateLong: '23 décembre 2026',
+  dateFr: '24.12.2026',
+  dateLong: '24 décembre 2026',
   staleDateFr: '01.09.2026',
   label: 'Démonstration, site fictif',
 } as const;
 
 function criterionOf(id: string) {
   const criterion = CRITERIA_BY_ID.get(id);
-  if (!criterion) throw new Error(`Critère inconnu dans la grille v3 : ${id}`);
+  if (!criterion) throw new Error(`Critère inconnu dans la grille v4 : ${id}`);
   return criterion;
 }
 
 const HERO_EARNED: Record<string, number> = {
-  'credibilite-editeur': 10,
-  'avis-temoignages': 16,
-  'qualite-service': 14,
-  'cookies-vie-privee': 7,
+  'clarte-offre': 10,
+  'preuve-sociale': 14,
+  'credibilite-editeur': 9,
+  'transparence-confiance': 4,
+  'cookies-vie-privee': 5,
   'securite-donnees': 9,
-  'mise-en-page': 2,
+  'experience-service': 7,
 };
 
 /** Rapport de démonstration affiché dans le héros : 58/100, À renforcer. */
@@ -41,7 +42,7 @@ export const HERO_DEMO = {
     earned: HERO_EARNED[pillar.id] ?? 0,
     max: pillar.points,
   })),
-  priorities: ['ed.identite-statut', 'av.nominatifs', 'qs.preuves-resultats'].map((id) => {
+  priorities: ['ps.avis-tierce', 'ps.temoignages', 'cl.tarifs'].map((id) => {
     const criterion = criterionOf(id);
     return { criterionId: id, label: criterion.label, gain: criterion.points, effort: criterion.effort };
   }),
@@ -54,7 +55,7 @@ export const PROBLEM_ZONES = [
     pin: 1,
     name: 'Témoignage anonyme',
     verdict: 'Un acheteur ne peut pas vérifier qui parle.',
-    criterionId: 'av.nominatifs',
+    criterionId: 'ps.temoignages',
     evidence: '« Une équipe de 40 personnes a divisé son temps de reporting par deux. » — Un client satisfait',
   },
   {
@@ -62,7 +63,7 @@ export const PROBLEM_ZONES = [
     pin: 2,
     name: 'Éditeur introuvable',
     verdict: 'Impossible de savoir qui vend, ni où.',
-    criterionId: 'ed.identite-statut',
+    criterionId: 'ed.identite',
     evidence: 'Pied de page : « © Fluxline · Mentions légales » — aucun nom, aucun statut, aucun pays.',
   },
   {
@@ -70,7 +71,7 @@ export const PROBLEM_ZONES = [
     pin: 3,
     name: 'Traceurs sans explication',
     verdict: 'Le visiteur ne sait pas ce qui est mesuré, ni pourquoi.',
-    criterionId: 'cp.finalites',
+    criterionId: 'cp.cookies',
     evidence: 'Bandeau : « Ce site utilise des cookies. OK » — aucune finalité listée.',
   },
 ].map((zone) => {
@@ -78,25 +79,25 @@ export const PROBLEM_ZONES = [
   return { ...zone, criterionLabel: criterion.label, gain: criterion.points, fix: criterion.fixExample };
 });
 
-/** Simulateur : corrections réelles de la grille v3 appliquées au site fictif. */
+/** Simulateur : corrections réelles de la grille v4 appliquées au site fictif. */
 export const SIMULATOR_DEMO = {
   baseScore: 37,
   fixes: [
     {
-      criterionId: 'ed.identite-statut',
+      criterionId: 'ed.identite',
       action: 'Affichez le nom et le statut de l’éditeur dans les mentions légales.',
     },
     {
-      criterionId: 'av.nominatifs',
+      criterionId: 'ps.temoignages',
       action: 'Ajoutez le nom, la fonction et l’entreprise sous chaque témoignage.',
     },
     {
-      criterionId: 'qs.preuves-resultats',
+      criterionId: 'ps.resultats-logos',
       action: 'Publiez une étude de cas avec un résultat chiffré attribué.',
     },
     {
-      criterionId: 'av.source-tierce',
-      action: 'Liez les avis à une plateforme tierce identifiable.',
+      criterionId: 'ps.avis-tierce',
+      action: 'Reliez votre page Trustpilot, G2 ou Product Hunt depuis le site.',
     },
     {
       criterionId: 'cp.sous-traitants',
@@ -109,12 +110,12 @@ export const SIMULATOR_DEMO = {
 } as const;
 
 /** Critère détaillé dans l'anatomie du rapport (onglets). */
-export const ANATOMY_CRITERION = criterionOf('av.nominatifs');
+export const ANATOMY_CRITERION = criterionOf('ps.temoignages');
 
 /** Bande de faits de la landing (chiffres vérifiés dans le code). */
 export const FACT_BAND = [
-  { value: '26', label: 'critères publics', note: 'Chaque critère a ses points et sa preuve attendue.' },
-  { value: '6', label: 'piliers pondérés', note: 'De 24 points pour les témoignages à 2 pour la mise en page.' },
+  { value: '23', label: 'critères publics', note: 'Chaque critère a ses points et sa preuve attendue.' },
+  { value: '7', label: 'piliers pondérés', note: 'De 26 points pour la preuve sociale à 9 pour les cookies.' },
   { value: '8', label: 'pages lues au maximum', note: 'Accueil compris ; plafond configurable jusqu’à 10. Sans compte.' },
   { value: 'Daté', label: 'à chaque audit', note: 'Le rapport et le badge portent la date de l’audit.' },
 ] as const;

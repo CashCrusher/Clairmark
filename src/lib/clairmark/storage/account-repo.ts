@@ -10,7 +10,7 @@ import type {
   Site,
   User,
 } from '../domain';
-import { GRID_DATE, GRID_VERSION } from '../grid-v3';
+import { GRID_DATE, GRID_VERSION } from '../grid-v4';
 import { bandForScore } from '../scoring';
 import { ALL_CRITERIA_BY_ID as CRITERIA_BY_ID } from '../grid-registry';
 import { getEnv } from '../env';

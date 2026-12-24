@@ -2602,45 +2602,51 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  .lp-pillar--avis-temoignages {
+  .lp-pillar--preuve-sociale {
     grid-column: span 2;
   }
 }
 
 @media (min-width: 1024px) {
-  /* 12 colonnes : la largeur suit le poids. Ligne 1 : 24 (5 cols), 22 (4 cols), 16 (3 cols).
-     Ligne 2 : 22 (5 cols), 14 (4 cols), 2 (3 cols, carte courte alignée en haut). */
+  /* 12 colonnes : la largeur suit le poids. Ligne 1 : preuve sociale 26 (5 cols),
+     promesse et offre 18 (4 cols), crédibilité 14 (3 cols).
+     Ligne 2 : expérience 12, sécurité 11, transparence 10, cookies 9 (3 cols chacun). */
   .lp-pillars {
     grid-template-columns: repeat(12, minmax(0, 1fr));
     gap: 18px;
   }
 
-  .lp-pillar--avis-temoignages {
+  .lp-pillar--preuve-sociale {
     grid-column: 1 / span 5;
+    grid-row: 1;
+  }
+
+  .lp-pillar--clarte-offre {
+    grid-column: 6 / span 4;
     grid-row: 1;
   }
 
   .lp-pillar--credibilite-editeur {
-    grid-column: 6 / span 4;
-    grid-row: 1;
-  }
-
-  .lp-pillar--securite-donnees {
     grid-column: 10 / span 3;
     grid-row: 1;
   }
 
-  .lp-pillar--qualite-service {
-    grid-column: 1 / span 5;
+  .lp-pillar--experience-service {
+    grid-column: 1 / span 3;
+    grid-row: 2;
+  }
+
+  .lp-pillar--securite-donnees {
+    grid-column: 4 / span 3;
+    grid-row: 2;
+  }
+
+  .lp-pillar--transparence-confiance {
+    grid-column: 7 / span 3;
     grid-row: 2;
   }
 
   .lp-pillar--cookies-vie-privee {
-    grid-column: 6 / span 4;
-    grid-row: 2;
-  }
-
-  .lp-pillar--mise-en-page {
     grid-column: 10 / span 3;
     grid-row: 2;
     align-self: start;

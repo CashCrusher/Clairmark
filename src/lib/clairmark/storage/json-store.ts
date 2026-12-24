@@ -4,6 +4,7 @@ import path from 'node:path';
 import type { Database } from '../domain';
 import { GRID_V2 } from '../grid';
 import { GRID_V3 } from '../grid-v3';
+import { GRID_V4 } from '../grid-v4';
 import { getEnv } from '../env';
 import { getSql, withPgTransaction, type Queryable } from './pg';
 
@@ -47,8 +48,8 @@ export function emptyDb(): Database {
     audits: [],
     findings: [],
     evidence: [],
-    // La v2 reste archivée telle quelle ; la v3 est la grille active.
-    gridVersions: [GRID_V2, GRID_V3],
+    // La v2 et la v3 restent archivées telles quelles ; la v4 est la grille active.
+    gridVersions: [GRID_V2, GRID_V3, GRID_V4],
     reports: [],
     badges: [],
     subscriptions: [],

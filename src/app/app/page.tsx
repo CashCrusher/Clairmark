@@ -6,7 +6,7 @@ import { AddSiteForm, RelaunchButton } from '@/components/AppForms';
 import { buildAdvicePlan, canViewAdvice } from '@/lib/clairmark/advice';
 import { getCsrfToken } from '@/lib/clairmark/auth/csrf';
 import { getAuthContext } from '@/lib/clairmark/auth/session';
-import { GRID_LABEL } from '@/lib/clairmark/grid-v3';
+import { GRID_LABEL } from '@/lib/clairmark/grid-v4';
 import { planFor } from '@/lib/clairmark/plans';
 import { bandForScore, formatAuditDate } from '@/lib/clairmark/scoring';
 import { outcomeFromDetails } from '@/lib/clairmark/server/report-data';

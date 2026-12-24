@@ -3,7 +3,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import type { AuditOutcome, CriterionResult } from '@/lib/clairmark/domain';
-import { CRITERIA } from '@/lib/clairmark/grid-v3';
+import { CRITERIA } from '@/lib/clairmark/grid-v4';
 import { runAudit } from '@/lib/clairmark/engine/engine';
 import { FIXED_NOW, fakeSiteTransport } from './helpers/fake-site';
 
@@ -211,21 +211,20 @@ describe('Rendu navigateur — pages HTML de référence', () => {
       expect(page.render).toBe('navigateur');
     }
     const c = byId(outcome);
-    expect(c['av.volume'].earned).toBeGreaterThanOrEqual(4);
-    expect(c['av.nominatifs'].earned).toBeGreaterThanOrEqual(4);
-    expect(c['av.dates'].earned).toBe(3);
-    expect(c['av.source-tierce'].earned).toBe(5);
-    expect(c['qs.preuves-resultats'].earned).toBeGreaterThanOrEqual(2);
-    expect(c['qs.note-moyenne'].earned).toBe(4);
-    expect(c['qs.etapes-service'].earned).toBe(5);
-    expect(c['cp.consentement-traceurs'].earned).toBe(3);
-    expect(c['sd.en-tetes-securite'].earned).toBe(6);
-    expect(c['lay.lisibilite-mobile'].earned, c['lay.lisibilite-mobile'].evidence.map((e) => e.extract).join(' | ')).toBe(0);
-    expect(c['lay.lisibilite-mobile'].state, c['lay.lisibilite-mobile'].evidence.map((e) => e.extract).join(' | ')).toBe('absent');
-    expect(c['lay.preuve-premier-ecran'].earned).toBe(1);
+    expect(c['ps.temoignages'].earned).toBeGreaterThanOrEqual(4);
+    expect(c['ps.avis-tierce'].earned).toBe(8);
+    expect(c['ps.resultats-logos'].earned).toBeGreaterThanOrEqual(4);
+    expect(c['ps.note-volume'].earned).toBeGreaterThanOrEqual(4);
+    expect(c['cl.promesse'].earned).toBe(7);
+    expect(c['ex.parcours'].earned).toBeGreaterThanOrEqual(2);
+    expect(c['ex.lisibilite'].state).not.toBe('non_verifiable');
+    expect(c['ex.lisibilite'].earned).toBeGreaterThanOrEqual(1);
+    expect(c['ex.premier-ecran'].earned).toBeGreaterThanOrEqual(1);
+    expect(c['cp.consentement-traceurs'].state).not.toBe('non_verifiable');
+    expect(c['sd.en-tetes'].earned).toBe(3);
 
     // Preuve réelle : extraction exacte du DOM rendu + capture recadrée stockée et servie.
-    const au1 = c['av.nominatifs'];
+    const au1 = c['ps.temoignages'];
     expect(au1.evidence.map((e) => e.extract).join(' ')).toContain('Marie Dupont');
     const withImage = outcome.criteria.flatMap((cr) => cr.evidence).filter((e) => e.image);
     expect(withImage.length).toBeGreaterThanOrEqual(5);
@@ -238,7 +237,7 @@ describe('Rendu navigateur — pages HTML de référence', () => {
       expect(fs.statSync(file).size).toBeGreaterThan(500);
     }
     // Les mesures mobiles réelles sont citées dans la note.
-    expect(c['lay.lisibilite-mobile'].evidence.some((e) => /px/.test(e.extract))).toBe(true);
+    expect(c['ex.lisibilite'].evidence.some((e) => /px/.test(e.extract))).toBe(true);
     expect(outcome.criteria).toHaveLength(CRITERIA.length);
     fs.rmSync(publicDir, { recursive: true, force: true });
   }, 180_000);
@@ -251,16 +250,15 @@ describe('Rendu navigateur — pages HTML de référence', () => {
     expect(outcome.score).toBeLessThan(70);
     expect(outcome.band).toBe('a-renforcer');
     const c = byId(outcome);
-    // Deux témoignages nommés avec photo, mais aucune date ni source tierce.
-    expect(c['av.volume'].earned).toBe(3);
-    expect(c['av.preuves-riches'].earned).toBe(3);
-    expect(c['av.dates'].earned).toBe(0);
-    expect(c['av.dates'].state).toBe('absent');
-    expect(c['av.source-tierce'].earned).toBe(3);
-    expect(c['qs.note-moyenne'].earned).toBe(0);
-    // Pas de bandeau cookies, pas de consentement traceurs : mesuré dans le navigateur.
-    expect(c['cp.cookies-page-bandeau'].earned).toBe(0);
-    expect(c['cp.consentement-traceurs'].earned).toBe(3);
+    // Deux témoignages nommés avec photo, mais aucune source tierce ni note moyenne.
+    expect(c['ps.temoignages'].earned).toBe(6);
+    expect(c['ps.temoignages'].state).toBe('partiel');
+    expect(c['ps.avis-tierce'].earned).toBe(0);
+    expect(c['ps.note-volume'].earned).toBe(0);
+    // Pas de bandeau cookies ni de page cookies : aucun point, et la vérification par URL probable est incertaine.
+    expect(c['cp.cookies'].earned).toBe(0);
+    expect(c['cp.cookies'].state).not.toBe('conforme');
+    expect(c['cp.consentement-traceurs'].state).not.toBe('non_verifiable');
     expect(outcome.render?.mode).toBe('navigateur');
   }, 180_000);
 
@@ -289,12 +287,14 @@ describe('Rendu navigateur — pages HTML de référence', () => {
     expect(outcome.render?.mode).toBe('navigateur');
     const c = byId(outcome);
     // Un seul témoignage attribué (nom + fonction) : partiel, mais la preuve vient bien du DOM rendu.
-    expect(c['av.nominatifs'].earned).toBeGreaterThan(0);
-    expect(c['av.nominatifs'].earned).toBeLessThan(6);
-    expect(c['av.nominatifs'].evidence.map((e) => e.extract).join(' ')).toContain('Nous avons supprimé la moitié de nos réunions de suivi');
-    expect(c['av.nominatifs'].evidence.map((e) => e.extract).join(' ')).toContain('Léa Moreau');
-    expect(c['av.dates'].earned).toBe(1);
-    expect(c['lay.preuve-premier-ecran'].state).not.toBe('non_verifiable');
+    expect(c['ps.temoignages'].earned).toBeGreaterThan(0);
+    expect(c['ps.temoignages'].earned).toBeLessThan(7);
+    expect(c['ps.temoignages'].evidence.map((e) => e.extract).join(' ')).toContain('Nous avons supprimé la moitié de nos réunions de suivi');
+    expect(c['ps.temoignages'].evidence.map((e) => e.extract).join(' ')).toContain('Léa Moreau');
+    expect(c['cl.promesse'].earned).toBeGreaterThanOrEqual(5);
+    expect(c['ex.premier-ecran'].state).not.toBe('non_verifiable');
+    expect(c['ex.lisibilite'].earned).toBeGreaterThan(0);
+    expect(c['ex.lisibilite'].state).not.toBe('non_verifiable');
     expect(outcome.pages[0].wordCount).toBeGreaterThan(20);
   }, 180_000);
 });
@@ -329,7 +329,7 @@ describe('Navigateur serverless (@sparticuz/chromium)', () => {
         expect(outcome.render?.mode).toBe('navigateur');
         expect(outcome.render?.partial).toBe(false);
         expect(outcome.render?.devices).toEqual(['mobile', 'desktop']);
-        expect(byId(outcome)['pr.temoignages-nominatifs'].evidence[0].extract).toContain('Léa Moreau');
+        expect(byId(outcome)['ps.temoignages'].evidence[0].extract).toContain('Léa Moreau');
       } finally {
         if (previous === undefined) delete process.env.CLAIRMARK_CHROMIUM;
         else process.env.CLAIRMARK_CHROMIUM = previous;
@@ -367,7 +367,7 @@ describe('Repli honnête quand le rendu échoue', () => {
     expect(outcome.pages.every((p) => p.render === 'html_brut')).toBe(true);
     // Le HTML brut reste analysé (pas de score inventé), et le critère mobile réel est non vérifiable.
     expect(outcome.score).toBeGreaterThan(0);
-    expect(byId(outcome)['lay.lisibilite-mobile'].state).toBe('non_verifiable');
-    expect(byId(outcome)['lay.lisibilite-mobile'].note).toMatch(/Non mesuré/);
+    expect(byId(outcome)['ex.lisibilite'].state).toBe('non_verifiable');
+    expect(byId(outcome)['ex.lisibilite'].note).toMatch(/Non mesuré/);
   }, 60_000);
 });

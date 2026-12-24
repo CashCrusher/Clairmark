@@ -187,3 +187,56 @@ La grille v2 reste inchangée dans `src/lib/clairmark/grid.ts` et dans `grid_ver
 - Les avis contenus dans un widget tiers non lisible dans le HTML rendu (iframe) ne sont pas comptés individuellement ; le volume et les témoignages nominatifs sont alors « non mesurés » et la source tierce est citée.
 - En repli HTML brut, le consentement avant traceurs et la lisibilité mobile réelle sont « non mesurés ».
 - Les pages non lues (au-delà de 4) ne sont pas inventées : les critères concernés restent partiels ou non mesurés selon la preuve disponible.
+
+
+# Étape 15 — grille v4 orientée acheteur et moteur plus juste (24.12.2026)
+
+## Audit chiffré de la grille v3 (conservée en historique)
+
+La v3 totalisait 100 points sur 6 piliers : Crédibilité de l’éditeur 22, Témoignages et avis 24, Qualité du service 22, Cookies et vie privée 14, Sécurité et données 16, Mise en page 2.
+
+- **22 points sur 100 portaient sur des détails dont un acheteur n’a rien à faire** : pays d’établissement (`ed.pays`, 3), mentions légales substantielles (`ed.mentions-legales`, 4), étapes numérotées du service (`qs.etapes-service`, 5), remboursement obligatoire (`qs.remboursement-annulation`, 4), garanties (`qs.garanties`, 3), témoignages datés (`av.dates`, 3). Ces 22 points sont retirés ou reventilés en v4.
+- **Les critères « non mesurés » comptaient 0 point dans un dénominateur fixe de 100.** Un SaaS rendu en JavaScript dont le HTML brut ne contient pas les témoignages perdait `av.volume` (6), `av.nominatifs` (6), `av.preuves-riches` (4), `av.source-tierce` (5), `qs.preuves-resultats` (6), `qs.note-moyenne` (4) : jusqu’à 31 points perdus pour une limite de mesure, pas pour un défaut du site. Sans navigateur, `cp.consentement-traceurs` (3) et les 2 points de mise en page tombaient aussi à 0. Sans offre payante détectée en HTML, `qs.remboursement-annulation` (4) valait 0 au lieu d’être hors sujet.
+- **La preuve sociale réelle hors du site n’existait pas** : aucun critère pour Trustpilot, G2, Product Hunt ou Google, ni pour une note moyenne et un volume d’avis. Un SaaS avec 600 avis G2 à 4,7/5 et aucun widget sur sa page d’accueil pouvait perdre les 24 points « Témoignages et avis ».
+- **Mise en page à 2 points** : la lisibilité mobile réelle valait 1 point, la preuve au premier écran 1 point. Un site illisible sur mobile n’était presque pas pénalisé.
+- **Mesure des prix cassée à l’international** : la détection des montants n’acceptait que « 29 € » et ignorait « $8/user/month » ou « £12 », courants sur les SaaS américains et britanniques. Senja.io (tarifs « $0/month », « $290 billed annually ») était noté « plans décrits, aucun montant chiffré ».
+- **Exemples réels avant/après** (mêmes pages, même moteur, rendu navigateur mobile + bureau, 24.12.2026 ; tableau complet avec ids d’audit dans `docs/audits-v4-panel.json`) :
+
+| Site | v3 | v4 | Verdict v4 | Type | Id d’audit v4 |
+| --- | ---: | ---: | --- | --- | --- |
+| senja.io | 56 | 77 | Solide | saas | aud_5e9817ccc1254fb38aa2 |
+| supabase.com | 79 | 80 | Solide | saas | aud_a1145b69f48943caac28 |
+| linear.app | 58 | 77 | Solide | saas | aud_0c5f145eda9e48d4abe8 |
+| cal.com | 63 | 75 | Solide | saas | aud_77f2e459126b41c5a6f6 |
+| framer.com | 50 | 62 | À renforcer | saas | aud_d6771ba85287456384a0 |
+| notion.com | 47 | 64 | À renforcer | saas | aud_88c8d9726205405183d4 |
+| mytemoign.com | 54 | 59 | À renforcer | generic | aud_2c47aa009d1e47089297 |
+| clairmark-beta.vercel.app | 58 | 61 | À renforcer | saas | aud_4a9d0b8376da41debfe6 |
+| example.com | 7 | 10 | Critique | generic | aud_ca5e8b45fb4b4213bc64 |
+
+Les écarts v3 de cette passe diffèrent de ceux de la passe précédente (supabase 76, linear 52) car la v3 est ici recalculée sur les mêmes pages rendues dans le navigateur ; les audits v3 précédents restent en historique.
+
+## Structure de la grille v4 (100 points, 23 critères, 7 piliers)
+
+- **Promesse et offre — 18 pts** : promesse claire (`cl.promesse`, 7), offre et tarifs lisibles (`cl.tarifs`, 6), essai, démo ou engagement clair (`cl.essai-engagement`, 5).
+- **Preuve sociale — 26 pts** : avis tiers vérifiables (`ps.avis-tierce`, 8), note moyenne et volume (`ps.note-volume`, 6), témoignages attribués (`ps.temoignages`, 7), résultats chiffrés et logos (`ps.resultats-logos`, 5).
+- **Crédibilité de l’éditeur — 14 pts** : identité (`ed.identite`, 5), contact ou support réel (`ed.contact`, 4), présence externe vérifiable (`ed.presence`, 5).
+- **Transparence et confiance — 10 pts** : politique de confidentialité (`tr.confidentialite`, 4), conditions (`tr.conditions`, 3), provenance des avis (`tr.provenance`, 3).
+- **Cookies et vie privée — 9 pts** : cookies expliqués (`cp.cookies`, 4), consentement avant traceurs (`cp.consentement-traceurs`, 3), sous-traitants (`cp.sous-traitants`, 2).
+- **Sécurité et données — 11 pts** : HTTPS (`sd.https`, 3), en-têtes réels (`sd.en-tetes`, 3), protection des données annoncée (`sd.donnees`, 5).
+- **Expérience et parcours — 12 pts** : lisibilité mobile mesurée (`ex.lisibilite`, 4), parcours vers l’essai ou l’aide (`ex.parcours`, 3), preuve au premier écran (`ex.premier-ecran`, 3), pages utiles accessibles (`ex.liens`, 2).
+
+## Moteur et calcul
+
+- **Poids par type de site** : `saas` et `generic` = base 1 ; `ecommerce` (preuve 1,1 ; transparence 1,2 ; offre/éditeur 0,9) ; `agence` (preuve 1,3 ; offre/expérience 0,9 ; grands piliers techniques 0,8) ; `local` (preuve et éditeur 1,2 ; cookies et sécurité 0,7). Type détecté par `detectSiteType` (produits/panier, doc/tarifs mensuels, portfolio/études de cas, horaires/adresse), surchargeable via `RunAuditInput.siteType`.
+- **Score** : `round(100 × Σ points × poids / Σ max × poids)` sur les seuls critères mesurés. Un critère `non_verifiable` sort du dénominateur (pas de pénalité pour une mesure impossible) ; aucun plancher, aucun bonus.
+- **Rendu** : Chromium mobile 390×844 puis bureau 1280 px, rendu séquentiel pour rester stable sur 2 Go ; attente d’hydratation supplémentaire si le texte rendu est court ; `networkidle` après défilement. Repli HTML brut : les critères qui dépendent du navigateur restent « non mesuré ».
+- **Recherche en ligne** : requêtes Bing RSS élargies (G2, Trustpilot, Product Hunt, Capterra, avis), extraction des notes et volumes depuis le JSON-LD et les pages ; un profil tiers vérifié (statut HTTP, identité) peut créditer `ps.avis-tierce`, `ps.note-volume` et `ps.temoignages` sans preuve sur le site.
+- **Preuves conservées** : chaque critère garde sa note, sa ou ses preuves sourcées (URL, extrait, en-tête, mesure) et son exemple de correction. Aucune preuve n’est inventée.
+- **Historique** : `grid_versions` contient `[GRID_V2, GRID_V3, GRID_V4]` ; les audits v3 restent affichés avec la v3. Le moteur accepte `grid: 'v3' | 'v4'` pour comparer les deux grilles sur les mêmes pages.
+
+## Limites connues
+
+- G2, Product Hunt et Capterra bloquent les requêtes automatisées (403/Cloudflare) : seuls les profils accessibles par la recherche en ligne ou liés depuis le site sont vérifiés.
+- Les temps de chargement (LCP, INP) et la disponibilité en conditions réelles ne sont pas mesurés.
+- Les mentions RGPD, chiffrement, hébergement ou certification sont celles affichées par le site, non vérifiées par Clairmark.

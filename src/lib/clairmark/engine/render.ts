@@ -270,6 +270,11 @@ export async function openBrowserSession(): Promise<BrowserSession> {
       // Attente du réseau calme puis du contenu principal (bornée par le délai de page).
       await page.waitForLoadState('networkidle', { timeout: Math.min(4_000, Math.max(1_000, timeoutMs - 2_000)) }).catch(() => undefined);
       await page.waitForTimeout(350);
+      // Site rendu en JavaScript (SPA, Next.js) : si le texte utile n'est pas encore là, on laisse l'hydratation se terminer.
+      const earlyText = await page
+        .evaluate(() => (document.body?.innerText ?? '').trim().length)
+        .catch(() => 0);
+      if (Number(earlyText) < 200) await page.waitForTimeout(900);
       // Défilement rapide pour déclencher les sections chargées en différé, puis retour en haut.
       const scrollHeight = await page.evaluate(() => Math.max(document.body?.scrollHeight ?? 0, document.documentElement.scrollHeight || 0)).catch(() => 0);
       const maxScroll = Math.min(Number(scrollHeight) || 0, 6000);
@@ -278,7 +283,7 @@ export async function openBrowserSession(): Promise<BrowserSession> {
         await page.waitForTimeout(90);
       }
       await page.evaluate(() => window.scrollTo(0, 0)).catch(() => undefined);
-      await page.waitForLoadState('networkidle', { timeout: 1_500 }).catch(() => undefined);
+      await page.waitForLoadState('networkidle', { timeout: 2_500 }).catch(() => undefined);
       await page.waitForTimeout(220);
 
       const snapshot = await page.evaluate(collectInPage);

@@ -130,11 +130,10 @@ describe('Découverte des pages (étape 16)', () => {
     expect(res.ok).toBe(true);
     if (!res.ok) return;
     const byId = Object.fromEntries(res.outcome.criteria.map((c) => [c.criterionId, c]));
-    expect(byId['ed.mentions-legales'].state).toBe('non_verifiable');
-    expect(byId['ed.mentions-legales'].note).toMatch(/Non mesuré/);
-    expect(byId['ed.mentions-legales'].note).not.toMatch(/Aucune page de mentions légales accessible/);
-    expect(byId['cp.cookies-page-bandeau'].state).toBe('non_verifiable');
-    expect(byId['cp.cookies-page-bandeau'].note).toMatch(/Non mesuré/);
+    expect(byId['tr.confidentialite'].state).toBe('non_verifiable');
+    expect(byId['tr.confidentialite'].note).toMatch(/Non mesuré/);
+    expect(byId['cp.cookies'].state).toBe('non_verifiable');
+    expect(byId['cp.cookies'].note).toMatch(/Non mesuré/);
   });
 });
 
@@ -154,11 +153,12 @@ describe('Éditeur et témoignages (étape 16)', () => {
     expect(res.ok).toBe(true);
     if (!res.ok) return;
     const byId = Object.fromEntries(res.outcome.criteria.map((c) => [c.criterionId, c]));
-    expect(byId['ed.identite-statut'].note).toContain('Témoign');
-    expect(byId['ed.identite-statut'].note).not.toContain('Témoign. Fait');
-    expect(byId['ed.identite-statut'].evidence[0].extract).toMatch(/^Nom de l’éditeur : Témoign\b/);
-    expect(byId['ed.mentions-legales'].earned).toBeGreaterThan(0);
-    expect(byId['ed.mentions-legales'].note).not.toMatch(/Aucune page de mentions légales/);
+    expect(byId['ed.identite'].earned).toBeGreaterThan(0);
+    expect(byId['ed.identite'].note).toContain('Témoign');
+    expect(byId['ed.identite'].note).not.toContain('Témoign. Fait');
+    expect(byId['ed.identite'].evidence[0].extract).toMatch(/Nom de l’éditeur : Témoign\b/);
+    expect(byId['ed.contact'].earned).toBe(4);
+    expect(byId['ed.contact'].note).toContain('contact@mytemoign.com');
   });
 
   it('ne compte pas les exemples fictifs comme avis réels et détecte la vidéo par sa légende', async () => {
@@ -181,12 +181,13 @@ describe('Éditeur et témoignages (étape 16)', () => {
     expect(res.ok).toBe(true);
     if (!res.ok) return;
     const byId = Object.fromEntries(res.outcome.criteria.map((c) => [c.criterionId, c]));
-    expect(byId['av.volume'].earned).toBe(2);
-    expect(byId['av.volume'].note).toMatch(/1 exemple fictif/i);
-    expect(byId['av.volume'].note).toMatch(/non compté/i);
-    expect(byId['av.preuves-riches'].earned).toBeGreaterThan(0);
-    expect(byId['av.preuves-riches'].note).toMatch(/vidéo/i);
-    expect(byId['av.dates'].earned).toBeGreaterThan(0);
+    // L'exemple fictif « Camille D. » n'est jamais compté ; seul le vrai témoignage de Jean Dupont compte.
+    const tes = byId['ps.temoignages'];
+    expect(tes.earned).toBeGreaterThan(0);
+    expect(tes.earned).toBeLessThan(7);
+    const extracts = tes.evidence.map((e) => e.extract).join(' ');
+    expect(extracts).toContain('Jean Dupont');
+    expect(extracts).not.toContain('Camille D.');
   });
 });
 

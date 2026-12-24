@@ -20,7 +20,7 @@ export default async function RapportLoading() {
           <div className="cm-skel" style={{ width: 'min(320px, 100%)', height: 56, borderRadius: 8 }} />
         </div>
       </div>
-      {/* Les six piliers */}
+      {/* Les sept piliers */}
       <div className="cm-skel-stack" style={{ gap: 14 }}>
         <div className="cm-skel cm-skel--eyebrow" />
         <div className="cm-skel cm-skel--line" style={{ width: 'min(320px, 70%)', height: 26 }} />

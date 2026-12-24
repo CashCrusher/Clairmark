@@ -5,7 +5,7 @@ import { buttonClass } from '@/components/Button';
 import { Card } from '@/components/Card';
 import { PageHead } from '@/components/PageHead';
 import { SiteShell } from '@/components/SiteHeader';
-import { GRID_LABEL } from '@/lib/clairmark/grid-v3';
+import { GRID_LABEL } from '@/lib/clairmark/grid-v4';
 
 import { pageMetadata } from '@/lib/seo';
 

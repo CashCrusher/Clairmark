@@ -13,7 +13,7 @@ const STEPS = [
   },
   {
     title: 'Lisez le rapport',
-    body: 'Un score sur 100, six piliers, 26 critères et, pour chaque constat, la preuve citée et la correction à faire. Les trois freins les plus rentables passent en premier.',
+    body: 'Un score sur 100, sept piliers, 23 critères et, pour chaque constat, la preuve citée et la correction à faire. Les trois freins les plus rentables passent en premier.',
   },
   {
     title: 'Corrigez, puis relancez',

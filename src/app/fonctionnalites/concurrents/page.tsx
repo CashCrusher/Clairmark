@@ -6,7 +6,7 @@ import { Card } from '@/components/Card';
 import { DemoTag, SoonNotice } from '@/components/DemoTag';
 import { PageHead } from '@/components/PageHead';
 import { SiteShell } from '@/components/SiteHeader';
-import { CRITERIA, PILLARS } from '@/lib/clairmark/grid-v3';
+import { CRITERIA, PILLARS } from '@/lib/clairmark/grid-v4';
 
 import { pageMetadata } from '@/lib/seo';
 
@@ -15,7 +15,7 @@ export async function generateMetadata(): Promise<Metadata> {
   return pageMetadata({
   title: t("Concurrents"),
   description:
-    t("Comparer sa preuve sociale à celle de ses concurrents sur la même grille v3, sans classement inventé. Annoncé dans l’offre Pro."),
+    t("Comparer sa preuve sociale à celle de ses concurrents sur la même grille v4, sans classement inventé. Annoncé dans l’offre Pro."),
   path: '/fonctionnalites/concurrents',
   updated: '2026-12-23',
   locale,
@@ -74,7 +74,7 @@ export default async function ConcurrentsFeaturePage() {
               ))}
             </div>
             <p className="cm-small cm-muted">
-              {t("Lecture : les quatre sites sont notés avec la grille v3 complète (6 piliers, 26 critères). Le chiffre affiché est toujours accompagné de son libellé dans le vrai rapport.")}{' '}</p>
+              {t("Lecture : les quatre sites sont notés avec la grille v4 complète (7 piliers, 23 critères). Le chiffre affiché est toujours accompagné de son libellé dans le vrai rapport.")}{' '}</p>
           </Card>
 
           <Card className="cm-stack" style={{ gap: 14 }}>

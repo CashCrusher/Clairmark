@@ -4,7 +4,7 @@ import ts from 'typescript';
 
 const root = process.cwd();
 const files = [
-  'src/lib/clairmark/grid-v3.ts',
+  'src/lib/clairmark/grid-v4.ts',
   'src/lib/clairmark/grid-v2.ts',
   'src/lib/clairmark/scoring.ts',
   'src/lib/clairmark/plans.ts',

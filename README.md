@@ -3,7 +3,7 @@
 > Voyez ce qui freine la confiance, puis prouvez vos progrès.
 
 SaaS Clairmark : Next.js 15 (App Router) + TypeScript, avec **Supabase** pour l'authentification, la base
-Postgres et le stockage des captures. Il contient le design system, la grille de score v3, le moteur d'audit
+Postgres et le stockage des captures. Il contient le design system, la grille de score v4, le moteur d'audit
 d'URL par règles, le parcours d'essai (`/audit` → `/audit/[id]`), l'exemple de rapport, le rapport public et
 le badge SVG daté.
 
@@ -76,7 +76,7 @@ src/app/                     Pages et routes (App Router)
   page.tsx                   Accueil : promesse, champ URL, audit réel linear.app (74/100, frein, capture), registre des
                              piliers, étapes, bande preuve réelle, badge
   audit/page.tsx             Formulaire + écran d'analyse (démarre l'audit depuis ?url=…)
-  audit/[id]/page.tsx        Rapport complet public (aucun verrou) : score, 6 piliers, 26 critères, preuves,
+  audit/[id]/page.tsx        Rapport complet public (aucun verrou) : score, 7 piliers, 23 critères, preuves,
                              plan d'action, badge, et CTA de rattachement pour un visiteur sans compte
   admin/                     Administration (layout 404 pour tout non-admin) : tableau de bord, audits
                              (filtres, relance, suppression), sites, demandes, contestations, grille en lecture seule
@@ -105,7 +105,7 @@ src/components/              Logo, Button, Card, Field, ScoreRing, ScoreBadge, E
                              ReportView, DisputeForm, AdminNav, AdminForms, SiteHeader/SiteFooter
 src/lib/clairmark/
   grid.ts                    Grille v2 archivée (23.12.2026) : 5 piliers pondérés 29/26/15/16/14, 21 critères, plancher 40 si preuve nominative (non modifiée)
-  grid-v3.ts                 Grille active v3 (23.12.2026) : 6 piliers pondérés 22/24/22/14/16/2, 26 critères orientés confiance et qualité, mise en page 2 pts
+  grid-v4.ts                 Grille active v4 (24.12.2026) : 7 piliers pondérés 18/26/14/10/9/11/12 (poids adaptés au type de site), 23 critères orientés confiance et qualité ; grid-v3.ts et grid.ts restent archivées mise en page 2 pts
   grid-registry.ts           Relecture des audits historiques v2 + grille en vigueur
   scoring.ts                 Seuils, libellés, sous-scores, 3 freins, dates, texte du badge
   domain.ts                  Schéma de données complet (utilisateur, organisation, site, audit,
@@ -164,7 +164,7 @@ data/                        Cache local / repli de test uniquement (ignoré par
 
 ## Points de branchement pour la suite
 
-- **Grille** : importer `CRITERIA`, `PILLARS`, `GRID_LABEL` depuis `src/lib/clairmark/grid-v3.ts` pour la grille active ; `src/lib/clairmark/grid.ts` (v2) reste intact pour l'historique et `src/lib/clairmark/grid-registry.ts` sert à relire les audits v2.
+- **Grille** : importer `CRITERIA`, `PILLARS`, `GRID_LABEL` depuis `src/lib/clairmark/grid-v4.ts` pour la grille active ; `src/lib/clairmark/grid.ts` (v2) reste intact pour l'historique et `src/lib/clairmark/grid-registry.ts` sert à relire les audits v2.
   Ne pas modifier les `id` existants ; toute évolution = nouvelle version datée (`grid-v4.ts`) et nouveau `gridVersion` sur l'audit.
 - **Moteur** : `runAudit({ url, now, onProgress })` dans `engine/engine.ts` retourne
   `{ ok: true, outcome }` ou `{ ok: false, error: { code, message } }`. Testable hors réseau via `transport`/`lookup`.

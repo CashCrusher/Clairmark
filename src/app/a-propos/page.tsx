@@ -6,7 +6,7 @@ import { Card } from '@/components/Card';
 import { JsonLd } from '@/components/JsonLd';
 import { PageHead } from '@/components/PageHead';
 import { SiteShell } from '@/components/SiteHeader';
-import { GRID_LABEL } from '@/lib/clairmark/grid-v3';
+import { GRID_LABEL } from '@/lib/clairmark/grid-v4';
 import { absoluteUrl, jsonLdOrganization, organizationId, pageMetadata } from '@/lib/seo';
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -30,7 +30,7 @@ const FACT_SHEET = [
   {
     label: 'Quoi',
     value:
-      'Un audit de la preuve sociale d’un site SaaS : 26 critères répartis sur 6 piliers pondérés, un score sur 100, un plan d’action daté, un rapport public et un badge daté.',
+      'Un audit de la preuve sociale d’un site SaaS : 23 critères répartis sur 7 piliers pondérés, un score sur 100, un plan d’action daté, un rapport public et un badge daté.',
   },
   {
     label: 'Où',
@@ -76,7 +76,7 @@ export default async function AboutPage() {
           path="/a-propos"
           updated="2026-12-23"
           title={t("Une mesure simple de la confiance affichée")}
-          lede={t("Clairmark est un service indépendant édité en France par Paul Dumas, particulier. Il audite la preuve sociale des sites SaaS : 26 critères, un score sur 100, un plan d’action daté. Le service part d’un constat simple : beaucoup de sites demandent la confiance sans montrer grand-chose de vérifiable ; une grille publique et datée rend ces constats discutables.")}
+          lede={t("Clairmark est un service indépendant édité en France par Paul Dumas, particulier. Il audite la preuve sociale des sites SaaS : 23 critères, un score sur 100, un plan d’action daté. Le service part d’un constat simple : beaucoup de sites demandent la confiance sans montrer grand-chose de vérifiable ; une grille publique et datée rend ces constats discutables.")}
         >
           <div className="cm-row">
             <Link href="/methode" className={buttonClass('primary')}>
@@ -129,7 +129,7 @@ export default async function AboutPage() {
               <h2 id="origine-titre" className="cm-h2">
                 {t("Pourquoi Clairmark existe")}{' '}</h2>
               <p>
-                {t("Les agences et les fondateurs passent des heures à discuter de « la crédibilité » d’une page d’accueil. Sans grille commune, ces discussions tournent souvent au goût personnel. Nous proposons une grille à 26 critères, chacun avec ses points, pour que la conversation porte sur des faits : ce qui est affiché, où, et depuis quand.")}{' '}</p>
+                {t("Les agences et les fondateurs passent des heures à discuter de « la crédibilité » d’une page d’accueil. Sans grille commune, ces discussions tournent souvent au goût personnel. Nous proposons une grille à 23 critères, chacun avec ses points, pour que la conversation porte sur des faits : ce qui est affiché, où, et depuis quand.")}{' '}</p>
               <p>
                 {t("Le principe est de rester modeste. Un score sur 100 ne dit pas si votre produit est bon, ni si votre entreprise est honnête. Il dit ce que votre site montre de vérifiable sur la preuve sociale le jour de l’audit.")}{' '}</p>
             </Card>

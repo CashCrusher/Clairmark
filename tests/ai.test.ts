@@ -356,7 +356,7 @@ describe('Analyse IA et garde-fous', () => {
       expect(analysis.actionPlan[1].refs).toEqual([lostIds[1]]);
     }
     // Le score du moteur n'est jamais touché par l'analyse.
-    expect(EXAMPLE_OUTCOME.score).toBe(90);
+    expect(EXAMPLE_OUTCOME.score).toBe(95);
   });
 
   it('répare un préfixe de critère dupliqué sans inventer de référence', async () => {

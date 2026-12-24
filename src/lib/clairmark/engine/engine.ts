@@ -10,7 +10,7 @@ import type {
   SiteDigestPage,
   WebSearchReport,
 } from '../domain';
-import { GRID_VERSION } from '../grid-v3';
+import type { SiteType } from '../grid-v4';
 import { summarizeScore } from '../scoring';
 import { normalizeWhitespace, parsePage, resolveHref, looksLikeAsset } from './html';
 import type { PageDoc, RenderDevice, RenderMetrics } from './html';
@@ -21,7 +21,11 @@ import type { BrowserSession, EvidenceImage, RenderedVariant } from './render';
 import { SafeFetchError, safeFetch } from './safe-fetch';
 import type { LookupFn, SafeFetchOptions, SafeFetchResult } from './safe-fetch';
 import { ROLE_PRIORITY, classifyPath, collectAnchors } from './rules';
+import { detectSiteType, evaluateRulesV4 } from './rules-v4';
 import { evaluateRulesV3 } from './rules-v3';
+import { bandForScore } from '../scoring';
+import type { PillarScore } from '../domain';
+import { PILLARS as V3_PILLARS, CRITERIA as V3_CRITERIA } from '../grid-v3';
 import type { LinkCheck, RuleContext } from './rules';
 import { extractPageSignals } from './signals';
 import type { PageSignals } from './signals';
@@ -91,6 +95,10 @@ export interface RunAuditInput {
    * sur Vercel pour rendre la main avant la limite de 300 s de la fonction.
    */
   deadlineAt?: number;
+  /** Type de site fourni par l'appelant ; sinon détecté automatiquement (saas, ecommerce, agence, local, generic). */
+  siteType?: SiteType;
+  /** Grille d'évaluation : v4 par défaut ; « v3 » sert uniquement à comparer un ancien barème. */
+  grid?: 'v3' | 'v4';
 }
 
 function fail(code: AuditErrorCode, message: string): AuditRunResult {
@@ -492,6 +500,8 @@ interface OutcomeInput {
   mobileMetrics: RenderMetrics | null;
   mobileUrl: string | null;
   probes: PageProbe[];
+  siteType?: SiteType;
+  grid?: 'v3' | 'v4';
 }
 
 const DIGEST_KEY_QUOTE_RE =
@@ -615,6 +625,7 @@ async function finalizeOutcome(input: OutcomeInput): Promise<AuditRunResult> {
   } catch {
     webSearch = null;
   }
+  const siteType: SiteType = input.siteType ?? detectSiteType(primaryPages, allAnchors);
   const ctx: RuleContext = {
     now: core.now,
     home,
@@ -622,6 +633,7 @@ async function finalizeOutcome(input: OutcomeInput): Promise<AuditRunResult> {
     signals,
     anchors: allAnchors,
     links,
+    siteType,
     maxPages: core.maxPages,
     render: {
       mode: render.mode,
@@ -635,8 +647,35 @@ async function finalizeOutcome(input: OutcomeInput): Promise<AuditRunResult> {
     web: webSearch ?? undefined,
     probes,
   };
-  const criteria = evaluateRulesV3(ctx);
-  const summary = summarizeScore(criteria);
+  let criteria: ReturnType<typeof evaluateRulesV4>;
+  let score: number;
+  let bandId: string;
+  let subscores: PillarScore[];
+  let topBrakes: AuditOutcome['topBrakes'];
+  let gridVersion: string;
+  if (input.grid === 'v3') {
+    criteria = evaluateRulesV3(ctx);
+    const earned = criteria.reduce((sum, c) => sum + c.earned, 0);
+    const max = criteria.reduce((sum, c) => sum + c.max, 0);
+    score = max > 0 ? Math.min(100, Math.round((earned / max) * 100)) : 0;
+    bandId = bandForScore(score).id;
+    gridVersion = 'v3';
+    subscores = V3_PILLARS.map((pillar) => {
+      const rows = V3_CRITERIA.filter((c) => c.pillarId === pillar.id);
+      const e = rows.reduce((sum, c) => sum + (criteria.find((x) => x.criterionId === c.id)?.earned ?? 0), 0);
+      const m = rows.reduce((sum, c) => sum + c.points, 0);
+      return { pillarId: pillar.id, label: pillar.label, earned: e, max: m, recoverable: Math.max(0, m - e), status: bandForScore(m > 0 ? (e / m) * 100 : 0).id };
+    });
+    topBrakes = [];
+  } else {
+    criteria = evaluateRulesV4(ctx);
+    const summary = summarizeScore(criteria, siteType);
+    score = summary.score;
+    bandId = summary.band.id;
+    subscores = summary.subscores;
+    topBrakes = summary.topBrakes;
+    gridVersion = summary.gridVersion;
+  }
 
   core.emit('score', 6, 'Score calculé');
   const analyzed: AnalyzedPage[] = collected.map((c) => {
@@ -655,12 +694,13 @@ async function finalizeOutcome(input: OutcomeInput): Promise<AuditRunResult> {
   return {
     ok: true,
     outcome: {
-      score: summary.score,
-      band: summary.band.id,
-      gridVersion: GRID_VERSION,
+      score,
+      band: bandId as AuditOutcome['band'],
+      gridVersion,
+      siteType,
       criteria,
-      subscores: summary.subscores,
-      topBrakes: summary.topBrakes,
+      subscores,
+      topBrakes,
       pages: analyzed,
       links: links.map((l) => ({ url: l.url, status: l.status === 'robots' ? 'robots' : l.status })),
       render,
@@ -808,6 +848,8 @@ async function runHtmlAudit(input: RunAuditInput, partialReason: string): Promis
     mobileMetrics: null,
     mobileUrl: null,
     probes: allProbes,
+    siteType: input.siteType,
+    grid: input.grid,
   });
 }
 
@@ -838,29 +880,31 @@ async function renderBoth(
       return false;
     }
   };
-  const attempts = await Promise.all(
-    RENDER_DEVICES.map((device) =>
-      opts.session
-        .renderPage(url, {
-          role,
-          device,
-          timeoutMs: opts.pageTimeoutMs,
-          isAllowedFinalUrl,
-          auditId: opts.auditId,
-          publicDir: opts.publicDir,
-          pageIndex,
-          fixture: opts.fixture,
-          lookup: opts.lookup,
-          checkDns: opts.checkDns,
-        })
-        .catch(
-          (error): RenderAttemptLike => ({
-            ok: false,
-            error: { code: 'inaccessible', message: (error as Error)?.message || 'Erreur du navigateur.' },
-          }),
-        ),
-    ),
-  );
+  // Rendu séquentiel mobile puis bureau : un seul contexte Chromium ouvert à la fois,
+  // pour rester stable sur les petites instances (2 Go) et les pages lourdes.
+  const attempts: RenderAttemptLike[] = [];
+  for (const device of RENDER_DEVICES) {
+    const attempt = await opts.session
+      .renderPage(url, {
+        role,
+        device,
+        timeoutMs: opts.pageTimeoutMs,
+        isAllowedFinalUrl,
+        auditId: opts.auditId,
+        publicDir: opts.publicDir,
+        pageIndex,
+        fixture: opts.fixture,
+        lookup: opts.lookup,
+        checkDns: opts.checkDns,
+      })
+      .catch(
+        (error): RenderAttemptLike => ({
+          ok: false,
+          error: { code: 'inaccessible', message: (error as Error)?.message || 'Erreur du navigateur.' },
+        }),
+      );
+    attempts.push(attempt);
+  }
   const variants: RenderedVariant[] = [];
   const errors: { code: AuditErrorCode; message: string }[] = [];
   for (const attempt of attempts) {
@@ -1161,6 +1205,8 @@ async function runBrowserAudit(input: RunAuditInput, preparedCore: AuditCore): P
       mobileMetrics,
       mobileUrl,
       probes: allProbes,
+      siteType: input.siteType,
+      grid: input.grid,
     });
   } catch (error) {
     console.error('[clairmark] erreur de rendu', error);

@@ -14,7 +14,7 @@ import {
   EXAMPLE_URL,
   exampleFixExample,
 } from '@/lib/clairmark/example';
-import { GRID_LABEL } from '@/lib/clairmark/grid-v3';
+import { GRID_LABEL } from '@/lib/clairmark/grid-v4';
 import { bandForScore } from '@/lib/clairmark/scoring';
 import { jsonLdArticle, pageMetadata } from '@/lib/seo';
 
@@ -23,9 +23,9 @@ export async function generateMetadata(): Promise<Metadata> {
   return pageMetadata({
   title: t("Exemple de rapport"),
   description:
-    t("Exemple de rapport complet Clairmark : score 90/100, six piliers, preuves citées et pistes de correction pour un site SaaS fictif."),
+    t("Exemple de rapport complet Clairmark : score 95/100, sept piliers, preuves citées et pistes de correction pour un site SaaS fictif."),
   path: '/exemple-de-rapport',
-  updated: '2026-12-23',
+  updated: '2026-12-24',
   locale,
 });
 }
@@ -37,7 +37,7 @@ export default async function ExampleReportPage() {
   const tone = band.tone;
   const score = Math.max(0, Math.min(100, Math.round(outcome.score)));
   const grid = {
-    pillarsLabel: outcome.subscores.length === 6 ? 'Six' : 'Cinq',
+    pillarsLabel: outcome.subscores.length === 7 ? 'Sept' : outcome.subscores.length === 6 ? 'Six' : 'Cinq',
     criteriaCount: outcome.criteria.length,
   };
   return (
@@ -46,9 +46,9 @@ export default async function ExampleReportPage() {
         data={jsonLdArticle({
           title: t("Exemple de rapport d’audit de preuve sociale"),
           description:
-            t("Rapport complet d’illustration pour un site SaaS fictif : score 90/100, six piliers, preuves citées et pistes de correction."),
+            t("Rapport complet d’illustration pour un site SaaS fictif : score 95/100, sept piliers, preuves citées et pistes de correction."),
           path: '/exemple-de-rapport',
-          updated: '2026-12-23',
+          updated: '2026-12-24',
           section: 'Exemple',
           type: 'Article',
         })}
@@ -89,7 +89,7 @@ export default async function ExampleReportPage() {
             <p className="cm-rp-lede">{t(band.hint)}</p>
             <div className="cm-rp-kv">
               <span>
-                {t("Grille")}{' '}<strong className="cm-tnum">v3 · 23.12.2026</strong>
+                {t("Grille")}{' '}<strong className="cm-tnum">{outcome.gridVersion} · {EXAMPLE_DATE_FR}</strong>
               </span>
               <span>
                 {t("Pages analysées :")}{' '}<strong className="cm-tnum">{outcome.pages.length}</strong>
@@ -181,7 +181,7 @@ export default async function ExampleReportPage() {
             ))}
           </ul>
           <p className="cm-rp-method">
-            {t("Méthode : analyse par règles de la")}{' '}{t(GRID_LABEL)}{t(", sans IA, sur quatre pages publiques au maximum. Chaque constat cite sa source. Le score n’est pas modifiable par le site audité.")}{' '}</p>
+            {t("Méthode : analyse par règles de la")}{' '}{t(GRID_LABEL)}{    t(", sans IA, sur huit pages publiques au maximum. Chaque constat cite sa source. Le score n’est pas modifiable par le site audité.")}{' '}</p>
         </section>
 
         {/* Action */}
@@ -190,7 +190,7 @@ export default async function ExampleReportPage() {
             <h2 id="exemple-cta-titre" className="cm-rp-h2">
               {t("Et votre site, que prouve-t-il ?")}{' '}</h2>
             <p className="cm-rp-sub" style={{ marginTop: 8 }}>
-              {t("Un score sur 100, daté, six piliers et trois priorités concrètes. Gratuit, sans compte.")}{' '}</p>
+              {t("Un score sur 100, daté, sept piliers et trois priorités concrètes. Gratuit, sans compte.")}{' '}</p>
           </div>
           <div className="cm-rp-cta__actions">
             <Link href="/audit" className={buttonClass('primary', 'lg')}>

@@ -17,8 +17,8 @@ const STEPS = [
     text: 'Les pages sont lues en HTML et rendues dans un vrai navigateur aux tailles mobile 390 px et bureau 1280 px. Les preuves sociales (témoignages, notes, logos, embeds, chiffres) sont extraites avec leur position et une capture.',
   },
   {
-    title: '3. Le score et les freins tombent de la grille v3',
-    text: '26 critères répartis sur 6 piliers (Crédibilité de l’éditeur, Témoignages et avis, Qualité du service, Cookies et vie privée, Sécurité et données, Mise en page secondaire). Un critère non mesurable est marqué « non mesuré » : il ne rapporte ni ne retire de point et sort du potentiel récupérable.',
+    title: '3. Le score et les freins tombent de la grille v4',
+    text: '23 critères répartis sur 7 piliers (Crédibilité de l’éditeur, Témoignages et avis, Qualité du service, Cookies et vie privée, Sécurité et données, Mise en page secondaire). Un critère non mesurable est marqué « non mesuré » : il ne rapporte ni ne retire de point et sort du potentiel récupérable.',
   },
   {
     title: '4. Vous agissez, puis vous relancez',
@@ -34,7 +34,7 @@ export default async function AppAidePage() {
         <span className="cm-eyebrow">{t("Aide")}</span>
         <h1 className="cm-app__title">{t("Comment fonctionne l’audit Clairmark")}</h1>
         <p className="cm-muted" style={{ maxWidth: '64ch' }}>
-          {t("L’essentiel en une page. Le rapport complet est toujours gratuit : score, six piliers, 26 critères, preuves et plan d’action. Ce qui coûte de la ressource (plus de 3 sites, audits illimités, suivi automatique, comparatif concurrents, export PDF) est proposé sur l’offre Pro (19 € HT / mois) et l’offre Agence (79 € HT / mois), HT, TVA ajoutée au paiement. L’offre Agence ajoute jusqu’à 10 sites clients et les rapports à votre marque. Paiement sécurisé par Whop, résiliable, sans engagement. Pour la grille complète, consultez la")}{' '}
+          {t("L’essentiel en une page. Le rapport complet est toujours gratuit : score, sept piliers, 23 critères, preuves et plan d’action. Ce qui coûte de la ressource (plus de 3 sites, audits illimités, suivi automatique, comparatif concurrents, export PDF) est proposé sur l’offre Pro (19 € HT / mois) et l’offre Agence (79 € HT / mois), HT, TVA ajoutée au paiement. L’offre Agence ajoute jusqu’à 10 sites clients et les rapports à votre marque. Paiement sécurisé par Whop, résiliable, sans engagement. Pour la grille complète, consultez la")}{' '}
           <Link href="/methode">{t("méthode publique")}</Link>.
         </p>
       </header>

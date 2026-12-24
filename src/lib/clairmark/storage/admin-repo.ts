@@ -10,7 +10,7 @@ import type {
   Report,
   Site,
 } from '../domain';
-import { GRID_DATE, GRID_VERSION } from '../grid-v3';
+import { GRID_DATE, GRID_VERSION } from '../grid-v4';
 import { ALL_CRITERIA_BY_ID as CRITERIA_BY_ID } from '../grid-registry';
 import { getEnv } from '../env';
 import { refreshDate } from '../scoring';

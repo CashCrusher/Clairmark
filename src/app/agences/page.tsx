@@ -5,7 +5,7 @@ import { buttonClass } from '@/components/Button';
 import { Card } from '@/components/Card';
 import { PageHead } from '@/components/PageHead';
 import { SiteShell } from '@/components/SiteHeader';
-import { GRID_LABEL } from '@/lib/clairmark/grid-v3';
+import { GRID_LABEL } from '@/lib/clairmark/grid-v4';
 import { WHOP_CHECKOUT_URLS, WHOP_PAYMENT_MENTION } from '@/lib/clairmark/whop';
 import { pageMetadata } from '@/lib/seo';
 
@@ -73,7 +73,7 @@ export default async function AgenciesPage() {
               <span className="cm-pill">Suivi</span>
               <h2 className="cm-h3">{t("Une progression montrable")}</h2>
               <p className="cm-muted">
-                {t("Avant et après vos corrections : l’évolution des six piliers entre deux audits, avec les critères qui ont bougé. Un support de restitution honnête, sans courbe inventée.")}{' '}</p>
+                {t("Avant et après vos corrections : l’évolution des sept piliers entre deux audits, avec les critères qui ont bougé. Un support de restitution honnête, sans courbe inventée.")}{' '}</p>
             </Card>
             <Card className="cm-stack" style={{ gap: 8 }}>
               <span className="cm-pill">{t("Concurrents")}</span>

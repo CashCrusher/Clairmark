@@ -5,7 +5,7 @@ import { buttonClass } from '@/components/Button';
 import { Card } from '@/components/Card';
 import { PageHead } from '@/components/PageHead';
 import { SiteShell } from '@/components/SiteHeader';
-import { CRITERIA, GRID_DATE_FR, GRID_LABEL, GRID_VERSION, PILLARS } from '@/lib/clairmark/grid-v3';
+import { CRITERIA, GRID_DATE_FR, GRID_LABEL, GRID_VERSION, PILLARS, SITE_TYPE_PROFILES } from '@/lib/clairmark/grid-v4';
 import { SCORE_BANDS } from '@/lib/clairmark/scoring';
 import { effortLabel } from '@/lib/clairmark/scoring';
 import { pageMetadata } from '@/lib/seo';
@@ -13,11 +13,11 @@ import { pageMetadata } from '@/lib/seo';
 export async function generateMetadata(): Promise<Metadata> {
   const { locale, t } = await getI18n();
   return pageMetadata({
-  title: t("Méthode et grille de score v3"),
+  title: t("Méthode et grille de score v4"),
   description:
-    t("Clairmark audite un site SaaS avec une grille v3 orientée confiance et qualité : 26 critères sur 6 piliers pondérés, un score sur 100, des seuils publics (Solide, À renforcer, Critique) et une procédure de contestation."),
+    t("Clairmark audite un site SaaS avec une grille v4 orientée sur ce qui compte : 23 critères sur 7 piliers pondérés selon le type de site, preuve sociale y compris avis tiers vérifiés, un score sur 100, des seuils publics (Solide, À renforcer, Critique) et une procédure de contestation."),
   path: '/methode',
-  updated: '2026-12-23',
+  updated: '2026-12-24',
   locale,
 });
 }
@@ -32,12 +32,12 @@ export default async function MethodePage() {
           eyebrow={`Grille ${GRID_VERSION} · ${GRID_DATE_FR}`}
           title={t("Comment Clairmark calcule votre score")}
           path="/methode"
-          updated="2026-12-23"
-          lede={t("Clairmark audite un site SaaS avec une grille v3 orientée confiance et qualité : 26 critères, un score sur 100, un plan d’action daté. Le score repose sur six piliers pondérés — crédibilité de l’éditeur, témoignages et avis, qualité du service, cookies et vie privée, sécurité et données — et la mise en page ne pèse que 2 points. Chaque point s’appuie sur un extrait, un en-tête HTTP, une balise ou une requête réellement observés ; sinon le critère est marqué « non mesuré ».")}
+          updated="2026-12-24"
+          lede={t("Clairmark audite un site avec une grille v4 orientée sur ce qui compte pour un acheteur : 23 critères, un score sur 100, un plan d’action daté. Le score repose sur sept piliers pondérés — promesse et offre, preuve sociale réelle (y compris les avis tiers vérifiés Trustpilot, G2, Product Hunt ou Google), crédibilité de l’éditeur, transparence, cookies et vie privée, sécurité et données, expérience et parcours — et les poids s’adaptent au type de site (SaaS, e-commerce, agence, local). Chaque point s’appuie sur un extrait, un en-tête HTTP, une balise, une requête observée ou une source tierce vérifiée ; un critère impossible à mesurer sort du dénominateur au lieu de compter zéro.")}
         >
           <div className="cm-row">
             <span className="cm-pill">{t("Grille")}{' '}{GRID_VERSION} · {GRID_DATE_FR}</span>
-            <span className="cm-pill cm-pill--outline">{t("26 critères · 100 points")}</span>
+            <span className="cm-pill cm-pill--outline">{t("23 critères · 100 points")}</span>
             <Link href="/methode/historique" className={buttonClass('ghost', 'sm')}>
               {t("Historique de la grille →")}{' '}</Link>
           </div>
@@ -48,9 +48,11 @@ export default async function MethodePage() {
         <div className="cm-container cm-stack--lg cm-stack">
           <div className="cm-stack" style={{ gap: 8 }}>
             <h2 id="piliers-titre" className="cm-h2">
-              {t("Les six piliers")}{' '}</h2>
+              {t("Les sept piliers")}{' '}</h2>
             <p className="cm-muted" style={{ maxWidth: '68ch' }}>
-              {t("Chaque pilier a un poids propre : crédibilité de l’éditeur 22, témoignages et avis 24, qualité du service 22, cookies et vie privée 14, sécurité et données 16, mise en page secondaire 2. Les critères de mise en page sont volontairement limités à deux critères légers (lisibilité mobile, preuve au premier écran). Aucun critère n’est bloquant : chaque critère indique ce qui est mesuré, la preuve réelle attendue et une action concrète pour progresser.")}{' '}</p>
+              {t("Chaque pilier a un poids propre : promesse et offre 18, preuve sociale 26, crédibilité de l’éditeur 14, transparence et confiance 10, cookies et vie privée 9, sécurité et données 11, expérience et parcours 12. Les critères sans valeur pour un acheteur ont été retirés (pays d’implantation, mentions légales substantielles, étapes numérotées du service, remboursement obligatoire, garanties). Aucun critère n’est bloquant : chaque critère indique ce qui est mesuré, la preuve réelle attendue et une action concrète pour progresser.")}{' '}</p>
+            <p className="cm-muted" style={{ maxWidth: '68ch' }}>
+              {t("Les poids s’adaptent au type de site détecté : un site local pèse plus sur les avis et l’identité de l’établissement que sur les en-têtes HTTP, une boutique sur la transparence commerciale, une agence sur les résultats et études de cas. Un critère réellement impossible à mesurer (lecture HTML brut sans navigateur, aucune offre payante pour les conditions) sort du dénominateur : le score est la part des points mesurés réellement obtenus, ramenée sur 100.")}{' '}</p>
           </div>
           <div className="cm-ledger" role="list">
             {PILLARS.map((pillar, index) => (
@@ -76,9 +78,9 @@ export default async function MethodePage() {
         <div className="cm-container cm-stack--lg cm-stack">
           <div className="cm-stack" style={{ gap: 8 }}>
             <h2 id="criteres-titre" className="cm-h2">
-              {t("Les 26 critères et leurs points")}{' '}</h2>
+              {t("Les 23 critères et leurs points")}{' '}</h2>
             <p className="cm-muted" style={{ maxWidth: '68ch' }}>
-              {t("Dépliez un critère pour voir ce qui est mesuré, la preuve réelle attendue (extrait, en-tête HTTP, balise ou requête) et une action concrète. Les points sont entiers ; certains critères peuvent être partiellement acquis ou marqués « non mesuré » lorsque la mesure est impossible.")}{' '}</p>
+              {t("Dépliez un critère pour voir ce qui est mesuré, la preuve réelle attendue (extrait, en-tête HTTP, balise, requête ou profil tiers vérifié) et une action concrète. Les points sont entiers ; certains critères peuvent être partiellement acquis ou marqués « non mesuré » lorsque la mesure est impossible.")}{' '}</p>
           </div>
 
           {PILLARS.map((pillar) => {
@@ -131,6 +133,40 @@ export default async function MethodePage() {
               </div>
             );
           })}
+        </div>
+      </section>
+
+      <section className="cm-section cm-section--tight" aria-labelledby="types-titre">
+        <div className="cm-container cm-stack--lg cm-stack">
+          <div className="cm-stack" style={{ gap: 8 }}>
+            <h2 id="types-titre" className="cm-h2">{t("Un poids adapté au type de site")}{' '}</h2>
+            <p className="cm-muted" style={{ maxWidth: '68ch' }}>
+              {t("Le type de site est détecté à partir du contenu réel des pages lues (produits et panier, documentation et tarifs par mois, portfolio et réalisations, horaires et adresse). Il ne change ni les critères ni les seuils : il ajuste seulement le poids de chaque pilier.")}{' '}</p>
+          </div>
+          <div className="cm-table-wrap">
+            <table className="cm-table">
+              <thead>
+                <tr>
+                  <th scope="col">{t("Type de site")}</th>
+                  {PILLARS.map((p) => (
+                    <th key={p.id} scope="col">{t(p.label)}</th>
+                  ))}
+                  <th scope="col">{t("Principe")}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {Object.values(SITE_TYPE_PROFILES).map((profile) => (
+                  <tr key={profile.id}>
+                    <td><strong>{t(profile.label)}</strong></td>
+                    {PILLARS.map((p) => (
+                      <td key={p.id} className="cm-tnum">×{profile.weights[p.id] ?? 1}</td>
+                    ))}
+                    <td className="cm-small cm-muted">{t(profile.summary)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         </div>
       </section>
 
@@ -190,21 +226,21 @@ export default async function MethodePage() {
                   —
                 </span>
                 <span>
-                  <strong>{t("Le contenu invisible sans JavaScript.")}</strong> {t("Le moteur rend les pages dans un navigateur (Chromium) en mobile et en bureau ; en repli HTML brut, le contenu affiché uniquement après exécution de scripts n’est pas vu et certains critères sont marqués « non mesuré ».")}{' '}</span>
+                  <strong>{t("Le contenu invisible sans JavaScript.")}</strong> {t("Le moteur rend les pages dans un navigateur (Chromium) en mobile et en bureau, attend l’hydratation des sites en JavaScript et lit le DOM réellement affiché. En repli HTML brut (navigateur indisponible), le contenu affiché uniquement après exécution de scripts n’est pas vu et les critères qui en dépendent sont marqués « non mesuré » puis sortis du dénominateur.")}{' '}</span>
               </li>
               <li className="cm-list__item">
                 <span className="cm-list__dash" aria-hidden="true">
                   —
                 </span>
                 <span>
-                  <strong>{t("Les pages non lues.")}</strong> {t("Quatre pages au maximum sont analysées. Les critères liés à une page non lue peuvent recevoir une note partielle, jamais une preuve inventée.")}{' '}</span>
+                  <strong>{t("Les pages non lues.")}</strong> {t("Jusqu’à huit pages publiques sont analysées (accueil, tarifs, pages légales, clients, contact, documentation). Les critères liés à une page non lue peuvent recevoir une note partielle ou être marqués « non mesuré », jamais une preuve inventée.")}{' '}</span>
               </li>
               <li className="cm-list__item">
                 <span className="cm-list__dash" aria-hidden="true">
                   —
                 </span>
                 <span>
-                  <strong>{t("Ce qui ne peut pas être mesuré.")}</strong> {t("Un critère impossible à mesurer (en-têtes non capturés, lecture HTML brut sans navigateur, aucune offre payante pour le remboursement) est marqué « Non mesuré » : 0 point, mais exclu du potentiel récupérable. Aucun point n’est deviné.")}{' '}</span>
+                  <strong>{t("Ce qui ne peut pas être mesuré.")}</strong> {t("Un critère impossible à mesurer (en-têtes non capturés, lecture HTML brut sans navigateur, aucune offre payante pour les conditions) est marqué « Non mesuré » et sort du dénominateur du score. Aucun point n’est deviné, et une information vérifiable trouvée ailleurs (profil Trustpilot, G2, Product Hunt ou Google vérifié en ligne) compte au lieu d’être ignorée.")}{' '}</span>
               </li>
               <li className="cm-list__item">
                 <span className="cm-list__dash" aria-hidden="true">
@@ -273,7 +309,7 @@ export default async function MethodePage() {
             <h2 id="version-titre" className="cm-h3">
               {t("Version de la grille")}{' '}</h2>
             <p>
-              {t("La grille en vigueur est la")}{' '}<strong>{GRID_LABEL}</strong>{t(", orientée confiance et qualité. La grille v2 (23.12.2026) reste conservée en historique dans")}{' '}<code>grid_versions</code> {t("et n’est pas modifiée : chaque audit conserve la version avec laquelle il a été calculé. Toute modification des critères ou des points donne lieu à une nouvelle version datée.")}{' '}</p>
+              {t("La grille en vigueur est la")}{' '}<strong>{GRID_LABEL}</strong>{t(", orientée sur ce qui compte pour juger la confiance et la qualité d’un site, en particulier d’un SaaS. Les grilles v2 et v3 restent conservées en historique dans")}{' '}<code>grid_versions</code> {t("et ne sont pas modifiées : chaque audit conserve la version avec laquelle il a été calculé. Toute modification des critères ou des points donne lieu à une nouvelle version datée.")}{' '}</p>
             <div className="cm-row">
               <Link href="/methode/historique" className={buttonClass('secondary')}>
                 {t("Voir l’historique des versions")}{' '}</Link>

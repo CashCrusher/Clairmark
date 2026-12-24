@@ -17,7 +17,7 @@ export async function generateMetadata(): Promise<Metadata> {
   return pageMetadata({
   title: t("Suivi des progrès"),
   description:
-    t("Le suivi Clairmark : plusieurs audits datés sur un même site, l’évolution des six piliers et les corrections qui font bouger le score. Annoncé dans l’offre Pro."),
+    t("Le suivi Clairmark : plusieurs audits datés sur un même site, l’évolution des sept piliers et les corrections qui font bouger le score. Annoncé dans l’offre Pro."),
   path: '/fonctionnalites/suivi',
   updated: '2026-12-23',
   locale,
@@ -56,7 +56,7 @@ export default async function SuiviFeaturePage() {
             <div className="cm-between">
               <h2 id="historique-exemple-titre" className="cm-h2">
                 {t("Trois audits, une même grille")}{' '}</h2>
-              <span className="cm-pill">{t("Grille v3 · 23.12.2026")}</span>
+              <span className="cm-pill">{t("Grille v4 · 24.12.2026")}</span>
             </div>
             <div className="cm-table-wrap">
               <table className="cm-table">
@@ -90,7 +90,7 @@ export default async function SuiviFeaturePage() {
           </Card>
 
           <Card className="cm-stack" style={{ gap: 14 }}>
-            <h2 className="cm-h2">{t("Les six piliers au dernier audit")}</h2>
+            <h2 className="cm-h2">{t("Les sept piliers au dernier audit")}</h2>
             <p className="cm-muted">
               {t("Le suivi affichera l’évolution de chaque pilier entre deux dates, pas seulement le score global. Un pilier qui stagne malgré des corrections signale une correction mal placée ou une page non lue.")}{' '}</p>
             <SubscoreBars subscores={EXAMPLE_OUTCOME.subscores} />

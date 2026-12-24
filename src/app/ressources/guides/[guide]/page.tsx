@@ -82,7 +82,7 @@ export default async function GuidePage({ params }: { params: Promise<{ guide: s
           <Card tone="mint" flat className="cm-stack" style={{ gap: 10 }}>
             <h2 className="cm-h3">{t("Passez du guide au score")}</h2>
             <p>
-              {t("Appliquez le guide, puis lancez un audit : la grille v3 mesure précisément les critères cités dans ces pages (crédibilité de l’éditeur, témoignages et avis, qualité du service, cookies et vie privée, sécurité et données).")}{' '}</p>
+              {t("Appliquez le guide, puis lancez un audit : la grille v4 mesure précisément les critères cités dans ces pages (crédibilité de l’éditeur, témoignages et avis, qualité du service, cookies et vie privée, sécurité et données).")}{' '}</p>
             <div className="cm-row">
               <Link href="/audit" className={buttonClass('primary')}>
                 {t("Auditer mon site")}{' '}</Link>

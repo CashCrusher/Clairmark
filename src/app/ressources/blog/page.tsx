@@ -31,7 +31,7 @@ export default async function BlogIndexPage() {
           path="/ressources/blog"
           eyebrow={t("Blog")}
           title={t("Le blog Clairmark")}
-          lede={t("Des conseils, pas des prédictions. Chaque article part d’un critère de confiance et de qualité de la grille v3 et montre comment le corriger sur un vrai site.")}
+          lede={t("Des conseils, pas des prédictions. Chaque article part d’un critère de confiance et de qualité de la grille v4 et montre comment le corriger sur un vrai site.")}
           compact
         >
           <div className="cm-row">

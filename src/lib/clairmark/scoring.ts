@@ -12,9 +12,11 @@ import {
   GRID_VERSION,
   MAX_SCORE,
   PILLARS,
-} from './grid-v3';
+  profileFor,
+  type SiteType,
+} from './grid-v4';
 
-/** Seuils officiels de la grille v3 (identiques à la v2, documentés). */
+/** Seuils officiels (identiques à la v2 et à la v3, documentés). */
 export interface ScoreBand {
   id: ScoreBandId;
   label: string;
@@ -53,9 +55,8 @@ export const SCORE_BANDS: readonly ScoreBand[] = [
 ] as const;
 
 /**
- * Plancher de crédibilité (grille v2) : un site qui affiche au moins 3 témoignages
- * nominatifs visibles (critère `pr.temoignages-nominatifs` complet) n'est jamais
- * classé « Critique ». Le score est remonté au seuil de la bande « À renforcer ».
+ * Plancher de crédibilité (grille v2 uniquement, historique) : documenté pour
+ * relire les anciens audits, jamais appliqué en v4.
  */
 export const NAMED_PROOF_FLOOR = 40;
 export const NAMED_PROOF_CRITERION = 'pr.temoignages-nominatifs';
@@ -90,16 +91,16 @@ export function stateFor(earned: number, max: number): CriterionResult['state'] 
   return 'absent';
 }
 
-/** Sous-scores par pilier (poids v3 : 22 / 24 / 22 / 14 / 16 / 2). */
+/** Sous-scores par pilier : seuls les critères réellement mesurés comptent dans le maximum. */
 export function pillarScores(criteria: CriterionResult[]): PillarScore[] {
   const byId = new Map(criteria.map((c) => [c.criterionId, c]));
   return PILLARS.map((pillar) => {
     const rows = CRITERIA.filter((c) => c.pillarId === pillar.id);
-    const earned = rows.reduce((sum, c) => sum + (byId.get(c.id)?.earned ?? 0), 0);
-    const max = rows.reduce((sum, c) => sum + c.points, 0);
-    const nonVerifiable = rows.every((c) => byId.get(c.id)?.state === 'non_verifiable');
-    const recoverable = nonVerifiable ? 0 : Math.max(0, max - earned);
-    const band = bandForScore((earned / max) * MAX_SCORE);
+    const measured = rows.filter((c) => byId.get(c.id)?.state !== 'non_verifiable');
+    const earned = measured.reduce((sum, c) => sum + (byId.get(c.id)?.earned ?? 0), 0);
+    const max = measured.reduce((sum, c) => sum + c.points, 0);
+    const recoverable = Math.max(0, max - earned);
+    const band = bandForScore(max > 0 ? (earned / max) * MAX_SCORE : 0);
     return {
       pillarId: pillar.id,
       label: pillar.label,
@@ -112,8 +113,9 @@ export function pillarScores(criteria: CriterionResult[]): PillarScore[] {
 }
 
 /**
- * Total des points encore récupérables : somme exacte des points manquants par critère.
- * Un critère « non vérifiable » reste à 0 point et ne gonfle jamais ce potentiel.
+ * Total des points encore récupérables : somme exacte des points manquants par
+ * critère mesuré. Un critère « non vérifiable » reste à 0 point et ne gonfle
+ * jamais ce potentiel.
  */
 export function recoverableTotal(criteria: CriterionResult[]): number {
   return criteria.reduce((sum, c) => {
@@ -173,13 +175,35 @@ export interface ScoreSummary {
   topBrakes: TopBrake[];
   recoverable: number;
   gridVersion: string;
+  siteType: SiteType;
+  /** Points pondérés obtenus et maximum pondéré mesuré (avant normalisation sur 100). */
+  weighted: { earned: number; max: number };
 }
 
-/** Calcule le score global et ses agrégats à partir des critères (100 points). */
-export function summarizeScore(criteria: CriterionResult[]): ScoreSummary {
-  const earned = criteria.reduce((sum, c) => sum + c.earned, 0);
-  const max = criteria.reduce((sum, c) => sum + c.max, 0);
-  const score = max === MAX_SCORE ? clamp(Math.round(earned), 0, MAX_SCORE) : clamp(Math.round((earned / max) * MAX_SCORE), 0, MAX_SCORE);
+/**
+ * Calcule le score global (100 points) à partir des critères.
+ * Règles v4 :
+ *  - un critère « non mesuré » (state non_verifiable) sort du dénominateur au
+ *    lieu de compter 0 : il ne pénalise pas un site quand la mesure est
+ *    impossible (HTML brut sans navigateur, aucune offre payante, etc.) ;
+ *  - chaque pilier est pondéré selon le type de site (SaaS, e-commerce,
+ *    agence, local, générique) ;
+ *  - aucun plancher, aucun bonus : le score est la part des points mesurés
+ *    réellement obtenus, ramenée sur 100.
+ */
+export function summarizeScore(criteria: CriterionResult[], siteType: SiteType = 'generic'): ScoreSummary {
+  const profile = profileFor(siteType);
+  let earnedW = 0;
+  let maxW = 0;
+  for (const c of criteria) {
+    if (c.state === 'non_verifiable') continue;
+    const def = CRITERIA_BY_ID.get(c.criterionId);
+    if (!def) continue;
+    const weight = profile.weights[def.pillarId] ?? 1;
+    earnedW += c.earned * weight;
+    maxW += (def.points ?? c.max) * weight;
+  }
+  const score = maxW > 0 ? clamp(Math.round((earnedW / maxW) * MAX_SCORE), 0, MAX_SCORE) : 0;
   return {
     score,
     band: bandForScore(score),
@@ -187,6 +211,8 @@ export function summarizeScore(criteria: CriterionResult[]): ScoreSummary {
     topBrakes: topBrakes(criteria),
     recoverable: recoverableTotal(criteria),
     gridVersion: GRID_VERSION,
+    siteType: profile.id,
+    weighted: { earned: Math.round(earnedW * 100) / 100, max: Math.round(maxW * 100) / 100 },
   };
 }
 

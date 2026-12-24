@@ -109,14 +109,35 @@ export function classifyPlatform(url: string): { platform: WebSearchHit['platfor
 
 export function extractRating(text: string): string | undefined {
   const m =
-    text.match(/(?:trustscore|note|rating|évaluation|evaluation)\s*[:\-]?\s*(\d[.,]\d)\s*(?:\/\s*5|sur\s*5)?/i) ??
-    text.match(/(\d[.,]\d)\s*(?:\/\s*5|sur\s*5)/i) ??
-    text.match(/"ratingValue"\s*:\s*"?(\d(?:[.,]\d)?)"?/i);
+    text.match(/"ratingValue"\s*:\s*"?(\d(?:[.,]\d)?)"?/i) ??
+    text.match(/(?:trustscore|note|rating|évaluation|evaluation|rated)\s*[:\-]?\s*(\d[.,]\d)\s*(?:\/\s*5|\/\s*10|sur\s*5|out of\s*5)?/i) ??
+    text.match(/(\d[.,]\d)\s*(?:\/\s*5|\/\s*10|sur\s*5|out of\s*5)/i);
   if (!m) return undefined;
   const value = m[1].replace(',', '.');
   const num = Number(value);
-  if (!Number.isFinite(num) || num < 0 || num > 5) return undefined;
+  if (!Number.isFinite(num) || num < 0 || num > 10) return undefined;
+  if (num > 5) return `${value.replace('.', ',')}/10`;
   return `${value.replace('.', ',')}/5`;
+}
+
+/** Nombre d'avis lisible dans une page ou un JSON-LD (reviewCount, ratingCount, « 1 234 avis »). */
+export function extractReviewCount(text: string): number | undefined {
+  const fromLd = text.match(/"(?:reviewCount|ratingCount)"\s*:\s*"?(\d{1,9})"?/i);
+  if (fromLd) {
+    const n = Number(fromLd[1]);
+    if (Number.isFinite(n) && n > 0 && n <= 20_000_000) return n;
+  }
+  const m = text.match(/(\d[\d\s\u00a0.,]*\d|\d)\s*(?:\+)?\s*(?:avis|reviews?|[ée]valuations?|ratings?)\b/i);
+  if (!m) return undefined;
+  const raw = m[1].replace(/[\s\u00a0]/g, '');
+  // « 1,234 » ou « 1.234 » = milliers ; « 4,8 » = décimal (mais un nombre d'avis est entier).
+  let n = Number(raw);
+  if (/^\d{1,3}(?:[.,]\d{3})+$/.test(raw)) n = Number(raw.replace(/[.,]/g, ''));
+  else n = Number(raw.replace(',', '.'));
+  if (!Number.isFinite(n)) return undefined;
+  const value = Math.round(n);
+  if (value > 0 && value <= 20_000_000) return value;
+  return undefined;
 }
 
 function buildQueries(brand: string, domain: string): string[] {
@@ -125,6 +146,10 @@ function buildQueries(brand: string, domain: string): string[] {
   const list = [
     `"${d}" avis OR trustpilot OR g2 OR capterra`,
     `"${b}" trustpilot OR g2 OR capterra OR producthunt`,
+    `"${b}" site:trustpilot.com`,
+    `"${b}" site:g2.com`,
+    `"${b}" site:producthunt.com`,
+    `"${b}" \"avis\" OR \"reviews\"`,
     `"${b}" linkedin entreprise OR fondateur`,
     `"${b}" avis OR presse OR interview OR article`,
     `"${d}" -site:${d}`,
@@ -148,8 +173,14 @@ function platformRank(platform: WebSearchHit['platform']): number {
 
 function htmlToText(html: string): { title: string; text: string } {
   const $ = cheerio.load(html);
+  // Les données structurées (JSON-LD) portent souvent la note et le nombre d'avis : on les garde avant de retirer les scripts.
+  const ld = $('script[type="application/ld+json"]')
+    .toArray()
+    .map((el) => $(el).text())
+    .join(' ')
+    .slice(0, 20_000);
   $('script, style, noscript, svg, template').remove();
-  return { title: cleanText($('title').first().text()), text: cleanText($('body').text()).slice(0, 20_000) };
+  return { title: cleanText($('title').first().text()), text: `${cleanText($('body').text()).slice(0, 20_000)} ${ld}` };
 }
 
 export function formatFrenchDate(iso: string | Date): string {
@@ -273,7 +304,9 @@ export async function searchWebPresence(params: {
     // Identité vérifiée : sur la page chargée si disponible, sinon sur le titre/snippet du moteur.
     const verified = ok ? identity.matched : identityMatches(`${item.title} ${item.description}`, item.link, brand, domain).matched;
     if (!verified) continue;
-    const rating = extractRating(`${pageTitle} ${pageText.slice(0, 4000)} ${item.description}`);
+    const ratingCorpus = `${pageTitle} ${pageText.slice(0, 6000)} ${item.description}`;
+    const rating = extractRating(ratingCorpus);
+    const reviewCount = extractReviewCount(ratingCorpus);
     hits.push({
       url: item.link,
       title: cleanText(pageTitle || item.title),
@@ -286,6 +319,7 @@ export async function searchWebPresence(params: {
       matchedBy: identity.matchedBy || 'nom',
       query: item.query,
       rating,
+      reviewCount,
     });
   }
 

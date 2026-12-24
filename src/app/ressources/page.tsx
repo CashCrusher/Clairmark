@@ -98,12 +98,12 @@ export default async function ResourcesHubPage() {
           <Card tone="mint" flat className="cm-stack" style={{ gap: 10 }}>
             <h2 className="cm-h3">{t("Mesurez avant et après")}</h2>
             <p>
-              {t("Tous ces conseils se vérifient avec la grille v3 : lancez un audit avant de modifier votre site, puis un autre après. Les scores sont datés, donc comparables.")}{' '}</p>
+              {t("Tous ces conseils se vérifient avec la grille v4 : lancez un audit avant de modifier votre site, puis un autre après. Les scores sont datés, donc comparables.")}{' '}</p>
             <div className="cm-row">
               <Link href="/audit" className={buttonClass('primary')}>
                 {t("Auditer mon site")}{' '}</Link>
               <Link href="/methode" className={buttonClass('secondary')}>
-                {t("Lire la grille v3")}{' '}</Link>
+                {t("Lire la grille v4")}{' '}</Link>
             </div>
           </Card>
         </div>

@@ -5,8 +5,10 @@ import { buttonClass } from '@/components/Button';
 import { Card } from '@/components/Card';
 import { PageHead } from '@/components/PageHead';
 import { SiteShell } from '@/components/SiteHeader';
+import type { GridVersion } from '@/lib/clairmark/domain';
 import { GRID_V2 } from '@/lib/clairmark/grid';
-import { CRITERIA, GRID_DATE_FR, GRID_LABEL, GRID_V3, PILLARS } from '@/lib/clairmark/grid-v3';
+import { GRID_V3 } from '@/lib/clairmark/grid-v3';
+import { CRITERIA, GRID_DATE_FR, GRID_LABEL, GRID_V4, PILLARS, SITE_TYPE_PROFILES } from '@/lib/clairmark/grid-v4';
 import { SCORE_BANDS } from '@/lib/clairmark/scoring';
 
 import { pageMetadata } from '@/lib/seo';
@@ -14,16 +16,16 @@ import { pageMetadata } from '@/lib/seo';
 export async function generateMetadata(): Promise<Metadata> {
   const { locale, t } = await getI18n();
   return pageMetadata({
-  title: t("Historique de la grille de score"),
-  description:
-    t("Versions successives de la grille Clairmark : v3 du 23.12.2026 en vigueur (6 piliers pondérés, 26 critères, 100 points), v2 et v1 archivées sans modification."),
-  path: '/methode/historique',
-  updated: '2026-12-23',
-  locale,
-});
+    title: t("Historique de la grille de score"),
+    description:
+      t("Versions successives de la grille Clairmark : v4 du 24.12.2026 en vigueur (7 piliers pondérés par type de site, 23 critères, 100 points), v3, v2 et v1 archivées sans modification."),
+    path: '/methode/historique',
+    updated: '2026-12-24',
+    locale,
+  });
 }
 
-async function CriteriaTable({ grid }: { grid: typeof GRID_V2 | typeof GRID_V3 }) {
+async function CriteriaTable({ grid }: { grid: GridVersion }) {
   const t = await getT();
   const pillars = new Map(grid.pillars.map((p) => [p.id, p.label]));
   return (
@@ -77,9 +79,9 @@ export default async function GridHistoryPage() {
               <span className="cm-eyebrow">{GRID_LABEL}</span>
               <span className="cm-pill">{t("Version en vigueur")}</span>
             </div>
-            <h2 className="cm-h2">{t("Grille v3 ·")}{' '}{GRID_DATE_FR}</h2>
+            <h2 className="cm-h2">{t("Grille v4 ·")}{' '}{GRID_DATE_FR}</h2>
             <p className="cm-muted">
-              {t("Grille orientée confiance et qualité : six piliers pondérés (")}{' '}{PILLARS.map((p) => p.points).join(' / ')}{t("), vingt-six critères, aucun critère bloquant et aucun plancher de crédibilité. La crédibilité de l’éditeur, les témoignages et avis, la qualité du service, les cookies et la vie privée ainsi que la sécurité et les données pèsent 98 points sur 100. La mise en page est réduite à deux critères légers (lisibilité mobile, preuve visible au premier écran) pour 2 points.")}{' '}</p>
+              {t("Grille orientée sur ce qui compte pour un SaaS : sept piliers pondérés (")}{' '}{PILLARS.map((p) => p.points).join(' / ')}{t("), vingt-trois critères, aucun critère bloquant. La promesse et l’offre (18 points), la preuve sociale réelle (26 points, y compris les avis tiers vérifiés Trustpilot, G2, Product Hunt ou Google) et la crédibilité de l’éditeur (14 points) portent l’essentiel du score. Les cookies et la vie privée pèsent 9 points, la sécurité et les données 11 points, l’expérience et le parcours 12 points. Les poids s’adaptent au type de site détecté (SaaS, e-commerce, agence, local, générique) et un critère réellement impossible à mesurer sort du dénominateur au lieu de compter zéro.")}{' '}</p>
             <div className="cm-grid cm-grid--3">
               {PILLARS.map((pillar) => (
                 <div key={pillar.id} className="cm-stack" style={{ gap: 4 }}>
@@ -91,8 +93,11 @@ export default async function GridHistoryPage() {
               ))}
             </div>
             <p className="cm-small cm-muted">
-              {t("Seuils :")}{' '}{SCORE_BANDS.map((b) => `${b.label} ${b.min}–${b.max}`).join(' · ')}{t(". Un critère impossible à mesurer est marqué « non mesuré » (0 point, hors potentiel récupérable) ; aucun point n’est deviné.")}{' '}</p>
-            <CriteriaTable grid={GRID_V3} />
+              {t("Poids par type de site :")}{' '}{Object.values(SITE_TYPE_PROFILES).map((p) => `${t(p.label)} (${Object.entries(p.weights).map(([k, v]) => `${k} ×${v}`).join(', ')})`).join(' · ')}{'.'}
+            </p>
+            <p className="cm-small cm-muted">
+              {t("Seuils :")}{' '}{SCORE_BANDS.map((b) => `${b.label} ${b.min}–${b.max}`).join(' · ')}{t(". Un critère impossible à mesurer est marqué « non mesuré » et sort du dénominateur du score ; aucun point n’est deviné.")}{' '}</p>
+            <CriteriaTable grid={GRID_V4} />
             <div className="cm-row">
               <Link href="/methode" className={buttonClass('secondary')}>
                 {t("Voir le détail des critères")}{' '}</Link>
@@ -103,19 +108,17 @@ export default async function GridHistoryPage() {
 
           <Card className="cm-stack" style={{ gap: 10 }}>
             <span className="cm-eyebrow">Archive</span>
+            <h2 className="cm-h3">{t("Grille v3 · 23.12.2026")}</h2>
+            <p className="cm-muted">
+              {t("Grille précédente, conservée telle quelle dans")}{' '}<code>grid_versions</code> {t("et jamais modifiée : six piliers (22 / 24 / 22 / 14 / 16 / 2), vingt-six critères. Elle notait des détails peu utiles pour un SaaS (pays d’implantation, mentions légales substantielles, étapes numérotées du service, remboursement obligatoire, garanties) et comptait 0 point les critères non mesurés : un SaaS soigné sans page de cookies dédiée ou sans témoignages lisibles dans le HTML rendu perdait beaucoup de points. Les audits calculés avec la v3 restent affichés avec la v3 et ne sont pas recalculés en silence.")}{' '}</p>
+            <CriteriaTable grid={GRID_V3} />
+          </Card>
+
+          <Card className="cm-stack" style={{ gap: 10 }}>
+            <span className="cm-eyebrow">Archive</span>
             <h2 className="cm-h3">{t("Grille v2 · 23.12.2026")}</h2>
             <p className="cm-muted">
-              {t("Grille précédente, conservée telle quelle dans")}{' '}<code>grid_versions</code> {t("et jamais modifiée : cinq piliers pondérés (29 / 26 / 15 / 16 / 14), vingt-et-un critères. Elle accordait 29 points à la preuve visible, dont 13 à la lisibilité mobile, et appliquait un plancher de crédibilité à 40 si trois témoignages nominatifs étaient complets. Les audits calculés avec la v2 restent affichés avec la v2 et ne sont pas recalculés en silence.")}{' '}</p>
-            <div className="cm-grid cm-grid--3">
-              {GRID_V2.pillars.map((pillar) => (
-                <div key={pillar.id} className="cm-stack" style={{ gap: 4 }}>
-                  <strong>{t(pillar.label)}</strong>
-                  <span className="cm-small cm-muted">
-                    {GRID_V2.criteria.filter((c) => c.pillarId === pillar.id).length} {t("critères ·")}{' '}{pillar.points} points
-                  </span>
-                </div>
-              ))}
-            </div>
+              {t("Grille précédente, conservée telle quelle dans")}{' '}<code>grid_versions</code> {t("et jamais modifiée : cinq piliers pondérés (29 / 26 / 15 / 16 / 14), vingt-et-un critères. Elle accordait 29 points à la preuve visible, dont 13 à la lisibilité mobile, et appliquait un plancher de crédibilité à 40 si trois témoignages nominatifs étaient complets.")}{' '}</p>
             <CriteriaTable grid={GRID_V2} />
           </Card>
 
@@ -123,7 +126,7 @@ export default async function GridHistoryPage() {
             <span className="cm-eyebrow">Archive</span>
             <h2 className="cm-h3">{t("Grille v1 · 22.12.2026")}</h2>
             <p className="cm-muted">
-              {t("Version initiale (remplacée le 23.12.2026) : cinq piliers de 20 points, dix-huit critères, seuils Solide ≥ 75, À renforcer 50–74, Critique &lt; 50. Elle exigeait des mentions légales et des CGV à la française et classait « Critique » des sites à forte preuve sociale. Les audits calculés avec la v1 restent rattachés à la v1 ; ils ne sont pas recalculés en silence.")}{' '}</p>
+              {t("Version initiale (remplacée le 23.12.2026) : cinq piliers de 20 points, dix-huit critères, seuils Solide ≥ 75, À renforcer 50–74, Critique < 50. Elle exigeait des mentions légales et des CGV à la française et classait « Critique » des sites à forte preuve sociale. Les audits calculés avec la v1 restent rattachés à la v1 ; ils ne sont pas recalculés en silence.")}{' '}</p>
           </Card>
 
           <Card tone="mint" flat className="cm-stack" style={{ gap: 10 }}>

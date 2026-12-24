@@ -970,6 +970,16 @@
  ],
  "changelog": [
   {
+   "date": "24.12.2026",
+   "version": "Grid v4",
+   "title": "Grid v4: what really matters for a SaaS",
+   "items": [
+    "Seven weighted pillars (18 / 26 / 14 / 10 / 9 / 11 / 12): Promise and offer, Social proof, Publisher credibility, Transparency and trust, Cookies and privacy, Security and data, Experience and journey.",
+    "Twenty-three criteria: clear promise, readable offer and pricing, trial, verifiable third-party reviews (Trustpilot, G2, Product Hunt, Google), rating and volume, attributed testimonials, measured results and logos. Low-value criteria (country, substantial legal notices, numbered steps, mandatory refunds, guarantees) were removed.",
+    "Weights adapt to the detected site type (SaaS, e-commerce, agency, local, generic); a criterion that cannot be measured leaves the denominator instead of counting zero; browser rendering reads JavaScript sites; grids v2 and v3 remain archived in grid_versions."
+   ]
+  },
+  {
    "date": "23.12.2026",
    "version": "Grid v3",
    "title": "Grid v3 oriented towards confidence and quality",

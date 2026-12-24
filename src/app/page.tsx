@@ -14,7 +14,7 @@ import { PillarsGrid } from '@/components/landing/PillarsGrid';
 import { ProblemMock } from '@/components/landing/ProblemMock';
 import { Simulator } from '@/components/landing/Simulator';
 import { UrlForm } from '@/components/landing/UrlForm';
-import { CRITERIA, GRID_LABEL, PILLARS } from '@/lib/clairmark/grid-v3';
+import { CRITERIA, GRID_LABEL, PILLARS } from '@/lib/clairmark/grid-v4';
 import { FACT_BAND } from '@/lib/clairmark/landing-demo';
 import { AGENCE_FEATURES, PRO_FEATURES } from '@/lib/clairmark/plans';
 import { WHOP_CHECKOUT_URLS, WHOP_PAYMENT_MENTION, WHOP_TAX_MENTION } from '@/lib/clairmark/whop';
@@ -41,12 +41,12 @@ const FAQ_ITEMS = [
   {
     question: 'L’audit est-il vraiment gratuit ?',
     answer:
-      'Oui. Le rapport complet — score sur 100, six piliers, 26 critères, preuves citées, plan d’action et badge daté — est gratuit et lisible sans compte. Les offres Pro et Agence financent le suivi dans la durée, pas l’accès au résultat.',
+      'Oui. Le rapport complet — score sur 100, sept piliers, 23 critères, preuves citées, plan d’action et badge daté — est gratuit et lisible sans compte. Les offres Pro et Agence financent le suivi dans la durée, pas l’accès au résultat.',
   },
   {
     question: 'Que veut dire le score sur 100 ?',
     answer:
-      'Le score est calculé avec la grille v3 : 26 critères répartis sur 6 piliers pondérés. Trois bandes publiques : Critique (0 à 39), À renforcer (40 à 69), Solide (70 à 100). Chaque point s’appuie sur une preuve observée ; quand un critère ne peut pas être mesuré, il est marqué « non mesuré » et aucun point n’est inventé.',
+      'Le score est calculé avec la grille v4 : 23 critères répartis sur 7 piliers pondérés. Trois bandes publiques : Critique (0 à 39), À renforcer (40 à 69), Solide (70 à 100). Chaque point s’appuie sur une preuve observée ; quand un critère ne peut pas être mesuré, il est marqué « non mesuré » et aucun point n’est inventé.',
   },
   {
     question: 'Quelles pages sont lues ?',
@@ -79,7 +79,7 @@ const COMPARE_ROWS: { label: string; gratuit: string; pro: string; agence: strin
   { label: 'Prix', gratuit: '0 €', pro: '19 € HT / mois', agence: '79 € HT / mois' },
   { label: 'Sites suivis', gratuit: 'Jusqu’à 3', pro: 'Plus de 3 (jusqu’à 10)', agence: 'Jusqu’à 10 sites clients' },
   { label: 'Audits', gratuit: '5 par heure, 1 par domaine toutes les 30 min', pro: 'Illimités', agence: 'Illimités' },
-  { label: 'Rapport complet (26 critères, preuves, plan d’action)', gratuit: 'Oui', pro: 'Oui', agence: 'Oui' },
+  { label: 'Rapport complet (23 critères, preuves, plan d’action)', gratuit: 'Oui', pro: 'Oui', agence: 'Oui' },
   { label: 'Historique et badge daté', gratuit: 'Oui', pro: 'Oui', agence: 'Oui' },
   { label: 'Suivi automatique et relances planifiées', gratuit: 'Non', pro: 'Oui', agence: 'Oui' },
   { label: 'Comparatif concurrents sur la même grille', gratuit: 'Non', pro: 'Oui', agence: 'Oui' },
@@ -195,7 +195,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
           </div>
         </section>
 
-        {/* 6.7 — Simulateur : corrections réelles de la grille v3. */}
+        {/* 6.7 — Simulateur : corrections réelles de la grille v4. */}
         <section className="lp-section" aria-labelledby="lp-sim-title">
           <div className="lp-wrap">
             <div className="lp-head">
@@ -203,7 +203,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
               <h2 id="lp-sim-title" className="lp-h2">
                 {t("Corrigez. Regardez le score monter.")}{' '}</h2>
               <p className="lp-head__lede">
-                {t("Cinq corrections courantes d’un site fictif, avec les points réels de la grille v3. Activez-les pour voir le score et son libellé évoluer.")}{' '}</p>
+                {t("Cinq corrections courantes d’un site fictif, avec les points réels de la grille v4. Activez-les pour voir le score et son libellé évoluer.")}{' '}</p>
             </div>
             <Simulator />
           </div>
@@ -217,13 +217,13 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
               <h2 id="lp-how-title" className="lp-h2">
                 {t("De l’adresse au score, en trois étapes.")}{' '}</h2>
               <p className="lp-head__lede">
-                {t("Le même parcours pour tous les sites : des pages publiques, la grille v3, un rapport daté.")}{' '}</p>
+                {t("Le même parcours pour tous les sites : des pages publiques, la grille v4, un rapport daté.")}{' '}</p>
             </div>
             <HowItWorks />
           </div>
         </section>
 
-        {/* 6.9 — Les six piliers : grille asymétrique, mini extraits d'interface. */}
+        {/* 6.9 — Les sept piliers : grille asymétrique, mini extraits d'interface. */}
         <section className="lp-section" aria-labelledby="lp-pillars-title">
           <div className="lp-wrap">
             <div className="lp-head">
@@ -239,7 +239,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
                 {t("Lire la méthode")}{' '}<span aria-hidden="true">→</span>
               </Link>
               <span className="lp-actions__note">
-                {CRITERIA.length} {t("critères détaillés ·")}{' '}{PILLARS.length} {t("piliers · grille v3 du 23.12.2026")}
+                {CRITERIA.length} {t("critères détaillés ·")}{' '}{PILLARS.length} {t("piliers · grille v4 du 24.12.2026")}
               </span>
             </div>
           </div>
@@ -380,7 +380,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
                 <ul className="lp-plan__list">
                   {[
                     t("Jusqu’à 3 sites suivis"),
-                    t("Rapport complet : score, 6 piliers, 26 critères"),
+                    t("Rapport complet : score, 7 piliers, 23 critères"),
                     t("Chaque preuve citée et le plan d’action"),
                     t("Historique, rapport public et badge daté"),
                   ].map((feature) => (

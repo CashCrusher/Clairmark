@@ -9,9 +9,9 @@ import { track } from '@/lib/clairmark/track';
 import { focusHeroUrl } from './focus-url';
 
 /**
- * Simulateur : cinq corrections réelles de la grille v3 à activer. Le score et
+ * Simulateur : cinq corrections réelles de la grille v4 à activer. Le score et
  * son libellé se mettent à jour en direct ; les points viennent de
- * CRITERIA_BY_ID (grille v3), pas d'un barème inventé.
+ * CRITERIA_BY_ID (grille v4), pas d'un barème inventé.
  */
 export function Simulator() {
   const t = useT();
@@ -66,7 +66,7 @@ export function Simulator() {
           </span>
         </a>
         <p className="lp-sim__note">
-          {t("Les points de chaque correction sont ceux de la grille v3. Sur votre site, le vrai rapport montre les preuves observées, pas celles de cette démo.")}{' '}</p>
+          {t("Les points de chaque correction sont ceux de la grille v4. Sur votre site, le vrai rapport montre les preuves observées, pas celles de cette démo.")}{' '}</p>
       </div>
 
       <ul className="lp-sim__list" aria-label={t("Corrections à activer")}>

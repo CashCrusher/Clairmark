@@ -1,7 +1,7 @@
 import crypto from 'node:crypto';
 import type { AiAnalysis, Audit, AuditProgress, Badge, ContactRequest, Database, Evidence, Finding, Report, Site } from '../domain';
 import type { AuditRunResult } from '../engine/engine';
-import { GRID_DATE, GRID_VERSION } from '../grid-v3';
+import { GRID_DATE, GRID_VERSION } from '../grid-v4';
 import { ALL_CRITERIA_BY_ID as CRITERIA_BY_ID } from '../grid-registry';
 import { refreshDate } from '../scoring';
 import { getEnv } from '../env';
@@ -304,6 +304,7 @@ export async function saveAuditResult(
     audit.ruleDurationMs = extra.ruleDurationMs;
     audit.aiAnalysis = result.ok ? extra.aiAnalysis : undefined;
     audit.render = result.ok ? result.outcome.render : undefined;
+    audit.siteType = result.ok ? result.outcome.siteType : undefined;
     audit.webSearch = result.ok ? result.outcome.webSearch : undefined;
     audit.digest = result.ok ? result.outcome.digest : undefined;
     audit.probes = result.ok ? result.outcome.probes : undefined;

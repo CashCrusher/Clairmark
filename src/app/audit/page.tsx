@@ -4,7 +4,7 @@ import { AuditLauncher } from '@/components/AuditLauncher';
 import { JsonLd } from '@/components/JsonLd';
 import { SiteShell } from '@/components/SiteHeader';
 import { getEnv } from '@/lib/clairmark/env';
-import { GRID_LABEL } from '@/lib/clairmark/grid-v3';
+import { GRID_LABEL } from '@/lib/clairmark/grid-v4';
 
 import { jsonLdWebPage, pageMetadata } from '@/lib/seo';
 
@@ -13,7 +13,7 @@ export async function generateMetadata(): Promise<Metadata> {
   return pageMetadata({
   title: t("Auditer mon site"),
   description:
-    t("Auditez gratuitement la preuve sociale de votre site SaaS : 26 critères, score sur 100 daté, preuves citées, trois freins prioritaires et badge public. Sans compte."),
+    t("Auditez gratuitement la preuve sociale de votre site SaaS : 23 critères, score sur 100 daté, preuves citées, trois freins prioritaires et badge public. Sans compte."),
   path: '/audit',
   updated: '2026-12-23',
   locale,
@@ -34,7 +34,7 @@ export default async function AuditPage({ searchParams }: { searchParams: Promis
         data={jsonLdWebPage({
           name: t("Auditer mon site"),
           description:
-            t("Lancer gratuitement un audit de preuve sociale : 26 critères, score sur 100 daté, preuves citées, plan d’action et badge public."),
+            t("Lancer gratuitement un audit de preuve sociale : 23 critères, score sur 100 daté, preuves citées, plan d’action et badge public."),
           path: '/audit',
         })}
       />

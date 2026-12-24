@@ -260,7 +260,7 @@ export default async function PublicReportPage({
             <h2 id="cta-rapport-titre" className="cm-rp-h2">
               {t("Et votre site, que prouve-t-il ?")}{' '}</h2>
             <p className="cm-rp-sub" style={{ marginTop: 8 }}>
-              {t("Un score sur 100, daté, six piliers et une méthode publique. Gratuit, sans compte, en quelques secondes.")}{' '}</p>
+              {t("Un score sur 100, daté, sept piliers et une méthode publique. Gratuit, sans compte, en quelques secondes.")}{' '}</p>
           </div>
           <div className="cm-rp-cta__actions">
             <Link href="/audit" className={buttonClass('primary', 'lg')} data-testid="audit-my-site">

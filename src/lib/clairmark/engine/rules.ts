@@ -57,6 +57,8 @@ export interface RuleContext {
   web?: WebSearchReport;
   /** Sondes des URLs probables (404 constaté, erreur, robots). */
   probes?: PageProbe[];
+  /** Type de site détecté ou fourni : choix du profil de pondération (grille v4). */
+  siteType?: 'saas' | 'ecommerce' | 'agence' | 'local' | 'generic';
 }
 
 /* ------------------------------ Rôles de page ------------------------------ */

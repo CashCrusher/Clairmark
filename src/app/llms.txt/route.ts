@@ -1,7 +1,7 @@
 import { HELP_ARTICLES } from '@/content/help';
 import { LEGAL_DOCS } from '@/content/legal';
 import { BLOG_ARTICLES, GUIDES } from '@/content/resources';
-import { CRITERIA, GRID_LABEL, GRID_VERSION, PILLARS } from '@/lib/clairmark/grid-v3';
+import { CRITERIA, GRID_LABEL, GRID_VERSION, PILLARS } from '@/lib/clairmark/grid-v4';
 import { absoluteUrl, SITE_DESCRIPTION, SITE_NAME, siteUrl } from '@/lib/seo';
 
 /**
@@ -21,12 +21,12 @@ const PAGES: Entry[] = [
   {
     path: '/',
     title: 'Accueil',
-    description: 'Clairmark audite un site SaaS avec une grille orientée confiance et qualité : 26 critères, un score sur 100, un plan d’action daté.',
+    description: 'Clairmark audite un site SaaS avec une grille orientée confiance et qualité : 23 critères, un score sur 100, un plan d’action daté.',
   },
   {
     path: '/methode',
     title: 'Méthode et grille de score v3',
-    description: 'Les six piliers pondérés (22/24/22/14/16/2), les 26 critères publics, les preuves réelles, les en-têtes HTTP, les traceurs et ce que le score ne mesure pas.',
+    description: 'Les sept piliers pondérés (22/24/22/14/16/2), les 23 critères publics, les preuves réelles, les en-têtes HTTP, les traceurs et ce que le score ne mesure pas.',
   },
   {
     path: '/methode/historique',
@@ -41,17 +41,17 @@ const PAGES: Entry[] = [
   {
     path: '/fonctionnalites/score',
     title: 'Score sur 100',
-    description: 'Comment lire le score : six sous-scores pondérés, 26 critères, trois freins prioritaires et preuves citées.',
+    description: 'Comment lire le score : sept sous-scores pondérés, 23 critères, trois freins prioritaires et preuves citées.',
   },
   {
     path: '/fonctionnalites/suivi',
     title: 'Suivi des progrès',
-    description: 'Plusieurs audits datés sur un même site, l’évolution des six piliers et les corrections qui font bouger le score — annoncé dans l’offre Pro.',
+    description: 'Plusieurs audits datés sur un même site, l’évolution des sept piliers et les corrections qui font bouger le score — annoncé dans l’offre Pro.',
   },
   {
     path: '/fonctionnalites/concurrents',
     title: 'Comparaison concurrents',
-    description: 'Comparer sa preuve sociale à celle de ses concurrents sur la même grille v3, sans classement inventé — annoncé dans l’offre Pro.',
+    description: 'Comparer sa preuve sociale à celle de ses concurrents sur la même grille v4, sans classement inventé — annoncé dans l’offre Pro.',
   },
   {
     path: '/fonctionnalites/badge',
@@ -76,7 +76,7 @@ const PAGES: Entry[] = [
   {
     path: '/exemple-de-rapport',
     title: 'Exemple de rapport',
-    description: 'Rapport complet d’illustration pour un site fictif : score, six piliers, preuves citées et pistes de correction.',
+    description: 'Rapport complet d’illustration pour un site fictif : score, sept piliers, preuves citées et pistes de correction.',
   },
   {
     path: '/aide',

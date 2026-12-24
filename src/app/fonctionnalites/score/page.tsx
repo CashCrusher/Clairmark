@@ -11,7 +11,7 @@ import { ScoreRing } from '@/components/ScoreRing';
 import { SiteShell } from '@/components/SiteHeader';
 import { SubscoreBars } from '@/components/SubscoreBars';
 import { EXAMPLE_DATE_FR, EXAMPLE_OUTCOME } from '@/lib/clairmark/example';
-import { CRITERIA_BY_ID, GRID_LABEL } from '@/lib/clairmark/grid-v3';
+import { CRITERIA_BY_ID, GRID_LABEL } from '@/lib/clairmark/grid-v4';
 import { bandForScore } from '@/lib/clairmark/scoring';
 
 import { pageMetadata } from '@/lib/seo';
@@ -21,7 +21,7 @@ export async function generateMetadata(): Promise<Metadata> {
   return pageMetadata({
   title: t("Score sur 100"),
   description:
-    t("Le score Clairmark : six sous-scores pondérés (22 / 24 / 22 / 14 / 16 / 2), vingt-six critères orientés confiance et qualité, trois freins prioritaires et preuves citées."),
+    t("Le score Clairmark : sept sous-scores pondérés (18 / 26 / 14 / 10 / 9 / 11 / 12), vingt-trois critères orientés confiance et qualité, trois freins prioritaires et preuves citées."),
   path: '/fonctionnalites/score',
   updated: '2026-12-23',
   locale,
@@ -32,7 +32,7 @@ export default async function ScoreFeaturePage() {
   const t = await getT();
   const example = EXAMPLE_OUTCOME;
   const band = bandForScore(example.score);
-  const sampleCriteria = ['ed.identite-statut', 'av.source-tierce', 'qs.preuves-resultats']
+  const sampleCriteria = ['ps.avis-tierce', 'ps.temoignages', 'cl.tarifs']
     .map((id) => ({ def: CRITERIA_BY_ID.get(id)!, result: example.criteria.find((c) => c.criterionId === id)! }))
     .filter((row) => row.def && row.result);
 
@@ -51,7 +51,7 @@ export default async function ScoreFeaturePage() {
             <Button href="/audit" size="lg">
               {t("Obtenir mon score")}{' '}</Button>
             <Link href="/methode" className={buttonClass('secondary')}>
-              {t("Voir les 26 critères")}{' '}</Link>
+              {t("Voir les 23 critères")}{' '}</Link>
           </div>
         </PageHead>
       </div>
@@ -67,7 +67,7 @@ export default async function ScoreFeaturePage() {
               <h2 id="exemple-score-titre" className="cm-h2">
                 {t("Un chiffre, un libellé, une date")}{' '}</h2>
               <p className="cm-muted">
-                {t("Le score global est la somme des points obtenus sur les 26 critères. Il s’affiche toujours avec son libellé (Solide, À renforcer ou Critique) et la date de l’audit : la couleur ne porte jamais le sens toute seule.")}{' '}</p>
+                {t("Le score global est la part des points mesurés obtenus sur les 23 critères, pondérée selon le type de site (les critères impossibles à mesurer sortent du dénominateur). Il s’affiche toujours avec son libellé (Solide, À renforcer ou Critique) et la date de l’audit : la couleur ne porte jamais le sens toute seule.")}{' '}</p>
               <p className="cm-small cm-muted">
                 {t("Ici : 90/100, «")}{' '}{t(band.label)} {t("», audité le")}{' '}{EXAMPLE_DATE_FR}.
               </p>
@@ -96,7 +96,7 @@ export default async function ScoreFeaturePage() {
           <div className="cm-stack" style={{ gap: 12 }}>
             <h2 className="cm-h2">{t("Le détail par critère (extrait du rapport complet)")}</h2>
             <p className="cm-muted" style={{ maxWidth: '68ch' }}>
-              {t("Extrait de trois critères du rapport complet. Le rapport complet contient les 26 critères, chacun avec sa preuve et une piste de correction.")}{' '}</p>
+              {t("Extrait de trois critères du rapport complet. Le rapport complet contient les 23 critères, chacun avec sa preuve et une piste de correction.")}{' '}</p>
             <div className="cm-criteria">
               {sampleCriteria.map(({ def, result }) => (
                 <CriterionRow

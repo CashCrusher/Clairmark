@@ -11,7 +11,7 @@ import { getAuthContext } from '@/lib/clairmark/auth/session';
 import type { Audit } from '@/lib/clairmark/domain';
 import { getEnv } from '@/lib/clairmark/env';
 import { ALL_CRITERIA_BY_ID as CRITERIA_BY_ID } from '@/lib/clairmark/grid-registry';
-import { GRID_LABEL } from '@/lib/clairmark/grid-v3';
+import { GRID_LABEL } from '@/lib/clairmark/grid-v4';
 import { compareAuditFindings, scoreHistory } from '@/lib/clairmark/history';
 import { badgeDownloadUrls, badgeIframeSnippet } from '@/lib/clairmark/badge-embed';
 import { effortLabel, formatAuditDate } from '@/lib/clairmark/scoring';

@@ -29,7 +29,7 @@ const FEATURES = [
     href: '/fonctionnalites/score',
     title: 'Score sur 100',
     status: 'Disponible',
-    body: 'Un score global, six sous-scores pondérés (22 / 24 / 22 / 14 / 16 / 2) et vingt-six critères publics orientés confiance et qualité. Chaque constat cite sa source. Les trois freins prioritaires sont montrés gratuitement.',
+    body: 'Un score global, sept sous-scores pondérés (18 / 26 / 14 / 10 / 9 / 11 / 12) et vingt-trois critères publics orientés confiance et qualité. Chaque constat cite sa source. Les trois freins prioritaires sont montrés gratuitement.',
   },
   {
     href: '/fonctionnalites/badge',
@@ -51,7 +51,7 @@ const FEATURES = [
   },
   {
     href: '/methode',
-    title: 'Méthode et grille v3',
+    title: 'Méthode et grille v4',
     status: 'Disponible',
     body: 'La grille complète, datée, avec les points, les seuils et ce que le score ne mesure pas. Toute évolution donne lieu à une nouvelle version.',
   },
@@ -106,7 +106,7 @@ export default async function FeaturesPage() {
               <h2 id="apercu-titre" className="cm-h2">
                 {t("Du score au badge, en passant par les preuves")}{' '}</h2>
               <p>
-                {t("Un audit terminé donne un score daté, lisible avec son libellé. Le badge reprend ce score sans le changer et pointe vers le rapport public. Le rapport complet détaille les 26 critères, preuve et piste de correction à l’appui.")}{' '}</p>
+                {t("Un audit terminé donne un score daté, lisible avec son libellé. Le badge reprend ce score sans le changer et pointe vers le rapport public. Le rapport complet détaille les 23 critères, preuve et piste de correction à l’appui.")}{' '}</p>
               <div className="cm-row">
                 <Link href="/exemple-de-rapport" className={buttonClass('secondary')}>
                   {t("Voir un exemple de rapport complet")}{' '}</Link>
@@ -115,7 +115,7 @@ export default async function FeaturesPage() {
               </div>
             </div>
             <div className="cm-stack" style={{ gap: 14, alignItems: 'center' }}>
-              <DemoTag>{t("Exemple réel :")}{' '}{REAL_AUDIT.domain}{t(", audité le")}{' '}{REAL_AUDIT.dateFr} · {t("grille v3")}</DemoTag>
+              <DemoTag>{t("Exemple réel :")}{' '}{REAL_AUDIT.domain}{t(", audité le")}{' '}{REAL_AUDIT.dateFr} · {t("grille v4")}</DemoTag>
               <ScoreRing score={REAL_AUDIT.score} band={REAL_AUDIT.bandId} date={REAL_AUDIT.dateFr} />
               <ScoreBadge score={REAL_AUDIT.score} date={REAL_AUDIT.dateFr} />
             </div>

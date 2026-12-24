@@ -56,7 +56,7 @@ function ReplayIcon() {
 
 /**
  * Grande démo du rapport dans le héros. Elle ressemble à la vraie application :
- * adresse, score, six piliers, trois priorités avec leurs points. Le site
+ * adresse, score, sept piliers, trois priorités avec leurs points. Le site
  * (fluxline.fr) est fictif et la mention « Démonstration, site fictif » reste
  * visible. L'animation respecte prefers-reduced-motion.
  */
@@ -139,7 +139,7 @@ export function HeroDemo() {
         <div className="lp-demo__statusrow">
           <span className={`lp-demo__band lp-demo__band--${BAND.tone}`}>{analyzing ? t('Analyse…') : t(BAND.label)}</span>
           <span className="lp-demo__status">
-            {analyzing ? t('Lecture de {domain}…', { domain: DEMO_SITE.domain }) : t("Grille v3 · 26 critères · 6 piliers")}
+            {analyzing ? t('Lecture de {domain}…', { domain: DEMO_SITE.domain }) : t("Grille v4 · 23 critères · 7 piliers")}
           </span>
         </div>
 
@@ -187,7 +187,7 @@ export function HeroDemo() {
       </div>
 
       <div className="lp-demo__foot">
-        <span className="lp-demo__note">{t("Chiffres d’illustration construits avec la grille v3 réelle.")}</span>
+        <span className="lp-demo__note">{t("Chiffres d’illustration construits avec la grille v4 réelle.")}</span>
         <button type="button" className="lp-demo__replay" onClick={run}>
           <ReplayIcon />
           {t("Rejouer")}

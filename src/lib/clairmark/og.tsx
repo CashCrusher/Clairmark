@@ -185,7 +185,7 @@ export function ReportOg({ data, locale = 'en' }: { data: ReportOgData; locale?:
       </div>
 
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: 19, color: COLORS.slate }}>
-        <span>{translate(locale, '26 critères · preuves citées · score daté et non modifiable')}</span>
+        <span>{translate(locale, '23 critères · preuves citées · score daté et non modifiable')}</span>
         <Watermark locale={locale} />
       </div>
     </div>
@@ -209,7 +209,7 @@ export function HomeOg({ locale = 'en' }: { locale?: Locale } = {}): ReactElemen
     >
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
         <LogoMark size={44} />
-        <div style={{ display: 'flex', fontSize: 20, color: COLORS.slate, fontWeight: 600 }}>{translate(locale, 'Grille v3 · 23.12.2026')}</div>
+        <div style={{ display: 'flex', fontSize: 20, color: COLORS.slate, fontWeight: 600 }}>{translate(locale, 'Grille v4 · 24.12.2026')}</div>
       </div>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
         <div style={{ display: 'flex', fontSize: 23, color: COLORS.teal, fontWeight: 700, letterSpacing: '1.5px', textTransform: 'uppercase' }}>

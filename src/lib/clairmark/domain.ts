@@ -18,13 +18,18 @@ export type PillarId =
   | 'autorite'
   | 'transparence'
   | 'fraicheur-coherence'
-  // Grille v3 (en vigueur)
+  // Grille v3 (historique)
   | 'credibilite-editeur'
   | 'avis-temoignages'
   | 'qualite-service'
   | 'cookies-vie-privee'
   | 'securite-donnees'
-  | 'mise-en-page';
+  | 'mise-en-page'
+  // Grille v4 (en vigueur)
+  | 'clarte-offre'
+  | 'preuve-sociale'
+  | 'transparence-confiance'
+  | 'experience-service';
 
 export type Effort = 'faible' | 'moyen' | 'eleve';
 
@@ -208,6 +213,8 @@ export interface WebSearchHit {
   query: string;
   /** Note externe lisible si trouvée (ex. « 4,8/5 »). */
   rating?: string;
+  /** Nombre d'avis externes si lisible (ex. 320). */
+  reviewCount?: number;
 }
 
 export interface WebSearchReport {
@@ -257,6 +264,8 @@ export interface AuditOutcome {
   score: number;
   band: ScoreBandId;
   gridVersion: string;
+  /** Type de site détecté (ou fourni) : ajuste les poids des piliers. */
+  siteType?: 'saas' | 'ecommerce' | 'agence' | 'local' | 'generic';
   criteria: CriterionResult[];
   subscores: PillarScore[];
   topBrakes: TopBrake[];
@@ -385,6 +394,8 @@ export interface Audit {
   render?: RenderSummary;
   /** Durée du moteur de règles seul (hors analyse IA), en ms. */
   ruleDurationMs?: number;
+  /** Type de site retenu pour la pondération de la grille v4. */
+  siteType?: 'saas' | 'ecommerce' | 'agence' | 'local' | 'generic';
   /** Analyse qualitative par IA (commentaire uniquement, ne modifie jamais le score). */
   aiAnalysis?: AiAnalysis;
   /** Recherche en ligne réelle (URL, date, statut HTTP, vérification d'identité). */

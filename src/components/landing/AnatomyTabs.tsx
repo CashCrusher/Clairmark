@@ -17,7 +17,7 @@ const TABS = [
 
 /**
  * Anatomie du rapport : onglets Constat, Preuve citée, Correction, Gain en
- * points autour d'un critère réel de la grille v3 (Témoignages nominatifs,
+ * points autour d'un critère réel de la grille v4 (Témoignages nominatifs,
  * 6 points). Navigation clavier : flèches, Début, Fin.
  */
 export function AnatomyTabs() {
@@ -142,7 +142,7 @@ export function AnatomyTabs() {
           </p>
           <p className="lp-tabs__text">
             {t("Pour le site fictif de la démo, le score passerait de")}{' '}<span className="cm-tnum">{HERO_DEMO.score}</span> {t("à")}{' '}
-            <span className="cm-tnum">{nextScore}</span> {t("sur 100. Les points sont ceux de la grille v3 publique : ni bonus, ni malus.")}
+            <span className="cm-tnum">{nextScore}</span> {t("sur 100. Les points sont ceux de la grille v4 publique : ni bonus, ni malus.")}
           </p>
         </div>
       </div>

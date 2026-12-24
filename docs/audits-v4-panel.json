@@ -1,0 +1,1681 @@
+{
+ "generatedAt": "2026-12-24T15:20:46.877Z",
+ "grid": "v4 (v3 comparée sur les mêmes pages)",
+ "date": "2026-12-24",
+ "rows": [
+  {
+   "site": "senja.io",
+   "url": "https://senja.io",
+   "v3": 56,
+   "v4": 77,
+   "band": "solide",
+   "siteType": "saas",
+   "auditId": "aud_5e9817ccc1254fb38aa2",
+   "pillars": [
+    {
+     "pillarId": "clarte-offre",
+     "earned": 18,
+     "max": 18
+    },
+    {
+     "pillarId": "preuve-sociale",
+     "earned": 10,
+     "max": 26
+    },
+    {
+     "pillarId": "credibilite-editeur",
+     "earned": 14,
+     "max": 14
+    },
+    {
+     "pillarId": "transparence-confiance",
+     "earned": 10,
+     "max": 10
+    },
+    {
+     "pillarId": "cookies-vie-privee",
+     "earned": 5,
+     "max": 9
+    },
+    {
+     "pillarId": "securite-donnees",
+     "earned": 9,
+     "max": 11
+    },
+    {
+     "pillarId": "experience-service",
+     "earned": 11,
+     "max": 12
+    }
+   ],
+   "criteria": [
+    {
+     "id": "cl.promesse",
+     "earned": 7,
+     "max": 7,
+     "state": "conforme"
+    },
+    {
+     "id": "cl.tarifs",
+     "earned": 6,
+     "max": 6,
+     "state": "conforme"
+    },
+    {
+     "id": "cl.essai-engagement",
+     "earned": 5,
+     "max": 5,
+     "state": "conforme"
+    },
+    {
+     "id": "ps.avis-tierce",
+     "earned": 0,
+     "max": 8,
+     "state": "absent"
+    },
+    {
+     "id": "ps.note-volume",
+     "earned": 2,
+     "max": 6,
+     "state": "partiel"
+    },
+    {
+     "id": "ps.temoignages",
+     "earned": 7,
+     "max": 7,
+     "state": "conforme"
+    },
+    {
+     "id": "ps.resultats-logos",
+     "earned": 1,
+     "max": 5,
+     "state": "partiel"
+    },
+    {
+     "id": "ed.identite",
+     "earned": 5,
+     "max": 5,
+     "state": "conforme"
+    },
+    {
+     "id": "ed.contact",
+     "earned": 4,
+     "max": 4,
+     "state": "conforme"
+    },
+    {
+     "id": "ed.presence",
+     "earned": 5,
+     "max": 5,
+     "state": "conforme"
+    },
+    {
+     "id": "tr.confidentialite",
+     "earned": 4,
+     "max": 4,
+     "state": "conforme"
+    },
+    {
+     "id": "tr.conditions",
+     "earned": 3,
+     "max": 3,
+     "state": "conforme"
+    },
+    {
+     "id": "tr.provenance",
+     "earned": 3,
+     "max": 3,
+     "state": "conforme"
+    },
+    {
+     "id": "cp.cookies",
+     "earned": 3,
+     "max": 4,
+     "state": "partiel"
+    },
+    {
+     "id": "cp.consentement-traceurs",
+     "earned": 0,
+     "max": 3,
+     "state": "absent"
+    },
+    {
+     "id": "cp.sous-traitants",
+     "earned": 2,
+     "max": 2,
+     "state": "conforme"
+    },
+    {
+     "id": "sd.https",
+     "earned": 3,
+     "max": 3,
+     "state": "conforme"
+    },
+    {
+     "id": "sd.en-tetes",
+     "earned": 1,
+     "max": 3,
+     "state": "partiel"
+    },
+    {
+     "id": "sd.donnees",
+     "earned": 5,
+     "max": 5,
+     "state": "conforme"
+    },
+    {
+     "id": "ex.lisibilite",
+     "earned": 3,
+     "max": 4,
+     "state": "partiel"
+    },
+    {
+     "id": "ex.parcours",
+     "earned": 3,
+     "max": 3,
+     "state": "conforme"
+    },
+    {
+     "id": "ex.premier-ecran",
+     "earned": 3,
+     "max": 3,
+     "state": "conforme"
+    },
+    {
+     "id": "ex.liens",
+     "earned": 2,
+     "max": 2,
+     "state": "conforme"
+    }
+   ]
+  },
+  {
+   "site": "supabase.com",
+   "url": "https://supabase.com",
+   "v3": 79,
+   "v4": 80,
+   "band": "solide",
+   "siteType": "saas",
+   "auditId": "aud_a1145b69f48943caac28",
+   "pillars": [
+    {
+     "pillarId": "clarte-offre",
+     "earned": 18,
+     "max": 18
+    },
+    {
+     "pillarId": "preuve-sociale",
+     "earned": 12,
+     "max": 26
+    },
+    {
+     "pillarId": "credibilite-editeur",
+     "earned": 14,
+     "max": 14
+    },
+    {
+     "pillarId": "transparence-confiance",
+     "earned": 8,
+     "max": 10
+    },
+    {
+     "pillarId": "cookies-vie-privee",
+     "earned": 8,
+     "max": 9
+    },
+    {
+     "pillarId": "securite-donnees",
+     "earned": 11,
+     "max": 11
+    },
+    {
+     "pillarId": "experience-service",
+     "earned": 9,
+     "max": 12
+    }
+   ],
+   "criteria": [
+    {
+     "id": "cl.promesse",
+     "earned": 7,
+     "max": 7,
+     "state": "conforme"
+    },
+    {
+     "id": "cl.tarifs",
+     "earned": 6,
+     "max": 6,
+     "state": "conforme"
+    },
+    {
+     "id": "cl.essai-engagement",
+     "earned": 5,
+     "max": 5,
+     "state": "conforme"
+    },
+    {
+     "id": "ps.avis-tierce",
+     "earned": 0,
+     "max": 8,
+     "state": "absent"
+    },
+    {
+     "id": "ps.note-volume",
+     "earned": 0,
+     "max": 6,
+     "state": "absent"
+    },
+    {
+     "id": "ps.temoignages",
+     "earned": 7,
+     "max": 7,
+     "state": "conforme"
+    },
+    {
+     "id": "ps.resultats-logos",
+     "earned": 5,
+     "max": 5,
+     "state": "conforme"
+    },
+    {
+     "id": "ed.identite",
+     "earned": 5,
+     "max": 5,
+     "state": "conforme"
+    },
+    {
+     "id": "ed.contact",
+     "earned": 4,
+     "max": 4,
+     "state": "conforme"
+    },
+    {
+     "id": "ed.presence",
+     "earned": 5,
+     "max": 5,
+     "state": "conforme"
+    },
+    {
+     "id": "tr.confidentialite",
+     "earned": 4,
+     "max": 4,
+     "state": "conforme"
+    },
+    {
+     "id": "tr.conditions",
+     "earned": 3,
+     "max": 3,
+     "state": "conforme"
+    },
+    {
+     "id": "tr.provenance",
+     "earned": 1,
+     "max": 3,
+     "state": "partiel"
+    },
+    {
+     "id": "cp.cookies",
+     "earned": 3,
+     "max": 4,
+     "state": "partiel"
+    },
+    {
+     "id": "cp.consentement-traceurs",
+     "earned": 3,
+     "max": 3,
+     "state": "conforme"
+    },
+    {
+     "id": "cp.sous-traitants",
+     "earned": 2,
+     "max": 2,
+     "state": "conforme"
+    },
+    {
+     "id": "sd.https",
+     "earned": 3,
+     "max": 3,
+     "state": "conforme"
+    },
+    {
+     "id": "sd.en-tetes",
+     "earned": 3,
+     "max": 3,
+     "state": "conforme"
+    },
+    {
+     "id": "sd.donnees",
+     "earned": 5,
+     "max": 5,
+     "state": "conforme"
+    },
+    {
+     "id": "ex.lisibilite",
+     "earned": 1,
+     "max": 4,
+     "state": "partiel"
+    },
+    {
+     "id": "ex.parcours",
+     "earned": 3,
+     "max": 3,
+     "state": "conforme"
+    },
+    {
+     "id": "ex.premier-ecran",
+     "earned": 3,
+     "max": 3,
+     "state": "conforme"
+    },
+    {
+     "id": "ex.liens",
+     "earned": 2,
+     "max": 2,
+     "state": "conforme"
+    }
+   ]
+  },
+  {
+   "site": "linear.app",
+   "url": "https://linear.app",
+   "v3": 58,
+   "v4": 77,
+   "band": "solide",
+   "siteType": "saas",
+   "auditId": "aud_0c5f145eda9e48d4abe8",
+   "pillars": [
+    {
+     "pillarId": "clarte-offre",
+     "earned": 18,
+     "max": 18
+    },
+    {
+     "pillarId": "preuve-sociale",
+     "earned": 12,
+     "max": 26
+    },
+    {
+     "pillarId": "credibilite-editeur",
+     "earned": 11,
+     "max": 14
+    },
+    {
+     "pillarId": "transparence-confiance",
+     "earned": 8,
+     "max": 10
+    },
+    {
+     "pillarId": "cookies-vie-privee",
+     "earned": 8,
+     "max": 9
+    },
+    {
+     "pillarId": "securite-donnees",
+     "earned": 11,
+     "max": 11
+    },
+    {
+     "pillarId": "experience-service",
+     "earned": 9,
+     "max": 12
+    }
+   ],
+   "criteria": [
+    {
+     "id": "cl.promesse",
+     "earned": 7,
+     "max": 7,
+     "state": "conforme"
+    },
+    {
+     "id": "cl.tarifs",
+     "earned": 6,
+     "max": 6,
+     "state": "conforme"
+    },
+    {
+     "id": "cl.essai-engagement",
+     "earned": 5,
+     "max": 5,
+     "state": "conforme"
+    },
+    {
+     "id": "ps.avis-tierce",
+     "earned": 0,
+     "max": 8,
+     "state": "absent"
+    },
+    {
+     "id": "ps.note-volume",
+     "earned": 2,
+     "max": 6,
+     "state": "partiel"
+    },
+    {
+     "id": "ps.temoignages",
+     "earned": 7,
+     "max": 7,
+     "state": "conforme"
+    },
+    {
+     "id": "ps.resultats-logos",
+     "earned": 3,
+     "max": 5,
+     "state": "partiel"
+    },
+    {
+     "id": "ed.identite",
+     "earned": 2,
+     "max": 5,
+     "state": "partiel"
+    },
+    {
+     "id": "ed.contact",
+     "earned": 4,
+     "max": 4,
+     "state": "conforme"
+    },
+    {
+     "id": "ed.presence",
+     "earned": 5,
+     "max": 5,
+     "state": "conforme"
+    },
+    {
+     "id": "tr.confidentialite",
+     "earned": 4,
+     "max": 4,
+     "state": "conforme"
+    },
+    {
+     "id": "tr.conditions",
+     "earned": 3,
+     "max": 3,
+     "state": "conforme"
+    },
+    {
+     "id": "tr.provenance",
+     "earned": 1,
+     "max": 3,
+     "state": "partiel"
+    },
+    {
+     "id": "cp.cookies",
+     "earned": 3,
+     "max": 4,
+     "state": "partiel"
+    },
+    {
+     "id": "cp.consentement-traceurs",
+     "earned": 3,
+     "max": 3,
+     "state": "conforme"
+    },
+    {
+     "id": "cp.sous-traitants",
+     "earned": 2,
+     "max": 2,
+     "state": "conforme"
+    },
+    {
+     "id": "sd.https",
+     "earned": 3,
+     "max": 3,
+     "state": "conforme"
+    },
+    {
+     "id": "sd.en-tetes",
+     "earned": 3,
+     "max": 3,
+     "state": "conforme"
+    },
+    {
+     "id": "sd.donnees",
+     "earned": 5,
+     "max": 5,
+     "state": "conforme"
+    },
+    {
+     "id": "ex.lisibilite",
+     "earned": 3,
+     "max": 4,
+     "state": "partiel"
+    },
+    {
+     "id": "ex.parcours",
+     "earned": 3,
+     "max": 3,
+     "state": "conforme"
+    },
+    {
+     "id": "ex.premier-ecran",
+     "earned": 1,
+     "max": 3,
+     "state": "partiel"
+    },
+    {
+     "id": "ex.liens",
+     "earned": 2,
+     "max": 2,
+     "state": "conforme"
+    }
+   ]
+  },
+  {
+   "site": "cal.com",
+   "url": "https://cal.com",
+   "v3": 63,
+   "v4": 75,
+   "band": "solide",
+   "siteType": "saas",
+   "auditId": "aud_77f2e459126b41c5a6f6",
+   "pillars": [
+    {
+     "pillarId": "clarte-offre",
+     "earned": 18,
+     "max": 18
+    },
+    {
+     "pillarId": "preuve-sociale",
+     "earned": 17,
+     "max": 26
+    },
+    {
+     "pillarId": "credibilite-editeur",
+     "earned": 14,
+     "max": 14
+    },
+    {
+     "pillarId": "transparence-confiance",
+     "earned": 9,
+     "max": 10
+    },
+    {
+     "pillarId": "cookies-vie-privee",
+     "earned": 3,
+     "max": 9
+    },
+    {
+     "pillarId": "securite-donnees",
+     "earned": 8,
+     "max": 11
+    },
+    {
+     "pillarId": "experience-service",
+     "earned": 6,
+     "max": 12
+    }
+   ],
+   "criteria": [
+    {
+     "id": "cl.promesse",
+     "earned": 7,
+     "max": 7,
+     "state": "conforme"
+    },
+    {
+     "id": "cl.tarifs",
+     "earned": 6,
+     "max": 6,
+     "state": "conforme"
+    },
+    {
+     "id": "cl.essai-engagement",
+     "earned": 5,
+     "max": 5,
+     "state": "conforme"
+    },
+    {
+     "id": "ps.avis-tierce",
+     "earned": 8,
+     "max": 8,
+     "state": "conforme"
+    },
+    {
+     "id": "ps.note-volume",
+     "earned": 0,
+     "max": 6,
+     "state": "absent"
+    },
+    {
+     "id": "ps.temoignages",
+     "earned": 6,
+     "max": 7,
+     "state": "partiel"
+    },
+    {
+     "id": "ps.resultats-logos",
+     "earned": 3,
+     "max": 5,
+     "state": "partiel"
+    },
+    {
+     "id": "ed.identite",
+     "earned": 5,
+     "max": 5,
+     "state": "conforme"
+    },
+    {
+     "id": "ed.contact",
+     "earned": 4,
+     "max": 4,
+     "state": "conforme"
+    },
+    {
+     "id": "ed.presence",
+     "earned": 5,
+     "max": 5,
+     "state": "conforme"
+    },
+    {
+     "id": "tr.confidentialite",
+     "earned": 4,
+     "max": 4,
+     "state": "conforme"
+    },
+    {
+     "id": "tr.conditions",
+     "earned": 3,
+     "max": 3,
+     "state": "conforme"
+    },
+    {
+     "id": "tr.provenance",
+     "earned": 2,
+     "max": 3,
+     "state": "partiel"
+    },
+    {
+     "id": "cp.cookies",
+     "earned": 1,
+     "max": 4,
+     "state": "partiel"
+    },
+    {
+     "id": "cp.consentement-traceurs",
+     "earned": 0,
+     "max": 3,
+     "state": "absent"
+    },
+    {
+     "id": "cp.sous-traitants",
+     "earned": 2,
+     "max": 2,
+     "state": "conforme"
+    },
+    {
+     "id": "sd.https",
+     "earned": 3,
+     "max": 3,
+     "state": "conforme"
+    },
+    {
+     "id": "sd.en-tetes",
+     "earned": 0,
+     "max": 3,
+     "state": "absent"
+    },
+    {
+     "id": "sd.donnees",
+     "earned": 5,
+     "max": 5,
+     "state": "conforme"
+    },
+    {
+     "id": "ex.lisibilite",
+     "earned": 2,
+     "max": 4,
+     "state": "partiel"
+    },
+    {
+     "id": "ex.parcours",
+     "earned": 2,
+     "max": 3,
+     "state": "partiel"
+    },
+    {
+     "id": "ex.premier-ecran",
+     "earned": 1,
+     "max": 3,
+     "state": "partiel"
+    },
+    {
+     "id": "ex.liens",
+     "earned": 1,
+     "max": 2,
+     "state": "partiel"
+    }
+   ]
+  },
+  {
+   "site": "framer.com",
+   "url": "https://framer.com",
+   "v3": 50,
+   "v4": 62,
+   "band": "a-renforcer",
+   "siteType": "saas",
+   "auditId": "aud_d6771ba85287456384a0",
+   "pillars": [
+    {
+     "pillarId": "clarte-offre",
+     "earned": 18,
+     "max": 18
+    },
+    {
+     "pillarId": "preuve-sociale",
+     "earned": 3,
+     "max": 26
+    },
+    {
+     "pillarId": "credibilite-editeur",
+     "earned": 14,
+     "max": 14
+    },
+    {
+     "pillarId": "transparence-confiance",
+     "earned": 6,
+     "max": 10
+    },
+    {
+     "pillarId": "cookies-vie-privee",
+     "earned": 5,
+     "max": 9
+    },
+    {
+     "pillarId": "securite-donnees",
+     "earned": 9,
+     "max": 11
+    },
+    {
+     "pillarId": "experience-service",
+     "earned": 7,
+     "max": 12
+    }
+   ],
+   "criteria": [
+    {
+     "id": "cl.promesse",
+     "earned": 7,
+     "max": 7,
+     "state": "conforme"
+    },
+    {
+     "id": "cl.tarifs",
+     "earned": 6,
+     "max": 6,
+     "state": "conforme"
+    },
+    {
+     "id": "cl.essai-engagement",
+     "earned": 5,
+     "max": 5,
+     "state": "conforme"
+    },
+    {
+     "id": "ps.avis-tierce",
+     "earned": 0,
+     "max": 8,
+     "state": "absent"
+    },
+    {
+     "id": "ps.note-volume",
+     "earned": 0,
+     "max": 6,
+     "state": "absent"
+    },
+    {
+     "id": "ps.temoignages",
+     "earned": 0,
+     "max": 7,
+     "state": "absent"
+    },
+    {
+     "id": "ps.resultats-logos",
+     "earned": 3,
+     "max": 5,
+     "state": "partiel"
+    },
+    {
+     "id": "ed.identite",
+     "earned": 5,
+     "max": 5,
+     "state": "conforme"
+    },
+    {
+     "id": "ed.contact",
+     "earned": 4,
+     "max": 4,
+     "state": "conforme"
+    },
+    {
+     "id": "ed.presence",
+     "earned": 5,
+     "max": 5,
+     "state": "conforme"
+    },
+    {
+     "id": "tr.confidentialite",
+     "earned": 4,
+     "max": 4,
+     "state": "conforme"
+    },
+    {
+     "id": "tr.conditions",
+     "earned": 2,
+     "max": 3,
+     "state": "partiel"
+    },
+    {
+     "id": "tr.provenance",
+     "earned": 0,
+     "max": 3,
+     "state": "absent"
+    },
+    {
+     "id": "cp.cookies",
+     "earned": 3,
+     "max": 4,
+     "state": "partiel"
+    },
+    {
+     "id": "cp.consentement-traceurs",
+     "earned": 0,
+     "max": 3,
+     "state": "absent"
+    },
+    {
+     "id": "cp.sous-traitants",
+     "earned": 2,
+     "max": 2,
+     "state": "conforme"
+    },
+    {
+     "id": "sd.https",
+     "earned": 3,
+     "max": 3,
+     "state": "conforme"
+    },
+    {
+     "id": "sd.en-tetes",
+     "earned": 1,
+     "max": 3,
+     "state": "partiel"
+    },
+    {
+     "id": "sd.donnees",
+     "earned": 5,
+     "max": 5,
+     "state": "conforme"
+    },
+    {
+     "id": "ex.lisibilite",
+     "earned": 2,
+     "max": 4,
+     "state": "partiel"
+    },
+    {
+     "id": "ex.parcours",
+     "earned": 2,
+     "max": 3,
+     "state": "partiel"
+    },
+    {
+     "id": "ex.premier-ecran",
+     "earned": 1,
+     "max": 3,
+     "state": "partiel"
+    },
+    {
+     "id": "ex.liens",
+     "earned": 2,
+     "max": 2,
+     "state": "conforme"
+    }
+   ]
+  },
+  {
+   "site": "notion.com",
+   "url": "https://notion.com",
+   "v3": 47,
+   "v4": 64,
+   "band": "a-renforcer",
+   "siteType": "saas",
+   "auditId": "aud_88c8d9726205405183d4",
+   "pillars": [
+    {
+     "pillarId": "clarte-offre",
+     "earned": 16,
+     "max": 18
+    },
+    {
+     "pillarId": "preuve-sociale",
+     "earned": 6,
+     "max": 26
+    },
+    {
+     "pillarId": "credibilite-editeur",
+     "earned": 14,
+     "max": 14
+    },
+    {
+     "pillarId": "transparence-confiance",
+     "earned": 7,
+     "max": 10
+    },
+    {
+     "pillarId": "cookies-vie-privee",
+     "earned": 3,
+     "max": 9
+    },
+    {
+     "pillarId": "securite-donnees",
+     "earned": 10,
+     "max": 11
+    },
+    {
+     "pillarId": "experience-service",
+     "earned": 8,
+     "max": 12
+    }
+   ],
+   "criteria": [
+    {
+     "id": "cl.promesse",
+     "earned": 5,
+     "max": 7,
+     "state": "partiel"
+    },
+    {
+     "id": "cl.tarifs",
+     "earned": 6,
+     "max": 6,
+     "state": "conforme"
+    },
+    {
+     "id": "cl.essai-engagement",
+     "earned": 5,
+     "max": 5,
+     "state": "conforme"
+    },
+    {
+     "id": "ps.avis-tierce",
+     "earned": 0,
+     "max": 8,
+     "state": "absent"
+    },
+    {
+     "id": "ps.note-volume",
+     "earned": 0,
+     "max": 6,
+     "state": "absent"
+    },
+    {
+     "id": "ps.temoignages",
+     "earned": 5,
+     "max": 7,
+     "state": "partiel"
+    },
+    {
+     "id": "ps.resultats-logos",
+     "earned": 1,
+     "max": 5,
+     "state": "partiel"
+    },
+    {
+     "id": "ed.identite",
+     "earned": 5,
+     "max": 5,
+     "state": "conforme"
+    },
+    {
+     "id": "ed.contact",
+     "earned": 4,
+     "max": 4,
+     "state": "conforme"
+    },
+    {
+     "id": "ed.presence",
+     "earned": 5,
+     "max": 5,
+     "state": "conforme"
+    },
+    {
+     "id": "tr.confidentialite",
+     "earned": 4,
+     "max": 4,
+     "state": "conforme"
+    },
+    {
+     "id": "tr.conditions",
+     "earned": 2,
+     "max": 3,
+     "state": "partiel"
+    },
+    {
+     "id": "tr.provenance",
+     "earned": 1,
+     "max": 3,
+     "state": "partiel"
+    },
+    {
+     "id": "cp.cookies",
+     "earned": 1,
+     "max": 4,
+     "state": "partiel"
+    },
+    {
+     "id": "cp.consentement-traceurs",
+     "earned": 0,
+     "max": 3,
+     "state": "absent"
+    },
+    {
+     "id": "cp.sous-traitants",
+     "earned": 2,
+     "max": 2,
+     "state": "conforme"
+    },
+    {
+     "id": "sd.https",
+     "earned": 3,
+     "max": 3,
+     "state": "conforme"
+    },
+    {
+     "id": "sd.en-tetes",
+     "earned": 2,
+     "max": 3,
+     "state": "partiel"
+    },
+    {
+     "id": "sd.donnees",
+     "earned": 5,
+     "max": 5,
+     "state": "conforme"
+    },
+    {
+     "id": "ex.lisibilite",
+     "earned": 3,
+     "max": 4,
+     "state": "partiel"
+    },
+    {
+     "id": "ex.parcours",
+     "earned": 3,
+     "max": 3,
+     "state": "conforme"
+    },
+    {
+     "id": "ex.premier-ecran",
+     "earned": 0,
+     "max": 3,
+     "state": "absent"
+    },
+    {
+     "id": "ex.liens",
+     "earned": 2,
+     "max": 2,
+     "state": "conforme"
+    }
+   ]
+  },
+  {
+   "site": "mytemoign.com",
+   "url": "https://mytemoign.com",
+   "v3": 54,
+   "v4": 59,
+   "band": "a-renforcer",
+   "siteType": "generic",
+   "auditId": "aud_2c47aa009d1e47089297",
+   "pillars": [
+    {
+     "pillarId": "clarte-offre",
+     "earned": 15,
+     "max": 18
+    },
+    {
+     "pillarId": "preuve-sociale",
+     "earned": 0,
+     "max": 26
+    },
+    {
+     "pillarId": "credibilite-editeur",
+     "earned": 12,
+     "max": 14
+    },
+    {
+     "pillarId": "transparence-confiance",
+     "earned": 9,
+     "max": 10
+    },
+    {
+     "pillarId": "cookies-vie-privee",
+     "earned": 7,
+     "max": 9
+    },
+    {
+     "pillarId": "securite-donnees",
+     "earned": 9,
+     "max": 11
+    },
+    {
+     "pillarId": "experience-service",
+     "earned": 5,
+     "max": 8
+    }
+   ],
+   "criteria": [
+    {
+     "id": "cl.promesse",
+     "earned": 7,
+     "max": 7,
+     "state": "conforme"
+    },
+    {
+     "id": "cl.tarifs",
+     "earned": 3,
+     "max": 6,
+     "state": "partiel"
+    },
+    {
+     "id": "cl.essai-engagement",
+     "earned": 5,
+     "max": 5,
+     "state": "conforme"
+    },
+    {
+     "id": "ps.avis-tierce",
+     "earned": 0,
+     "max": 8,
+     "state": "absent"
+    },
+    {
+     "id": "ps.note-volume",
+     "earned": 0,
+     "max": 6,
+     "state": "absent"
+    },
+    {
+     "id": "ps.temoignages",
+     "earned": 0,
+     "max": 7,
+     "state": "absent"
+    },
+    {
+     "id": "ps.resultats-logos",
+     "earned": 0,
+     "max": 5,
+     "state": "absent"
+    },
+    {
+     "id": "ed.identite",
+     "earned": 5,
+     "max": 5,
+     "state": "conforme"
+    },
+    {
+     "id": "ed.contact",
+     "earned": 4,
+     "max": 4,
+     "state": "conforme"
+    },
+    {
+     "id": "ed.presence",
+     "earned": 3,
+     "max": 5,
+     "state": "partiel"
+    },
+    {
+     "id": "tr.confidentialite",
+     "earned": 4,
+     "max": 4,
+     "state": "conforme"
+    },
+    {
+     "id": "tr.conditions",
+     "earned": 2,
+     "max": 3,
+     "state": "partiel"
+    },
+    {
+     "id": "tr.provenance",
+     "earned": 3,
+     "max": 3,
+     "state": "conforme"
+    },
+    {
+     "id": "cp.cookies",
+     "earned": 3,
+     "max": 4,
+     "state": "partiel"
+    },
+    {
+     "id": "cp.consentement-traceurs",
+     "earned": 3,
+     "max": 3,
+     "state": "conforme"
+    },
+    {
+     "id": "cp.sous-traitants",
+     "earned": 1,
+     "max": 2,
+     "state": "partiel"
+    },
+    {
+     "id": "sd.https",
+     "earned": 3,
+     "max": 3,
+     "state": "conforme"
+    },
+    {
+     "id": "sd.en-tetes",
+     "earned": 3,
+     "max": 3,
+     "state": "conforme"
+    },
+    {
+     "id": "sd.donnees",
+     "earned": 3,
+     "max": 5,
+     "state": "partiel"
+    },
+    {
+     "id": "ex.lisibilite",
+     "earned": 0,
+     "max": 4,
+     "state": "non_verifiable"
+    },
+    {
+     "id": "ex.parcours",
+     "earned": 2,
+     "max": 3,
+     "state": "partiel"
+    },
+    {
+     "id": "ex.premier-ecran",
+     "earned": 3,
+     "max": 3,
+     "state": "conforme"
+    },
+    {
+     "id": "ex.liens",
+     "earned": 0,
+     "max": 2,
+     "state": "absent"
+    }
+   ]
+  },
+  {
+   "site": "clairmark-beta.vercel.app",
+   "url": "https://clairmark-beta.vercel.app",
+   "v3": 58,
+   "v4": 61,
+   "band": "a-renforcer",
+   "siteType": "saas",
+   "auditId": "aud_4a9d0b8376da41debfe6",
+   "pillars": [
+    {
+     "pillarId": "clarte-offre",
+     "earned": 16,
+     "max": 18
+    },
+    {
+     "pillarId": "preuve-sociale",
+     "earned": 3,
+     "max": 26
+    },
+    {
+     "pillarId": "credibilite-editeur",
+     "earned": 12,
+     "max": 14
+    },
+    {
+     "pillarId": "transparence-confiance",
+     "earned": 8,
+     "max": 10
+    },
+    {
+     "pillarId": "cookies-vie-privee",
+     "earned": 9,
+     "max": 9
+    },
+    {
+     "pillarId": "securite-donnees",
+     "earned": 7,
+     "max": 11
+    },
+    {
+     "pillarId": "experience-service",
+     "earned": 6,
+     "max": 12
+    }
+   ],
+   "criteria": [
+    {
+     "id": "cl.promesse",
+     "earned": 5,
+     "max": 7,
+     "state": "partiel"
+    },
+    {
+     "id": "cl.tarifs",
+     "earned": 6,
+     "max": 6,
+     "state": "conforme"
+    },
+    {
+     "id": "cl.essai-engagement",
+     "earned": 5,
+     "max": 5,
+     "state": "conforme"
+    },
+    {
+     "id": "ps.avis-tierce",
+     "earned": 0,
+     "max": 8,
+     "state": "absent"
+    },
+    {
+     "id": "ps.note-volume",
+     "earned": 0,
+     "max": 6,
+     "state": "absent"
+    },
+    {
+     "id": "ps.temoignages",
+     "earned": 3,
+     "max": 7,
+     "state": "partiel"
+    },
+    {
+     "id": "ps.resultats-logos",
+     "earned": 0,
+     "max": 5,
+     "state": "absent"
+    },
+    {
+     "id": "ed.identite",
+     "earned": 5,
+     "max": 5,
+     "state": "conforme"
+    },
+    {
+     "id": "ed.contact",
+     "earned": 4,
+     "max": 4,
+     "state": "conforme"
+    },
+    {
+     "id": "ed.presence",
+     "earned": 3,
+     "max": 5,
+     "state": "partiel"
+    },
+    {
+     "id": "tr.confidentialite",
+     "earned": 4,
+     "max": 4,
+     "state": "conforme"
+    },
+    {
+     "id": "tr.conditions",
+     "earned": 3,
+     "max": 3,
+     "state": "conforme"
+    },
+    {
+     "id": "tr.provenance",
+     "earned": 1,
+     "max": 3,
+     "state": "partiel"
+    },
+    {
+     "id": "cp.cookies",
+     "earned": 4,
+     "max": 4,
+     "state": "conforme"
+    },
+    {
+     "id": "cp.consentement-traceurs",
+     "earned": 3,
+     "max": 3,
+     "state": "conforme"
+    },
+    {
+     "id": "cp.sous-traitants",
+     "earned": 2,
+     "max": 2,
+     "state": "conforme"
+    },
+    {
+     "id": "sd.https",
+     "earned": 3,
+     "max": 3,
+     "state": "conforme"
+    },
+    {
+     "id": "sd.en-tetes",
+     "earned": 1,
+     "max": 3,
+     "state": "partiel"
+    },
+    {
+     "id": "sd.donnees",
+     "earned": 3,
+     "max": 5,
+     "state": "partiel"
+    },
+    {
+     "id": "ex.lisibilite",
+     "earned": 3,
+     "max": 4,
+     "state": "partiel"
+    },
+    {
+     "id": "ex.parcours",
+     "earned": 0,
+     "max": 3,
+     "state": "absent"
+    },
+    {
+     "id": "ex.premier-ecran",
+     "earned": 1,
+     "max": 3,
+     "state": "partiel"
+    },
+    {
+     "id": "ex.liens",
+     "earned": 2,
+     "max": 2,
+     "state": "conforme"
+    }
+   ]
+  },
+  {
+   "site": "example.com",
+   "url": "https://example.com",
+   "v3": 7,
+   "v4": 10,
+   "band": "critique",
+   "siteType": "generic",
+   "auditId": "aud_ca5e8b45fb4b4213bc64",
+   "pillars": [
+    {
+     "pillarId": "clarte-offre",
+     "earned": 1,
+     "max": 18
+    },
+    {
+     "pillarId": "preuve-sociale",
+     "earned": 0,
+     "max": 26
+    },
+    {
+     "pillarId": "credibilite-editeur",
+     "earned": 0,
+     "max": 14
+    },
+    {
+     "pillarId": "transparence-confiance",
+     "earned": 0,
+     "max": 7
+    },
+    {
+     "pillarId": "cookies-vie-privee",
+     "earned": 3,
+     "max": 9
+    },
+    {
+     "pillarId": "securite-donnees",
+     "earned": 3,
+     "max": 11
+    },
+    {
+     "pillarId": "experience-service",
+     "earned": 3,
+     "max": 12
+    }
+   ],
+   "criteria": [
+    {
+     "id": "cl.promesse",
+     "earned": 1,
+     "max": 7,
+     "state": "partiel"
+    },
+    {
+     "id": "cl.tarifs",
+     "earned": 0,
+     "max": 6,
+     "state": "absent"
+    },
+    {
+     "id": "cl.essai-engagement",
+     "earned": 0,
+     "max": 5,
+     "state": "absent"
+    },
+    {
+     "id": "ps.avis-tierce",
+     "earned": 0,
+     "max": 8,
+     "state": "absent"
+    },
+    {
+     "id": "ps.note-volume",
+     "earned": 0,
+     "max": 6,
+     "state": "absent"
+    },
+    {
+     "id": "ps.temoignages",
+     "earned": 0,
+     "max": 7,
+     "state": "absent"
+    },
+    {
+     "id": "ps.resultats-logos",
+     "earned": 0,
+     "max": 5,
+     "state": "absent"
+    },
+    {
+     "id": "ed.identite",
+     "earned": 0,
+     "max": 5,
+     "state": "absent"
+    },
+    {
+     "id": "ed.contact",
+     "earned": 0,
+     "max": 4,
+     "state": "absent"
+    },
+    {
+     "id": "ed.presence",
+     "earned": 0,
+     "max": 5,
+     "state": "absent"
+    },
+    {
+     "id": "tr.confidentialite",
+     "earned": 0,
+     "max": 4,
+     "state": "absent"
+    },
+    {
+     "id": "tr.conditions",
+     "earned": 0,
+     "max": 3,
+     "state": "non_verifiable"
+    },
+    {
+     "id": "tr.provenance",
+     "earned": 0,
+     "max": 3,
+     "state": "absent"
+    },
+    {
+     "id": "cp.cookies",
+     "earned": 0,
+     "max": 4,
+     "state": "absent"
+    },
+    {
+     "id": "cp.consentement-traceurs",
+     "earned": 3,
+     "max": 3,
+     "state": "conforme"
+    },
+    {
+     "id": "cp.sous-traitants",
+     "earned": 0,
+     "max": 2,
+     "state": "absent"
+    },
+    {
+     "id": "sd.https",
+     "earned": 3,
+     "max": 3,
+     "state": "conforme"
+    },
+    {
+     "id": "sd.en-tetes",
+     "earned": 0,
+     "max": 3,
+     "state": "absent"
+    },
+    {
+     "id": "sd.donnees",
+     "earned": 0,
+     "max": 5,
+     "state": "absent"
+    },
+    {
+     "id": "ex.lisibilite",
+     "earned": 3,
+     "max": 4,
+     "state": "partiel"
+    },
+    {
+     "id": "ex.parcours",
+     "earned": 0,
+     "max": 3,
+     "state": "absent"
+    },
+    {
+     "id": "ex.premier-ecran",
+     "earned": 0,
+     "max": 3,
+     "state": "absent"
+    },
+    {
+     "id": "ex.liens",
+     "earned": 0,
+     "max": 2,
+     "state": "absent"
+    }
+   ]
+  }
+ ]
+}

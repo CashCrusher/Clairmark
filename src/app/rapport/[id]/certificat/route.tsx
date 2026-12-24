@@ -166,7 +166,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
               <div style={{ display: 'flex', fontSize: 13, fontWeight: 600, letterSpacing: '2px', color: PAPER }}>
                 {tr('N°')} {number}
               </div>
-              <div style={{ display: 'flex' }}>{tr('Grille v3 · 6 piliers · 26 critères')}</div>
+              <div style={{ display: 'flex' }}>{tr('Grille v4 · 7 piliers · 23 critères')}</div>
               <div style={{ display: 'flex' }}>{tr('Vérifiable en ligne')}</div>
             </div>
           </div>

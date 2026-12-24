@@ -1,5 +1,6 @@
+import { getI18n } from '@/i18n/server';
 import type { Metadata } from 'next';
-import Link from 'next/link';
+import { LocalizedLink as Link } from '@/components/LocalizedLink';
 import { JsonLd } from '@/components/JsonLd';
 import { AnatomyTabs } from '@/components/landing/AnatomyTabs';
 import { BadgePreview } from '@/components/landing/BadgePreview';
@@ -25,13 +26,16 @@ import {
   pageMetadata,
 } from '@/lib/seo';
 
-export const metadata: Metadata = pageMetadata({
-  title: 'Clairmark — Vos visiteurs vous croient-ils ?',
-  description:
-    'Clairmark note la crédibilité de votre site SaaS sur 100, cite la preuve de chaque constat et vous montre quoi corriger en premier. Rapport complet gratuit, sans compte ni carte bancaire.',
-  path: '/',
-  imageAlt: 'Clairmark — un score sur 100 pour la crédibilité de votre site SaaS, chaque point cite sa source.',
-});
+export async function generateMetadata(): Promise<Metadata> {
+  const { locale, t } = await getI18n();
+  return pageMetadata({
+    title: t('Clairmark — Vos visiteurs vous croient-ils ?'),
+    description: t('Clairmark note la crédibilité de votre site SaaS sur 100, cite la preuve de chaque constat et vous montre quoi corriger en premier. Rapport complet gratuit, sans compte ni carte bancaire.'),
+    path: '/',
+    imageAlt: t('Clairmark — un score sur 100 pour la crédibilité de votre site SaaS, chaque point cite sa source.'),
+    locale,
+  });
+}
 
 const FAQ_ITEMS = [
   {
@@ -95,22 +99,21 @@ function Check() {
 }
 
 export default async function HomePage({ searchParams }: { searchParams: Promise<{ compte?: string }> }) {
+  const { t } = await getI18n();
   const { compte } = await searchParams;
 
   return (
     <div className="lp">
       <a className="cm-skip-link" href="#contenu">
-        Aller au contenu
-      </a>
-      <JsonLd data={[jsonLdOrganization(), jsonLdWebSite(), jsonLdSoftwareApplication(), jsonLdFaq(FAQ_ITEMS)]} />
+        {t("Aller au contenu")}{' '}</a>
+      <JsonLd data={[jsonLdOrganization(), jsonLdWebSite(), jsonLdSoftwareApplication(), jsonLdFaq(FAQ_ITEMS.map((item) => ({ question: t(item.question), answer: t(item.answer) })))]} />
       <LandingHeader />
 
       <main id="contenu">
         {compte === 'supprime' ? (
           <div className="lp-wrap" style={{ paddingTop: 24 }}>
             <p className="cm-notice cm-notice--success" role="status" data-testid="compte-supprime">
-              Votre compte Clairmark et toutes ses données ont été supprimés définitivement.
-            </p>
+              {t("Votre compte Clairmark et toutes ses données ont été supprimés définitivement.")}{' '}</p>
           </div>
         ) : null}
 
@@ -119,11 +122,9 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
           <div className="lp-wrap lp-hero__grid">
             <div className="lp-hero__copy">
               <h1 id="lp-hero-title" className="lp-h1">
-                Vos visiteurs vous croient-ils ?
-              </h1>
+                {t("Vos visiteurs vous croient-ils ?")}{' '}</h1>
               <p className="lp-lede">
-                Clairmark note la crédibilité de votre site SaaS sur 100 et vous montre quoi corriger en premier.
-              </p>
+                {t("Clairmark note la crédibilité de votre site SaaS sur 100 et vous montre quoi corriger en premier.")}{' '}</p>
               <UrlForm inputId="home-url" variant="hero" />
             </div>
             <div className="lp-hero__demo">
@@ -133,14 +134,14 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
         </section>
 
         {/* 6.3 — Bande de faits (chiffres vérifiés dans le code). */}
-        <section className="lp-facts" aria-label="Les faits de Clairmark">
+        <section className="lp-facts" aria-label={t("Les faits de Clairmark")}>
           <div className="lp-wrap">
             <ul className="lp-facts__list">
               {FACT_BAND.map((fact) => (
                 <li key={fact.label}>
-                  <span className="lp-facts__value cm-tnum">{fact.value}</span>
-                  <span className="lp-facts__label">{fact.label}</span>
-                  <span className="lp-facts__note">{fact.note}</span>
+                  <span className="lp-facts__value cm-tnum">{t(fact.value)}</span>
+                  <span className="lp-facts__label">{t(fact.label)}</span>
+                  <span className="lp-facts__note">{t(fact.note)}</span>
                 </li>
               ))}
             </ul>
@@ -151,14 +152,11 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
         <section className="lp-section lp-section--line" aria-labelledby="lp-problem-title">
           <div className="lp-wrap">
             <div className="lp-head">
-              <span className="lp-eyebrow">Le problème</span>
+              <span className="lp-eyebrow">{t("Le problème")}</span>
               <h2 id="lp-problem-title" className="lp-h2">
-                Un acheteur cherche des raisons de douter.
-              </h2>
+                {t("Un acheteur cherche des raisons de douter.")}{' '}</h2>
               <p className="lp-head__lede">
-                Avant de confier sa carte ou son e-mail, il regarde qui parle, qui édite et ce que le site fait de ses données.
-                Trois zones suffisent à faire hésiter.
-              </p>
+                {t("Avant de confier sa carte ou son e-mail, il regarde qui parle, qui édite et ce que le site fait de ses données. Trois zones suffisent à faire hésiter.")}{' '}</p>
             </div>
             <ProblemMock />
           </div>
@@ -168,14 +166,11 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
         <section className="lp-section" aria-labelledby="lp-ba-title">
           <div className="lp-wrap">
             <div className="lp-head">
-              <span className="lp-eyebrow">Avant / après</span>
+              <span className="lp-eyebrow">{t("Avant / après")}</span>
               <h2 id="lp-ba-title" className="lp-h2">
-                La même page, avec les preuves à leur place.
-              </h2>
+                {t("La même page, avec les preuves à leur place.")}{' '}</h2>
               <p className="lp-head__lede">
-                Un constat ne demande pas de refonte. Il indique la phrase, la mention ou la balise à corriger. Déplacez le
-                curseur pour comparer.
-              </p>
+                {t("Un constat ne demande pas de refonte. Il indique la phrase, la mention ou la balise à corriger. Déplacez le curseur pour comparer.")}{' '}</p>
             </div>
             <BeforeAfter />
           </div>
@@ -185,19 +180,16 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
         <section className="lp-section lp-section--line" id="rapport" aria-labelledby="lp-anatomy-title">
           <div className="lp-wrap">
             <div className="lp-head">
-              <span className="lp-eyebrow">Le rapport</span>
+              <span className="lp-eyebrow">{t("Le rapport")}</span>
               <h2 id="lp-anatomy-title" className="lp-h2">
-                Chaque point a une preuve.
-              </h2>
+                {t("Chaque point a une preuve.")}{' '}</h2>
               <p className="lp-head__lede">
-                Un score ne vaut que par ce qu’il peut montrer. Pour chaque critère : le constat, l’extrait relevé, la correction
-                et les points en jeu.
-              </p>
+                {t("Un score ne vaut que par ce qu’il peut montrer. Pour chaque critère : le constat, l’extrait relevé, la correction et les points en jeu.")}{' '}</p>
             </div>
             <AnatomyTabs />
             <div className="lp-actions">
               <Link href="/exemple-de-rapport" className="lp-link">
-                Voir un exemple de rapport <span aria-hidden="true">→</span>
+                {t("Voir un exemple de rapport")}{' '}<span aria-hidden="true">→</span>
               </Link>
             </div>
           </div>
@@ -207,14 +199,11 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
         <section className="lp-section" aria-labelledby="lp-sim-title">
           <div className="lp-wrap">
             <div className="lp-head">
-              <span className="lp-eyebrow">Simulateur</span>
+              <span className="lp-eyebrow">{t("Simulateur")}</span>
               <h2 id="lp-sim-title" className="lp-h2">
-                Corrigez. Regardez le score monter.
-              </h2>
+                {t("Corrigez. Regardez le score monter.")}{' '}</h2>
               <p className="lp-head__lede">
-                Cinq corrections courantes d’un site fictif, avec les points réels de la grille v3. Activez-les pour voir le
-                score et son libellé évoluer.
-              </p>
+                {t("Cinq corrections courantes d’un site fictif, avec les points réels de la grille v3. Activez-les pour voir le score et son libellé évoluer.")}{' '}</p>
             </div>
             <Simulator />
           </div>
@@ -224,13 +213,11 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
         <section className="lp-section lp-section--line" id="methode" aria-labelledby="lp-how-title">
           <div className="lp-wrap">
             <div className="lp-head">
-              <span className="lp-eyebrow">Comment ça marche</span>
+              <span className="lp-eyebrow">{t("Comment ça marche")}</span>
               <h2 id="lp-how-title" className="lp-h2">
-                De l’adresse au score, en trois étapes.
-              </h2>
+                {t("De l’adresse au score, en trois étapes.")}{' '}</h2>
               <p className="lp-head__lede">
-                Le même parcours pour tous les sites : des pages publiques, la grille v3, un rapport daté.
-              </p>
+                {t("Le même parcours pour tous les sites : des pages publiques, la grille v3, un rapport daté.")}{' '}</p>
             </div>
             <HowItWorks />
           </div>
@@ -240,22 +227,19 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
         <section className="lp-section" aria-labelledby="lp-pillars-title">
           <div className="lp-wrap">
             <div className="lp-head">
-              <span className="lp-eyebrow">{GRID_LABEL}</span>
+              <span className="lp-eyebrow">{t(GRID_LABEL)}</span>
               <h2 id="lp-pillars-title" className="lp-h2">
-                Six piliers, 100 points, aucun critère bloquant.
-              </h2>
+                {t("Six piliers, 100 points, aucun critère bloquant.")}{' '}</h2>
               <p className="lp-head__lede">
-                Chaque pilier pèse selon son rôle dans une décision d’achat : les témoignages 24 points, la mise en page 2. La
-                grille est publique et versionnée.
-              </p>
+                {t("Chaque pilier pèse selon son rôle dans une décision d’achat : les témoignages 24 points, la mise en page 2. La grille est publique et versionnée.")}{' '}</p>
             </div>
             <PillarsGrid />
             <div className="lp-actions">
               <Link href="/methode" className="lp-link">
-                Lire la méthode <span aria-hidden="true">→</span>
+                {t("Lire la méthode")}{' '}<span aria-hidden="true">→</span>
               </Link>
               <span className="lp-actions__note">
-                {CRITERIA.length} critères détaillés · {PILLARS.length} piliers · grille v3 du 23.12.2026
+                {CRITERIA.length} {t("critères détaillés ·")}{' '}{PILLARS.length} {t("piliers · grille v3 du 23.12.2026")}
               </span>
             </div>
           </div>
@@ -265,14 +249,11 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
         <section className="lp-section lp-section--line" aria-labelledby="lp-badge-title">
           <div className="lp-wrap">
             <div className="lp-head">
-              <span className="lp-eyebrow">Le badge</span>
+              <span className="lp-eyebrow">{t("Le badge")}</span>
               <h2 id="lp-badge-title" className="lp-h2">
-                Un badge daté, à afficher sur votre site.
-              </h2>
+                {t("Un badge daté, à afficher sur votre site.")}{' '}</h2>
               <p className="lp-head__lede">
-                Le score, la date de l’audit et un lien vers le rapport public. Après 90 jours sans nouvel audit, il affiche « à
-                actualiser ».
-              </p>
+                {t("Le score, la date de l’audit et un lien vers le rapport public. Après 90 jours sans nouvel audit, il affiche « à actualiser ».")}{' '}</p>
             </div>
             <BadgePreview />
           </div>
@@ -282,36 +263,34 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
         <section className="lp-section" aria-labelledby="lp-who-title">
           <div className="lp-wrap">
             <div className="lp-head">
-              <span className="lp-eyebrow">Pour qui</span>
+              <span className="lp-eyebrow">{t("Pour qui")}</span>
               <h2 id="lp-who-title" className="lp-h2">
-                Trois moments où la crédibilité se joue.
-              </h2>
+                {t("Trois moments où la crédibilité se joue.")}{' '}</h2>
             </div>
             <ol className="lp-audiences">
               <li>
                 <span className="lp-audiences__num cm-tnum" aria-hidden="true">
                   01
                 </span>
-                <h3>Avant un lancement</h3>
-                <p>La landing est prête. Vérifiez que les preuves suivent la promesse avant d’envoyer du trafic.</p>
+                <h3>{t("Avant un lancement")}</h3>
+                <p>{t("La landing est prête. Vérifiez que les preuves suivent la promesse avant d’envoyer du trafic.")}</p>
               </li>
               <li>
                 <span className="lp-audiences__num cm-tnum" aria-hidden="true">
                   02
                 </span>
-                <h3>Avant d’acheter de la publicité</h3>
-                <p>Un visiteur qui doute n’achète pas. Repérez les freins avant de payer des clics.</p>
+                <h3>{t("Avant d’acheter de la publicité")}</h3>
+                <p>{t("Un visiteur qui doute n’achète pas. Repérez les freins avant de payer des clics.")}</p>
               </li>
               <li>
                 <span className="lp-audiences__num cm-tnum" aria-hidden="true">
                   03
                 </span>
-                <h3>Agence, avant de livrer</h3>
+                <h3>{t("Agence, avant de livrer")}</h3>
                 <p>
-                  Auditez le site d’un client avec la même grille publique, joignez les preuves et suivez les corrections.{' '}
+                  {t("Auditez le site d’un client avec la même grille publique, joignez les preuves et suivez les corrections.")}{' '}
                   <Link href="/agences" className="lp-inline-link">
-                    Offre Agence
-                  </Link>
+                    {t("Offre Agence")}{' '}</Link>
                 </p>
               </li>
             </ol>
@@ -322,31 +301,29 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
         <section className="lp-section lp-section--line" aria-labelledby="lp-limits-title">
           <div className="lp-wrap lp-limits">
             <div className="lp-head">
-              <span className="lp-eyebrow">Ce que le score ne fait pas</span>
+              <span className="lp-eyebrow">{t("Ce que le score ne fait pas")}</span>
               <h2 id="lp-limits-title" className="lp-h2">
-                Quatre limites, écrites noir sur blanc.
-              </h2>
+                {t("Quatre limites, écrites noir sur blanc.")}{' '}</h2>
             </div>
             <ul className="lp-limits__list">
               <li>
-                <strong>Aucune offre ne modifie votre score.</strong>
-                <span>Gratuit ou payant, la grille et le calcul sont les mêmes.</span>
+                <strong>{t("Aucune offre ne modifie votre score.")}</strong>
+                <span>{t("Gratuit ou payant, la grille et le calcul sont les mêmes.")}</span>
               </li>
               <li>
-                <strong>Ce n’est pas une certification.</strong>
-                <span>Clairmark mesure des preuves publiques ; il ne délivre aucun label officiel.</span>
+                <strong>{t("Ce n’est pas une certification.")}</strong>
+                <span>{t("Clairmark mesure des preuves publiques ; il ne délivre aucun label officiel.")}</span>
               </li>
               <li>
-                <strong>Il ne prédit pas vos ventes.</strong>
-                <span>Le score décrit ce qu’un visiteur peut vérifier, pas votre chiffre d’affaires.</span>
+                <strong>{t("Il ne prédit pas vos ventes.")}</strong>
+                <span>{t("Le score décrit ce qu’un visiteur peut vérifier, pas votre chiffre d’affaires.")}</span>
               </li>
               <li>
-                <strong>Vous pouvez contester un constat.</strong>
+                <strong>{t("Vous pouvez contester un constat.")}</strong>
                 <span>
-                  Demande de correction ou de retrait depuis la page{' '}
+                  {t("Demande de correction ou de retrait depuis la page")}{' '}
                   <Link href="/legal/retrait" className="lp-inline-link">
-                    Contestation et retrait
-                  </Link>
+                    {t("Contestation et retrait")}{' '}</Link>
                   .
                 </span>
               </li>
@@ -358,23 +335,20 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
         <section className="lp-section" aria-labelledby="lp-founder-title">
           <div className="lp-wrap">
             <div className="lp-head">
-              <span className="lp-eyebrow">Qui est derrière</span>
+              <span className="lp-eyebrow">{t("Qui est derrière")}</span>
               <h2 id="lp-founder-title" className="lp-h2">
-                Un service indépendant, édité en France.
-              </h2>
-              <p className="lp-head__lede">Clairmark est édité en France par Paul Dumas.</p>
+                {t("Un service indépendant, édité en France.")}{' '}</h2>
+              <p className="lp-head__lede">{t("Clairmark est édité en France par Paul Dumas.")}</p>
             </div>
             <div className="lp-founder">
               <div className="lp-founder__photo" aria-hidden="true">
-                <span>Photo à ajouter</span>
+                <span>{t("Photo à ajouter")}</span>
               </div>
               <div className="lp-founder__text">
                 <p className="lp-founder__placeholder">
-                  <strong>Emplacement à compléter.</strong> Le mot du fondateur (deux ou trois phrases), son parcours et sa photo
-                  seront ajoutés ici par Lucas. Rien n’est inventé d’ici là.
-                </p>
+                  <strong>{t("Emplacement à compléter.")}</strong> {t("Le mot du fondateur (deux ou trois phrases), son parcours et sa photo seront ajoutés ici par Lucas. Rien n’est inventé d’ici là.")}{' '}</p>
                 <Link href="/a-propos" className="lp-link">
-                  En savoir plus sur Clairmark <span aria-hidden="true">→</span>
+                  {t("En savoir plus sur Clairmark")}{' '}<span aria-hidden="true">→</span>
                 </Link>
               </div>
             </div>
@@ -385,151 +359,147 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
         <section className="lp-section lp-section--line" id="tarifs" aria-labelledby="lp-pricing-title">
           <div className="lp-wrap">
             <div className="lp-head lp-head--center">
-              <span className="lp-eyebrow">Tarifs</span>
+              <span className="lp-eyebrow">{t("Tarifs")}</span>
               <h2 id="lp-pricing-title" className="lp-h2">
-                Le rapport complet est gratuit. Pro et Agence pour aller plus loin.
-              </h2>
+                {t("Le rapport complet est gratuit. Pro et Agence pour aller plus loin.")}{' '}</h2>
               <p className="lp-head__lede">
-                Prix en euros HT, TVA ajoutée au paiement. {WHOP_PAYMENT_MENTION}
+                {t("Prix en euros HT, TVA ajoutée au paiement.")}{' '}{t(WHOP_PAYMENT_MENTION)}
               </p>
             </div>
 
             <div className="lp-pricing">
               <article className="lp-plan">
                 <div className="lp-plan__head">
-                  <h3 className="lp-plan__name">Gratuit</h3>
-                  <p className="lp-plan__tagline">Pour voir où vous en êtes, rapport entier compris.</p>
+                  <h3 className="lp-plan__name">{t("Gratuit")}</h3>
+                  <p className="lp-plan__tagline">{t("Pour voir où vous en êtes, rapport entier compris.")}</p>
                 </div>
                 <div className="lp-plan__price">
                   <span className="lp-plan__amount cm-tnum">0 €</span>
                 </div>
-                <p className="lp-plan__tax">Sans compte ni carte bancaire</p>
+                <p className="lp-plan__tax">{t("Sans compte ni carte bancaire")}</p>
                 <ul className="lp-plan__list">
                   {[
-                    'Jusqu’à 3 sites suivis',
-                    'Rapport complet : score, 6 piliers, 26 critères',
-                    'Chaque preuve citée et le plan d’action',
-                    'Historique, rapport public et badge daté',
+                    t("Jusqu’à 3 sites suivis"),
+                    t("Rapport complet : score, 6 piliers, 26 critères"),
+                    t("Chaque preuve citée et le plan d’action"),
+                    t("Historique, rapport public et badge daté"),
                   ].map((feature) => (
                     <li key={feature}>
                       <Check />
-                      <span>{feature}</span>
+                      <span>{t(feature)}</span>
                     </li>
                   ))}
                 </ul>
                 <div className="lp-plan__foot">
                   <a href="#audit" className="lp-btn lp-btn--secondary lp-btn--block">
-                    Obtenir mon score gratuit
-                  </a>
-                  <span className="lp-small">Sans compte ou avec un compte gratuit.</span>
+                    {t("Obtenir mon score gratuit")}{' '}</a>
+                  <span className="lp-small">{t("Sans compte ou avec un compte gratuit.")}</span>
                 </div>
               </article>
 
               <article className="lp-plan lp-plan--featured">
                 <div className="lp-plan__head">
                   <div className="lp-plan__namerow">
-                    <h3 className="lp-plan__name">Pro</h3>
-                    <span className="lp-plan__pill">Sans engagement</span>
+                    <h3 className="lp-plan__name">{t("Pro")}</h3>
+                    <span className="lp-plan__pill">{t("Sans engagement")}</span>
                   </div>
-                  <p className="lp-plan__tagline">Pour suivre plusieurs sites dans la durée.</p>
+                  <p className="lp-plan__tagline">{t("Pour suivre plusieurs sites dans la durée.")}</p>
                 </div>
                 <div className="lp-plan__price">
                   <span className="lp-plan__amount cm-tnum">19 €</span>
-                  <span className="lp-plan__period">HT / mois</span>
+                  <span className="lp-plan__period">{t("HT / mois")}</span>
                 </div>
-                <p className="lp-plan__tax">{WHOP_TAX_MENTION}</p>
+                <p className="lp-plan__tax">{t(WHOP_TAX_MENTION)}</p>
                 <ul className="lp-plan__list">
                   {PRO_FEATURES.map((feature) => (
                     <li key={feature}>
                       <Check />
-                      <span>{feature}</span>
+                      <span>{t(feature)}</span>
                     </li>
                   ))}
                   <li>
                     <Check />
-                    <span>Tout le gratuit, avec le rapport complet à chaque audit</span>
+                    <span>{t("Tout le gratuit, avec le rapport complet à chaque audit")}</span>
                   </li>
                 </ul>
                 <div className="lp-plan__foot">
                   <CheckoutLink
                     href={WHOP_CHECKOUT_URLS.pro}
-                    label="Choisir Pro"
+                    label={t("Choisir Pro")}
                     plan="pro"
                     className="lp-btn lp-btn--primary lp-btn--block"
                     testId="checkout-pro"
                   />
-                  <span className="lp-small">{WHOP_PAYMENT_MENTION}</span>
+                  <span className="lp-small">{t(WHOP_PAYMENT_MENTION)}</span>
                 </div>
               </article>
 
               <article className="lp-plan">
                 <div className="lp-plan__head">
                   <div className="lp-plan__namerow">
-                    <h3 className="lp-plan__name">Agence</h3>
-                    <span className="lp-plan__pill lp-plan__pill--soft">Sans engagement</span>
+                    <h3 className="lp-plan__name">{t("Agence")}</h3>
+                    <span className="lp-plan__pill lp-plan__pill--soft">{t("Sans engagement")}</span>
                   </div>
-                  <p className="lp-plan__tagline">Pour plusieurs sites clients, à votre marque.</p>
+                  <p className="lp-plan__tagline">{t("Pour plusieurs sites clients, à votre marque.")}</p>
                 </div>
                 <div className="lp-plan__price">
                   <span className="lp-plan__amount cm-tnum">79 €</span>
-                  <span className="lp-plan__period">HT / mois</span>
+                  <span className="lp-plan__period">{t("HT / mois")}</span>
                 </div>
-                <p className="lp-plan__tax">{WHOP_TAX_MENTION}</p>
+                <p className="lp-plan__tax">{t(WHOP_TAX_MENTION)}</p>
                 <ul className="lp-plan__list">
                   {AGENCE_FEATURES.map((feature) => (
                     <li key={feature}>
                       <Check />
-                      <span>{feature}</span>
+                      <span>{t(feature)}</span>
                     </li>
                   ))}
                   <li>
                     <Check />
-                    <span>Tout le gratuit, avec le rapport complet à chaque audit</span>
+                    <span>{t("Tout le gratuit, avec le rapport complet à chaque audit")}</span>
                   </li>
                 </ul>
                 <div className="lp-plan__foot">
                   <CheckoutLink
                     href={WHOP_CHECKOUT_URLS.agence}
-                    label="Choisir Agence"
+                    label={t("Choisir Agence")}
                     plan="agence"
                     className="lp-btn lp-btn--secondary lp-btn--block"
                     testId="checkout-agence"
                   />
-                  <span className="lp-small">{WHOP_PAYMENT_MENTION}</span>
+                  <span className="lp-small">{t(WHOP_PAYMENT_MENTION)}</span>
                 </div>
               </article>
             </div>
 
             <p className="lp-pricing__note">
-              Résiliable à tout moment, sans remboursement au prorata. Détail des limites et questions avant de payer :{' '}
+              {t("Résiliable à tout moment, sans remboursement au prorata. Détail des limites et questions avant de payer :")}{' '}
               <Link href="/tarifs" className="lp-inline-link">
-                voir les tarifs complets
-              </Link>
+                {t("voir les tarifs complets")}{' '}</Link>
               .
             </p>
 
             <details className="lp-compare">
-              <summary>Comparer les trois offres</summary>
+              <summary>{t("Comparer les trois offres")}</summary>
               <div className="lp-compare__scroll">
                 <table>
                   <caption className="cm-visually-hidden">
-                    Comparaison des offres Gratuit, Pro et Agence de Clairmark
-                  </caption>
+                    {t("Comparaison des offres Gratuit, Pro et Agence de Clairmark")}{' '}</caption>
                   <thead>
                     <tr>
-                      <th scope="col">Fonctionnalité</th>
-                      <th scope="col">Gratuit</th>
+                      <th scope="col">{t("Fonctionnalité")}</th>
+                      <th scope="col">{t("Gratuit")}</th>
                       <th scope="col">Pro</th>
-                      <th scope="col">Agence</th>
+                      <th scope="col">{t("Agence")}</th>
                     </tr>
                   </thead>
                   <tbody>
                     {COMPARE_ROWS.map((row) => (
                       <tr key={row.label}>
-                        <th scope="row">{row.label}</th>
-                        <td>{row.gratuit}</td>
-                        <td>{row.pro}</td>
-                        <td>{row.agence}</td>
+                        <th scope="row">{t(row.label)}</th>
+                        <td>{t(row.gratuit)}</td>
+                        <td>{t(row.pro)}</td>
+                        <td>{t(row.agence)}</td>
                       </tr>
                     ))}
                   </tbody>
@@ -543,15 +513,13 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
         <section className="lp-section" aria-labelledby="lp-faq-title">
           <div className="lp-wrap lp-faqgrid">
             <div className="lp-faqgrid__intro">
-              <span className="lp-eyebrow">Questions fréquentes</span>
+              <span className="lp-eyebrow">{t("Questions fréquentes")}</span>
               <h2 id="lp-faq-title" className="lp-h2">
-                Ce que les fondateurs demandent avant de lancer un audit.
-              </h2>
+                {t("Ce que les fondateurs demandent avant de lancer un audit.")}{' '}</h2>
               <p className="lp-head__lede">
-                Des réponses courtes, vérifiables dans la méthode et dans le code. Une autre question ?{' '}
+                {t("Des réponses courtes, vérifiables dans la méthode et dans le code. Une autre question ?")}{' '}
                 <Link href="/contact" className="lp-inline-link">
-                  Écrire à Clairmark
-                </Link>
+                  {t("Écrire à Clairmark")}{' '}</Link>
                 .
               </p>
             </div>
@@ -559,12 +527,12 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
               {FAQ_ITEMS.map((item) => (
                 <details key={item.question} className="lp-faq__item">
                   <summary>
-                    <span>{item.question}</span>
+                    <span>{t(item.question)}</span>
                     <span className="lp-faq__icon" aria-hidden="true">
                       +
                     </span>
                   </summary>
-                  <p>{item.answer}</p>
+                  <p>{t(item.answer)}</p>
                 </details>
               ))}
             </div>
@@ -574,13 +542,11 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
         {/* 6.16 — Appel final : seule section inversée, sur encre. */}
         <section className="lp-final" aria-labelledby="lp-final-title">
           <div className="lp-wrap lp-final__inner">
-            <span className="lp-eyebrow lp-eyebrow--onink">Dernière étape</span>
+            <span className="lp-eyebrow lp-eyebrow--onink">{t("Dernière étape")}</span>
             <h2 id="lp-final-title" className="lp-h2 lp-final__title">
-              Voyez ce que voit un acheteur méfiant.
-            </h2>
+              {t("Voyez ce que voit un acheteur méfiant.")}{' '}</h2>
             <p className="lp-final__lede">
-              Entrez l’adresse de votre site. Le rapport s’affiche sans inscription, avec la preuve de chaque constat.
-            </p>
+              {t("Entrez l’adresse de votre site. Le rapport s’affiche sans inscription, avec la preuve de chaque constat.")}{' '}</p>
             <UrlForm inputId="final-url" variant="final" />
           </div>
         </section>

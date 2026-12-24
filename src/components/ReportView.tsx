@@ -1,3 +1,5 @@
+import { getI18n } from '@/i18n/server';
+import { localizeGrid } from '@/i18n/grid';
 import type { AiAnalysis, AuditOutcome, CriterionResult, WebSearchReport } from '@/lib/clairmark/domain';
 import { ALL_CRITERIA_BY_ID, gridForVersion } from '@/lib/clairmark/grid-registry';
 import { bandForScore } from '@/lib/clairmark/scoring';
@@ -35,9 +37,9 @@ function toView(result: CriterionResult, fixFor?: (id: string) => string): Crite
 }
 
 /** Rapport complet : piliers, puis les critères de la grille de l'audit regroupés par pilier. */
-export function ReportView({ outcome, fixFor, showSubscores = true, aiAnalysis, webSearch }: ReportViewProps) {
-  const grid = gridForVersion(outcome.gridVersion);
-  const pillarCountLabel = grid.pillars.length === 6 ? 'Six' : 'Cinq';
+export async function ReportView({ outcome, fixFor, showSubscores = true, aiAnalysis, webSearch }: ReportViewProps) {
+  const { locale, t } = await getI18n();
+  const grid = localizeGrid(locale, gridForVersion(outcome.gridVersion));
   const byId = new Map(outcome.criteria.map((c) => [c.criterionId, c]));
   const recoverable = outcome.criteria.reduce((sum, c) => {
     if (c.state === 'non_verifiable') return sum;
@@ -52,13 +54,11 @@ export function ReportView({ outcome, fixFor, showSubscores = true, aiAnalysis, 
         <section aria-labelledby="sous-scores-titre">
           <div className="cm-rp-sectionhead">
             <h2 id="sous-scores-titre" className="cm-rp-h2">
-              {pillarCountLabel} piliers, {grid.pillars.map((p) => p.points).join(' / ')} points
+              {t('{count} piliers, {points} points', { count: grid.pillars.length, points: grid.pillars.map((p) => p.points).join(' / ') })}
             </h2>
             <p className="cm-rp-sub">
-              Points encore récupérables :{' '}
-              <strong className="cm-tnum">{recoverable} points</strong> sur 100 (somme des points manquants par critère, hors
-              critères non vérifiables).
-            </p>
+              {t("Points encore récupérables :")}{' '}
+              <strong className="cm-tnum">{t('{n} points', { n: recoverable })}</strong> {t('sur 100 (somme des points manquants par critère, hors critères non vérifiables).')}{' '}</p>
           </div>
           <SubscoreBars subscores={outcome.subscores} />
         </section>
@@ -71,16 +71,16 @@ export function ReportView({ outcome, fixFor, showSubscores = true, aiAnalysis, 
           <section key={pillar.id} className="cm-rp-block" aria-labelledby={`pilier-${pillar.id}`}>
             <div className="cm-rp-block__head">
               <h3 id={`pilier-${pillar.id}`} className="cm-rp-block__title">
-                {pillar.label}
+                {t(pillar.label)}
               </h3>
               <span className="cm-rp-block__pts cm-tnum">
                 <strong>
                   {earned}/{pillar.points}
                 </strong>{' '}
-                pts · {bandForScore((earned / pillar.points) * 100).label}
+                {t('pts')} · {t(bandForScore((earned / pillar.points) * 100).label)}
               </span>
             </div>
-            <p className="cm-rp-block__desc">{pillar.summary}</p>
+            <p className="cm-rp-block__desc">{t(pillar.summary)}</p>
             <div className="cm-rp-findings">
               {rows.map((def) => {
                 const result = byId.get(def.id);

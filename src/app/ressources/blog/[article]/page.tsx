@@ -1,16 +1,19 @@
+import { getI18n } from '@/i18n/server';
 import type { Metadata } from 'next';
-import Link from 'next/link';
+import { LocalizedLink as Link } from '@/components/LocalizedLink';
 import { notFound } from 'next/navigation';
 import { buttonClass } from '@/components/Button';
 import { Card } from '@/components/Card';
 import { PageHead } from '@/components/PageHead';
 import { Prose } from '@/components/Prose';
 import { SiteShell } from '@/components/SiteHeader';
-import { BLOG_ARTICLES, BLOG_BY_SLUG } from '@/content/resources';
+import { BLOG_ARTICLES } from '@/content/resources';
+import { getBlogArticle, getBlogArticles } from '@/i18n/content';
 import { formatLongDate } from '@/lib/format';
 import { JsonLd } from '@/components/JsonLd';
 import { jsonLdArticle, pageMetadata } from '@/lib/seo';
 
+export const dynamic = 'force-dynamic';
 export const dynamicParams = false;
 
 export function generateStaticParams() {
@@ -18,23 +21,26 @@ export function generateStaticParams() {
 }
 
 export async function generateMetadata({ params }: { params: Promise<{ article: string }> }): Promise<Metadata> {
+  const { locale, t } = await getI18n();
   const { article } = await params;
-  const found = BLOG_BY_SLUG.get(article);
-  if (!found) return { title: 'Article introuvable', robots: { index: false, follow: false } };
+  const found = getBlogArticle(locale, article);
+  if (!found) return { title: t("Article introuvable"), robots: { index: false, follow: false } };
   return pageMetadata({
-    title: found.seoTitle ?? `${found.title} — Blog`,
+    title: found.seoTitle ?? `${found.title} — ${t('Blog')}`,
     description: found.excerpt,
     path: `/ressources/blog/${found.slug}`,
     type: 'article',
     updated: found.updated,
+    locale,
   });
 }
 
 export default async function BlogArticlePage({ params }: { params: Promise<{ article: string }> }) {
+  const { locale, t } = await getI18n();
   const { article } = await params;
-  const doc = BLOG_BY_SLUG.get(article);
+  const doc = getBlogArticle(locale, article);
   if (!doc) notFound();
-  const others = BLOG_ARTICLES.filter((a) => a.slug !== doc.slug);
+  const others = getBlogArticles(locale).filter((a) => a.slug !== doc.slug);
 
   return (
     <SiteShell>
@@ -51,9 +57,9 @@ export default async function BlogArticlePage({ params }: { params: Promise<{ ar
       <div className="cm-container cm-narrow">
         <PageHead
           breadcrumb={[
-            { href: '/', label: 'Accueil' },
-            { href: '/ressources', label: 'Ressources' },
-            { href: '/ressources/blog', label: 'Blog' },
+            { href: '/', label: t('Accueil') },
+            { href: '/ressources', label: t('Ressources') },
+            { href: '/ressources/blog', label: t('Blog') },
             { label: doc.title },
           ]}
           path={`/ressources/blog/${doc.slug}`}
@@ -62,9 +68,9 @@ export default async function BlogArticlePage({ params }: { params: Promise<{ ar
           compact
         >
           <p className="cm-meta">
-            <span>{formatLongDate(doc.updated)}</span>
-            <span>{doc.readMinutes} min de lecture</span>
-            <span>Conseils — blog Clairmark</span>
+            <span>{formatLongDate(doc.updated, locale)}</span>
+            <span>{doc.readMinutes} {t('min de lecture')}</span>
+            <span>{t("Conseils — blog Clairmark")}</span>
           </p>
         </PageHead>
       </div>
@@ -74,23 +80,19 @@ export default async function BlogArticlePage({ params }: { params: Promise<{ ar
           <Prose intro={doc.intro} sections={doc.sections} />
 
           <Card tone="mint" flat className="cm-stack" style={{ gap: 10 }}>
-            <h2 className="cm-h3">Vérifiez où vous en êtes</h2>
+            <h2 className="cm-h3">{t("Vérifiez où vous en êtes")}</h2>
             <p>
-              Cet article s’appuie sur la grille publique v3 · 23.12.2026. Un audit gratuit vous montre en quelques secondes
-              quels critères sont déjà acquis sur votre site et lesquels freinent la confiance.
-            </p>
+              {t("Cet article s’appuie sur la grille publique v3 · 23.12.2026. Un audit gratuit vous montre en quelques secondes quels critères sont déjà acquis sur votre site et lesquels freinent la confiance.")}{' '}</p>
             <div className="cm-row">
               <Link href="/audit" className={buttonClass('primary')}>
-                Auditer mon site
-              </Link>
+                {t("Auditer mon site")}{' '}</Link>
               <Link href="/methode" className={buttonClass('secondary')}>
-                Voir les critères
-              </Link>
+                {t("Voir les critères")}{' '}</Link>
             </div>
           </Card>
 
           <div className="cm-stack" style={{ gap: 12 }}>
-            <h2 className="cm-h2">À lire aussi</h2>
+            <h2 className="cm-h2">{t("À lire aussi")}</h2>
             <div className="cm-grid cm-grid--2">
               {others.map((item) => (
                 <Card key={item.slug} className="cm-link-card">
@@ -101,9 +103,9 @@ export default async function BlogArticlePage({ params }: { params: Promise<{ ar
                   >
                     <span className="cm-caption cm-muted">{item.category}</span>
                     <span style={{ fontFamily: 'var(--cm-font-display)', fontWeight: 600, fontSize: '1.0625rem', lineHeight: 1.3 }}>
-                      {item.title}
+                      {t(item.title)}
                     </span>
-                    <span className="cm-link-card__more">Lire →</span>
+                    <span className="cm-link-card__more">{t("Lire →")}</span>
                   </Link>
                 </Card>
               ))}

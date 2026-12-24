@@ -14,6 +14,7 @@ import { gridForVersion } from '../grid-registry';
 import { effortLabel } from '../scoring';
 import { generateJson, type GenerateJsonOptions, type GenerateJsonResult } from './router';
 import type { JsonSchema } from './schema';
+import type { Locale } from '@/i18n/config';
 
 /**
  * Analyse IA du rapport Clairmark. L'IA ne note jamais : elle commente uniquement
@@ -293,11 +294,17 @@ function buildEvidencePacket(outcome: AuditOutcome, lost: LostCriterion[], level
   });
 }
 
-export function buildAnalysisMessages(outcome: AuditOutcome, lost: LostCriterion[]) {
+export function buildAnalysisMessages(outcome: AuditOutcome, lost: LostCriterion[], locale: Locale = 'en') {
+  const languageName = locale === 'he' ? 'Hebrew' : locale === 'en' ? 'English' : 'French';
+  const styleGuide = locale === 'he'
+    ? 'Hebrew simple, phrases courtes, ton direct.'
+    : locale === 'en'
+      ? 'Plain English, short sentences, direct tone.'
+      : 'Français simple, phrases courtes, ton direct.';
   const lostIds = lost.slice(0, 8).map((l) => l.criterionId);
   const buildUser = (p: string): string => {
     const lines = [
-      'Renvoie UNIQUEMENT cet objet JSON valide (sans texte ni Markdown), en français, phrases courtes :',
+      `Renvoie UNIQUEMENT cet objet JSON valide (sans texte ni Markdown), en ${languageName}, phrases courtes :`,
       '{"homepage":{"promise":{"text":"","refs":["id"]},"clarity10s":{"text":"","refs":["id"]},"jargon":{"text":"","refs":["id"]},"clichesIA":{"text":"","refs":["id"]},"missingToBelieve":{"text":"","refs":["id"]}},',
       '"summary":[{"text":"","refs":["id"]},{"text":"","refs":["id"]},{"text":"","refs":["id"]}],',
       '"actionPlan":[{"criterionId":"id","text":"","refs":["id"]}],',
@@ -338,7 +345,7 @@ export function buildAnalysisMessages(outcome: AuditOutcome, lost: LostCriterion
     'Tu ne commentes que les faits mesurés dans le paquet. Chaque phrase factuelle cite un criterionId dans refs.',
     'Qualité : chaque fait cite une page (sourceUrl) et une citation exacte (quote) copiée du paquet, sinon « Non mesuré ». Aucune invention, aucun chiffre, nom ou date absent.',
     'Aucun constat cosmétique ou générique : uniquement ce qui change la décision d’acheter. Listes vides si aucune preuve.',
-    'Français simple, phrases courtes, ton direct.',
+    styleGuide,
   ].join(' ');
   return [
     { role: 'system' as const, content: system },
@@ -652,6 +659,8 @@ export function rulesOnlyAnalysis(reason: string, durationMs = 0, generatedAt = 
 }
 
 export interface AnalyzeOptions extends Partial<RouterCommonOptionsLike> {
+  /** Langue des textes générés (anglais par défaut pour les nouveaux audits). */
+  locale?: Locale;
   /** Injection pour les tests (par défaut generateJson). */
   generate?: (opts: GenerateJsonOptions) => Promise<GenerateJsonResult<unknown>>;
 }
@@ -668,7 +677,7 @@ export async function analyzeOutcomeWithAi(outcome: AuditOutcome, opts: AnalyzeO
   const started = opts.now ? opts.now().getTime() : Date.now();
   const generatedAt = new Date().toISOString();
   const lost = rankLostCriteria(outcome);
-  const messages = buildAnalysisMessages(outcome, lost);
+  const messages = buildAnalysisMessages(outcome, lost, opts.locale ?? 'en');
   const runner = opts.generate ?? (generateJson as (o: GenerateJsonOptions) => Promise<GenerateJsonResult<unknown>>);
   let result: GenerateJsonResult<unknown>;
   try {

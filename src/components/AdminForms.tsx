@@ -1,5 +1,7 @@
 'use client';
 
+
+import { useT } from '@/i18n/client';
 import { useActionState, useCallback, useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import type { AuditProgress, AuditStatus } from '@/lib/clairmark/domain';
@@ -15,17 +17,18 @@ function hardNavigate(url: string) {
 }
 
 function StateNotice({ state }: { state: AdminActionState }) {
+  const t = useT();
   if (state.error) {
     return (
       <p className="cm-notice cm-notice--error" role="alert">
-        {state.error}
+        {t(state.error)}
       </p>
     );
   }
   if (state.notice) {
     return (
       <p className="cm-notice cm-notice--success" role="status">
-        {state.notice}
+        {t(state.notice)}
       </p>
     );
   }
@@ -34,6 +37,7 @@ function StateNotice({ state }: { state: AdminActionState }) {
 
 /** Bouton de relance admin : un seul appel à la fois, suivi réel puis rechargement. */
 export function AdminRelaunchButton({ auditId, csrf, active = false }: { auditId: string; csrf: string; active?: boolean }) {
+  const t = useT();
   const router = useRouter();
   const [running, setRunning] = useState(false);
   const [starting, setStarting] = useState(false);
@@ -54,14 +58,14 @@ export function AdminRelaunchButton({ auditId, csrf, active = false }: { auditId
       });
       const data = (await res.json().catch(() => ({}))) as { auditId?: string; error?: string };
       if (!res.ok || !data.auditId) {
-        setError(data.error ?? 'La relance n’a pas pu démarrer.');
+        setError(data.error ?? t("La relance n’a pas pu démarrer."));
         return;
       }
       setFollowId(data.auditId);
       setRunning(true);
       setPhase('Lecture');
     } catch {
-      setError('Connexion impossible.');
+      setError(t("Connexion impossible."));
     } finally {
       setStarting(false);
       busyRef.current = false;
@@ -115,9 +119,9 @@ export function AdminRelaunchButton({ auditId, csrf, active = false }: { auditId
         onClick={() => void start()}
         disabled={running || starting || active}
         data-testid={`admin-relaunch-${auditId}`}
-        title={active ? 'Un audit est déjà en cours pour ce site' : undefined}
+        title={active ? t("Un audit est déjà en cours pour ce site") : undefined}
       >
-        {running ? `Audit en cours · ${phase}` : starting ? 'Lancement…' : active ? 'Audit en cours' : 'Relancer'}
+        {running ? `Audit en cours · ${phase}` : starting ? t("Lancement…") : active ? t("Audit en cours") : t("Relancer")}
       </button>
       {error ? (
         <p className="cm-small cm-field__error" role="alert">
@@ -129,6 +133,7 @@ export function AdminRelaunchButton({ auditId, csrf, active = false }: { auditId
 }
 
 export function DeleteAuditForm({ auditId, csrf, domain }: { auditId: string; csrf: string; domain: string }) {
+  const t = useT();
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const remove = async () => {
@@ -143,13 +148,13 @@ export function DeleteAuditForm({ auditId, csrf, domain }: { auditId: string; cs
       });
       if (!res.ok) {
         const data = (await res.json().catch(() => ({}))) as { error?: string };
-        setError(data.error ?? 'Suppression impossible.');
+        setError(data.error ?? t("Suppression impossible."));
         setPending(false);
         return;
       }
       hardNavigate('/admin/audits?supprime=1');
     } catch {
-      setError('Connexion impossible.');
+      setError(t("Connexion impossible."));
       setPending(false);
     }
   };
@@ -162,7 +167,7 @@ export function DeleteAuditForm({ auditId, csrf, domain }: { auditId: string; cs
         disabled={pending}
         data-testid={`admin-delete-${auditId}`}
       >
-        {pending ? 'Suppression…' : 'Supprimer'}
+        {pending ? t("Suppression…") : t("Supprimer")}
       </button>
       {error ? (
         <span className="cm-small cm-field__error" role="alert">
@@ -187,6 +192,7 @@ export function ContactStatusButton({
   label: string;
   variant?: 'secondary' | 'primary' | 'ghost';
 }) {
+  const t = useT();
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const update = async () => {
@@ -201,13 +207,13 @@ export function ContactStatusButton({
       });
       if (!res.ok) {
         const data = (await res.json().catch(() => ({}))) as { error?: string };
-        setError(data.error ?? 'Mise à jour impossible.');
+        setError(data.error ?? t("Mise à jour impossible."));
         setPending(false);
         return;
       }
       hardNavigate(`/admin/demandes?maj=1#${id}`);
     } catch {
-      setError('Connexion impossible.');
+      setError(t("Connexion impossible."));
       setPending(false);
     }
   };
@@ -220,7 +226,7 @@ export function ContactStatusButton({
         disabled={pending}
         data-testid={`demande-${status}-${id}`}
       >
-        {pending ? 'Enregistrement…' : label}
+        {pending ? t("Enregistrement…") : label}
       </button>
       {error ? (
         <span className="cm-small cm-field__error" role="alert">
@@ -233,6 +239,7 @@ export function ContactStatusButton({
 
 /** Actions sur une contestation : classer sans suite (motif), marquer corrigé, re-auditer le site. */
 export function DisputeActions({ disputeId, csrf, closed }: { disputeId: string; csrf: string; closed: boolean }) {
+  const t = useT();
   const [closeState, closeAction, closePending] = useActionState(closeDisputeAction, initialState);
   const [reauditState, reauditAction, reauditPending] = useActionState(reauditDisputeAction, initialState);
   const redirectTo = closeState.redirectTo ?? reauditState.redirectTo ?? null;
@@ -243,7 +250,7 @@ export function DisputeActions({ disputeId, csrf, closed }: { disputeId: string;
   }, [redirectTo]);
 
   if (closed) {
-    return <p className="cm-small cm-muted">Cette contestation est clôturée : aucune action supplémentaire n’est possible.</p>;
+    return <p className="cm-small cm-muted">{t("Cette contestation est clôturée : aucune action supplémentaire n’est possible.")}</p>;
   }
 
   return (
@@ -255,8 +262,8 @@ export function DisputeActions({ disputeId, csrf, closed }: { disputeId: string;
           <input type="hidden" name="csrf" value={csrf} />
           <input type="hidden" name="disputeId" value={disputeId} />
           <input type="hidden" name="action" value="sans_suite" />
-          <h3 className="cm-h3">Classer sans suite</h3>
-          <p className="cm-small cm-muted">Le constat contesté reste publié. Un motif est obligatoire et journalisé.</p>
+          <h3 className="cm-h3">{t("Classer sans suite")}</h3>
+          <p className="cm-small cm-muted">{t("Le constat contesté reste publié. Un motif est obligatoire et journalisé.")}</p>
           <label className="cm-field__label" htmlFor="dispute-note-sans-suite">
             Motif
           </label>
@@ -267,11 +274,11 @@ export function DisputeActions({ disputeId, csrf, closed }: { disputeId: string;
             rows={3}
             minLength={5}
             required
-            placeholder="Pourquoi la contestation n’est pas fondée."
+            placeholder={t("Pourquoi la contestation n’est pas fondée.")}
           />
           <div>
             <button type="submit" className="cm-btn cm-btn--secondary cm-btn--sm" disabled={closePending} data-testid="dispute-sans-suite">
-              {closePending ? 'Enregistrement…' : 'Classer sans suite'}
+              {closePending ? t("Enregistrement…") : t("Classer sans suite")}
             </button>
           </div>
         </form>
@@ -280,17 +287,15 @@ export function DisputeActions({ disputeId, csrf, closed }: { disputeId: string;
           <input type="hidden" name="csrf" value={csrf} />
           <input type="hidden" name="disputeId" value={disputeId} />
           <input type="hidden" name="action" value="corrigee" />
-          <h3 className="cm-h3">Marquer comme corrigé</h3>
+          <h3 className="cm-h3">{t("Marquer comme corrigé")}</h3>
           <p className="cm-small cm-muted">
-            La contestation est close et le bandeau disparaît du rapport public. Le rapport publié garde ses constats.
-          </p>
+            {t("La contestation est close et le bandeau disparaît du rapport public. Le rapport publié garde ses constats.")}{' '}</p>
           <label className="cm-field__label" htmlFor="dispute-note-corrigee">
-            Note interne (facultative)
-          </label>
-          <textarea id="dispute-note-corrigee" name="note" className="cm-input" rows={3} placeholder="Ce qui a été corrigé ou vérifié." />
+            {t("Note interne (facultative)")}{' '}</label>
+          <textarea id="dispute-note-corrigee" name="note" className="cm-input" rows={3} placeholder={t("Ce qui a été corrigé ou vérifié.")} />
           <div>
             <button type="submit" className="cm-btn cm-btn--primary cm-btn--sm" disabled={closePending} data-testid="dispute-corrigee">
-              {closePending ? 'Enregistrement…' : 'Marquer comme corrigé'}
+              {closePending ? t("Enregistrement…") : t("Marquer comme corrigé")}
             </button>
           </div>
         </form>
@@ -299,14 +304,12 @@ export function DisputeActions({ disputeId, csrf, closed }: { disputeId: string;
       <form action={reauditAction} className="cm-panel cm-stack" style={{ gap: 10 }} noValidate>
         <input type="hidden" name="csrf" value={csrf} />
         <input type="hidden" name="disputeId" value={disputeId} />
-        <h3 className="cm-h3">Re-auditer le site</h3>
+        <h3 className="cm-h3">{t("Re-auditer le site")}</h3>
         <p className="cm-small cm-muted">
-          Crée un nouvel audit (nouvelle version du rapport public) sans modifier le rapport contesté. La contestation passe
-          « en cours d’examen » et le bandeau reste affiché sur l’ancien rapport jusqu’à sa clôture.
-        </p>
+          {t("Crée un nouvel audit (nouvelle version du rapport public) sans modifier le rapport contesté. La contestation passe « en cours d’examen » et le bandeau reste affiché sur l’ancien rapport jusqu’à sa clôture.")}{' '}</p>
         <div>
           <button type="submit" className="cm-btn cm-btn--secondary cm-btn--sm" disabled={reauditPending} data-testid="dispute-reaudit">
-            {reauditPending ? 'Lancement…' : 'Re-auditer le site'}
+            {reauditPending ? t("Lancement…") : t("Re-auditer le site")}
           </button>
         </div>
       </form>

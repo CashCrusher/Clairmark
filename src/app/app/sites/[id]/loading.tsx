@@ -1,7 +1,9 @@
-export default function AppSiteLoading() {
+import { getT } from '@/i18n/server';
+export default async function AppSiteLoading() {
+  const t = await getT();
   return (
     <div className="cm-app__inner cm-skelpage cm-skelpage--app" aria-busy="true" aria-live="polite">
-      <span className="cm-visually-hidden">Chargement du site suivi…</span>
+      <span className="cm-visually-hidden">{t("Chargement du site suivi…")}</span>
       <div className="cm-skel cm-skel--line" style={{ width: 180, height: 14 }} />
       <div className="cm-dash-head">
         <div className="cm-skel-stack">

@@ -1,7 +1,9 @@
-export default function AdminLoading() {
+import { getT } from '@/i18n/server';
+export default async function AdminLoading() {
+  const t = await getT();
   return (
     <div className="cm-app__inner cm-stack--lg cm-stack" aria-busy="true" aria-live="polite">
-      <span className="cm-visually-hidden">Chargement de l’administration…</span>
+      <span className="cm-visually-hidden">{t("Chargement de l’administration…")}</span>
       <div className="cm-stack" style={{ gap: 10 }}>
         <div className="cm-skel" style={{ width: 120, height: 14 }} />
         <div className="cm-skel" style={{ width: 'min(320px, 70%)', height: 38 }} />

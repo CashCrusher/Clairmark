@@ -22,11 +22,13 @@ export async function GET(request: Request, context: { params: Promise<{ id: str
   }
   const url = new URL(request.url);
   const theme = url.searchParams.get('theme') === 'dark' ? 'dark' : 'light';
+  const rawLang = url.searchParams.get('lang');
+  const lang = rawLang === 'fr' || rawLang === 'he' ? rawLang : (url.searchParams.get('lang') === 'en' ? 'en' : undefined);
   const download = url.searchParams.get('download') === '1';
   const auditedAtIso = audit.completedAt ?? audit.createdAt;
   const date = formatAuditDate(auditedAtIso);
   const stale = Math.floor((Date.now() - new Date(auditedAtIso).getTime()) / 86_400_000) > BADGE_REFRESH_DAYS;
-  const svg = renderBadgeSvg({ score: audit.score, date, domain: audit.domain, stale, theme });
+  const svg = renderBadgeSvg({ score: audit.score, date, domain: audit.domain, stale, theme, lang: lang ?? 'en' });
   const headers: Record<string, string> = {
     'content-type': 'image/svg+xml; charset=utf-8',
     'cache-control': 'public, max-age=1800, stale-while-revalidate=600',

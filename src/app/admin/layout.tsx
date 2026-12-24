@@ -3,11 +3,16 @@ import { notFound } from 'next/navigation';
 import { AdminNav } from '@/components/AdminNav';
 import { getCsrfToken } from '@/lib/clairmark/auth/csrf';
 import { getAuthContext } from '@/lib/clairmark/auth/session';
+import { getI18n } from '@/i18n/server';
+import { localizedPath } from '@/i18n/config';
 
-export const metadata: Metadata = {
-  title: { default: 'Administration', template: '%s · Administration Clairmark' },
-  robots: { index: false, follow: false },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const { t } = await getI18n();
+  return {
+    title: { default: t('Administration'), template: `%s · ${t('Administration Clairmark')}` },
+    robots: { index: false, follow: false },
+  };
+}
 
 export const dynamic = 'force-dynamic';
 
@@ -20,16 +25,18 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   const auth = await getAuthContext();
   if (!auth || auth.user.role !== 'admin') notFound();
   const csrf = await getCsrfToken();
+  const { locale, t } = await getI18n();
 
   return (
     <div className="cm-app cm-admin">
       <a className="cm-skip-link" href="#contenu-admin">
-        Aller au contenu
+        {t('Aller au contenu')}
       </a>
       <AdminNav csrf={csrf} adminEmail={auth.user.email} />
       <main id="contenu-admin" className="cm-app__main">
         {children}
       </main>
+      <span hidden data-locale={localizedPath('/', locale)} />
     </div>
   );
 }

@@ -145,7 +145,7 @@ export function GET(): Response {
   lines.push('');
   lines.push(`> ${SITE_DESCRIPTION}`);
   lines.push('');
-  lines.push(`Site en français uniquement. Dernière mise à jour : 2026-12-23. Contact : fcostalulu@gmail.com — ${absoluteUrl('/contact')}`);
+  lines.push(`Site served in English (default), French and Hebrew. Last updated: 2026-12-23. Contact : fcostalulu@gmail.com — ${absoluteUrl('/contact')}`);
   lines.push('');
   lines.push('## Pages principales');
   lines.push('');

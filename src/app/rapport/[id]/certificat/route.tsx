@@ -4,6 +4,9 @@ import { findReportBySlug, getAuditDetails } from '@/lib/clairmark/storage/repo'
 import { outcomeFromDetails } from '@/lib/clairmark/server/report-data';
 import { BADGE_REFRESH_DAYS, bandForScore } from '@/lib/clairmark/scoring';
 import { loadDisplayFonts } from '@/lib/clairmark/og-fonts';
+import { translate } from '@/i18n/translate';
+import type { Locale } from '@/i18n/config';
+import { formatLongDate } from '@/lib/format';
 
 export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';
@@ -19,24 +22,22 @@ const TEAL = '#7FD9CC';
 const GOLD = '#D9C69A';
 const CORAL = '#FF6B5A';
 
-const MONTHS = [
-  'janvier',
-  'février',
-  'mars',
-  'avril',
-  'mai',
-  'juin',
-  'juillet',
-  'août',
-  'septembre',
-  'octobre',
-  'novembre',
-  'décembre',
-];
-
-function frenchDate(iso: string): string {
-  const d = new Date(iso);
-  return `${d.getDate()} ${MONTHS[d.getMonth()]} ${d.getFullYear()}`;
+function localeFromRequest(request: Request): Locale {
+  const url = new URL(request.url);
+  const q = url.searchParams.get('lang');
+  if (q === 'fr' || q === 'he' || q === 'en') return q;
+  const referer = request.headers.get('referer') ?? '';
+  try {
+    const path = new URL(referer).pathname;
+    if (path === '/fr' || path.startsWith('/fr/')) return 'fr';
+    if (path === '/he' || path.startsWith('/he/')) return 'he';
+  } catch {
+    // ignore
+  }
+  const cookie = request.headers.get('cookie') ?? '';
+  const match = cookie.match(/(?:^|;\s*)cm_locale=(fr|he|en)/);
+  if (match) return match[1] as Locale;
+  return 'en';
 }
 
 function auditNumber(auditId: string, year: number): string {
@@ -54,8 +55,10 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
   if (!outcome) notFound();
 
   const { audit } = details;
+  const locale = localeFromRequest(request);
+  const tr = (key: string, vars?: Record<string, string | number>) => translate(locale, key, vars);
   const auditedAtIso = audit.completedAt ?? audit.createdAt;
-  const date = frenchDate(auditedAtIso);
+  const date = formatLongDate(auditedAtIso.slice(0, 10), locale);
   const number = auditNumber(audit.id, new Date(auditedAtIso).getFullYear());
   const band = bandForScore(outcome.score);
   const stale = Math.floor((Date.now() - new Date(auditedAtIso).getTime()) / 86_400_000) > BADGE_REFRESH_DAYS;
@@ -146,7 +149,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
                   color: DIM,
                 }}
               >
-                Certificat de preuve sociale
+                {tr('Certificat de preuve sociale')}
               </div>
             </div>
             <div
@@ -161,10 +164,10 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
               }}
             >
               <div style={{ display: 'flex', fontSize: 13, fontWeight: 600, letterSpacing: '2px', color: PAPER }}>
-                N° {number}
+                {tr('N°')} {number}
               </div>
-              <div style={{ display: 'flex' }}>Grille v3 · 6 piliers · 26 critères</div>
-              <div style={{ display: 'flex' }}>Vérifiable en ligne</div>
+              <div style={{ display: 'flex' }}>{tr('Grille v3 · 6 piliers · 26 critères')}</div>
+              <div style={{ display: 'flex' }}>{tr('Vérifiable en ligne')}</div>
             </div>
           </div>
 
@@ -183,10 +186,10 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
                 {audit.domain}
               </div>
               <div style={{ display: 'flex', fontSize: 46, fontWeight: 600, lineHeight: 1.12, letterSpacing: '-0.02em', marginTop: 26 }}>
-                Rapport daté du {date}.
+                {tr('Rapport daté du {date}.', { date })}
               </div>
               <div style={{ display: 'flex', fontSize: 46, fontWeight: 500, lineHeight: 1.12, letterSpacing: '-0.02em', color: DIM }}>
-                Score de crédibilité vérifié à la source.
+                {tr('Score de crédibilité vérifié à la source.')}
               </div>
 
               <div style={{ display: 'flex', alignItems: 'flex-end', marginTop: 40 }}>
@@ -210,17 +213,17 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
                     textTransform: 'uppercase',
                   }}
                 >
-                  {band.label}
+                  {tr(band.label)}
                 </div>
               </div>
 
               <div style={{ display: 'flex', gap: 40, marginTop: 18, fontSize: 13, color: DIM }}>
                 <div style={{ display: 'flex' }}>
                   {topBrakesCount === 0
-                    ? 'Aucune priorité ouverte'
-                    : `Éditeur identifié · ${topBrakesCount} priorité${topBrakesCount > 1 ? 's' : ''} ouverte${topBrakesCount > 1 ? 's' : ''}`}
+                    ? tr('Aucune priorité ouverte')
+                    : tr('Éditeur identifié · {count} priorité(s) ouverte(s)', { count: topBrakesCount })}
                 </div>
-                <div style={{ display: 'flex' }}>{stale ? 'Badge à actualiser dans 90 jours' : 'Badge à jour'}</div>
+                <div style={{ display: 'flex' }}>{stale ? tr('Badge à actualiser dans 90 jours') : tr('Badge à jour')}</div>
               </div>
 
               <div style={{ display: 'flex', flexDirection: 'column', gap: 18, marginTop: 34, width: 760 }}>
@@ -231,7 +234,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
                       return (
                         <div key={p.pillarId} style={{ display: 'flex', flexDirection: 'column', gap: 8, flex: 1 }}>
                           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', fontSize: 13 }}>
-                            <span style={{ color: 'rgba(244,241,234,0.78)' }}>{p.label}</span>
+                            <span style={{ color: 'rgba(244,241,234,0.78)' }}>{tr(p.label)}</span>
                             <span style={{ color: DIM }}>
                               {p.earned}/{p.max}
                             </span>
@@ -288,7 +291,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
                 <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
                   <div style={{ display: 'flex', fontSize: 10, letterSpacing: '4px', color: DIM }}>CLAIRMARK</div>
                   <div style={{ display: 'flex', fontSize: 8, letterSpacing: '2px', color: 'rgba(244,241,234,0.35)', marginTop: 6 }}>
-                    CONTRÔLE DE PREUVE
+                    {tr('CONTRÔLE DE PREUVE')}
                   </div>
                   <div style={{ display: 'flex', fontSize: 86, fontWeight: 700, lineHeight: 1, letterSpacing: '-0.05em', marginTop: 10 }}>
                     {outcome.score}
@@ -314,13 +317,13 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
             }}
           >
             <div style={{ display: 'flex', flexDirection: 'column', gap: 6, color: 'rgba(244,241,234,0.42)' }}>
-              <div style={{ display: 'flex' }}>Édité par Paul Dumas · particulier · Paris, France</div>
+              <div style={{ display: 'flex' }}>{tr('Édité par Paul Dumas · particulier · Paris, France')}</div>
               <div style={{ display: 'flex' }}>
-                Ce certificat atteste uniquement des constats de l’audit à cette date. Ce n’est pas une certification.
+                {tr('Ce certificat atteste uniquement des constats de l’audit à cette date. Ce n’est pas une certification.')}
               </div>
             </div>
             <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 6 }}>
-              <div style={{ display: 'flex', color: 'rgba(244,241,234,0.42)' }}>Rapport public et preuves</div>
+              <div style={{ display: 'flex', color: 'rgba(244,241,234,0.42)' }}>{tr('Rapport public et preuves')}</div>
               <div style={{ display: 'flex', color: TEAL }}>{reportUrl}</div>
             </div>
           </div>

@@ -1,4 +1,6 @@
 import type { CSSProperties, ReactElement } from 'react';
+import type { Locale } from '@/i18n/config';
+import { translate } from '@/i18n/translate';
 
 /**
  * Images Open Graph / Twitter (1200 × 630) générées côté serveur avec next/og.
@@ -61,7 +63,7 @@ function LogoMark({ dark = false, size = 36 }: { dark?: boolean; size?: number }
 }
 
 /** Filigrane discret, toujours le même : logo + police de marque. */
-function Watermark({ dark = false }: { dark?: boolean }) {
+function Watermark({ dark = false, locale = 'en' }: { dark?: boolean; locale?: Locale }) {
   return (
     <div style={{ display: 'flex', alignItems: 'center', gap: 8, opacity: 0.62 }}>
       <div
@@ -86,13 +88,13 @@ function Watermark({ dark = false }: { dark?: boolean }) {
           color: dark ? COLORS.paper : COLORS.slate,
         }}
       >
-        audit indépendant
+        {translate(locale, 'audit indépendant')}
       </div>
     </div>
   );
 }
 
-export function ReportOg({ data }: { data: ReportOgData }): ReactElement {
+export function ReportOg({ data, locale = 'en' }: { data: ReportOgData; locale?: Locale }): ReactElement {
   const score = Math.max(0, Math.min(100, Math.round(data.score)));
   return (
     <div
@@ -111,22 +113,22 @@ export function ReportOg({ data }: { data: ReportOgData }): ReactElement {
     >
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
         <LogoMark size={40} />
-        <div style={{ display: 'flex', fontSize: 21, color: COLORS.slate, fontWeight: 600 }}>Rapport public · {data.gridLabel}</div>
+        <div style={{ display: 'flex', fontSize: 21, color: COLORS.slate, fontWeight: 600 }}>{translate(locale, 'Rapport public · {grid}', { grid: data.gridLabel })}</div>
       </div>
 
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 48 }}>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 16, maxWidth: 700 }}>
           <div style={{ display: 'flex', fontSize: 22, color: COLORS.teal, fontWeight: 700, letterSpacing: '1.5px', textTransform: 'uppercase' }}>
-            Audit de preuve sociale
+            {translate(locale, 'Audit de preuve sociale')}
           </div>
           <div style={{ display: 'flex', fontSize: 62, fontWeight: 700, lineHeight: 1.04, letterSpacing: '-2px', wordBreak: 'break-word' }}>
             {data.domain}
           </div>
           <div style={{ display: 'flex', alignItems: 'center', gap: 14, fontSize: 28, color: COLORS.ink, fontWeight: 600 }}>
             <span style={{ display: 'flex', width: 14, height: 14, borderRadius: 99, background: COLORS.teal }} />
-            {data.bandLabel}
+            {translate(locale, data.bandLabel)}
             <span style={{ color: COLORS.slate, fontWeight: 500 }}>·</span>
-            <span style={{ color: COLORS.slate, fontWeight: 500 }}>Audité le {data.date}</span>
+            <span style={{ color: COLORS.slate, fontWeight: 500 }}>{translate(locale, 'Audité le {date}', { date: data.date })}</span>
           </div>
         </div>
 
@@ -147,7 +149,7 @@ export function ReportOg({ data }: { data: ReportOgData }): ReactElement {
             <span style={{ display: 'flex', fontSize: 132, fontWeight: 700, lineHeight: 0.92, letterSpacing: '-7px' }}>{score}</span>
             <span style={{ display: 'flex', fontSize: 36, fontWeight: 600, color: COLORS.slate }}>/100</span>
           </div>
-          <div style={{ display: 'flex', fontSize: 23, fontWeight: 600, color: COLORS.slate, marginTop: 8 }}>Score Clairmark</div>
+          <div style={{ display: 'flex', fontSize: 23, fontWeight: 600, color: COLORS.slate, marginTop: 8 }}>{translate(locale, 'Score Clairmark')}</div>
         </div>
       </div>
 
@@ -183,14 +185,14 @@ export function ReportOg({ data }: { data: ReportOgData }): ReactElement {
       </div>
 
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: 19, color: COLORS.slate }}>
-        <span>26 critères · preuves citées · score daté et non modifiable</span>
-        <Watermark />
+        <span>{translate(locale, '26 critères · preuves citées · score daté et non modifiable')}</span>
+        <Watermark locale={locale} />
       </div>
     </div>
   );
 }
 
-export function HomeOg(): ReactElement {
+export function HomeOg({ locale = 'en' }: { locale?: Locale } = {}): ReactElement {
   return (
     <div
       style={{
@@ -207,22 +209,22 @@ export function HomeOg(): ReactElement {
     >
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
         <LogoMark size={44} />
-        <div style={{ display: 'flex', fontSize: 20, color: COLORS.slate, fontWeight: 600 }}>Grille v3 · 23.12.2026</div>
+        <div style={{ display: 'flex', fontSize: 20, color: COLORS.slate, fontWeight: 600 }}>{translate(locale, 'Grille v3 · 23.12.2026')}</div>
       </div>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
         <div style={{ display: 'flex', fontSize: 23, color: COLORS.teal, fontWeight: 700, letterSpacing: '1.5px', textTransform: 'uppercase' }}>
-          Audit de crédibilité pour SaaS B2B
+          {translate(locale, 'Audit de crédibilité pour SaaS B2B')}
         </div>
         <div style={{ display: 'flex', fontSize: 76, fontWeight: 700, lineHeight: 1.03, letterSpacing: '-2.8px', maxWidth: 1040 }}>
-          Vos visiteurs vous croient-ils ?
+          {translate(locale, 'Vos visiteurs vous croient-ils ?')}
         </div>
         <div style={{ display: 'flex', fontSize: 27, color: COLORS.slate, fontWeight: 500, maxWidth: 900 }}>
-          Clairmark note la crédibilité de votre site SaaS sur 100 et vous montre quoi corriger en premier.
+          {translate(locale, 'Clairmark note la crédibilité de votre site SaaS sur 100 et vous montre quoi corriger en premier.')}
         </div>
       </div>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: 20, color: COLORS.slate }}>
-        <span>Rapport complet gratuit · sans compte ni carte bancaire</span>
-        <Watermark />
+        <span>{translate(locale, 'Rapport complet gratuit · sans compte ni carte bancaire')}</span>
+        <Watermark locale={locale} />
       </div>
     </div>
   );
@@ -236,7 +238,7 @@ export interface BadgeCardData {
   stale?: boolean;
 }
 
-export function BadgeCardPng({ data, width, height }: { data: BadgeCardData; width: number; height: number }): ReactElement {
+export function BadgeCardPng({ data, width, height, locale = 'en' }: { data: BadgeCardData; width: number; height: number; locale?: Locale }): ReactElement {
   const score = Math.max(0, Math.min(100, Math.round(data.score)));
   return (
     <div
@@ -261,11 +263,11 @@ export function BadgeCardPng({ data, width, height }: { data: BadgeCardData; wid
       <div style={{ display: 'flex', flexDirection: 'column', gap: 5, flex: 1, minWidth: 0 }}>
         <div style={{ display: 'flex', fontSize: 26, fontWeight: 600, letterSpacing: '-0.4px', lineHeight: 1.05 }}>{data.domain}</div>
         <div style={{ display: 'flex', fontSize: 23, fontWeight: 600, color: COLORS.slate }}>
-          Audité le {data.date}
-          {data.stale ? ' · à actualiser' : ''}
+          {translate(locale, 'Audité le {date}', { date: data.date })}
+          {data.stale ? translate(locale, ' · à actualiser') : ''}
         </div>
       </div>
-      <div style={{ display: 'flex', fontSize: 23, fontWeight: 600, color: COLORS.teal }}>Calculer le vôtre →</div>
+      <div style={{ display: 'flex', fontSize: 23, fontWeight: 600, color: COLORS.teal }}>{translate(locale, 'Calculer le vôtre →')}</div>
     </div>
   );
 }

@@ -1,11 +1,15 @@
+import { getI18n, getT } from '@/i18n/server';
 import type { Metadata } from 'next';
-import Link from 'next/link';
+import { LocalizedLink as Link } from '@/components/LocalizedLink';
 import { AdminRelaunchButton, DeleteAuditForm } from '@/components/AdminForms';
 import { getCsrfToken } from '@/lib/clairmark/auth/csrf';
 import { formatAuditDate } from '@/lib/clairmark/scoring';
 import { listAdminAudits } from '@/lib/clairmark/storage/admin-repo';
 
-export const metadata: Metadata = { title: 'Audits' };
+export async function generateMetadata(): Promise<Metadata> {
+  const { t } = await getI18n();
+  return { title: t("Audits") };
+}
 
 const STATUS_LABEL: Record<string, string> = {
   en_attente: 'En attente',
@@ -25,6 +29,7 @@ export default async function AdminAuditsPage({
 }: {
   searchParams: Promise<{ domaine?: string; statut?: string; min?: string; max?: string; date?: string; supprime?: string }>;
 }) {
+  const t = await getT();
   const params = await searchParams;
   const csrf = await getCsrfToken();
   const filters = {
@@ -40,18 +45,17 @@ export default async function AdminAuditsPage({
   return (
     <div className="cm-app__inner cm-stack--lg cm-stack">
       <header className="cm-stack" style={{ gap: 6 }}>
-        <span className="cm-eyebrow">Administration</span>
-        <h1 className="cm-app__title">Audits</h1>
-        <p className="cm-muted">Filtrer, relancer (nouvelle version) ou supprimer un audit et ses constats. {rows.length} résultat{rows.length > 1 ? 's' : ''}.</p>
+        <span className="cm-eyebrow">{t("Administration")}</span>
+        <h1 className="cm-app__title">{t("Audits")}</h1>
+        <p className="cm-muted">{t("Filtrer, relancer (nouvelle version) ou supprimer un audit et ses constats.")}{' '}{rows.length} {t("résultat")}{rows.length > 1 ? 's' : ''}.</p>
       </header>
 
       {params.supprime ? (
         <p className="cm-notice cm-notice--success" role="status">
-          Audit supprimé avec ses constats, preuves, rapport, badge et contestations liées.
-        </p>
+          {t("Audit supprimé avec ses constats, preuves, rapport, badge et contestations liées.")}{' '}</p>
       ) : null}
 
-      <form method="get" action="/admin/audits" className="cm-panel cm-admin-filters" aria-label="Filtres des audits">
+      <form method="get" action="/admin/audits" className="cm-panel cm-admin-filters" aria-label={t("Filtres des audits")}>
         <div className="cm-field">
           <label className="cm-field__label" htmlFor="f-domaine">
             Domaine
@@ -60,32 +64,28 @@ export default async function AdminAuditsPage({
         </div>
         <div className="cm-field">
           <label className="cm-field__label" htmlFor="f-statut">
-            Statut
-          </label>
+            {t("Statut")}{' '}</label>
           <select id="f-statut" name="statut" className="cm-input" defaultValue={filters.status}>
-            <option value="">Tous</option>
-            <option value="termine">Terminé</option>
-            <option value="en_cours">En cours</option>
-            <option value="en_attente">En attente</option>
-            <option value="erreur">Erreur</option>
+            <option value="">{t("Tous")}</option>
+            <option value="termine">{t("Terminé")}</option>
+            <option value="en_cours">{t("En cours")}</option>
+            <option value="en_attente">{t("En attente")}</option>
+            <option value="erreur">{t("Erreur")}</option>
           </select>
         </div>
         <div className="cm-field">
           <label className="cm-field__label" htmlFor="f-min">
-            Score min.
-          </label>
+            {t("Score min.")}{' '}</label>
           <input id="f-min" name="min" type="number" min={0} max={100} className="cm-input" defaultValue={filters.minScore ?? ''} />
         </div>
         <div className="cm-field">
           <label className="cm-field__label" htmlFor="f-max">
-            Score max.
-          </label>
+            {t("Score max.")}{' '}</label>
           <input id="f-max" name="max" type="number" min={0} max={100} className="cm-input" defaultValue={filters.maxScore ?? ''} />
         </div>
         <div className="cm-field">
           <label className="cm-field__label" htmlFor="f-date">
-            Date (AAAA-MM-JJ)
-          </label>
+            {t("Date (AAAA-MM-JJ)")}{' '}</label>
           <input id="f-date" name="date" type="date" className="cm-input" defaultValue={filters.date} />
         </div>
         <div className="cm-row cm-admin-filters__actions">
@@ -94,24 +94,23 @@ export default async function AdminAuditsPage({
           </button>
           {hasFilter ? (
             <Link href="/admin/audits" className="cm-btn cm-btn--ghost cm-btn--sm">
-              Réinitialiser
-            </Link>
+              {t("Réinitialiser")}{' '}</Link>
           ) : null}
         </div>
       </form>
 
       {rows.length === 0 ? (
-        <p className="cm-notice">Aucun audit ne correspond à ces filtres.</p>
+        <p className="cm-notice">{t("Aucun audit ne correspond à ces filtres.")}</p>
       ) : (
         <div className="cm-table-wrap">
           <table className="cm-table" data-testid="admin-audits-table">
             <thead>
               <tr>
                 <th scope="col">Domaine</th>
-                <th scope="col">Statut</th>
+                <th scope="col">{t("Statut")}</th>
                 <th scope="col">Score</th>
                 <th scope="col">Date</th>
-                <th scope="col">Rapport</th>
+                <th scope="col">{t("Rapport")}</th>
                 <th scope="col">Actions</th>
               </tr>
             </thead>
@@ -145,7 +144,7 @@ export default async function AdminAuditsPage({
                   <td className="cm-tnum">{formatAuditDate(row.audit.completedAt ?? row.audit.createdAt)}</td>
                   <td>
                     {row.audit.status === 'termine' ? (
-                      <Link href={`/rapport/${row.reportSlug}`}>Rapport public</Link>
+                      <Link href={`/rapport/${row.reportSlug}`}>{t("Rapport public")}</Link>
                     ) : (
                       <Link href={`/audit/${row.audit.id}`}>Suivi</Link>
                     )}

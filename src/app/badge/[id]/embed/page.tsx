@@ -1,3 +1,5 @@
+import { getI18n } from '@/i18n/server';
+import { localizedPath } from '@/i18n/config';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { ScoreBadge } from '@/components/ScoreBadge';
@@ -6,10 +8,13 @@ import { getAuditDetails } from '@/lib/clairmark/storage/repo';
 
 export const dynamic = 'force-dynamic';
 
-export const metadata: Metadata = {
-  title: 'Badge intégré',
+export async function generateMetadata(): Promise<Metadata> {
+  const { t } = await getI18n();
+  return {
+  title: t("Badge intégré"),
   robots: { index: false, follow: false },
 };
+}
 
 /**
  * Page du badge intégré en iframe sur un site client : fond transparent,
@@ -22,7 +27,7 @@ export default async function BadgeEmbedPage({
   searchParams,
 }: {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ theme?: string }>;
+  searchParams: Promise<{ theme?: string; lang?: string }>;
 }) {
   const { id } = await params;
   const query = await searchParams;
@@ -35,7 +40,9 @@ export default async function BadgeEmbedPage({
   const stale = Math.floor((Date.now() - new Date(auditedAtIso).getTime()) / 86_400_000) > BADGE_REFRESH_DAYS;
   const theme = query.theme === 'dark' ? 'dark' : 'light';
   const reportId = report?.publicSlug ?? report?.id ?? audit.id;
-  const reportUrl = `/rapport/${reportId}`;
+  const rawLang = query.lang;
+  const lang = rawLang === 'fr' || rawLang === 'he' ? rawLang : 'en';
+  const reportUrl = localizedPath(`/rapport/${reportId}`, lang);
 
   return (
     <div className="cm-embed" style={{ background: 'transparent' }}>

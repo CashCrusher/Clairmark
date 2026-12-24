@@ -1,72 +1,67 @@
+import { getI18n, getT } from '@/i18n/server';
 import type { Metadata } from 'next';
-import Link from 'next/link';
+import { LocalizedLink as Link } from '@/components/LocalizedLink';
 import { buttonClass } from '@/components/Button';
 import { Card } from '@/components/Card';
 import { PageHead } from '@/components/PageHead';
 import { SiteShell } from '@/components/SiteHeader';
 
-export const metadata: Metadata = {
-  title: 'Paiement échoué',
-  description: 'Le paiement n’a pas abouti. Aucun abonnement Clairmark n’a été activé ; vous pouvez réessayer sur la page Tarifs.',
+export async function generateMetadata(): Promise<Metadata> {
+  const { t } = await getI18n();
+  return {
+  title: t("Paiement échoué"),
+  description: t("Le paiement n’a pas abouti. Aucun abonnement Clairmark n’a été activé ; vous pouvez réessayer sur la page Tarifs."),
   robots: { index: false, follow: true },
 };
+}
 
-export default function PaymentFailedPage() {
+export default async function PaymentFailedPage() {
+  const t = await getT();
   return (
     <SiteShell>
       <div className="cm-container cm-narrow">
         <PageHead
-          eyebrow="Paiement"
-          title="Le paiement n’a pas abouti"
-          lede="La transaction n’a pas été confirmée par Whop : aucun abonnement n’a été activé et votre compte reste sur son offre actuelle (gratuite ou existante)."
+          eyebrow={t("Paiement")}
+          title={t("Le paiement n’a pas abouti")}
+          lede={t("La transaction n’a pas été confirmée par Whop : aucun abonnement n’a été activé et votre compte reste sur son offre actuelle (gratuite ou existante).")}
         />
       </div>
       <section className="cm-section cm-section--tight">
         <div className="cm-container cm-narrow cm-stack--lg cm-stack">
           <Card className="cm-stack" style={{ gap: 10 }}>
-            <h2 className="cm-h3">Pas d’abonnement activé</h2>
+            <h2 className="cm-h3">{t("Pas d’abonnement activé")}</h2>
             <p className="cm-muted">
-              Une carte refusée, une vérification bancaire interrompue ou une page fermée avant la fin : dans tous les cas,
-              Clairmark n’a reçu aucune confirmation de paiement. Si une ligne apparaît sur votre relevé avec le nom de Whop
-              ou Clairmark, écrivez-nous via la page contact avec la date et le montant : nous vous aiderons à vérifier.
-            </p>
+              {t("Une carte refusée, une vérification bancaire interrompue ou une page fermée avant la fin : dans tous les cas, Clairmark n’a reçu aucune confirmation de paiement. Si une ligne apparaît sur votre relevé avec le nom de Whop ou Clairmark, écrivez-nous via la page contact avec la date et le montant : nous vous aiderons à vérifier.")}{' '}</p>
             <ul className="cm-list">
               <li className="cm-list__item">
                 <span className="cm-list__dash" aria-hidden="true">
                   —
                 </span>
                 <span>
-                  Pour réessayer : retournez sur la page <Link href="/tarifs">Tarifs</Link> et choisissez Pro ou Agence.
-                </span>
+                  {t("Pour réessayer : retournez sur la page")}{' '}<Link href="/tarifs">{t("Tarifs")}</Link> {t("et choisissez Pro ou Agence.")}{' '}</span>
               </li>
               <li className="cm-list__item">
                 <span className="cm-list__dash" aria-hidden="true">
                   —
                 </span>
                 <span>
-                  Les prix sont indiqués hors taxes : Pro 19 € HT / mois, Agence 79 € HT / mois ; HT, TVA ajoutée au paiement.
-                </span>
+                  {t("Les prix sont indiqués hors taxes : Pro 19 € HT / mois, Agence 79 € HT / mois ; HT, TVA ajoutée au paiement.")}{' '}</span>
               </li>
               <li className="cm-list__item">
                 <span className="cm-list__dash" aria-hidden="true">
                   —
                 </span>
                 <span>
-                  Pour utiliser Clairmark dès maintenant : l’audit gratuit, le score, le rapport complet et le badge restent
-                  disponibles sans compte.
-                </span>
+                  {t("Pour utiliser Clairmark dès maintenant : l’audit gratuit, le score, le rapport complet et le badge restent disponibles sans compte.")}{' '}</span>
               </li>
             </ul>
             <div className="cm-row">
               <Link href="/tarifs" className={buttonClass('primary')}>
-                Voir les tarifs
-              </Link>
+                {t("Voir les tarifs")}{' '}</Link>
               <Link href="/audit" className={buttonClass('secondary')}>
-                Auditer mon site
-              </Link>
+                {t("Auditer mon site")}{' '}</Link>
               <Link href="/contact?objet=facturation" className={buttonClass('ghost')}>
-                Contacter Clairmark
-              </Link>
+                {t("Contacter Clairmark")}{' '}</Link>
             </div>
           </Card>
         </div>

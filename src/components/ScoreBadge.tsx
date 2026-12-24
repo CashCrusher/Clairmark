@@ -1,3 +1,6 @@
+'use client';
+
+import { useT } from '@/i18n/client';
 import type { ReactNode } from 'react';
 import { Logo } from './Logo';
 
@@ -21,9 +24,15 @@ export interface ScoreBadgeProps {
  * Le badge est neutre (pas de couleur de score) et son score n'est pas modifiable.
  */
 export function ScoreBadge({ score, date, domain, stale = false, variant = 'neutral', href, children }: ScoreBadgeProps) {
+  const t = useT();
   const rounded = Math.max(0, Math.min(100, Math.round(score)));
   const dark = variant === 'dark';
-  const label = `clairmark · Audité le ${date}${stale ? ' · à actualiser' : ''}${domain ? ` · ${domain}` : ''} · ${rounded}/100 · Calculer le vôtre →`;
+  const label = t('clairmark · Audité le {date}{stale}{domain} · {score}/100 · Calculer le vôtre →', {
+    date,
+    stale: stale ? t(' · à actualiser') : '',
+    domain: domain ? ` · ${domain}` : '',
+    score: rounded,
+  });
   const content = (
     <>
       <Logo tone={dark ? 'dark' : 'light'} size="sm" href={null} />
@@ -35,11 +44,11 @@ export function ScoreBadge({ score, date, domain, stale = false, variant = 'neut
       <span className="cm-badge__info">
         {domain ? <span className="cm-badge__domain">{domain}</span> : null}
         <span className="cm-badge__meta">
-          Audité le {date}
-          {stale ? ' · à actualiser' : ''}
+          {t("Audité le")}{' '}{date}
+          {stale ? t("· à actualiser") : ''}
         </span>
       </span>
-      <span className="cm-badge__cta">Calculer le vôtre →</span>
+      <span className="cm-badge__cta">{t("Calculer le vôtre →")}</span>
     </>
   );
   const cls = `cm-badge${dark ? ' cm-badge--dark' : ''}`;

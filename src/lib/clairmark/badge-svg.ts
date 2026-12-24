@@ -1,6 +1,9 @@
 import { BRAND, wordmarkGroup, wordmarkWidth } from './brand/wordmark';
 import { fmt, measureText, textPath, truncateText } from './brand/text-path';
 
+import type { Locale } from '@/i18n/config';
+import { translate } from '@/i18n/translate';
+
 /**
  * Badge public Clairmark en SVG autonome (module pur).
  *
@@ -21,6 +24,8 @@ export interface BadgeSvgInput {
   stale?: boolean;
   /** Thème du badge. */
   theme?: 'light' | 'dark';
+  /** Langue du badge (anglais par défaut). */
+  lang?: Locale;
 }
 
 interface Palette {
@@ -84,8 +89,9 @@ function layout(input: BadgeSvgInput, infoText: string, cta: string): BadgeLayou
 
 function badgeTexts(input: BadgeSvgInput): { info: string; cta: string; score: string } {
   const rounded = Math.max(0, Math.min(100, Math.round(input.score)));
-  const info = `Audité le ${input.date}${input.stale ? ' · à actualiser' : ''}`;
-  return { info, cta: 'Calculer le vôtre →', score: `${rounded}` };
+  const locale = input.lang ?? 'en';
+  const info = translate(locale, 'Audité le {date}', { date: input.date }) + (input.stale ? translate(locale, ' · à actualiser') : '');
+  return { info, cta: translate(locale, 'Calculer le vôtre →'), score: `${rounded}` };
 }
 
 export function badgeSvgWidth(input: BadgeSvgInput): number {

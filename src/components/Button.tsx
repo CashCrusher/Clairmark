@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import { LocalizedLink as Link } from '@/components/LocalizedLink';
 import type { ButtonHTMLAttributes, ReactNode } from 'react';
 
 type Variant = 'primary' | 'secondary' | 'ghost' | 'soft';

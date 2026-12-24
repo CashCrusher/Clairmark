@@ -1,16 +1,19 @@
+import { getI18n } from '@/i18n/server';
 import type { Metadata } from 'next';
-import Link from 'next/link';
+import { LocalizedLink as Link } from '@/components/LocalizedLink';
 import { notFound } from 'next/navigation';
 import { buttonClass } from '@/components/Button';
 import { Card } from '@/components/Card';
 import { PageHead } from '@/components/PageHead';
 import { Prose } from '@/components/Prose';
 import { SiteShell } from '@/components/SiteHeader';
-import { HELP_ARTICLES, HELP_BY_SLUG } from '@/content/help';
+import { HELP_ARTICLES } from '@/content/help';
+import { getHelpArticle, getHelpArticles } from '@/i18n/content';
 import { formatLongDate } from '@/lib/format';
 import { JsonLd } from '@/components/JsonLd';
 import { jsonLdArticle, pageMetadata } from '@/lib/seo';
 
+export const dynamic = 'force-dynamic';
 export const dynamicParams = false;
 
 export function generateStaticParams() {
@@ -18,24 +21,28 @@ export function generateStaticParams() {
 }
 
 export async function generateMetadata({ params }: { params: Promise<{ article: string }> }): Promise<Metadata> {
+  const { locale, t } = await getI18n();
   const { article } = await params;
-  const found = HELP_BY_SLUG.get(article);
-  if (!found) return { title: 'Article introuvable', robots: { index: false, follow: false } };
+  const found = getHelpArticle(locale, article);
+  if (!found) return { title: t("Article introuvable"), robots: { index: false, follow: false } };
   return pageMetadata({
-    title: `${found.title} — Aide`,
+    title: `${found.title} — ${t('Aide')}`,
     description: found.excerpt,
     path: `/aide/${found.slug}`,
     type: 'article',
     updated: found.updated,
+    locale,
   });
 }
 
 export default async function HelpArticlePage({ params }: { params: Promise<{ article: string }> }) {
+  const { locale, t } = await getI18n();
   const { article } = await params;
-  const doc = HELP_BY_SLUG.get(article);
+  const doc = getHelpArticle(locale, article);
   if (!doc) notFound();
-  const related = HELP_ARTICLES.filter((a) => a.slug !== doc.slug && a.category === doc.category).slice(0, 3);
-  const more = HELP_ARTICLES.filter((a) => a.slug !== doc.slug && !related.includes(a)).slice(0, 3);
+  const articles = getHelpArticles(locale);
+  const related = articles.filter((a) => a.slug !== doc.slug && a.category === doc.category).slice(0, 3);
+  const more = articles.filter((a) => a.slug !== doc.slug && !related.includes(a)).slice(0, 3);
 
   return (
     <SiteShell>
@@ -51,15 +58,15 @@ export default async function HelpArticlePage({ params }: { params: Promise<{ ar
       />
       <div className="cm-container cm-narrow">
         <PageHead
-          breadcrumb={[{ href: '/', label: 'Accueil' }, { href: '/aide', label: 'Aide' }, { label: doc.title }]}
+          breadcrumb={[{ href: '/', label: t('Accueil') }, { href: '/aide', label: t('Aide') }, { label: doc.title }]}
           path={`/aide/${doc.slug}`}
           eyebrow={doc.category}
           title={doc.title}
           compact
         >
           <p className="cm-meta">
-            <span>{doc.readMinutes} min de lecture</span>
-            <span>Mis à jour le {formatLongDate(doc.updated)}</span>
+            <span>{t('{n} min de lecture', { n: doc.readMinutes })}</span>
+            <span>{t("Mis à jour le")}{' '}{formatLongDate(doc.updated, locale)}</span>
           </p>
         </PageHead>
       </div>
@@ -69,20 +76,18 @@ export default async function HelpArticlePage({ params }: { params: Promise<{ ar
           <Prose intro={doc.intro} sections={doc.sections} />
 
           <Card tone="mint" flat className="cm-stack" style={{ gap: 10 }}>
-            <h2 className="cm-h3">La réponse n’est pas là ?</h2>
-            <p>Écrivez-nous via la page contact : nous répondons en général sous deux jours ouvrés.</p>
+            <h2 className="cm-h3">{t("La réponse n’est pas là ?")}</h2>
+            <p>{t("Écrivez-nous via la page contact : nous répondons en général sous deux jours ouvrés.")}</p>
             <div className="cm-row">
               <Link href="/contact" className={buttonClass('primary')}>
-                Contacter Clairmark
-              </Link>
+                {t("Contacter Clairmark")}{' '}</Link>
               <Link href="/aide" className={buttonClass('secondary')}>
-                Tous les articles d’aide
-              </Link>
+                {t("Tous les articles d’aide")}{' '}</Link>
             </div>
           </Card>
 
           <div className="cm-stack" style={{ gap: 12 }}>
-            <h2 className="cm-h2">À lire ensuite</h2>
+            <h2 className="cm-h2">{t("À lire ensuite")}</h2>
             <div className="cm-grid cm-grid--2">
               {(related.length > 0 ? related : more).map((item) => (
                 <Card key={item.slug} className="cm-link-card">
@@ -93,9 +98,9 @@ export default async function HelpArticlePage({ params }: { params: Promise<{ ar
                   >
                     <span className="cm-caption cm-muted">{item.category}</span>
                     <span className="cm-h3" style={{ fontFamily: 'var(--cm-font-display)', fontWeight: 600, fontSize: '1.0625rem' }}>
-                      {item.title}
+                      {t(item.title)}
                     </span>
-                    <span className="cm-link-card__more">Lire →</span>
+                    <span className="cm-link-card__more">{t("Lire →")}</span>
                   </Link>
                 </Card>
               ))}

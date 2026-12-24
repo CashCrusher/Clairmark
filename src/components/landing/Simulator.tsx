@@ -1,5 +1,7 @@
 'use client';
 
+
+import { useT } from '@/i18n/client';
 import { useState } from 'react';
 import { DEMO_SITE, SIMULATOR_DEMO } from '@/lib/clairmark/landing-demo';
 import { bandForScore } from '@/lib/clairmark/scoring';
@@ -12,6 +14,7 @@ import { focusHeroUrl } from './focus-url';
  * CRITERIA_BY_ID (grille v3), pas d'un barème inventé.
  */
 export function Simulator() {
+  const t = useT();
   const [enabled, setEnabled] = useState<ReadonlySet<string>>(new Set());
   const gains = SIMULATOR_DEMO.fixes.reduce((total, fix) => (enabled.has(fix.criterionId) ? total + fix.points : total), 0);
   const score = SIMULATOR_DEMO.baseScore + gains;
@@ -31,23 +34,23 @@ export function Simulator() {
     <div className="lp-sim">
       <div className="lp-sim__panel">
         <span className="lp-sim__eyebrow">
-          Simulateur · <span className="cm-tnum">{DEMO_SITE.domain}</span> · site fictif
+          {t("Simulateur ·")}{' '}<span className="cm-tnum">{DEMO_SITE.domain}</span> · {t("site fictif")}
         </span>
         <div className="lp-sim__score" data-band={band.tone} aria-hidden="true">
           <span className="lp-sim__num cm-tnum">{score}</span>
           <small>/100</small>
-          <span className={`lp-sim__band lp-sim__band--${band.tone}`}>{band.label}</span>
+          <span className={`lp-sim__band lp-sim__band--${band.tone}`}>{t(band.label)}</span>
         </div>
         <p className="cm-visually-hidden" role="status" aria-live="polite">
-          Score simulé : {score} sur 100, {band.label}.
+          {t("Score simulé :")}{' '}{score} {t("sur 100,")} {t(band.label)}.
         </p>
         <div className="lp-sim__bar" aria-hidden="true">
           <span style={{ width: `${score}%` }} />
         </div>
         <p className="lp-sim__delta">
           {enabled.size === 0
-            ? `Score de départ : ${SIMULATOR_DEMO.baseScore}/100. Activez une correction.`
-            : `+${gains} points avec ${enabled.size} correction${enabled.size > 1 ? 's' : ''} sur ${SIMULATOR_DEMO.fixes.length}.`}
+            ? t('Score de départ : {score}/100. Activez une correction.', { score: SIMULATOR_DEMO.baseScore })
+            : t('+{gains} points avec {count} correction(s) sur {total}.', { gains, count: enabled.size, total: SIMULATOR_DEMO.fixes.length })}
         </p>
         <a
           href="#audit"
@@ -58,18 +61,15 @@ export function Simulator() {
             focusHeroUrl();
           }}
         >
-          Voir mon vrai score
-          <span className="lp-btn__arrow" aria-hidden="true">
-            →
+          {t("Voir mon vrai score")}{' '}<span className="lp-btn__arrow" aria-hidden="true">
+            {t("→")}
           </span>
         </a>
         <p className="lp-sim__note">
-          Les points de chaque correction sont ceux de la grille v3. Sur votre site, le vrai rapport montre les preuves
-          observées, pas celles de cette démo.
-        </p>
+          {t("Les points de chaque correction sont ceux de la grille v3. Sur votre site, le vrai rapport montre les preuves observées, pas celles de cette démo.")}{' '}</p>
       </div>
 
-      <ul className="lp-sim__list" aria-label="Corrections à activer">
+      <ul className="lp-sim__list" aria-label={t("Corrections à activer")}>
         {SIMULATOR_DEMO.fixes.map((fix) => {
           const on = enabled.has(fix.criterionId);
           return (
@@ -88,10 +88,10 @@ export function Simulator() {
                   ) : null}
                 </span>
                 <span className="lp-sim__fixtext">
-                  <strong>{fix.label}</strong>
-                  <small>{fix.action}</small>
+                  <strong>{t(fix.label)}</strong>
+                  <small>{t(fix.action)}</small>
                 </span>
-                <span className="lp-sim__gain cm-tnum">+{fix.points} pts</span>
+                <span className="lp-sim__gain cm-tnum">+{fix.points} {t("pts")}</span>
               </button>
             </li>
           );

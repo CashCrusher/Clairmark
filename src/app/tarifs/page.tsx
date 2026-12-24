@@ -1,5 +1,6 @@
+import { getI18n, getT } from '@/i18n/server';
 import type { Metadata } from 'next';
-import Link from 'next/link';
+import { LocalizedLink as Link } from '@/components/LocalizedLink';
 import { buttonClass } from '@/components/Button';
 import { Card } from '@/components/Card';
 import { JsonLd } from '@/components/JsonLd';
@@ -10,27 +11,34 @@ import { AGENCE_FEATURES, PRO_FEATURES } from '@/lib/clairmark/plans';
 import { WHOP_CHECKOUT_URLS, WHOP_PAYMENT_MENTION } from '@/lib/clairmark/whop';
 import { jsonLdFaq, pageMetadata } from '@/lib/seo';
 
-export const metadata: Metadata = pageMetadata({
-  title: 'Tarifs',
+export async function generateMetadata(): Promise<Metadata> {
+  const { locale, t } = await getI18n();
+  return pageMetadata({
+  title: t("Tarifs"),
   description:
-    'Tarifs Clairmark : rapport complet gratuit (jusqu’à 3 sites), Pro 19 € HT / mois et Agence 79 € HT / mois (HT, TVA ajoutée au paiement). Paiement sécurisé par Whop, résiliable, sans engagement.',
+    t("Tarifs Clairmark : rapport complet gratuit (jusqu’à 3 sites), Pro 19 € HT / mois et Agence 79 € HT / mois (HT, TVA ajoutée au paiement). Paiement sécurisé par Whop, résiliable, sans engagement."),
   path: '/tarifs',
   updated: '2026-12-23',
+  locale,
 });
+}
 
 /** Réponses de la FAQ affichée sur la page, reprises à l’identique dans le JSON-LD FAQPage. */
 const FAQ_ITEMS = [
   {
     question: 'Comment se passe le paiement ?',
-    answer: `${WHOP_PAYMENT_MENTION} Le bouton d’une offre payante ouvre la page de paiement Whop ; l’abonnement est mensuel et sans engagement. Aucune coordonnée bancaire n’est stockée par Clairmark.`,
+    answer:
+      'Paiement sécurisé par Whop, résiliable, sans engagement. Le bouton d’une offre payante ouvre la page de paiement Whop ; l’abonnement est mensuel et sans engagement. Aucune coordonnée bancaire n’est stockée par Clairmark.',
   },
   {
     question: 'Que comprend l’offre Pro ?',
-    answer: `Pro à 19 € HT / mois (HT, TVA ajoutée au paiement) : ${PRO_FEATURES.join(' ; ')}. Le rapport complet reste gratuit sur toutes les offres.`,
+    answer:
+      'Pro à 19 € HT / mois (HT, TVA ajoutée au paiement) : Plus de 3 sites suivis ; Audits illimités et enchaînés sans limite horaire ; Suivi automatique et relances planifiées ; Comparatif concurrents sur la même grille ; Export PDF du rapport. Le rapport complet reste gratuit sur toutes les offres.',
   },
   {
     question: 'Que comprend l’offre Agence ?',
-    answer: `Agence à 79 € HT / mois (HT, TVA ajoutée au paiement) : ${AGENCE_FEATURES.join(' ; ')}.`,
+    answer:
+      'Agence à 79 € HT / mois (HT, TVA ajoutée au paiement) : Jusqu’à 10 sites clients ; Rapports à la marque de l’agence ; Vue d’ensemble multi-sites et historique par client ; Suivi et comparaison concurrentielle inclus.',
   },
   {
     question: 'Le rapport sera-t-il tronqué un jour ?',
@@ -111,63 +119,64 @@ const PLANS: Plan[] = [
   },
 ];
 
-function PlanCta({ plan }: { plan: Plan }) {
+async function PlanCta({ plan }: { plan: Plan }) {
+  const t = await getT();
   const cls = buttonClass(plan.featured ? 'primary' : 'secondary', 'md', true);
   if (plan.external) {
     return (
       <a href={plan.ctaHref} className={cls} target="_blank" rel="noopener noreferrer" data-testid={`checkout-${plan.name.toLowerCase()}`}>
-        {plan.ctaLabel}
+        {t(plan.ctaLabel)}
       </a>
     );
   }
   return (
     <Link href={plan.ctaHref} className={cls}>
-      {plan.ctaLabel}
+      {t(plan.ctaLabel)}
     </Link>
   );
 }
 
-export default function PricingPage() {
+export default async function PricingPage() {
+  const t = await getT();
+  const faqItems = FAQ_ITEMS.map((item) => ({ question: t(item.question), answer: t(item.answer) }));
   return (
     <SiteShell>
-      <JsonLd data={jsonLdFaq(FAQ_ITEMS)} />
+      <JsonLd data={jsonLdFaq(faqItems)} />
       <div className="cm-container">
         <PageHead
-          breadcrumb={[{ href: '/', label: 'Accueil' }, { label: 'Tarifs' }]}
-          eyebrow="Tarifs"
+          breadcrumb={[{ href: '/', label: t('Accueil') }, { label: t('Tarifs') }]}
+          eyebrow={t("Tarifs")}
           path="/tarifs"
           updated="2026-12-23"
-          title="Le rapport complet est gratuit. Les offres Pro et Agence sont disponibles."
-          lede="Clairmark se vend sur la confiance et des audits vrais : le rapport entier reste gratuit et sans verrou. Les offres payantes financent ce qui consomme des ressources : plus de 3 sites, audits illimités, suivi automatique, comparatif concurrents, export PDF, et l’offre Agence pour plusieurs sites clients. Le paiement est opéré par Whop, en euros HT ; la TVA est ajoutée par Whop au paiement."
+          title={t("Le rapport complet est gratuit. Les offres Pro et Agence sont disponibles.")}
+          lede={t("Clairmark se vend sur la confiance et des audits vrais : le rapport entier reste gratuit et sans verrou. Les offres payantes financent ce qui consomme des ressources : plus de 3 sites, audits illimités, suivi automatique, comparatif concurrents, export PDF, et l’offre Agence pour plusieurs sites clients. Le paiement est opéré par Whop, en euros HT ; la TVA est ajoutée par Whop au paiement.")}
         >
           <div className="cm-legal-banner" role="note">
             <span className="cm-dot cm-dot--teal" aria-hidden="true" />
             <p>
-              <strong>Paiement sécurisé par Whop.</strong> Pro : 19 € HT / mois. Agence : 79 € HT / mois. HT, TVA ajoutée au paiement.
-              Abonnement mensuel, résiliable, sans engagement.
-            </p>
+              <strong>{t("Paiement sécurisé par Whop.")}</strong> {t("Pro : 19 € HT / mois. Agence : 79 € HT / mois. HT, TVA ajoutée au paiement. Abonnement mensuel, résiliable, sans engagement.")}{' '}</p>
           </div>
         </PageHead>
       </div>
 
-      <section className="cm-section cm-section--tight" aria-label="Offres Clairmark">
+      <section className="cm-section cm-section--tight" aria-label={t("Offres Clairmark")}>
         <div className="cm-container">
           <div className="cm-price-grid">
             {PLANS.map((plan) => (
               <Card key={plan.name} className={`cm-price-card${plan.featured ? ' cm-price-card--featured' : ''}`}>
                 <div className="cm-stack" style={{ gap: 6 }}>
                   <div className="cm-between" style={{ gap: 8 }}>
-                    <h2 className="cm-h3">{plan.name}</h2>
-                    {plan.badge ? <span className="cm-pill">{plan.badge}</span> : null}
+                    <h2 className="cm-h3">{t(plan.name)}</h2>
+                    {plan.badge ? <span className="cm-pill">{t(plan.badge)}</span> : null}
                   </div>
-                  <p className="cm-small cm-muted">{plan.tagline}</p>
+                  <p className="cm-small cm-muted">{t(plan.tagline)}</p>
                 </div>
                 <div className="cm-stack" style={{ gap: 4 }}>
                   <div className="cm-row" style={{ gap: 8, alignItems: 'baseline' }}>
                     <span className="cm-price__amount cm-tnum">{plan.price}</span>
-                    {plan.period ? <span className="cm-price__period">{plan.period}</span> : null}
+                    {plan.period ? <span className="cm-price__period">{t(plan.period)}</span> : null}
                   </div>
-                  {plan.priceNote ? <p className="cm-small cm-muted">{plan.priceNote}</p> : null}
+                  {plan.priceNote ? <p className="cm-small cm-muted">{t(plan.priceNote)}</p> : null}
                 </div>
                 <ul className="cm-price__list">
                   {plan.features.map((feature) => (
@@ -175,13 +184,13 @@ export default function PricingPage() {
                       <span className="cm-check" aria-hidden="true">
                         ✓
                       </span>
-                      <span>{feature}</span>
+                      <span>{t(feature)}</span>
                     </li>
                   ))}
                 </ul>
                 <div className="cm-price-card__footer">
                   <PlanCta plan={plan} />
-                  <span className="cm-small cm-muted">{plan.ctaNote}</span>
+                  <span className="cm-small cm-muted">{t(plan.ctaNote)}</span>
                 </div>
               </Card>
             ))}
@@ -192,29 +201,23 @@ export default function PricingPage() {
       <section className="cm-section cm-section--tight" aria-labelledby="tarifs-details-titre">
         <div className="cm-container cm-stack--lg cm-stack" style={{ gap: 20 }}>
           <h2 id="tarifs-details-titre" className="cm-h2">
-            Les questions qu’on se pose avant de payer
-          </h2>
+            {t("Les questions qu’on se pose avant de payer")}{' '}</h2>
           <div className="cm-faq">
             {FAQ_ITEMS.map((item) => (
               <div key={item.question} className="cm-faq__row">
-                <h3>{item.question}</h3>
-                <p>{item.answer}</p>
+                <h3>{t(item.question)}</h3>
+                <p>{t(item.answer)}</p>
               </div>
             ))}
           </div>
           <div className="cm-row">
             <Link href="/legal/cgv" className={buttonClass('secondary')}>
-              Lire les conditions de vente
-            </Link>
+              {t("Lire les conditions de vente")}{' '}</Link>
             <Link href="/fonctionnalites" className={buttonClass('ghost')}>
-              Voir le détail des fonctionnalités →
-            </Link>
+              {t("Voir le détail des fonctionnalités →")}{' '}</Link>
           </div>
           <p className="cm-small cm-muted">
-            Tous les audits utilisent la même grille publique : {GRID_LABEL}. Les montants sont indiqués en euros HT ; la TVA
-            applicable est celle du pays de consommation et est ajoutée par Whop au paiement. Les conditions de vente
-            (/legal/cgv) s’appliquent à tout abonnement.
-          </p>
+            {t("Tous les audits utilisent la même grille publique :")}{' '}{t(GRID_LABEL)}{t(". Les montants sont indiqués en euros HT ; la TVA applicable est celle du pays de consommation et est ajoutée par Whop au paiement. Les conditions de vente (/legal/cgv) s’appliquent à tout abonnement.")}{' '}</p>
         </div>
       </section>
     </SiteShell>

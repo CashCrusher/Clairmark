@@ -1,16 +1,19 @@
+import { getI18n } from '@/i18n/server';
 import type { Metadata } from 'next';
-import Link from 'next/link';
+import { LocalizedLink as Link } from '@/components/LocalizedLink';
 import { notFound } from 'next/navigation';
 import { buttonClass } from '@/components/Button';
 import { Card } from '@/components/Card';
 import { PageHead } from '@/components/PageHead';
 import { Prose } from '@/components/Prose';
 import { SiteShell } from '@/components/SiteHeader';
-import { GUIDES, GUIDES_BY_SLUG } from '@/content/resources';
+import { GUIDES } from '@/content/resources';
+import { getGuide, getGuides } from '@/i18n/content';
 import { formatLongDate } from '@/lib/format';
 import { JsonLd } from '@/components/JsonLd';
 import { jsonLdArticle, pageMetadata } from '@/lib/seo';
 
+export const dynamic = 'force-dynamic';
 export const dynamicParams = false;
 
 export function generateStaticParams() {
@@ -18,23 +21,26 @@ export function generateStaticParams() {
 }
 
 export async function generateMetadata({ params }: { params: Promise<{ guide: string }> }): Promise<Metadata> {
+  const { locale, t } = await getI18n();
   const { guide } = await params;
-  const found = GUIDES_BY_SLUG.get(guide);
-  if (!found) return { title: 'Guide introuvable', robots: { index: false, follow: false } };
+  const found = getGuide(locale, guide);
+  if (!found) return { title: t("Guide introuvable"), robots: { index: false, follow: false } };
   return pageMetadata({
-    title: found.seoTitle ?? `${found.title} — Guides`,
+    title: found.seoTitle ?? `${found.title} — ${t('Guides')}`,
     description: found.excerpt,
     path: `/ressources/guides/${found.slug}`,
     type: 'article',
     updated: found.updated,
+    locale,
   });
 }
 
 export default async function GuidePage({ params }: { params: Promise<{ guide: string }> }) {
+  const { locale, t } = await getI18n();
   const { guide } = await params;
-  const doc = GUIDES_BY_SLUG.get(guide);
+  const doc = getGuide(locale, guide);
   if (!doc) notFound();
-  const others = GUIDES.filter((g) => g.slug !== doc.slug);
+  const others = getGuides(locale).filter((g) => g.slug !== doc.slug);
 
   return (
     <SiteShell>
@@ -51,9 +57,9 @@ export default async function GuidePage({ params }: { params: Promise<{ guide: s
       <div className="cm-container cm-narrow">
         <PageHead
           breadcrumb={[
-            { href: '/', label: 'Accueil' },
-            { href: '/ressources', label: 'Ressources' },
-            { href: '/ressources/guides', label: 'Guides' },
+            { href: '/', label: t('Accueil') },
+            { href: '/ressources', label: t('Ressources') },
+            { href: '/ressources/guides', label: t('Guides') },
             { label: doc.title },
           ]}
           path={`/ressources/guides/${doc.slug}`}
@@ -62,9 +68,9 @@ export default async function GuidePage({ params }: { params: Promise<{ guide: s
           compact
         >
           <p className="cm-meta">
-            <span>{formatLongDate(doc.updated)}</span>
-            <span>{doc.readMinutes} min de lecture</span>
-            <span>Guide pratique — conseils Clairmark</span>
+            <span>{formatLongDate(doc.updated, locale)}</span>
+            <span>{doc.readMinutes} {t('min de lecture')}</span>
+            <span>{t("Guide pratique — conseils Clairmark")}</span>
           </p>
         </PageHead>
       </div>
@@ -74,24 +80,20 @@ export default async function GuidePage({ params }: { params: Promise<{ guide: s
           <Prose intro={doc.intro} sections={doc.sections} toc />
 
           <Card tone="mint" flat className="cm-stack" style={{ gap: 10 }}>
-            <h2 className="cm-h3">Passez du guide au score</h2>
+            <h2 className="cm-h3">{t("Passez du guide au score")}</h2>
             <p>
-              Appliquez le guide, puis lancez un audit : la grille v3 mesure précisément les critères cités dans ces pages
-              (crédibilité de l’éditeur, témoignages et avis, qualité du service, cookies et vie privée, sécurité et données).
-            </p>
+              {t("Appliquez le guide, puis lancez un audit : la grille v3 mesure précisément les critères cités dans ces pages (crédibilité de l’éditeur, témoignages et avis, qualité du service, cookies et vie privée, sécurité et données).")}{' '}</p>
             <div className="cm-row">
               <Link href="/audit" className={buttonClass('primary')}>
-                Auditer mon site
-              </Link>
+                {t("Auditer mon site")}{' '}</Link>
               <Link href="/exemple-de-rapport" className={buttonClass('secondary')}>
-                Voir un rapport d’exemple
-              </Link>
+                {t("Voir un rapport d’exemple")}{' '}</Link>
             </div>
           </Card>
 
           {others.length > 0 ? (
             <div className="cm-stack" style={{ gap: 12 }}>
-              <h2 className="cm-h2">Autre guide</h2>
+              <h2 className="cm-h2">{t("Autre guide")}</h2>
               <div className="cm-grid">
                 {others.map((item) => (
                   <Card key={item.slug} className="cm-link-card">
@@ -102,9 +104,9 @@ export default async function GuidePage({ params }: { params: Promise<{ guide: s
                     >
                       <span className="cm-caption cm-muted">{item.category}</span>
                       <span style={{ fontFamily: 'var(--cm-font-display)', fontWeight: 600, fontSize: '1.0625rem', lineHeight: 1.3 }}>
-                        {item.title}
+                        {t(item.title)}
                       </span>
-                      <span className="cm-link-card__more">Lire le guide →</span>
+                      <span className="cm-link-card__more">{t("Lire le guide →")}</span>
                     </Link>
                   </Card>
                 ))}

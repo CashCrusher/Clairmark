@@ -1,5 +1,7 @@
 'use client';
 
+
+import { useT } from '@/i18n/client';
 import { useRef, useState } from 'react';
 import type { FormEvent } from 'react';
 import { track } from '@/lib/clairmark/track';
@@ -14,19 +16,19 @@ export interface UrlFormProps {
 type Check = { ok: true; value: string } | { ok: false; error: string };
 
 /** Accepte « monsite.com » sans https ; refuse le reste avec un message précis. */
-export function checkSiteUrl(raw: string): Check {
+export function checkSiteUrl(raw: string, t: (key: string) => string = (key) => key): Check {
   const value = raw.trim();
-  if (!value) return { ok: false, error: 'Saisissez l’adresse de votre site, par exemple monsite.com.' };
-  if (/\s/.test(value)) return { ok: false, error: 'Une adresse ne contient pas d’espace. Exemple : monsite.com.' };
+  if (!value) return { ok: false, error: t("Saisissez l’adresse de votre site, par exemple monsite.com.") };
+  if (/\s/.test(value)) return { ok: false, error: t("Une adresse ne contient pas d’espace. Exemple : monsite.com.") };
   const candidate = /^https?:\/\//i.test(value) ? value : `https://${value}`;
   if (/^[a-z][a-z0-9+.-]*:\/\//i.test(value) && !/^https?:\/\//i.test(value)) {
-    return { ok: false, error: 'Utilisez une adresse http ou https. Exemple : monsite.com.' };
+    return { ok: false, error: t("Utilisez une adresse http ou https. Exemple : monsite.com.") };
   }
   let parsed: URL;
   try {
     parsed = new URL(candidate);
   } catch {
-    return { ok: false, error: 'Cette adresse ne semble pas valide. Exemple : monsite.com.' };
+    return { ok: false, error: t("Cette adresse ne semble pas valide. Exemple : monsite.com.") };
   }
   const host = parsed.hostname.toLowerCase();
   const labels = host.split('.');
@@ -34,7 +36,7 @@ export function checkSiteUrl(raw: string): Check {
     labels.length >= 2 &&
     labels.every((label) => /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/.test(label)) &&
     labels[labels.length - 1].length >= 2;
-  if (!validHost) return { ok: false, error: 'Cette adresse ne semble pas valide. Exemple : monsite.com.' };
+  if (!validHost) return { ok: false, error: t("Cette adresse ne semble pas valide. Exemple : monsite.com.") };
   return { ok: true, value };
 }
 
@@ -47,12 +49,13 @@ function CheckIcon() {
 }
 
 export function UrlForm({ inputId, variant }: UrlFormProps) {
+  const t = useT();
   const [value, setValue] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const typed = useRef(false);
 
-  const live = checkSiteUrl(value);
+  const live = checkSiteUrl(value, t);
   const errorId = `${inputId}-error`;
   const hintId = `${inputId}-hint`;
 
@@ -62,14 +65,14 @@ export function UrlForm({ inputId, variant }: UrlFormProps) {
       typed.current = true;
       track('saisie_url', { emplacement: variant });
     }
-    if (error && checkSiteUrl(next).ok) setError(null);
+    if (error && checkSiteUrl(next, t).ok) setError(null);
   }
 
   function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (busy) return;
     track('clic_principal', { emplacement: variant });
-    const result = checkSiteUrl(value);
+    const result = checkSiteUrl(value, t);
     if (!result.ok) {
       setError(result.error);
       const input = document.getElementById(inputId);
@@ -89,13 +92,12 @@ export function UrlForm({ inputId, variant }: UrlFormProps) {
       action="/audit"
       method="get"
       role="search"
-      aria-label="Auditer mon site"
+      aria-label={t("Auditer mon site")}
       onSubmit={onSubmit}
       noValidate
     >
       <label htmlFor={inputId} className="cm-visually-hidden">
-        L’adresse de votre site
-      </label>
+        {t("L’adresse de votre site")}{' '}</label>
       <div className={`lp-urlform__row${error ? ' is-error' : ''}${live.ok && !error ? ' is-valid' : ''}`}>
         <span className="lp-urlform__field">
           <input
@@ -126,13 +128,12 @@ export function UrlForm({ inputId, variant }: UrlFormProps) {
           {busy ? (
             <>
               <span className="lp-spinner" aria-hidden="true" />
-              Analyse…
+              {t("Analyse…")}
             </>
           ) : (
             <>
-              Obtenir mon score gratuit
-              <span className="lp-btn__arrow" aria-hidden="true">
-                →
+              {t("Obtenir mon score gratuit")}{' '}<span className="lp-btn__arrow" aria-hidden="true">
+                {t("→")}
               </span>
             </>
           )}
@@ -145,10 +146,9 @@ export function UrlForm({ inputId, variant }: UrlFormProps) {
         </p>
       ) : null}
       <p id={hintId} className="lp-urlform__hint">
-        Rapport complet gratuit. Sans compte ni carte bancaire.
-      </p>
+        {t("Rapport complet gratuit. Sans compte ni carte bancaire.")}{' '}</p>
       <noscript>
-        <p className="lp-urlform__hint">JavaScript est nécessaire pour lancer l’analyse : activez-le puis validez l’adresse.</p>
+        <p className="lp-urlform__hint">{t("JavaScript est nécessaire pour lancer l’analyse : activez-le puis validez l’adresse.")}</p>
       </noscript>
     </form>
   );

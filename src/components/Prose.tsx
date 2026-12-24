@@ -1,3 +1,4 @@
+import { getT } from '@/i18n/server';
 import type { ContentSection } from '@/content/types';
 
 export interface ProseProps {
@@ -78,15 +79,13 @@ export function Prose({ intro, sections, toc = false, compact = false }: ProsePr
 }
 
 /** Bandeau d'information sur les pages légales. */
-export function LegalDraftBanner() {
+export async function LegalDraftBanner() {
+  const t = await getT();
   return (
     <div className="cm-legal-banner" role="note">
       <span className="cm-dot cm-dot--warning" aria-hidden="true" />
       <p>
-        <strong>Éditeur particulier.</strong> Clairmark est édité par Paul Dumas, particulier, sans société
-        constituée. Ces textes décrivent le service tel qu’il fonctionne aujourd’hui ; ils ne remplacent pas l’avis d’un
-        juriste pour une situation particulière.
-      </p>
+        <strong>{t("Éditeur particulier.")}</strong> {t("Clairmark est édité par Paul Dumas, particulier, sans société constituée. Ces textes décrivent le service tel qu’il fonctionne aujourd’hui ; ils ne remplacent pas l’avis d’un juriste pour une situation particulière.")}{' '}</p>
     </div>
   );
 }

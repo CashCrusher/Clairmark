@@ -1,3 +1,4 @@
+import { getT } from '@/i18n/server';
 import type { ScoreBandId } from '@/lib/clairmark/domain';
 
 const BAND_TONE: Record<ScoreBandId, 'success' | 'warning' | 'critical'> = {
@@ -27,14 +28,15 @@ export interface ScoreRingProps {
  * Score sur 100 : anneau + chiffre + libellé + date.
  * Le libellé est toujours affiché : la couleur ne porte jamais le sens seule.
  */
-export function ScoreRing({ score, band, date, size = 'md', row = false, caption }: ScoreRingProps) {
+export async function ScoreRing({ score, band, date, size = 'md', row = false, caption }: ScoreRingProps) {
+  const t = await getT();
   const rounded = Math.max(0, Math.min(100, Math.round(score)));
   const radius = 52;
   const circumference = 2 * Math.PI * radius;
   const offset = circumference * (1 - rounded / 100);
   const tone = BAND_TONE[band];
   const label = BAND_LABEL[band];
-  const aria = `Score ${rounded} sur 100, ${label}, audité le ${date}`;
+  const aria = t('Score {score} sur 100, {band}, audité le {date}', { score: rounded, band: t(label), date });
 
   return (
     <div className={`cm-score${row ? ' cm-score--row' : ''}`} role="img" aria-label={aria}>
@@ -59,12 +61,12 @@ export function ScoreRing({ score, band, date, size = 'md', row = false, caption
       <div className="cm-score__meta" aria-hidden="true">
         <span className="cm-score__band">
           <span className={`cm-dot cm-dot--${tone}`} />
-          {label}
+          {t(label)}
         </span>
         <span className="cm-small cm-muted">
-          Audité le <strong className="cm-tnum">{date}</strong>
+          {t("Audité le")}{' '}<strong className="cm-tnum">{date}</strong>
         </span>
-        {caption ? <span className="cm-small cm-muted">{caption}</span> : null}
+        {caption ? <span className="cm-small cm-muted">{t(caption)}</span> : null}
       </div>
     </div>
   );

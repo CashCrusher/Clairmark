@@ -1,7 +1,9 @@
 'use client';
 
+
+import { useT } from '@/i18n/client';
 import { useCallback, useEffect, useState } from 'react';
-import Link from 'next/link';
+import { LocalizedLink as Link } from '@/components/LocalizedLink';
 import { Logo } from '../Logo';
 import { track } from '@/lib/clairmark/track';
 import { focusHeroUrl } from './focus-url';
@@ -19,6 +21,7 @@ const SECTIONS = [
  * d'URL n'est à l'écran.
  */
 export function LandingHeader() {
+  const t = useT();
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState<string | null>(null);
@@ -89,7 +92,7 @@ export function LandingHeader() {
         <div className="lp-wrap lp-header__inner">
           <Logo href="/" size="md" />
 
-          <nav className="lp-header__nav" aria-label="Navigation principale">
+          <nav className="lp-header__nav" aria-label={t("Navigation principale")}>
             {SECTIONS.map((section) => (
               <a
                 key={section.id}
@@ -97,24 +100,22 @@ export function LandingHeader() {
                 className={active === section.id ? 'is-active' : undefined}
                 aria-current={active === section.id ? 'location' : undefined}
               >
-                {section.label}
+                {t(section.label)}
               </a>
             ))}
           </nav>
 
           <div className="lp-header__actions">
             <Link href="/connexion" className="lp-header__link">
-              Connexion
-            </Link>
+              {t("Connexion")}{' '}</Link>
             <a href="#audit" className="lp-btn lp-btn--primary lp-btn--sm lp-header__cta" onClick={goToAudit}>
-              Tester mon site
-            </a>
+              {t("Tester mon site")}{' '}</a>
             <button
               type="button"
               className="cm-nav-toggle lp-navtoggle"
               aria-expanded={open}
               aria-controls="menu-mobile"
-              aria-label={open ? 'Fermer le menu' : 'Ouvrir le menu'}
+              aria-label={open ? t("Fermer le menu") : t("Ouvrir le menu")}
               onClick={() => setOpen((value) => !value)}
             >
               <span className={`lp-navtoggle__bars${open ? ' is-open' : ''}`} aria-hidden="true">
@@ -122,7 +123,7 @@ export function LandingHeader() {
                 <span />
                 <span />
               </span>
-              <span className="lp-navtoggle__label">Menu</span>
+              <span className="lp-navtoggle__label">{t("Menu")}</span>
             </button>
           </div>
         </div>
@@ -130,7 +131,7 @@ export function LandingHeader() {
         {open ? (
           <div id="menu-mobile" className="lp-mobile-panel">
             <div className="lp-wrap">
-              <nav className="lp-mobile-nav" aria-label="Navigation mobile">
+              <nav className="lp-mobile-nav" aria-label={t("Navigation mobile")}>
                 {SECTIONS.map((section) => (
                   <a
                     key={section.id}
@@ -139,15 +140,13 @@ export function LandingHeader() {
                     aria-current={active === section.id ? 'location' : undefined}
                     onClick={closeMenu}
                   >
-                    {section.label}
+                    {t(section.label)}
                   </a>
                 ))}
                 <Link href="/connexion" onClick={closeMenu}>
-                  Connexion
-                </Link>
+                  {t("Connexion")}{' '}</Link>
                 <a href="#audit" className="lp-btn lp-btn--primary lp-btn--block lp-mobile-nav__cta" onClick={goToAudit}>
-                  Tester mon site
-                </a>
+                  {t("Tester mon site")}{' '}</a>
               </nav>
             </div>
           </div>
@@ -157,9 +156,8 @@ export function LandingHeader() {
       {showMobileCta && !open ? (
         <div className="lp-mobilecta">
           <a href="#audit" className="lp-btn lp-btn--primary lp-btn--block" onClick={goToAudit}>
-            Obtenir mon score gratuit
-            <span className="lp-btn__arrow" aria-hidden="true">
-              →
+            {t("Obtenir mon score gratuit")}{' '}<span className="lp-btn__arrow" aria-hidden="true">
+              {t("→")}
             </span>
           </a>
         </div>

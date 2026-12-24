@@ -1,38 +1,63 @@
 import { NextResponse, type NextRequest } from 'next/server';
 import { updateSupabaseSession } from '@/lib/clairmark/supabase/middleware';
+import { DEFAULT_LOCALE, LOCALE_COOKIE, LOCALE_HEADER, isLocale, localizedPath, splitLocalePath, type Locale } from '@/i18n/config';
 
 const CSRF_COOKIE = 'cm_csrf';
 
+function copyCookies(from: NextResponse, to: NextResponse) {
+  for (const cookie of from.cookies.getAll()) to.cookies.set(cookie);
+}
+
 /**
  * Middleware :
- * 1. rafraîchit la session Supabase (@supabase/ssr) et pose les cookies httpOnly ;
- * 2. pose un jeton CSRF (cookie httpOnly, sameSite=lax, secure) s'il manque ;
- * 3. redirige /app vers /connexion (avec retour à la page demandée) si aucun
- *    utilisateur Supabase n'est authentifié. La validité réelle est revérifiée
- *    côté serveur dans les layouts et chaque action.
+ * 1. résout la langue : /fr/... et /he/... sont réécrits en interne vers la route
+ *    existante avec l'en-tête x-cm-locale ; l'anglais reste à la racine ; le
+ *    dashboard (/app, /admin) lit le cookie cm_locale ;
+ * 2. rafraîchit la session Supabase (@supabase/ssr) et pose les cookies httpOnly ;
+ * 3. pose un jeton CSRF (cookie httpOnly, sameSite=lax, secure) s'il manque ;
+ * 4. redirige /app vers /connexion (localisée) avec retour à la page demandée.
  */
 export async function middleware(request: NextRequest) {
   const { pathname, search } = request.nextUrl;
+  const split = splitLocalePath(pathname);
+  const barePath = split.path;
+  const isPrivate = barePath === '/app' || barePath.startsWith('/app/') || barePath === '/admin' || barePath.startsWith('/admin/');
+
+  let locale: Locale = split.locale;
+  if (!split.prefixed && isPrivate) {
+    const cookieLocale = request.cookies.get(LOCALE_COOKIE)?.value;
+    locale = isLocale(cookieLocale) ? cookieLocale : DEFAULT_LOCALE;
+  }
+  request.headers.set(LOCALE_HEADER, locale);
+
   const { response, user } = await updateSupabaseSession(request);
 
-  if (pathname.startsWith('/app') && !user) {
+  if (barePath.startsWith('/app') && !user) {
     const url = request.nextUrl.clone();
-    url.pathname = '/connexion';
-    url.search = `?next=${encodeURIComponent(pathname + search)}`;
+    url.pathname = localizedPath('/connexion', locale);
+    url.search = `?next=${encodeURIComponent((split.prefixed ? pathname : barePath) + search)}`;
     const redirect = NextResponse.redirect(url);
-    // Recopie le jeton CSRF éventuel posé par la réponse Supabase.
-    for (const cookie of response.cookies.getAll()) redirect.cookies.set(cookie);
+    copyCookies(response, redirect);
     ensureCsrfCookie(request, redirect);
     return redirect;
   }
 
-  if (pathname === '/app' && request.nextUrl.searchParams.get('mdp') === 'change' && request.cookies.get('cm_recovery')) {
-    // Fin du parcours de réinitialisation : la page /app affiche le bandeau de succès,
-    // puis on efface le cookie qui autorisait le changement de mot de passe.
+  if (barePath === '/app' && request.nextUrl.searchParams.get('mdp') === 'change' && request.cookies.get('cm_recovery')) {
     response.cookies.delete('cm_recovery');
   }
 
   ensureCsrfCookie(request, response);
+
+  if (split.prefixed) {
+    const rewriteUrl = request.nextUrl.clone();
+    rewriteUrl.pathname = barePath;
+    const rewritten = NextResponse.rewrite(rewriteUrl, { request: { headers: request.headers } });
+    copyCookies(response, rewritten);
+    // Garde le choix de langue pour le dashboard quand on navigue depuis /fr ou /he.
+    if (isPrivate) rewritten.cookies.set(LOCALE_COOKIE, locale, { path: '/', maxAge: 365 * 24 * 60 * 60, sameSite: 'lax', httpOnly: false });
+    return rewritten;
+  }
+
   return response;
 }
 

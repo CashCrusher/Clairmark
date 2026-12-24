@@ -1,5 +1,7 @@
 'use client';
 
+
+import { useT } from '@/i18n/client';
 import { useState } from 'react';
 import { safeNextPath } from '@/lib/clairmark/auth/safe-next';
 import { createSupabaseBrowserClient } from '@/lib/clairmark/supabase/client';
@@ -33,6 +35,7 @@ function GoogleMark() {
  * Retour sur /auth/callback avec le paramètre next sûr (chemin interne only).
  */
 export function GoogleButton({ next = '/app' }: { next?: string }) {
+  const t = useT();
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -51,11 +54,11 @@ export function GoogleButton({ next = '/app' }: { next?: string }) {
         },
       });
       if (oauthError) {
-        setError('La connexion Google n’a pas pu démarrer. Réessayez ou utilisez votre e-mail.');
+        setError(t("La connexion Google n’a pas pu démarrer. Réessayez ou utilisez votre e-mail."));
         setPending(false);
       }
     } catch {
-      setError('La connexion Google n’a pas pu démarrer. Réessayez ou utilisez votre e-mail.');
+      setError(t("La connexion Google n’a pas pu démarrer. Réessayez ou utilisez votre e-mail."));
       setPending(false);
     }
   }
@@ -68,12 +71,12 @@ export function GoogleButton({ next = '/app' }: { next?: string }) {
         onClick={handleClick}
         disabled={pending}
         data-testid="google-login"
-        aria-label="Continuer avec Google"
+        aria-label={t("Continuer avec Google")}
       >
         <span className="cm-google-mark">
           <GoogleMark />
         </span>
-        <span>{pending ? 'Redirection vers Google…' : 'Continuer avec Google'}</span>
+        <span>{pending ? t("Redirection vers Google…") : t("Continuer avec Google")}</span>
       </button>
       {error ? (
         <p className="cm-notice cm-notice--error" role="alert">
@@ -81,7 +84,7 @@ export function GoogleButton({ next = '/app' }: { next?: string }) {
         </p>
       ) : null}
       <div className="cm-oauth__sep" aria-hidden="true">
-        <span>ou par e-mail</span>
+        <span>{t("ou par e-mail")}</span>
       </div>
     </div>
   );

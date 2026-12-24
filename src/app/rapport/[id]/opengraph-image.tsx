@@ -1,3 +1,5 @@
+import { getI18n } from '@/i18n/server';
+import { localizeText } from '@/i18n/grid';
 import { ImageResponse } from 'next/og';
 import { GRID_LABEL } from '@/lib/clairmark/grid-v3';
 import { ReportOg, OG_HEADERS, OG_SIZE } from '@/lib/clairmark/og';
@@ -12,6 +14,7 @@ export const size = OG_SIZE;
 export const contentType = 'image/png';
 
 export default async function ReportOpengraphImage({ params }: { params: Promise<{ id: string }> }) {
+  const { locale, t } = await getI18n();
   const { id } = await params;
   const report = await findReportBySlug(id);
   const details = await getAuditDetails(report?.auditId ?? id);
@@ -39,8 +42,8 @@ export default async function ReportOpengraphImage({ params }: { params: Promise
         >
           <div style={{ display: 'flex', fontSize: 40, fontWeight: 700, letterSpacing: '-0.055em' }}>clairmark</div>
           <div style={{ display: 'flex', width: 70, height: 5, borderRadius: 99, background: '#FF6B5A' }} />
-          <div style={{ display: 'flex', fontSize: 54, fontWeight: 700 }}>Rapport public d’audit de preuve sociale</div>
-          <div style={{ display: 'flex', fontSize: 26, color: '#5F6F6F' }}>{GRID_LABEL}</div>
+          <div style={{ display: 'flex', fontSize: 54, fontWeight: 700 }}>{t('Rapport public d’audit de preuve sociale')}</div>
+          <div style={{ display: 'flex', fontSize: 26, color: '#5F6F6F' }}>{t(GRID_LABEL)}</div>
         </div>
       ),
       { ...OG_SIZE, fonts, headers: OG_HEADERS },
@@ -52,13 +55,14 @@ export default async function ReportOpengraphImage({ params }: { params: Promise
   return new ImageResponse(
     (
       <ReportOg
+        locale={locale}
         data={{
           domain: audit.domain,
           score: outcome.score,
-          bandLabel: bandForScore(outcome.score).label,
+          bandLabel: localizeText(locale, bandForScore(outcome.score).label),
           date,
-          gridLabel: GRID_LABEL,
-          pillars: outcome.subscores.map((p) => ({ label: p.label, earned: p.earned, max: p.max })),
+          gridLabel: localizeText(locale, GRID_LABEL),
+          pillars: outcome.subscores.map((p) => ({ label: localizeText(locale, p.label), earned: p.earned, max: p.max })),
         }}
       />
     ),

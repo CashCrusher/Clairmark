@@ -1,5 +1,7 @@
 'use client';
 
+
+import { useT } from '@/i18n/client';
 import { useRef, useState } from 'react';
 import type { KeyboardEvent } from 'react';
 import { ANATOMY_CRITERION, DEMO_SITE, HERO_DEMO } from '@/lib/clairmark/landing-demo';
@@ -19,6 +21,7 @@ const TABS = [
  * 6 points). Navigation clavier : flèches, Début, Fin.
  */
 export function AnatomyTabs() {
+  const t = useT();
   const [active, setActive] = useState(0);
   const tabRefs = useRef<Array<HTMLButtonElement | null>>([]);
   const criterion = ANATOMY_CRITERION;
@@ -49,7 +52,7 @@ export function AnatomyTabs() {
 
   return (
     <div className="lp-tabs">
-      <div className="lp-tabs__list" role="tablist" aria-label="Anatomie d’un constat du rapport">
+      <div className="lp-tabs__list" role="tablist" aria-label={t("Anatomie d’un constat du rapport")}>
         {TABS.map((tab, index) => (
           <button
             key={tab.id}
@@ -69,7 +72,7 @@ export function AnatomyTabs() {
             }}
             onKeyDown={(event) => onKeyDown(event, index)}
           >
-            {tab.label}
+            {t(tab.label)}
           </button>
         ))}
       </div>
@@ -85,13 +88,11 @@ export function AnatomyTabs() {
         >
           <div className="lp-tabs__state">
             <span className="lp-tabs__pill lp-tabs__pill--critical">0/{criterion.points}</span>
-            <span className="lp-tabs__crit">Critère « {criterion.label} » · pilier Témoignages et avis</span>
+            <span className="lp-tabs__crit">{t("Critère «")}{' '}{t(criterion.label)} {t("» · pilier Témoignages et avis")}</span>
           </div>
           <p className="lp-tabs__lead">
-            Sur {DEMO_SITE.domain}, trois citations sont détectées sur la page clients. Aucune ne nomme la personne qui parle :
-            toutes sont signées « Un client satisfait ».
-          </p>
-          <p className="lp-tabs__text">{criterion.description}</p>
+            {t("Sur")} {DEMO_SITE.domain}{t(", trois citations sont détectées sur la page clients. Aucune ne nomme la personne qui parle : toutes sont signées « Un client satisfait ».")}{' '}</p>
+          <p className="lp-tabs__text">{t(criterion.description)}</p>
         </div>
 
         <div
@@ -103,15 +104,14 @@ export function AnatomyTabs() {
           className="lp-tabs__panel"
         >
           <blockquote className="lp-tabs__quote">
-            <p>« Une équipe de 40 personnes a divisé son temps de reporting par deux. » — Un client satisfait</p>
+            <p>{t("« Une équipe de 40 personnes a divisé son temps de reporting par deux. » — Un client satisfait")}</p>
             <footer>
-              Page clients · <span className="cm-tnum">fluxline.fr/clients</span> · relevé le{' '}
+              {t("Page clients ·")}{' '}<span className="cm-tnum">fluxline.fr/clients</span> {t("· relevé le")}{' '}
               <span className="cm-tnum">{DEMO_SITE.dateFr}</span>
             </footer>
           </blockquote>
           <p className="lp-tabs__text">
-            Preuve attendue par la grille : {criterion.expectedEvidence} Ici, le nom, la fonction et l’entreprise manquent.
-          </p>
+            {t("Preuve attendue par la grille :")}{' '}{t(criterion.expectedEvidence)} {t("Ici, le nom, la fonction et l’entreprise manquent.")}{' '}</p>
         </div>
 
         <div
@@ -122,10 +122,10 @@ export function AnatomyTabs() {
           tabIndex={0}
           className="lp-tabs__panel"
         >
-          <p className="lp-tabs__fix">{criterion.fixExample}.</p>
+          <p className="lp-tabs__fix">{t(criterion.fixExample)}.</p>
           <div className="lp-tabs__state">
-            <span className="lp-tabs__pill">Effort {effortLabel(criterion.effort)}</span>
-            <span className="lp-tabs__crit">Aucune refonte nécessaire : trois blocs de citation à compléter.</span>
+            <span className="lp-tabs__pill">{t("Effort")} {t(effortLabel(criterion.effort))}</span>
+            <span className="lp-tabs__crit">{t("Aucune refonte nécessaire : trois blocs de citation à compléter.")}</span>
           </div>
         </div>
 
@@ -138,12 +138,11 @@ export function AnatomyTabs() {
           className="lp-tabs__panel"
         >
           <p className="lp-tabs__gain">
-            <strong className="cm-tnum">+{criterion.points} points</strong> sur 100 pour le critère « {criterion.label} ».
+            <strong className="cm-tnum">+{criterion.points} {t("points")}</strong> {t("sur 100 pour le critère «")}{' '}{t(criterion.label)} ».
           </p>
           <p className="lp-tabs__text">
-            Pour le site fictif de la démo, le score passerait de <span className="cm-tnum">{HERO_DEMO.score}</span> à{' '}
-            <span className="cm-tnum">{nextScore}</span> sur 100. Les points sont ceux de la grille v3 publique : ni bonus, ni
-            malus.
+            {t("Pour le site fictif de la démo, le score passerait de")}{' '}<span className="cm-tnum">{HERO_DEMO.score}</span> {t("à")}{' '}
+            <span className="cm-tnum">{nextScore}</span> {t("sur 100. Les points sont ceux de la grille v3 publique : ni bonus, ni malus.")}
           </p>
         </div>
       </div>

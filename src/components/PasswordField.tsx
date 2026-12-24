@@ -1,5 +1,7 @@
 'use client';
 
+
+import { useT } from '@/i18n/client';
 import { useState, type InputHTMLAttributes, type ReactNode } from 'react';
 
 export interface PasswordFieldProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 'className' | 'id' | 'type'> {
@@ -26,6 +28,7 @@ function EyeIcon({ off }: { off: boolean }) {
  * Le libellé peut porter un lien à droite (mot de passe oublié).
  */
 export function PasswordField({ id, label, hint, error, aside, ...rest }: PasswordFieldProps) {
+  const t = useT();
   const [visible, setVisible] = useState(false);
   const hintId = hint ? `${id}-hint` : undefined;
   const errorId = error ? `${id}-error` : undefined;
@@ -52,9 +55,9 @@ export function PasswordField({ id, label, hint, error, aside, ...rest }: Passwo
           className="cm-pass__toggle"
           onClick={() => setVisible((v) => !v)}
           aria-pressed={visible}
-          aria-label={visible ? 'Masquer le mot de passe' : 'Afficher le mot de passe'}
+          aria-label={visible ? t("Masquer le mot de passe") : t("Afficher le mot de passe")}
           aria-controls={id}
-          title={visible ? 'Masquer le mot de passe' : 'Afficher le mot de passe'}
+          title={visible ? t("Masquer le mot de passe") : t("Afficher le mot de passe")}
         >
           <EyeIcon off={visible} />
         </button>

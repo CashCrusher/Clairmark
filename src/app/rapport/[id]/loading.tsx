@@ -1,7 +1,9 @@
-export default function RapportLoading() {
+import { getT } from '@/i18n/server';
+export default async function RapportLoading() {
+  const t = await getT();
   return (
     <div className="cm-skelpage" aria-busy="true" aria-live="polite">
-      <span className="cm-visually-hidden">Chargement du rapport public…</span>
+      <span className="cm-visually-hidden">{t("Chargement du rapport public…")}</span>
       {/* Bandeau de score */}
       <div className="cm-skel cm-skel--panel cm-skel-hero2">
         <div className="cm-skel-stack" style={{ gap: 12 }}>

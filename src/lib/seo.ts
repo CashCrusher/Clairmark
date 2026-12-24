@@ -1,4 +1,6 @@
 import type { Metadata } from 'next';
+import { DEFAULT_LOCALE, OG_LOCALE, localizedPath, type Locale } from '@/i18n/config';
+import { translate } from '@/i18n/translate';
 
 /**
  * Socle SEO et GEO de Clairmark.
@@ -46,23 +48,39 @@ export interface PageMetaInput {
   imageAlt?: string;
   noindex?: boolean;
   follow?: boolean;
+  /** Langue de la page (anglais par défaut). */
+  locale?: Locale;
 }
 
 export function pageMetadata(input: PageMetaInput): Metadata {
+  const locale = input.locale ?? DEFAULT_LOCALE;
+  const barePath = input.path.replace(/^\/(fr|he)(?=\/|$)/, '') || '/';
+  const canonicalPath = localizedPath(barePath, locale);
   const fullTitle = input.title.includes(SITE_NAME) ? input.title : `${input.title} · ${SITE_NAME}`;
   const ogTitle = input.ogTitle ?? fullTitle;
-  const image = input.image ?? DEFAULT_OG_IMAGE;
-  const imageAlt = input.imageAlt ?? `${SITE_NAME} — ${input.title}`;
-  const url = absoluteUrl(input.path);
+  const rawImage = input.image ?? DEFAULT_OG_IMAGE;
+  const image = rawImage.startsWith('/') ? localizedPath(rawImage, locale) : rawImage;
+  const defaultAlt = translate(locale, `${SITE_NAME} — ${input.title}`);
+  const imageAlt = input.imageAlt ? translate(locale, input.imageAlt) : defaultAlt;
+  const url = absoluteUrl(canonicalPath);
   const index = !input.noindex;
+  const languages: Record<string, string> = {
+    en: localizedPath(barePath, 'en'),
+    fr: localizedPath(barePath, 'fr'),
+    he: localizedPath(barePath, 'he'),
+    'x-default': localizedPath(barePath, 'en'),
+  };
   return {
     title: input.title,
     description: input.description,
-    alternates: { canonical: input.path },
+    alternates: {
+      canonical: canonicalPath,
+      languages: input.noindex ? undefined : languages,
+    },
     robots: { index, follow: input.follow ?? true },
     openGraph: {
       type: input.type ?? 'website',
-      locale: SITE_LOCALE,
+      locale: OG_LOCALE[locale],
       siteName: SITE_NAME,
       url,
       title: ogTitle,

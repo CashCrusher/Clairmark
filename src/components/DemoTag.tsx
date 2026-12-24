@@ -1,10 +1,12 @@
+import { getT } from '@/i18n/server';
 import type { ReactNode } from 'react';
 
 /** Marqueur des visuels de démonstration : jamais confondu avec un vrai rapport. */
-export function DemoTag({ children }: { children: ReactNode }) {
+export async function DemoTag({ children }: { children: ReactNode }) {
+  const t = await getT();
   return (
     <div className="cm-row" style={{ gap: 10 }}>
-      <span className="cm-pill cm-pill--outline">Exemple illustratif</span>
+      <span className="cm-pill cm-pill--outline">{t("Exemple illustratif")}</span>
       <span className="cm-small cm-muted">{children}</span>
     </div>
   );

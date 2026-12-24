@@ -1,0 +1,1023 @@
+{
+ "help": [
+  {
+   "slug": "lancer-un-audit",
+   "title": "הפעל ביקורת על האתר שלך",
+   "excerpt": "הזן את הכתובת הציבורית של האתר שלך, בצע את שלבי הניתוח וקבל ציון תאריך תוך שניות.",
+   "category": "First steps",
+   "updated": "2026-12-23",
+   "readMinutes": 3,
+   "intro": "ביקורת Clairmark מסתמכת על הדפים הציבוריים של האתר שלך. אין צורך בחשבון עבור תקופת הניסיון החינמית, ושום דבר לא מותקן בשרת שלך.",
+   "sections": [
+    {
+     "title": "What to prepare",
+     "paragraphs": [
+      "אתה צריך רק את הכתובת הציבורית של האתר שלך, למשל example.fr. Clairmark משלים אוטומטית את הכתובת עם https:// במידת הצורך.",
+      "הכתובת חייבת להיות נגישה ללא סיסמה. כתובות מקומיות (localhost), כתובות פרטיות (רשת פנימית, 169.254.x.x) ויציאות לא סטנדרטיות נדחות: ביקורת נוגעת רק לאתר ציבורי."
+     ]
+    },
+    {
+     "title": "כיצד מתבצע הניתוח",
+     "paragraphs": [
+      "הניתוח עוקב אחר שבעה שלבים הנראים על המסך: בדיקת הכתובת, קריאת robots.txt, קריאת דף הבית, קריאת דפים שימושיים, בדיקת קישורים, ניתוח ראיות, חישוב הציון."
+     ],
+     "bullets": [
+      "מקסימום ארבעה עמודים נקראים: הברכה, ולאחר מכן שלושה עמודים שימושיים שנבחרו מדפי הלקוח, הודעות משפטיות, תיאורי מקרה, מחירים, סודיות, תנאים והגבלות, יצירת קשר או עיתונות.",
+      "אם קובץ ה-robots.txt של האתר אוסר על קריאה של דף, דף זה יתעלם. אם היא אוסרת קליטה, הביקורת נעצרת מבלי להפיק ניקוד.",
+      "כל קישור פנימי מבוקר מוגבל לעשרים יעדים, עם עיכוב מקסימלי של כמה שניות לדף."
+     ]
+    },
+    {
+     "title": "When an audit fails",
+     "paragraphs": [
+      "אם דף אינו נגיש, חסום, כבד מדי או מחזיר שגיאה, Clairmark מציג הודעה ברורה ואינו מניב ניקוד. ציון אפס אינו אומר \"אתר גרוע\": זה אומר \"דפים שלא נקראו\".",
+      "אתה יכול להפעיל מחדש את הביקורת מדף השגיאה. אם האתר עבר ביקורת זה עתה, מגבלת הדומיינים מחייבת אותך להמתין מספר דקות."
+     ]
+    },
+    {
+     "title": "Free trial limits",
+     "paragraphs": [
+      "חלה מגבלה פשוטה כדי למנוע שימוש לרעה: 5 ביקורות לשעה ולכל כתובת, ורק ביקורת אחת לדומיין כל 30 דקות. ערכים אלה מוצגים בדף /audit."
+     ],
+     "note": "הביקורת קוראת את ה-HTML שנשלח על ידי השרת. זה לא מפעיל את JavaScript של האתר שלך: אם התוכן שלך מוצג רק לאחר הטעינה בדפדפן, ייתכן שהוא לא ייראה."
+    }
+   ]
+  },
+  {
+   "slug": "lire-son-score",
+   "title": "קרא את הציון שלך ואת חמשת ציוני המשנה שלו",
+   "excerpt": "ציון מתוך 100, ניסוח, תאריך, שישה עמודים משוקללים (22 / 24 / 22 / 14 / 16 / 2) ועשרים ושישה קריטריונים המכוונים לביטחון ואיכות: כיצד לפרש את התוצאה מבלי לפרש אותה יתר על המידה.",
+   "category": "Understanding the score",
+   "updated": "2026-12-23",
+   "readMinutes": 4,
+   "intro": "הציון הכולל מסכם את איכות ההוכחה החברתית שלך בדפים הנקראים, נכון למועד הביקורת. הוא תמיד מלווה בניסוח שלו, לעולם לא בצבע לבד.",
+   "sections": [
+    {
+     "title": "The three thresholds",
+     "bullets": [
+      "מוצק (70 עד 100): הראיות מרגיעות. נותר לתחזק אותם ולתארך אותם.",
+      "להתחזק (40 עד 69): הבסיס נמצא שם. שלושה תיקונים ממוקדים כבר משנים תפיסה.",
+      "קריטי (0 עד 39): חסר אמון בביקור הראשון. התחל עם הניצחונות המהירים ביותר."
+     ]
+    },
+    {
+     "title": "ששת העמודים",
+     "paragraphs": [
+      "ששת עמודי התווך משוקללים (אמינות המו\"ל 22, המלצות וחוות דעת 24, איכות השירות 22, קובצי Cookie ופרטיות 14, אבטחה ונתונים 16, פריסה משנית 2): פרטי עשרים ושישה הקריטריונים ונקודותיהם פומביות בעמוד /שיטה.",
+      "קריטריון שאי אפשר למדוד בדפים הנקראים מסומן \"לא נמדד\": הוא שווה 0 נקודות מוסברות והוא מחוץ לפוטנציאל בר ההשבה. No score is inflated.",
+      "A score of 60 with 20 in Visible Evidence and 5 in Transparency cannot be corrected like a score of 60 consistent with 12 everywhere. First look at the lowest pillar and the points still recoverable."
+     ]
+    },
+    {
+     "title": "שלושת המכשולים העדיפות",
+     "paragraphs": [
+      "The free display highlights three obstacles classified in relation to the points gained and the effort required. A 6-point criterion with low effort comes before an 8-point criterion that requires rewriting three pages.",
+      "Each brake is accompanied by its proof (excerpt, source URL or capture) and a correction path. הובלה היא לא ביקורת: היא פעולה קונקרטית, הניתנת לבדיקה במהלך הביקורת הבאה."
+     ]
+    },
+    {
+     "title": "מה הציון לא אומר",
+     "paragraphs": [
+      "The score does not measure the true honesty of the company, the quality of your product, or your future sales. It observes what a visitor can check on public pages at the time of the audit.",
+      "Two sites with the same score can have very different situations. השתמש בניקוד כצילום מתוארך, לא כפסק דין."
+     ],
+     "note": "שני ניתוחים של אותו אתר ללא שינוי, באותו יום, נותנים בדיוק אותו ציון. אתר שמשתנה מקבל ציון חדש, גם מתוארך."
+    }
+   ]
+  },
+  {
+   "slug": "installer-le-badge",
+   "title": "התקן את התג באתר שלך",
+   "excerpt": "התג מציג את הציון שלך ואת תאריך הביקורת שלו, ומקשרים לדוח הציבורי שלך. הנה הקוד להעתקה והכללים שיש לפעול לפיהם.",
+   "category": "Badge and report",
+   "updated": "2026-12-23",
+   "readMinutes": 3,
+   "intro": "התג הציבורי הוא תמונת SVG המוגשת על ידי Clairmark. הוא מכיל את הציון שלך, את תאריך הביקורת וקישור לדוח הציבורי שלך. זה ניטרלי: אין צבע ניקוד, המספר נשאר המרכיב הגדול ביותר.",
+   "sections": [
+    {
+     "title": "Retrieve the code",
+     "paragraphs": [
+      "בתום ביקורת, דף התוצאות מציג את התג והקוד לשילוב. עמוד ייעודי, /badge/[id], מציג תצוגה מקדימה של רקע כהה ובהיר, עם הקוד המלא."
+     ],
+     "bullets": [
+      "הקוד הוא קישור אל /rapport/[id] המכיל תמונה /badge/[id]/svg.",
+      "העתק אותו כפי שהוא לכותרת התחתונה או לקטע \"הם סומכים עלינו\" באתר שלך.",
+      "הרוחב והגובה מסופקים בקוד כדי למנוע מהדף לקפוץ בעומס."
+     ]
+    },
+    {
+     "title": "What the badge displays",
+     "paragraphs": [
+      "הטקסט מורכב תמיד באופן הבא: \"Clairmark · נבדק ב-22/12/2026 · 84/100 · חשב את שלך →\". הציון הוא המספר הגדול ביותר, התאריך הוא חובה.",
+      "לאחר 90 יום, האזכור \"לעדכן\" מתווסף אוטומטית עד לביקורת הבאה שלך. אתה לא צריך לשנות שום דבר באתר שלך."
+     ]
+    },
+    {
+     "title": "What is prohibited",
+     "bullets": [
+      "שנה את הציון, התאריך או הטקסט של התג: התמונה נוצרת על ידי Clairmark, הפרמטר לא קיים.",
+      "צור מחדש תג המחקה את Clairmark ללא ביצוע ביקורת.",
+      "השאר תג \"להתעדכן\" במשך חודשים: הפעל שוב ביקורת כדי לעדכן אותו."
+     ]
+    },
+    {
+     "title": "והדו\"ח הציבורי?",
+     "paragraphs": [
+      "התג מצביע על דוח הביקורת הציבורי המלא. דוח זה קריא לכולם: הוא המקביל של התג. אם נתונים כלשהם מטרידים אותך, הליך המחלוקת מתואר ב/משפטי/נסיגה ובמאמר \"התמודדות עם ניקוד\"."
+     ]
+    }
+   ]
+  },
+  {
+   "slug": "revendiquer-un-domaine",
+   "title": "תבע דומיין",
+   "excerpt": "למה לתבוע דומיין, איך זה יעבוד ומה אתה יכול לעשות בזמן שאתה מחכה לפתיחת חשבונות.",
+   "category": "חשבון ודומיין",
+   "updated": "2026-12-23",
+   "readMinutes": 2,
+   "intro": "כל אחד יכול לבקר אתר ציבורי, כולל שלך. תביעת דומיין מאפשרת לך לצרף ביקורת, תגים ומנויים לצמיתות לארגון שלך.",
+   "sections": [
+    {
+     "title": "בשביל מה תביעה?",
+     "bullets": [
+      "הוכח שאתה מנהל את האתר, כדי להופיע כבעלים של התג ולדווח.",
+      "קבץ מספר ביקורות עוקבות באותו אתר ועקוב אחר ההתקדמות שלך.",
+      "קבל הודעות שימושיות (תג לעדכון, תגובה למחלוקת)."
+     ]
+    },
+    {
+     "title": "איך זה יעבוד",
+     "paragraphs": [
+      "The claim will be made by a text file placed at the root of the site, for example https://votre-site.fr/clairmark.txt, containing a unique code displayed in your space. שיטה אחרת (רישום DNS) עשויה להיות מוצעת עבור אתרים ללא גישה לקבצים.",
+      "הקוד מאומת על ידי Clairmark על ידי קריאת הכתובת הציבורית. תביעה לעולם אינה מתקבלת על פי בקשה פשוטה באמצעות דואר אלקטרוני."
+     ]
+    },
+    {
+     "title": "מצב נוכחי",
+     "paragraphs": [
+      "חשבונות נפתחים (אימייל או חיבור לגוגל) ומאפשרים לך לעקוב אחר עד 3 אתרים ולצרף ביקורת. תביעת דומיין באמצעות קובץ או DNS עדיין אינה זמינה: אימות בעלות על אתר אינו מופעל.",
+      "בינתיים, הפעל ביקורת מ- /audit. האתר המבוקר והדוח הציבורי שלו נשמרים; שום נתונים לא אובדים."
+     ],
+     "note": "בדוק כעת שיש לך גישה לקבצי האתר שלך או לאזור ה-DNS שלו: זהו התנאי היחיד לתביעת דומיין מאוחר יותר."
+    }
+   ]
+  },
+  {
+   "slug": "contester-un-score",
+   "title": "ערער על ניקוד או בקש משיכה",
+   "excerpt": "האם לדעתך דיווח שקרי, קריאה שגויה או לא הוגן? להלן ההליך, המועדים ומה מתחייבת קליירמרק לעשות.",
+   "category": "תג ודיווח",
+   "updated": "2026-12-23",
+   "readMinutes": 3,
+   "intro": "ביקורת מנתחת דפים ציבוריים באופן אוטומטי. כלל יכול להיות שגוי: ציטוט שגוי, עמוד שלא נקרא, תאריך שפורש לא נכון. בשביל זה מתוכננת המחאה.",
+   "sections": [
+    {
+     "title": "מי יכול להתווכח",
+     "paragraphs": [
+      "מנהל האתר המבוקר, או כל אדם המוכיח אינטרס לגיטימי (עובד, סוכנות מנדט, אדם שצוטט בעדות). בקשה אנונימית ללא אתר מזוהה עשויה לעבור עיבוד אם היא נוגעת לתוכן שגוי בעליל."
+     ]
+    },
+    {
+     "title": "איך שולחים בקשה",
+     "paragraphs": [
+      "כתוב מדף /צור קשר על ידי בחירת הנושא \"ערעור על ציון\". Indicate the site address, the report identifier if you have it, the criterion concerned and the proof which contradicts the finding (page extract, link, capture).",
+      "A dedicated box will be opened when the accounts are available. For the moment, the request is recorded by the contact form and processed manually."
+     ]
+    },
+    {
+     "title": "מועדים ומעקב",
+     "bullets": [
+      "Acknowledgment of receipt: immediately upon sending the form.",
+      "Reasoned response: within 10 working days in principle.",
+      "If the dispute is founded: the finding is corrected, the audit is relaunched and the score updated with the date of the new control.",
+      "If personal data is in question: the withdrawal or rectification is made without undue delay, and at the latest within 30 days."
+     ]
+    },
+    {
+     "title": "ביטול דו\"ח פומבי",
+     "paragraphs": [
+      "The withdrawal of a public report or a badge is studied as a priority when requested by the site manager, or when content cites a person without legal basis. Details can be found on the /legal/withdrawal page."
+     ],
+     "note": "A dispute is never a reason for anger or sanction: it is a normal mechanism of an automatic audit. You can also contest an audit that concerns you even though you have not requested anything."
+    }
+   ]
+  },
+  {
+   "slug": "donnees-personnelles",
+   "title": "הנתונים האישיים שלך והביקורת",
+   "excerpt": "What data Clairmark processes, how long it keeps it, and how to exercise your rights when you are cited in an audit.",
+   "category": "נתונים ופרטיות",
+   "updated": "2026-12-23",
+   "readMinutes": 3,
+   "intro": "Clairmark מנתח דפים ציבוריים. These pages may contain names, photos and positions of people cited in testimony. הנה אופן עיבוד המידע הזה.",
+   "sections": [
+    {
+     "title": "מה אנו רושמים במהלך ביקורת",
+     "bullets": [
+      "כתובת האתר ותאריך הביקורת.",
+      "הציון, הממצאים והראיות: קטעי טקסט קצרים, כתובת ה-URL של המקור ואם אפשר, צילום מסך.",
+      "טביעת אצבע טכנית של כתובת ה-IP של האדם שמפעיל את הביקורת (מגובשת, מעולם לא נשמרה בטקסט רגיל) כדי להחיל את מגבלת הביקורת."
+     ]
+    },
+    {
+     "title": "מה שאנחנו לא עושים",
+     "paragraphs": [
+      "אנו לא יוצרים פרופיל פרסומי, איננו מוכרים כל מידע מחדש ואיננו שולחים הודעות כלשהן לאנשים שצוטטו בעדויות.",
+      "התמציות שנשמרו מוגבלות למה שמצדיק את הממצא. ציטוט ארוך קטוע."
+     ]
+    },
+    {
+     "title": "הזכויות שלך",
+     "paragraphs": [
+      "אתה יכול לבקש גישה, תיקון או מחיקה של נתונים הנוגעים לך, ולהתנגד לעיבודם. כתוב דרך דף /contact או לכתובת ליצירת קשר המצוינת בהודעות המשפטיות.",
+      "תשובה תינתן תוך 30 יום. בבקשה לביטול תמצית המצטטת אותך, הטיפול מואץ."
+     ],
+     "note": "The retention periods, legal basis and list of subcontractors are detailed in the confidentiality policy (/legal/confidentialite) and on /legal/subcontractors."
+    }
+   ]
+  },
+  {
+   "slug": "facturation",
+   "title": "חיוב, תשלום ומנויים",
+   "excerpt": "מה הכיסוי של ה-Pro and Agency, המחיר שלהם לא כולל מע\"מ, המע\"מ שנוסף לתשלום וכיצד עובד התשלום המאובטח על ידי Whop.",
+   "category": "חשבון ודומיין",
+   "updated": "2026-12-23",
+   "readMinutes": 2,
+   "intro": "הביקורת, הציון והדוח המלא הינם בחינם. הצעות המקצוענים והסוכנות משולמות, מדי חודש, ללא התחייבות, ומשולמות באופן מקוון על ידי Whop.",
+   "sections": [
+    {
+     "title": "מה חינמי היום",
+     "bullets": [
+      "הביקורת באתר ציבורי והציון המתוארך שלו.",
+      "The full report: six sub-scores, the 26 criteria, each evidence cited and the action plan.",
+      "The SVG public badge, associated public report and tracking of 3 sites with a free account."
+     ]
+    },
+    {
+     "title": "הצעות בתשלום",
+     "bullets": [
+      "פרו — 19 אירו לא כולל מס לחודש (לא כולל מע\"מ, מע\"מ נוסף לתשלום): יותר מ-3 אתרים, ביקורות ללא הגבלה, ניטור אוטומטי, השוואת מתחרים, ייצוא PDF.",
+      "סוכנות — 79 אירו לא כולל מס לחודש (לא כולל מע\"מ, מע\"מ נוסף לתשלום): עד 10 אתרי לקוחות, דוחות ממותגי סוכנות, תצוגה מרובת אתרים, ניטור והשוואה."
+     ]
+    },
+    {
+     "title": "תשלום וסיום",
+     "paragraphs": [
+      "Payment is made by Whop, a secure payment provider. The Pro or Agency button on the /rates page opens the Whop payment page; Clairmark אינה שומרת כל פרטי בנק.",
+      "The subscription is monthly, without commitment, and can be canceled at any time. הפסקה נכנסת לתוקף בתום התקופה שכבר שולמה, ללא החזר יחסי. ליחידים יש זכות משיכה של 14 יום. Details are in the conditions of sale (/legal/cgv)."
+     ],
+     "note": "After payment, your /app space displays the active offer. שאלה לגבי מדגם? Write via /contact, subject “Billing and paid offers”."
+    }
+   ]
+  },
+  {
+   "slug": "score-critique",
+   "title": "מה עושים עם ציון קריטי?",
+   "excerpt": "ציון מתחת ל-50 אינו עונש. Five simple actions, classified by effort, to get back on track in a few days.",
+   "category": "הבנת הציון",
+   "updated": "2026-12-23",
+   "readMinutes": 4,
+   "intro": "ציון קריטי פירושו שמבקר שמגלה את האתר שלך מוצא מעט ראיות ניתנות לאימות, או מוצא אותן מאוחר מדי. אלה חדשות טובות: הקריטריונים הנוגעים בדבר מתוקנים לעתים קרובות ללא שיפוץ.",
+   "sections": [
+    {
+     "title": "שבוע 1: תיקונים במאמץ נמוך",
+     "bullets": [
+      "הוסף המלצה קצרה עם שם פרטי, תפקיד וחברה תחת הכותרת הראשית שלך.",
+      "הצג כתובת אימייל בדומיין שלך, ואם אפשר כתובת טלפון או דואר.",
+      "השלם את דף ההודעות המשפטיות: טופס משפטי, רישום, כתובת, מנהל פרסום.",
+      "בדקו שכל קישור בכותרת התחתונה מוביל לעמוד שקיים (מחירים, לקוחות, יצירת קשר, סודיות)."
+     ]
+    },
+    {
+     "title": "שבוע 2: אותנטיות",
+     "paragraphs": [
+      "בקש משני או שלושה לקוחות אישור להציג את שמם, כותרת, תמונה ותאריך האיסוף שלהם. הוסף קישור לפרופיל הלינקדאין או לפלטפורמת הביקורת שלהם.",
+      "אם אין לך עדיין לקוחות, הראה מה אתה יכול להוכיח: תוצאות בדיקה, התחייבויות עיצוב, ניסיון חינם ללא כרטיס אשראי, נוכחות אמיתית של הצוות."
+     ]
+    },
+    {
+     "title": "שבוע 3 ו-4: שקיפות והוכחת סמכות",
+     "paragraphs": [
+      "פרסם דף \"ביקורות\" שמסביר כיצד אתה אוסף ווטרינרית המלצות. קשר את הלוגו של הלקוחות שלך לתיאורי מקרה קצרים עם מספר.",
+      "הוסף לפחות מחקר מקרה כמותי אחד: מצב ראשוני, פעולה, תוצאה מדודה. שניים עדיפים על אחד."
+     ]
+    },
+    {
+     "title": "לאחר מכן הפעל שוב את הביקורת",
+     "paragraphs": [
+      "הפעל מחדש את הביקורת לאחר כל קבוצת תיקונים. The score is dated: it is the progress between two dates which proves your progress."
+     ],
+     "note": "לעולם אל תשנה תג ביד או תציג ניקוד מיושן. Let the badge update via a new audit, and remove it until you are satisfied with the score."
+    }
+   ]
+  },
+  {
+   "slug": "widget-auto-actualise",
+   "title": "התקן את הווידג'ט המרענן את עצמו",
+   "excerpt": "תג שעוקב אוטומטית אחר הביקורת האחרונה שהושלמה באתר, מבלי להדביק מחדש את הקוד עבור כל ביקורת.",
+   "category": "תג ודיווח",
+   "updated": "2026-12-23",
+   "readMinutes": 2,
+   "intro": "הווידג'ט המרענן את עצמו זמין עבור תוכניות Pro וסוכנות. הוא תמיד מציג את הציון העדכני ביותר של האתר, ללא התערבות ידנית.",
+   "sections": [
+    {
+     "title": "אחזר את הקוד",
+     "paragraphs": [
+      "במרחב שלך, פתח אתר במעקב. אם ההצעה שלך היא פרו או סוכנות, הקטע \"ווידג'ט מעודכן אוטומטית\" מציג את הקוד להעתקה."
+     ],
+     "bullets": [
+      "הדבק את הקוד פעם אחת באתר שלך (כותרת תחתונה או כותרת עליונה).",
+      "הסקריפט עצמו יוצר את מיקומו ומציג ב-Shadow DOM: שום סגנון של האתר המארח לא שובר אותו.",
+      "לא נעשה שימוש בקובצי Cookie או ב-localStorage."
+     ]
+    },
+    {
+     "title": "איך זה מתעדכן",
+     "paragraphs": [
+      "הווידג'ט בודק את ה-ETag כל 15 דקות ובכל פעם שאתה חוזר לטאב. זה מושהה אם זה לא נראה. אם הביקורת היא יותר מ-90 יום, היא מציגה \"לרענן\"."
+     ]
+    },
+    {
+     "title": "חידוש מפתח",
+     "paragraphs": [
+      "כפתור \"חידוש מפתח\" מבטל את תוקף המפתח הישן ויוצר מפתח חדש. לאתר חינמי אין מפתח והוא רואה את מסך ההצעה Pro במקום זאת."
+     ]
+    }
+   ]
+  }
+ ],
+ "legal": [
+  {
+   "slug": "mentions",
+   "title": "הודעות משפטיות",
+   "updated": "2026-12-23",
+   "intro": "Information on the publisher of Clairmark, its hosting and payment providers, and the ownership of its content. בהתאם לחוק האמון בכלכלה הדיגיטלית, הודעות אלו מובאות לידיעת המשתמשים.",
+   "sections": [
+    {
+     "title": "עורך האתר",
+     "paragraphs": [
+      "Clairmark הוא שירות שפורסם בפריז, צרפת, על ידי פול דיומא, יחיד.",
+      "No company is incorporated: Clairmark has no corporate form, no share capital, or registration number. פול דיומא הוא מנהל ההוצאה לאור.",
+      "ליצירת קשר: fcostalulu@gmail.com, או בטופס בדף /צור קשר."
+     ],
+     "note": "Clairmark אינה גובה מע\"מ. הצעות בתשלום מוצגות לא כולל מיסים; מע\"מ ישים מתווסף על ידי Whop בקופה."
+    },
+    {
+     "title": "ספקי אירוח ושירותים טכניים",
+     "bullets": [
+      "Vercel Inc.: אירוח והרצה של אפליקציית Clairmark.",
+      "Supabase: מסד נתונים, אימות חשבון ואחסון לכידה, באזור eu-west-1 (האיחוד האירופי).",
+      "Whop: payment processing and management of Pro and Agency subscriptions.",
+      "Google: ספק זהות, משמש רק אם תבחר \"המשך עם Google\"."
+     ],
+     "links": [
+      {
+       "label": "Vercel Inc. - מידע משפטי ופוליטי",
+       "href": "https://vercel.com/legal"
+      },
+      {
+       "label": "Supabase - מידע משפטי",
+       "href": "https://supabase.com/legal"
+      },
+      {
+       "label": "וופ - תנאי שימוש",
+       "href": "https://whop.com/tos/"
+      },
+      {
+       "label": "וופ - מדיניות פרטיות",
+       "href": "https://whop.com/privacy/"
+      },
+      {
+       "label": "גוגל - מדיניות פרטיות",
+       "href": "https://policies.google.com/privacy"
+      }
+     ]
+    },
+    {
+     "title": "קניין רוחני",
+     "paragraphs": [
+      "The Clairmark brand, the name, the graphics, the score grid, the texts of the editorial pages and the site code are protected by intellectual property rules. כל העתקה בלתי מורשית אסורה.",
+      "דוחות ביקורת ציבוריים כוללים תמציות קצרות מדפים ציבוריים של האתרים המבוקרים. תמציות אלו מובאות כהוכחה לממצא, בהתאם לזכות הציטוט, ונבוטלות לפי בקשה מוצדקת."
+     ]
+    },
+    {
+     "title": "אופי השירות",
+     "paragraphs": [
+      "Clairmark הוא כלי מידע שמקבל הוכחות חברתיות הנראות בדפים ציבוריים. הציונים הינם אינדיקטיביים, מתוארכים ואינם מהווים לא הסמכה, לא ביקורת משפטית, ולא ערובה לאיכות או התאמה.",
+      "לא ניתן לשנות ציונים ותגים על ידי אתרים מבוקרים. הליך המחלוקת והביטול מתואר בדף /legal/ביטול."
+     ]
+    },
+    {
+     "title": "קישורים ואחריות",
+     "paragraphs": [
+      "דפים ציבוריים עשויים להכיל קישורים לאתרי צד שלישי (פלטפורמות ביקורת, עיתונות, אתרי לקוחות). ל-Clairmark אין שליטה על תוכן זה ואינה נושאת באחריות לגביו.",
+      "The publisher makes every effort to ensure the availability of the site and the accuracy of the information, without being able to guarantee the total absence of errors or interruptions. ניתן למצוא מגבלות מפורטות של אחריות בתנאי השימוש הכלליים (/legal/cgu)."
+     ]
+    }
+   ]
+  },
+  {
+   "slug": "cgu",
+   "title": "תנאי שימוש כלליים",
+   "updated": "2026-12-23",
+   "intro": "These conditions govern the use of the Clairmark site and its services: public audit of an address, customer account, report, badge and information pages. בשימוש באתר אתה מסכים לתנאים אלה.",
+   "sections": [
+    {
+     "title": "מטרת והגדרת השירות",
+     "paragraphs": [
+      "Clairmark מפורסם על ידי Paul Dumas, פרטי (ראה את ההודעות המשפטיות ב-/legal/mentions). הוא מנתח דפי אינטרנט ציבוריים ומפיק ציון מתוך 100, ממצאים מלווים בראיות והצעות לתיקון. השירות הנגיש ללא חשבון מכונה להלן \"ניסיון חינם\".",
+      "השירות ניתן \"כמות שהוא\". The scores have an informative value: they describe the social proof detected on the pages read on a given date, not the actual quality of the company."
+     ]
+    },
+    {
+     "title": "גישה לשירות",
+     "paragraphs": [
+      "תקופת הניסיון החינמית אינה דורשת חשבון. It is subject to reasonable limits, displayed on the /audit page: number of audits per hour and per address, and time between two audits of the same domain. מגבלות אלו עשויות להשתנות כדי לשמר את השירות.",
+      "דוח הביקורת המלא (ציון, עמודי תווך, 26 קריטריונים וראיות) הוא בחינם וללא מנעולים. חשבון חינמי מאפשר לך לעקוב אחר עד 3 אתרים, עם ההיסטוריה ותוכנית הפעולה שלהם. Paid offers (Pro: more than 3 sites, unlimited audits, automatic monitoring, competitor comparison, PDF export; Agency: 10 client sites, reports to the brand) are subscribed via the /rates page and paid online by Whop."
+     ]
+    },
+    {
+     "title": "מה שאתה מסכים לא לעשות",
+     "bullets": [
+      "התחל ביקורת אוטומטית המונית, עוקף מגבלות או נסה לבקר כתובות פנימיות או פרטיות.",
+      "השתמש בשירות כדי להטריד, לזלזל או למקד כל אדם או חברה.",
+      "לשכפל, לשנות או לחקות תג או דו\"ח באופן המצביע על הסמכה או ציון שונה מזה של הביקורת.",
+      "הכנס תוכן לא חוקי, וירוסים או סקריפטים לטפסי האתר."
+     ]
+    },
+    {
+     "title": "דיווחים פומביים, תגים והפגנות",
+     "paragraphs": [
+      "ביקורת שהושלמה מייצרת דוח ציבורי וקריא ותג מתוארך שהאתר המבוקר יכול להציג. לא ניתן לשנות את הציון על ידי האתר המבוקר; זה משתנה רק עם ביקורת חדשה, או לאחר אתגר מבוסס.",
+      "כל נושא נתונים רשאי לבקש תיקון או הסרה בתנאים המתוארים ב-/legal/removal. הבקשות מעובדות בתום לב ובמסגרת הזמן שצוינה."
+     ]
+    },
+    {
+     "title": "אחריות",
+     "paragraphs": [
+      "Clairmark uses reasonable means to provide a deterministic score and accurate evidence, without guaranteeing that the analysis reflects the entire reality of a site: the engine reads at most four public pages and does not execute JavaScript.",
+      "המפרסם אינו יכול לשאת באחריות להחלטות מסחריות המתקבלות על בסיס ניקוד. נזק עקיף, אובדן מחזור או אובדן נתונים אינם נכללים בהיקף המותר בחוק."
+     ]
+    },
+    {
+     "title": "שינוי, סיום וחוק החל",
+     "paragraphs": [
+      "תנאים אלה עשויים להשתנות כדי לקחת בחשבון התפתחויות בשירות או בתקנות. הגרסה הרלוונטית היא תמיד זו המתפרסמת בדף זה, עם תאריך העדכון שלה.",
+      "אתה יכול להפסיק להשתמש בשירות בכל עת ולמחוק את חשבונך מ-/app/account. אנו עשויים להשעות את הגישה במקרה של הפרה חמורה, לאחר מידע כאשר הנסיבות יאפשרו זאת. החוק הצרפתי חל; ניתן לתבוע בתי המשפט בצרפת עם סמכות שיפוט טריטוריאלית, בכפוף לכללי ההגנה החלים על צרכנים."
+     ]
+    }
+   ]
+  },
+  {
+   "slug": "cgv",
+   "title": "תנאי מכירה כלליים",
+   "updated": "2026-12-23",
+   "intro": "תנאים אלה חלים על הצעות Clairmark בתשלום (פרו וסוכנות), המנויים באינטרנט ובתשלום על ידי Whop. הם חלים על כל מנוי חודשי שנערך על / תעריפים.",
+   "sections": [
+    {
+     "title": "הצעות ומחירים",
+     "bullets": [
+      "Free — €0: up to 3 sites monitored, full report for each audit (score, five sub-scores, 26 criteria and evidence), action plan, history, public report and badge.",
+      "Pro — €19 excluding tax / month (excluding VAT, VAT added to payment): more than 3 sites, unlimited audits, automatic monitoring and planned reminders, competitor comparison, PDF export of the report.",
+      "סוכנות — 79 אירו לא כולל מס לחודש (לא כולל מע\"מ, מע\"מ נוסף לתשלום): עד 10 אתרי לקוחות, דוחות ממותגי סוכנות, תצוגה מרובת אתרים, ניטור והשוואה."
+     ],
+     "note": "Clairmark אינה גובה מע\"מ. המחירים מצוינים ללא מיסים; מע\"מ ישים מתווסף על ידי Whop בקופה."
+    },
+    {
+     "title": "הזמנה ותשלום",
+     "paragraphs": [
+      "התשלום מתבצע באופן מקוון על ידי Whop, ספק תשלומים מאובטח. אין פרטי בנק מאוחסנים על ידי Clairmark. המנוי מופעל לאחר אישור התשלום על ידי Whop.",
+      "קבלות וחשבוניות מונפקות על ידי Whop ונגישות מ-Whop. Clairmark שומרת רק את המידע הדרוש למעקב אחר גישה (מבצע, סטטוס מנוי ומזהה Whop). המנוי חודשי, ללא התחייבות, ניתן לחידוש בהסכמה שבשתיקה. ניתן לסיים אותו בכל עת; הסיום נכנס לתוקף בתום התקופה שכבר שולמה, ללא החזר יחסי אלא אם נקבע אחרת בחוק."
+     ]
+    },
+    {
+     "title": "זכות משיכה",
+     "paragraphs": [
+      "If you subscribe as a consumer, you have a period of fourteen days from the conclusion of the contract to exercise your right of withdrawal, without reason. For digital content provided immediately, you will be invited to expressly request execution before the end of this period and to waive your right of withdrawal for this content.",
+      "For a professional, the right of withdrawal does not apply. מחווה מסחרית עשויה להיחשב במקרה של קושי טכני מוכח."
+     ]
+    },
+    {
+     "title": "ביצוע, זמינות והחזר",
+     "paragraphs": [
+      "Clairmark מתחייבת לספק גישה מנויים באמצעים סבירים. השירות ניתן ללא אחריות לזמינות מוחלטת; Planned interruptions are reported on the /status page when possible.",
+      "אם לא ניתן היה לספק גישה עקב חסימה טכנית על ידי Clairmark, הסכום המתאים יוחזר לפי בקשה. אתר שאינו נגיש או אוסר קריאה ב-robots.txt אינו מעורר החזר אם הוא מדווח לפני הרכישה, אך דוח שלא נמסר תמיד מקבל החזר."
+     ]
+    },
+    {
+     "title": "חובות הלקוח",
+     "paragraphs": [
+      "הלקוח מתחייב כי יש לו את הסמכות הנדרשת לבקש ביקורת באתר הנוגע בדבר. נאסר עליך למכור מחדש גישה לדוח יחיד או לשתף חשבון Pro מחוץ לארגון שלך.",
+      "For the Agency offer, the agency remains responsible for the use it makes of the reports provided to its clients, including any “payment” or “certification” mentions that it might be tempted to add."
+     ]
+    },
+    {
+     "title": "ערבויות ומחלוקות",
+     "paragraphs": [
+      "Clairmark לא מינתה מתווך צרכני. במקרה של מחלוקת, תחילה ייחפש פתרון ידידותי עם המפרסם, אליו ניתן ליצור קשר בכתובת fcostalulu@gmail.com. משלא כן, ניתן לתבוע את בתי המשפט המוסמכים בצרפת בתנאים הקבועים בחוק, מבלי לשלול מהצרכן את כללי ההגנה החלים עליו."
+     ]
+    }
+   ]
+  },
+  {
+   "slug": "confidentialite",
+   "title": "מדיניות פרטיות",
+   "updated": "2026-12-23",
+   "intro": "This policy explains what personal data Clairmark processes, why, for how long, and how to exercise your rights, in accordance with the General Data Protection Regulation (GDPR) and the Data Protection Act.",
+   "sections": [
+    {
+     "title": "בקר נתונים",
+     "paragraphs": [
+      "בקר הנתונים הוא פול דיומא, מוציא לאור פרטי של Clairmark. לכל שאלה הקשורה לנתונים שלך, כתוב לכתובת fcostalulu@gmail.com או השתמש בטופס בדף /צור קשר.",
+      "אף קצין הגנת מידע (DPO) לא הוגדר: הבקשות מעובדות על ידי פול דיומא."
+     ]
+    },
+    {
+     "title": "נתונים מעובדים ובסיסים משפטיים",
+     "bullets": [
+      "Audit of a public site: site address, date, findings and evidence (extracts from public pages that may contain names and functions). Legal basis: legitimate interest in providing an information service on social proof (article 6.1.f of the GDPR).",
+      "גבול ביקורת: גיבוב של כתובת IP וחותמת זמן. Legal basis: legitimate interest in preventing abuse.",
+      "Customer account: name, email address, Supabase Auth identifier, sites monitored, audits, action plan checked and active offer. If you use \"Continue with Google\", Google transmits your email address and profile name. Legal basis: execution of the contract (article 6.1.b of the GDPR).",
+      "תשלום ומנוי: מבצע מנוי, סטטוס מנוי ומזהה Whop. פרטי הבנק מעובדים על ידי Whop, לעולם לא על ידי Clairmark. Legal basis: execution of the contract and legitimate interest in managing access to paid offers.",
+      "בקשות ליצירת קשר ומחלוקת: שם, כתובת דואר אלקטרוני, הודעה, אתר הנוגע בדבר ומסמכים אפשריים. Legal basis: legitimate interest to respond and fulfillment of a pre-contractual measure or legal obligation for opt-out requests."
+     ]
+    },
+    {
+     "title": "חיי מדף",
+     "bullets": [
+      "ביקורות, ממצאים, ראיות ודוחות פומביים: נשמרים עד לביטולם או החלפתם, ולא יותר מ-24 חודשים לאחר ביקורת האתר האחרונה.",
+      "צילומי מסך (האפשרות מושבתת כברירת מחדל): 12 חודשים לכל היותר.",
+      "חשבון לקוח: עד למחיקת החשבון, מה שמוחק מיידית את הפרופיל, האתרים והביקורות הנלוות.",
+      "הגבלת ביקורת טביעות אצבע IP: 24 שעות.",
+      "בקשות ליצירת קשר ומחלוקת: 24 חודשים לאחר סגירת הבקשה.",
+      "יומני אבטחה טכניים: 12 חודשים.",
+      "קבלות וחשבוניות: נשמרות על ידי Whop למשך כל משך הזמן שלה, נגישות מחשבון ה-Whop שלך."
+     ]
+    },
+    {
+     "title": "נמענים והעברות",
+     "paragraphs": [
+      "הנתונים מעובדים על ידי Paul Dumas ועל ידי ספקי השירותים הטכניים המפורטים בדף /legal/contractors: Vercel Inc. (אפליקציה), Supabase (בסיס נתונים, אימות ואחסון), Whop (תשלומים ומנויים) ואם תבחר, גוגל (חיבור גוגל). הם לא נמכרים ולא מושכרים.",
+      "מסד הנתונים של Supabase המשמש עבור Clairmark מתארח באזור eu-west-1 (האיחוד האירופי). Vercel Inc., Whop ו-Google מבוססות בארצות הברית ועשויות לעבד נתונים מחוץ לאיחוד האירופי; מדיניות ההעברה וההתחייבויות שלהם נגישים מהדף /legal/contractors."
+     ]
+    },
+    {
+     "title": "הזכויות שלך",
+     "paragraphs": [
+      "יש לך זכות גישה, תיקון, מחיקה, הגבלה, התנגדות וניידות של הנתונים שלך. אתה יכול גם להגדיר קווים מנחים למה שקורה לנתונים שלך לאחר מותך.",
+      "למימוש זכויות אלו, כתוב לכתובת fcostalulu@gmail.com או דרך /contact תוך ציון נושא הבקשה. מענה ניתן תוך חודש, ניתן להארכה בחודשיים במקרה של בקשה מורכבת. אתה יכול להגיש תלונה ל-CNIL (www.cnil.fr) אם אתה סבור שזכויותיך אינן מכובדות."
+     ]
+    },
+    {
+     "title": "אבטחה, חיפוש ותקשורת",
+     "paragraphs": [
+      "הגישה לנתונים מוגבלת, החלפות עם האתר מוצפנות והסיסמאות מנוהלות על ידי Supabase Auth: Clairmark לעולם לא מאחסנת אותן בטקסט רגיל. דפים ציבוריים שנותחו מטופלים כאל תוכן לא מהימן: שום סקריפט לא מופעל.",
+      "Clairmark אינה מבצעת שום חיפוש אוטומטי או שליחת הודעות לאנשים שצוטטו בדפים המבוקרים. המיילים האוטומטיים היחידים המקושרים לחשבונות הם אלה מ-Supabase Auth (שחזור סיסמה, ואישור או שינוי כתובת אם הופעל)."
+     ]
+    }
+   ]
+  },
+  {
+   "slug": "cookies",
+   "title": "עוגיות ומעקבים",
+   "updated": "2026-12-23",
+   "intro": "דף זה מסביר באילו קובצי Cookie נעשה שימוש ב-Clairmark ומדוע אינך רואה באנר הסכמה.",
+   "sections": [
+    {
+     "title": "מה משמש היום",
+     "paragraphs": [
+      "Clairmark אינה משתמשת בקובצי Cookie של פרסום, במעקב אחר רשתות חברתיות או בכל כלי מדידת קהל. הגופנים מתארחים בעצמם: לא מתבצעת שיחה לגוגל גופנים או לכל צד שלישי אחר לצורך תצוגה.",
+      "מוגדרות שתי עוגיות טכניות למהדרין: קובץ ה-cookie של Supabase Auth, הנחוץ כדי להישאר מחובר לאזור הלקוחות שלך, ו-cookie cm_csrf, אסימון להגנה על טפסים מפני בקשות מזויפות (httpOnly, משך 30 יום)."
+     ]
+    },
+    {
+     "title": "למה אין סרט לראש",
+     "paragraphs": [
+      "באנר הסכמה הוא חובה עבור עוקבים שאינם נחוצים בהחלט (פרסום, מדידת קהל ללא פטור, תוכן של צד שלישי). קובצי Cookie של הפעלה ואבטחה הנחוצים בהחלט לשירות המבוקש פטורים. אנחנו מעדיפים את הפיכחון הזה על פני רצועת חזית."
+     ]
+    },
+    {
+     "title": "הדפדפן שלך",
+     "paragraphs": [
+      "אתה יכול למחוק או לחסום עוגיות בכל עת מהגדרות הדפדפן שלך. חסימת קובץ ה-cookie של הפגישה מונעת ממך להישאר מחובר לאזור הלקוחות שלך; דפים ציבוריים וביקורת ללא חשבונות נשארים נגישים. מחיקת קובץ ה-cookie cm_csrf פשוט דורשת טעינה מחדש של הטופס לפני שליחתו."
+     ]
+    }
+   ]
+  },
+  {
+   "slug": "sous-traitants",
+   "title": "קבלני משנה ונמענים",
+   "updated": "2026-12-23",
+   "intro": "רשימת ספקי השירותים שיכולים לגשת לנתונים אישיים מטעם Clairmark, עם תפקידם, מיקומם והקישור למידע המשפטי שלהם.",
+   "sections": [
+    {
+     "title": "קבלני משנה ושירותים בשימוש",
+     "bullets": [
+      "Vercel Inc. - אירוח ומפעיל את אפליקציית Clairmark. הנתונים הנוגעים בדבר: דפים שנצפו, פרטי חשבון ויומנים טכניים. חברה שהוקמה בארצות הברית.",
+      "Supabase - מסד נתונים Postgres, אימות חשבון (אימייל וגוגל) ואחסון לכידה, באזור eu-west-1 (האיחוד האירופי). Supabase Auth שולח גם אימיילים לשחזור סיסמה, ואם מופעל, אישור או שינוי כתובת.",
+      "וופ - עיבוד תשלומים וניהול מנויי Pro וסוכנות. Whop מקבל נתוני תשלום, נתוני חיוב וכתובת אימייל לרכישה; Clairmark אינה שומרת כל פרטי בנק. Whop, Inc. הוקמה בארצות הברית.",
+      "Google - ספק זהות בשימוש רק אם תבחר \"המשך עם Google\" (כתובת דוא\"ל ושם פרופיל מסופקים על ידי Google). גוגל הוקמה בארצות הברית."
+     ],
+     "links": [
+      {
+       "label": "Vercel - מדיניות ומידע משפטי",
+       "href": "https://vercel.com/legal"
+      },
+      {
+       "label": "Supabase - מידע משפטי",
+       "href": "https://supabase.com/legal"
+      },
+      {
+       "label": "וופ - תנאי שימוש",
+       "href": "https://whop.com/tos/"
+      },
+      {
+       "label": "וופ - מדיניות פרטיות",
+       "href": "https://whop.com/privacy/"
+      },
+      {
+       "label": "גוגל - פרטיות",
+       "href": "https://policies.google.com/privacy"
+      },
+      {
+       "label": "גוגל - תנאי שימוש",
+       "href": "https://policies.google.com/terms"
+      }
+     ],
+     "note": "לא נעשה שימוש בכלי חיפוש מסחרי או מדידת קהל. אין ספק שיווק בדוא\"ל מחובר."
+    },
+    {
+     "title": "נמענים פנימיים",
+     "paragraphs": [
+      "המוציא לאור, פול דיומא, ניגש לנתונים הנחוצים בהחלט לתפעול השירות ולעיבוד בקשות ליצירת קשר, נסיגה או מימוש זכויות. לאף אדם אחר אין גישה לנתוני חשבון לקוח."
+     ]
+    },
+    {
+     "title": "העברות מחוץ לאיחוד האירופי",
+     "paragraphs": [
+      "ה-Supabase של Clairmark מתארח באזור eu-west-1 (האיחוד האירופי). Vercel Inc., Whop ו-Google מבוססות בארצות הברית ועשויות לעבד נתונים מחוץ לאיחוד האירופי במסגרת ההתחייבויות החוזיות והמדיניות שלהן, הנגישות דרך הקישורים שלמעלה. לכל שאלה לגבי העברות אלו, כתוב לכתובת fcostalulu@gmail.com."
+     ]
+    }
+   ]
+  },
+  {
+   "slug": "retrait",
+   "title": "אתגר וביטול ביקורת",
+   "updated": "2026-12-23",
+   "intro": "ביקורת אוטומטית יכולה להיות שגויה, ואתר מבוקר לא תמיד מבקש לעבור ביקורת. דף זה מתאר כיצד לערער על ממצא, לתקן ציון או לבקש ביטול של דוח או תג.",
+   "sections": [
+    {
+     "title": "על מה אפשר להתווכח",
+     "bullets": [
+      "ממצא שגוי: עדות שנקראה בצורה שגויה, ייחוס לא מדויק, תאריך שפורש לא נכון, דף שלא נקרא או קישור שנבדקו בטעות כפגומים.",
+      "ציון מניתוח של אתר שהשתנה מאז, או מגרסה מיושנת של הרשת.",
+      "נוכחות של דיווח או תג פומבי שממוקדים אליך, בין אם אתה אחראי לאתר ובין אם האדם המצוטט בתמצית.",
+      "נתונים אישיים שאינם מדויקים, מוגזמים או מעובדים ללא בסיס חוקי."
+     ]
+    },
+    {
+     "title": "כיצד להגיש בקשה",
+     "paragraphs": [
+      "כתוב לכתובת fcostalulu@gmail.com או שלח את בקשתך באמצעות הטופס בדף /צור קשר, עם הנושא \"מחלוקת ציון\" או \"בקשת משיכה\". ציין את כתובת האתר, את מזהה הדוח (aud_...) אם יש לך, את הקריטריון או התמצית הרלוונטיים, וצרף את ההוכחה הסותרת את הממצא (תמצית עמוד, כתובת אתר, לכידה).",
+      "מחלוקת שנשלחה מכתובת דומיין של האתר המבוקר, או המצדיקה מנדט (סוכנות, עובד), מטופלת בעדיפות. בקשה אנונימית נבדקת אם הממצא שגוי בעליל."
+     ]
+    },
+    {
+     "title": "זמני עיבוד",
+     "bullets": [
+      "אישור הרשמה: מיידי באמצעות הטופס.",
+      "תגובה מנומקת: תוך 10 ימי עבודה ככלל.",
+      "בקשה הנוגעת לנתונים אישיים: מענה תוך 30 יום לכל היותר, וביטול או תיקון ללא דיחוי מיותר כאשר הבקשה מבוססת.",
+      "חירום (אדם קטין, נתונים רגישים, סיכון מוניטין משמעותי): אמצעי זהירות אפשרי תוך 48 שעות עבודה."
+     ]
+    },
+    {
+     "title": "מה נעשה אם הבקשה מבוססת",
+     "paragraphs": [
+      "הממצא מתוקן או שהביקורת מופעלת מחדש. הציון החדש נושא את תאריך המבחן החדש. אם הדיווח או התג הציבורי מוסרים, התג מקשר לדף המציין שהביקורת הוסרה ומדוע, מבלי לחשוף מידע סודי.",
+      "הניקוד לעולם לא משתנה באופן ידני: הוא משתנה בגלל שהראיות השתנו או בגלל שהביקורת בוצעה מחדש."
+     ]
+    },
+    {
+     "title": "בקשת משיכה פשוטה",
+     "paragraphs": [
+      "מנהל אתר יכול לבקש את ביטול הדיווח הציבורי שלו והתג שלו מבלי להצדיק את עצמו. המשיכה מתבצעת תוך 10 ימי עבודה. הממצאים נשארים בארכיון פרטי למשך הזמן הדרוש לעיבוד המחלוקות, ולאחר מכן נמחקים."
+     ],
+     "note": "בקשת הסרה אינה מונעת ביקורת חדשה של אותו אתר ציבורי על ידי צד שלישי מאוחר יותר. זה פשוט מבטיח שהדוח והתג שאתה לא רוצה שיהיו ציבוריים מושבתים או יוסרו."
+    },
+    {
+     "title": "ערעור",
+     "paragraphs": [
+      "אם אינך מרוצה מהתגובה, תוכל לבקש סקירה שנייה על ידי ציון \"בדיקה מחדש\" בהודעתך. למידע אישי, אתה יכול לפנות ל-CNIL. עבור הצרכנים, דרכי הערעור הרגילות נשארות פתוחות."
+     ]
+    }
+   ]
+  }
+ ],
+ "blog": [
+  {
+   "slug": "citation-cachee-en-bas-de-page",
+   "title": "הציטוט הטוב ביותר שלך כנראה מוסתר בתחתית העמוד",
+   "seoTitle": "הציטוט הטוב ביותר שלך מוסתר בתחתית העמוד",
+   "excerpt": "רוב אתרי ה-SaaS שומרים את ההמלצות שלהם למדור \"הם סומכים עלינו\" שנמצא אחרי המחירים. מאוחר מדי למבקר המפקפק.",
+   "category": "ראיות גלויות",
+   "updated": "2026-12-18",
+   "readMinutes": 5,
+   "intro": "מבקר שמגיע לאתר שלך שואל שלוש שאלות בעשר השניות הראשונות: האם זה בשבילי, האם זה עובד והאם אני יכול לסמוך עליך. הציטוט הטוב ביותר שלך צריך לענות על השלישי לפני שהוא צריך לגלול למטה בעמוד.",
+   "sections": [
+    {
+     "title": "המסך הראשון מחליט על ההשמעה",
+     "paragraphs": [
+      "בנייד, המסך הראשון בגובה של כ-650 פיקסלים. הוא מכיל את הלוגו שלך, הכותרת שלך, שתיים או שלוש שורות וכפתור. אם ההוכחה החברתית הראשונה תגיע למסך השלישי, חלק מהמבקרים לעולם לא יראו אותה.",
+      "רשת ה-v3 צמצמה את הפריסה לשני קריטריונים קלים: ההוכחה במסך הראשון שוקלת רק נקודה אחת מתוך 100. היא נשארת שימושית למבקר: די בהצעת מחיר קצרה עם שם פרטי, תפקיד וחברה, או דירוג מצטבר (\"4.8/5 מתוך 120 ביקורות\")."
+     ]
+    },
+    {
+     "title": "מדוע צוותים מעכבים את העדויות שלהם",
+     "bullets": [
+      "לפי הרגל: הפריסה הקלאסית מציבה את ההוכחה אחרי הפונקציונליות.",
+      "מחשש \"להעמיס\" את המסך הראשון.",
+      "כי העדות ארוכה ואינה מתאימה לטור."
+     ],
+     "paragraphs": [
+      "התיקון אינו מצריך שיפוץ. ציטוט בן 15-25 מילים עם ייחוס, ממוקם מתחת לכותרת או ליד הכפתור הראשי, מתאים לכרטיס דיסקרטי. המבקר המהסס קורא אותו, האחרים מתעלמים ממנו."
+     ]
+    },
+    {
+     "title": "מקם אותו ליד הכפתור, לא בדף ייעודי",
+     "paragraphs": [
+      "דף \"המלצות\" מקיף הוא שימושי, אבל הוא משרת רק את מי שמבקר בו. הרגע שבו הספק הוא החזק ביותר הוא כאשר האצבע מהססת מעל כפתור \"בקש הדגמה\" או \"נסה בחינם\". ציטוט שם שוקל יותר מעמוד שלם של ציטוטים.",
+      "רשת ה-v3 כבר לא מודדת קרבה ללחצן: היא מעדיפה את נפח העדויות, השמות, הראיות המועשרות, התאריכים והמקור של צד שלישי שניתן לזהות (Trustpilot, G2, Product Hunt, Google או widget). הצבת ציטוט ליד הכפתור נשארת רפלקס המרה טוב."
+     ]
+    },
+    {
+     "title": "מבחן פשוט לעשות היום",
+     "bullets": [
+      "פתח את האתר שלך בטלפון, בלי לספור את האלמנטים: כמה מגילות צריך כדי לראות את ההוכחה הראשונה?",
+      "שאל אדם מבחוץ מה הם זוכרים מהמסך הראשון.",
+      "העבר ציטוט אחד מתחת לכותרת הראשית שלך, ואז הרץ שוב ביקורת כדי להשוות את הקריטריון."
+     ],
+     "note": "אין להכפיל אזכורים במסך הראשון. רק אחד, קצר ומיוחס, אמין יותר מקיר של לוגואים וציטוטים שגורם לך לאבד את החוט."
+    }
+   ]
+  },
+  {
+   "slug": "temoignages-anonymes",
+   "title": "\"לקוח מרוצה\": מה באמת עולות המלצות אנונימיות",
+   "seoTitle": "המלצות אנונימיות: מה הן באמת עולות",
+   "excerpt": "ציטוט ללא שם או פונקציה פחות מרגיע מהיעדר ציטוט. רשת v3 מעריכה עדויות נומינליות (6 נקודות) וראיות מועשרות (4 נקודות): הצעת מחיר אנונימית לא מרוויחה כמעט כלום.",
+   "category": "אותנטיות",
+   "updated": "2026-12-10",
+   "readMinutes": 5,
+   "intro": "אתרים רבים מציגים ציטוטים כמו \"כלי נהדר, אנחנו אוהבים את זה!\" » בלי לומר מי מדבר. הכוונה טובה. ההשפעה היא לרוב הפוכה: הקורא תוהה אם המשפט נכתב על ידי לקוח או על ידי הצוות עצמו.",
+   "sections": [
+    {
+     "title": "שלושה מרכיבים הופכים ציטוט לראיה",
+     "bullets": [
+      "שם מלא ותפקיד, בחברה במידת האפשר: \"מרי דופונט, מנהלת תפעול ב-Acme\".",
+      "דרך אחת לאימות: קישור לפרופיל לינקדאין, לאתר החברה או לדף הודעה פומבית.",
+      "תאריך: חודש ושנה מספיקים. ציטוט משנת 2022 שנקרא בשנת 2026 מחייב את המבקר לעשות מאמץ שהוא או היא לא יעשה."
+     ],
+     "paragraphs": [
+      "רשת ה-v3 מקדישה 24 נקודות לעמוד ההמלצות והביקורות: 6 עבור נפח, 6 עבור עדויות עם שם, 4 עבור ראיות מועשרות (תמונה, וידאו או קישור ניתן לאימות), 3 עבור תאריכים ו-5 עבור מקור צד שלישי שניתן לזהות (Trustpilot, G2, Product Hunt, Google או ווידג'ט)."
+     ]
+    },
+    {
+     "title": "מדוע לקוחות מקבלים לעתים קרובות יותר ממה שאתה חושב",
+     "paragraphs": [
+      "החסימה היא לרוב בבקשה, לא בהסכם. בקשה מעורפלת (\"יש לך דעה לתת?\") מייצרת תגובה מעורפלת. בקשה ספציפית (\"האם תסכים אם נציג את שמך, כותרתך ומשפט על חיסכון בזמן?\") מייצרת תגובה ראויה לפעולה.",
+      "הצע להראות את הציטוט לפני הפרסום. אפשר ללקוח לבקש משיכה בכל עת. יש שיסרבו לשם המלא: אז יציעו את השם הפרטי, התפקיד והענף, לעולם אל אנונימיות מוחלטת."
+     ]
+    },
+    {
+     "title": "והתמונות?",
+     "paragraphs": [
+      "תמונה מגדילה מאוד את האמינות הנתפסת, אבל היא גם שואלת שאלות. דיוקן מקצועי הניתן על ידי הלקוח עוזר מאוד; תמונת מלאי שאינה מתאימה לאדם שצוטט היא טעות.",
+      "ללא תמונה, סרטון קצר או לכידת הודעה ציבורית (בהסכמה) נותן אות דומה: מה שהלקוח אמר קיים במקום אחר מאשר בדף שלך."
+     ]
+    },
+    {
+     "title": "אם אין לך עדיין לקוחות",
+     "paragraphs": [
+      "אל תמציא ציטוטים או קנה דעות: זה ברור והורס את האמון. הצג מה ניתן לאימות: תוצאות בדיקות פיילוט, התחייבות להחזר, זהות הצוות, דף יצירת קשר בפועל.",
+      "מהלקוח המרוצה הראשון בקשו ממנו את הצעת המחיר המלאה והמתוארכת. זו נקודת ההתחלה לכל השאר."
+     ]
+    }
+   ]
+  },
+  {
+   "slug": "chiffres-qui-se-contredisent",
+   "title": "\"יותר מ-2,000 לקוחות\" בקבלה, \"500 לקוחות\" במחירים",
+   "seoTitle": "דמויות שסותרות זו את זו באתר SaaS",
+   "excerpt": "לעתים קרובות אנשי ציבור סותרים זה את זה מבלי שנשים לב לכך. מבקר קשוב רואה את זה, וכל שאר ההוכחות החברתיות שלך הופכות לחשודות.",
+   "category": "רעננות ועקביות",
+   "updated": "2026-12-02",
+   "readMinutes": 4,
+   "intro": "מספר שנכתב בדף הבית שורד רק לעתים רחוקות שינוי של הצעה. דף המחירים משתמש בטקסט ישן, דף הלקוחות שומר על הנתון המקורי, ואף אחד לא יוצר את הקשר.",
+   "sections": [
+    {
+     "title": "למה זו בעיה",
+     "paragraphs": [
+      "מבקר שמשווה שני דפים ומוצא שני מספרים שונים לאותו דבר כבר לא יכול להאמין לאף אחד מהם. הספק לא נוגע רק לנתון: הוא משתרע על העדויות שלך והתוצאות שלך.",
+      "רשת v3 כבר לא משווה נתונים בין עמודים: היא בודקת את העקביות בין הבטחת קבלת הפנים להצעה (5 נקודות) וההוכחה לתוצאות מכומות (6 נקודות). נתון סותר נשאר אות אזהרה עבור הקונה."
+     ]
+    },
+    {
+     "title": "המקומות שבהם מסתתרים מספרים",
+     "bullets": [
+      "הכותרת או הכותרת המשנה של דף הבית.",
+      "מדור המחירים ושאלות נפוצות.",
+      "הכותרת התחתונה וההודעה המשפטית (גרסאות ישנות).",
+      "מקרים ומצגות להורדה."
+     ]
+    },
+    {
+     "title": "שיטה פשוטה להחזרת הסדר",
+     "bullets": [
+      "רשום את כל הדמויות הציבוריות: לקוחות, משתמשים, מדינות, דירוגים, שנים. עבור כל אחד, ציין את המקור והתאריך.",
+      "בחר ערך בודד לכל אינדיקטור, עם ניסוח יציב (\"יותר מ-500 לקוחות פעילים, נכון ל-1 בדצמבר 2026\").",
+      "החלף בכל מקום, כולל בכותרת התחתונה ובפוסטים הישנים בבלוג.",
+      "קרא שוב אחרי כל רמה חדשה: נתון שהוכרז פעם אחת הוא הבטחה, נתון מתוארך הוא הוכחה."
+     ]
+    },
+    {
+     "title": "והמספרים העגולים המזויפים?",
+     "paragraphs": [
+      "\"10,000 משתמשים\" כשסופרים 40 מורגש במהירות כאשר דף המוצר מצטט 3. עדיף מספר קטן ומדויק מאשר מספר גדול שלא ניתן לאימות. מספר מדויק (\"47 קבוצות\") מצלצל נכון יותר ממספר עגול, כל עוד הוא מדויק."
+     ],
+     "note": "עקביות לא מתרחשת רק בין הדפים שלך: אם אתה מצטט דירוג מצטבר, הוא חייב להתאים לפלטפורמה שאתה שם."
+    }
+   ]
+  }
+ ],
+ "guides": [
+  {
+   "slug": "rendre-ses-temoignages-credibles",
+   "title": "הפיכת העדויות שלך לאמינות: המדריך בן שבעת השלבים",
+   "seoTitle": "הפוך את העדויות שלך לאמינות: מדריך בן 7 שלבים",
+   "excerpt": "מבקשת הלקוח ועד לשילוב באתר: מדריך מלא להפיכת ציטוטים מעורפלים לראיות הניתנות לאימות.",
+   "category": "מדריך מעשי",
+   "updated": "2026-12-20",
+   "readMinutes": 9,
+   "intro": "המדריך הזה מניח שיש לך כמה לקוחות מרוצים ומעט זמן. הוא כולל את הקריטריונים של עמודי העדויות והביקורות ואיכות השירות של רשת v3, לפי הסדר שבו הם מתוקנים בקלות.",
+   "sections": [
+    {
+     "title": "1. בחר את הלקוח הנכון ובזמן הנכון",
+     "paragraphs": [
+      "העדות הטובה ביותר לא תמיד מגיעה מהלקוח הגדול ביותר. זה מגיע ממישהו שהשיג תוצאה מדידה ושהסכים להיות מועמד. הזמן הנכון הוא מיד אחרי הצלחה שאפשר לדבר עליה או מיד אחרי חידוש.",
+      "הכן רשימה של שלושה עד חמישה לקוחות אחרונים. לכל אדם כתבו במשפט אחד את התוצאה שהשיגו: זה חומר הגלם להצעת המחיר."
+     ]
+    },
+    {
+     "title": "2. הגש בקשה ספציפית",
+     "paragraphs": [
+      "כתבו הודעה קצרה שאומרת מה אתם הולכים להציג: שם, תפקיד, חברה, תמונה או לא, קישור לפרופיל שלהם. הסבר היכן הוא יהיה גלוי וכמה זמן אתה מתכנן לשמור אותו.",
+      "בקשה טובה משאירה ללקוח שליטה על מה שהוא מקבל. מייל בן חמש שורות מקבל יותר תגובות מאשר שאלון ארוך."
+     ],
+     "note": "בקשה טיפוסית: \"האם אוכל להציג את \"שם פרטי שם משפחה, תפקיד בחברה\" עם משפט לבחירתך על מה שהביאו לך ששת השבועות האחרונים? אני אראה לך את הציטוט לפני הפרסום ואתה יכול לבקש ממני להסיר אותו בכל עת. »"
+    },
+    {
+     "title": "3. שאל שתי שאלות, לא עשר",
+     "bullets": [
+      "מה הייתה הבעיה שלך קודם?",
+      "מה השתנה, עם מספר אם אפשר?"
+     ],
+     "paragraphs": [
+      "אתה לא כותב להם את העדות: אתה מתחיל מדבריהם ושומר רק על המשפט הקונקרטי ביותר. לקוחות נוטים להיות נחמדים מדי; חפש משפט עם לפני, אחרי ומספר."
+     ]
+    },
+    {
+     "title": "4. אסוף פריטי אימות",
+     "bullets": [
+      "הקישור לפרופיל הלינקדאין של הלקוח או לאתר החברה.",
+      "תאריך האיסוף: חודש ושנה לפחות.",
+      "במידת האפשר תמונה מקצועית שסופק על ידי הלקוח, או סרטון 30 שניות."
+     ]
+    },
+    {
+     "title": "5. הטמעו את הצעת המחיר במקום הנכון",
+     "paragraphs": [
+      "הצעת מחיר קצרה ליד הכפתור הראשי בעמוד הבית, קטע \"מה הלקוחות שלנו אומרים\" עם שתיים או שלוש הצעות מחיר מיוחסות ועמוד ייעודי לכולם. בנייד, שמור ציטוטים מתחת ל-250 תווים.",
+      "אם אתה משתמש בדירוג מצטבר (למשל 4.8/5), שם את הפלטפורמה ואת מספר הביקורות."
+     ]
+    },
+    {
+     "title": "6. חבר לוגו ועדויות לראיות",
+     "paragraphs": [
+      "קיר של לוגואים לא קשורים הוא קישוט. כל לוגו חייב להתייחס למשהו: הצעת מחיר, מקרה בוחן או פרופיל לקוח. דרישה זו שווה עד 6 נקודות בעמוד הרשות.",
+      "כתוב לפחות שני מקרים קצרים (עמוד אחד כל אחד): מצב ראשוני, פעולה מתוארת בפשטות, תוצאה מכומדת."
+     ]
+    },
+    {
+     "title": "7. התנער והסביר את השיטה שלך",
+     "paragraphs": [
+      "הצג את תאריך האיסוף של כל הצעת מחיר ורענן את הישנים ביותר כל 12 חודשים. הסבירו בשלושה משפטים כיצד אתם אוספים ומנטרים ביקורות, ומה אתם עושים עם בקשות הסרה.",
+      "רשת ה-v3 נותנת 3 נקודות להמלצות מתוארכות ו-5 נקודות למקור ביקורת צד שלישי שניתן לזהות (Trustpilot, G2, Product Hunt, Google או ווידג'ט). זה לא שיווק: זה מה שמבדיל בין הוכחה לאמירה."
+     ]
+    }
+   ]
+  },
+  {
+   "slug": "expliquer-sa-methode-davis",
+   "title": "הסבירו את שיטת האיסוף והניטור של ביקורות",
+   "seoTitle": "הסבירו את שיטת האיסוף והניטור של ביקורות",
+   "excerpt": "פסקה ברורה על \"איך נאספות הדעות שלנו\" שווה עד 6 נקודות, ומרגיעה את המבקר. כתיבת מודל ודוגמאות.",
+   "category": "מדריך מעשי",
+   "updated": "2026-12-14",
+   "readMinutes": 7,
+   "intro": "לפלטפורמות ביקורת יש כללי אימות משלהן. עבור ההמלצות שלך באתר שלך, אין כאלה כברירת מחדל. אמירה בכמה משפטים איך הם נאספים ומבוקרת משנה את אופן הקריאה שלהם.",
+   "sections": [
+    {
+     "title": "למה שיטה?",
+     "paragraphs": [
+      "מבקר אינו יודע מהיכן מגיעים הציטוטים שהוא קורא. האם זו מבחר מהתשואות הטובות ביותר? טקסט שנכתב מחדש על ידי הצוות? תוצאת סקר שביעות רצון? בלי תשובה, הוא מניח את הגרוע מכל.",
+      "רשת v3 מתגמלת בעיקר נוכחות של מקור צד שלישי שניתן לזהות (5 נקודות) ועדויות בשם, מתוארכות ומועשרות. הסבר השיטה שלך נשאר שימושי למבקר, גם אם זה כבר לא קריטריון נפרד."
+     ]
+    },
+    {
+     "title": "מה השיטה צריכה לומר",
+     "bullets": [
+      "מהיכן מגיעות העדויות: מתבקשות לאחר השימוש, שנאספו במהלך ראיון, מפלטפורמת צד שלישי.",
+      "מה נבדק: שאכן מדובר בלקוח פעיל או בעבר, שהשם והפונקציה נכונים.",
+      "מה שונה: למשל רק האורך או האיות, לעולם לא התוכן, תמיד בהסכמת הלקוח.",
+      "מה לא נעשה: לא נרכשו חוות דעת, ללא טקסט שנכתב על ידי הצוות בשם הלקוח.",
+      "כיצד לבקש תיקון או הסרה."
+     ]
+    },
+    {
+     "title": "מודל להתאמה",
+     "paragraphs": [
+      "“Our testimonials are collected directly from customers after at least one month of use. We verify each quote with the client before publication and we do not rewrite their words. Quotes are dated and removed upon request. No reviews are purchased or paid for. »",
+      "הפסקה הזו בת 45 המילים מספיקה אם היא נכונה. התאם אותו לתרגול בפועל שלך: אם תשנה את האיות, אמור זאת."
+     ]
+    },
+    {
+     "title": "היכן להציג אותו",
+     "paragraphs": [
+      "Three places work: a “Reviews” page which brings together the testimonials and the method at the head of the page, a box at the bottom of the testimonials section of the reception, and the legal notices or the T&Cs for the conservation part.",
+      "הוסף קישור מכל ציטוט לשיטה או באותה תיבה. המבקר שרוצה לבדוק חייב להגיע לשם בקליק אחד."
+     ]
+    },
+    {
+     "title": "כאשר אתה משתמש בפלטפורמת צד שלישי",
+     "paragraphs": [
+      "אם הביקורות שלך מגיעות מאת Trustpilot, G2 או Capterra, אמור זאת וספק את הקישור לעמוד שלך בפלטפורמה. The verification comes from the platform: your method then consists of explaining how you solicit customers and how you respond to negative reviews."
+     ],
+     "note": "לעולם אל תיתן לתג או לאזכור זמני ליצור רושם של בדיקה שאינך מבצע. שיטה אמיתית אך לא מושלמת עדיפה על הבטחה בלתי ניתנת לאימות."
+    }
+   ]
+  }
+ ],
+ "changelog": [
+  {
+   "date": "23.12.2026",
+   "version": "גריד v3",
+   "title": "Grid v3 מכוון לביטחון ואיכות",
+   "items": [
+    "Six weighted pillars (22 / 24 / 22 / 14 / 16 / 2): Credibility of the publisher, Testimonials and reviews, Quality of service, Cookies and privacy, Security and data, Secondary layout.",
+    "עשרים ושישה קריטריונים: כותרות HTTP אמיתיות, מעקבים לפני הסכמה, הוכחת תוצאות, החזר, ערבויות; הפריסה שוקלת רק 2 נקודות.",
+    "כל קריטריון מצטט את העדויות הממשיות שלו או מציין \"לא נמדד\". רשת v2 נשארת בארכיון ב-grid_versions ואינה משתנה."
+   ]
+  },
+  {
+   "date": "23.12.2026",
+   "version": "רשת v2",
+   "title": "פרסום רשת הניקוד v2",
+   "items": [
+    "חמישה עמודים משוקללים (29 / 26 / 15 / 16 / 14): ראיות גלויות, ראיות אמיתיות, סמכות, טריות ועקביות, אמון ושקיפות.",
+    "עשרים ואחד קריטריונים ציבוריים, עם הנקודות שלהם, ההוכחה הצפויה ודוגמה לתיקון.",
+    "ספים: מוצק 70-100, צריך חיזוק 40-69, קריטי 0-39. כל אבולוציה מולידה גרסה מתוארכת חדשה."
+   ]
+  },
+  {
+   "date": "22.12.2026",
+   "version": "גריד v1",
+   "title": "פרסום רשת הניקוד v1",
+   "items": [
+    "חמישה עמודים של 20 נקודות ושמונה עשר קריטריונים ציבוריים.",
+    "ספים: מוצק 75-100, צריך חיזוק 50-74, קריטי 0-49."
+   ]
+  },
+  {
+   "date": "22.12.2026",
+   "version": "בסיס 0.1",
+   "title": "מסלול בדיקה, דוח פומבי ותג מתוארך",
+   "items": [
+    "ביקורת של כתובת אתר ציבורית: עד ארבעה דפים נקראים, תוך כיבוד robots.txt.",
+    "הגנה מפני כתובות פנימיות, זמני תגובה וגדלים מוגבלים.",
+    "דוח חינם עם שלושה בלמים עדיפות, דוח ציבורי מלא ותג SVG מתוארך, \"לרענון\" לאחר 90 יום.",
+    "שני ניתוחים של אותו אתר ללא שינוי נותנים בדיוק אותו ציון."
+   ]
+  },
+  {
+   "date": "22.12.2026",
+   "version": "דפים ציבוריים",
+   "title": "שיטה, מחירים, עזרה, משאבים ודפים משפטיים",
+   "items": [
+    "שיטה והיסטוריה של הרשת, פונקציות מפורטות, מחירים שהוכרזו ללא תשלום.",
+    "מרכז העזרה בשמונה מאמרים, בלוג, מדריכים ודפים משפטיים שעוברים כעת אימות משפטי.",
+    "טופס יצירת קשר שרושם בפועל בקשות."
+   ]
+  }
+ ]
+}

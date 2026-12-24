@@ -1,0 +1,1023 @@
+{
+ "help": [
+  {
+   "slug": "lancer-un-audit",
+   "title": "Launch an audit of your site",
+   "excerpt": "Enter your site's public address, follow the analysis steps, and get a dated score in seconds.",
+   "category": "First steps",
+   "updated": "2026-12-23",
+   "readMinutes": 3,
+   "intro": "A Clairmark audit relies on the public pages of your site. No account is needed for the free trial, and nothing is installed on your server.",
+   "sections": [
+    {
+     "title": "What to prepare",
+     "paragraphs": [
+      "You only need the public address of your site, for example example.fr. Clairmark automatically completes the address with https:// if necessary.",
+      "The address must be accessible without a password. Local addresses (localhost), private addresses (internal network, 169.254.x.x) and non-standard ports are refused: an audit only concerns a public site."
+     ]
+    },
+    {
+     "title": "How the analysis takes place",
+     "paragraphs": [
+      "The analysis follows seven steps visible on the screen: checking the address, reading robots.txt, reading the home page, reading useful pages, checking links, analyzing evidence, calculating the score."
+     ],
+     "bullets": [
+      "A maximum of four pages are read: the welcome, then three useful pages chosen from the customer pages, legal notices, case studies, prices, confidentiality, T&Cs, contact or press.",
+      "If the site's robots.txt file prohibits a page from being read, that page is ignored. If it prohibits reception, the audit stops without producing a score.",
+      "Each controlled internal link is limited to twenty targets, with a maximum delay of a few seconds per page."
+     ]
+    },
+    {
+     "title": "When an audit fails",
+     "paragraphs": [
+      "If a page is inaccessible, blocked, too heavy, or returns an error, Clairmark displays a clear message and produces no score. A zero score does not mean “bad site”: it means “unread pages”.",
+      "You can restart the audit from the error page. If the site has just been audited, the domain limit requires you to wait a few minutes."
+     ]
+    },
+    {
+     "title": "Free trial limits",
+     "paragraphs": [
+      "A simple limit applies to avoid abuse: 5 audits per hour and per address, and only one audit per domain every 30 minutes. These values ​​are displayed on the /audit page."
+     ],
+     "note": "The audit reads the HTML sent by the server. It does not execute your site's JavaScript: if your content is only displayed after loading in the browser, it may not be seen."
+    }
+   ]
+  },
+  {
+   "slug": "lire-son-score",
+   "title": "Read your score and its five subscores",
+   "excerpt": "A score out of 100, a wording, a date, six weighted pillars (22 / 24 / 22 / 14 / 16 / 2) and twenty-six criteria oriented towards confidence and quality: how to interpret the result without overinterpreting it.",
+   "category": "Understanding the score",
+   "updated": "2026-12-23",
+   "readMinutes": 4,
+   "intro": "The overall score summarizes the quality of your social proof on the pages read, as of the date of the audit. It is always accompanied by its wording, never by a color alone.",
+   "sections": [
+    {
+     "title": "The three thresholds",
+     "bullets": [
+      "Solid (70 to 100): the evidence is reassuring. It remains to maintain them and date them.",
+      "To be strengthened (40 to 69): the base is there. Three targeted corrections are already changing perception.",
+      "Critical (0 to 39): confidence is lacking on the first visit. Start with the quickest wins."
+     ]
+    },
+    {
+     "title": "The six pillars",
+     "paragraphs": [
+      "The six pillars are weighted (Credibility of the publisher 22, Testimonials and opinions 24, Quality of service 22, Cookies and privacy 14, Security and data 16, Secondary layout 2): the details of the twenty-six criteria and their points are public on the /method page.",
+      "A criterion that is impossible to measure on the pages read is marked “not measured”: it is worth 0 explained points and is outside the recoverable potential. No score is inflated.",
+      "A score of 60 with 20 in Visible Evidence and 5 in Transparency cannot be corrected like a score of 60 consistent with 12 everywhere. First look at the lowest pillar and the points still recoverable."
+     ]
+    },
+    {
+     "title": "The three priority obstacles",
+     "paragraphs": [
+      "The free display highlights three obstacles classified in relation to the points gained and the effort required. A 6-point criterion with low effort comes before an 8-point criterion that requires rewriting three pages.",
+      "Each brake is accompanied by its proof (excerpt, source URL or capture) and a correction path. A lead is not a criticism: it is a concrete action, testable during the next audit."
+     ]
+    },
+    {
+     "title": "What the score doesn't say",
+     "paragraphs": [
+      "The score does not measure the true honesty of the company, the quality of your product, or your future sales. It observes what a visitor can check on public pages at the time of the audit.",
+      "Two sites with the same score can have very different situations. Use the score as a dated photograph, not a verdict."
+     ],
+     "note": "Two analyzes of the same unchanged site, on the same day, give exactly the same score. A site that changes gets a new score, also dated."
+    }
+   ]
+  },
+  {
+   "slug": "installer-le-badge",
+   "title": "Install the badge on your site",
+   "excerpt": "The badge displays your score and its audit date, and links to your public report. Here is the code to copy and the rules to follow.",
+   "category": "Badge and report",
+   "updated": "2026-12-23",
+   "readMinutes": 3,
+   "intro": "The public badge is an SVG image served by Clairmark. It contains your score, the date of the audit and a link to your public report. It is neutral: no score color, the number remains the biggest element.",
+   "sections": [
+    {
+     "title": "Retrieve the code",
+     "paragraphs": [
+      "At the end of an audit, the results page displays the badge and code to integrate. A dedicated page, /badge/[id], shows a dark and light background preview, with the full code."
+     ],
+     "bullets": [
+      "The code is a link to /rapport/[id] which contains an image /badge/[id]/svg.",
+      "Copy it as is into the footer or “they trust us” section of your site.",
+      "The width and height are provided in the code to prevent the page from jumping on load."
+     ]
+    },
+    {
+     "title": "What the badge displays",
+     "paragraphs": [
+      "The text is always composed as follows: “Clairmark · Audited on 12/22/2026 · 84/100 · Calculate yours →”. The score is the largest number, the date is mandatory.",
+      "After 90 days, the mention “to be updated” is automatically added until your next audit. You don't need to modify anything on your site."
+     ]
+    },
+    {
+     "title": "What is prohibited",
+     "bullets": [
+      "Modify the score, date or text of the badge: the image is generated by Clairmark, the parameter does not exist.",
+      "Recreate a badge that mimics Clairmark without an audit completed.",
+      "Leave a “to be updated” badge in place for months: run an audit again to bring it up to date."
+     ]
+    },
+    {
+     "title": "And the public report?",
+     "paragraphs": [
+      "The badge points to the full public audit report. This report is readable by everyone: it is the counterpart of the badge. If any data bothers you, the dispute procedure is described on /legal/withdrawal and in the article “Contesting a score”."
+     ]
+    }
+   ]
+  },
+  {
+   "slug": "revendiquer-un-domaine",
+   "title": "Claim a domain",
+   "excerpt": "Why claim a domain, how it will work, and what you can do while you wait for accounts to open.",
+   "category": "Account and domain",
+   "updated": "2026-12-23",
+   "readMinutes": 2,
+   "intro": "Anyone can audit a public site, including yours. Claiming a domain allows you to permanently attach audits, badges and subscriptions to your organization.",
+   "sections": [
+    {
+     "title": "What is a claim for?",
+     "bullets": [
+      "Prove that you manage the site, to appear as the owner of the badge and report.",
+      "Group several successive audits on the same site and monitor your progress.",
+      "Receive useful notifications (badge to be updated, response to a dispute)."
+     ]
+    },
+    {
+     "title": "How it will work",
+     "paragraphs": [
+      "The claim will be made by a text file placed at the root of the site, for example https://votre-site.fr/clairmark.txt, containing a unique code displayed in your space. Another method (DNS registration) may be proposed for sites without access to files.",
+      "The code is verified by Clairmark by reading the public address. A claim is never granted upon simple request by e-mail."
+     ]
+    },
+    {
+     "title": "Current status",
+     "paragraphs": [
+      "Accounts are opened (email or Google connection) and allow you to follow up to 3 sites and attach an audit. Domain claiming by file or DNS is not yet available: site ownership verification is not enabled.",
+      "In the meantime, run an audit from /audit. The audited site and its public report are preserved; no data is lost."
+     ],
+     "note": "Check now that you have access to your site's files or its DNS zone: this is the only condition for claiming a domain later."
+    }
+   ]
+  },
+  {
+   "slug": "contester-un-score",
+   "title": "Dispute a score or request a withdrawal",
+   "excerpt": "Do you think a report is false, misread or unfair? Here is the procedure, the deadlines and what Clairmark undertakes to do.",
+   "category": "Badge and report",
+   "updated": "2026-12-23",
+   "readMinutes": 3,
+   "intro": "An audit analyzes public pages automatically. A rule can be wrong: a misattributed quote, an unread page, a misinterpreted date. The protest is planned for this.",
+   "sections": [
+    {
+     "title": "Who can argue",
+     "paragraphs": [
+      "The manager of the audited site, or any person who demonstrates a legitimate interest (employee, mandated agency, person cited in a testimony). An anonymous request without an identifiable site may be processed if it concerns clearly erroneous content."
+     ]
+    },
+    {
+     "title": "How to send a request",
+     "paragraphs": [
+      "Write from the /contact page by choosing the subject “Dispute a score”. Indicate the site address, the report identifier if you have it, the criterion concerned and the proof which contradicts the finding (page extract, link, capture).",
+      "A dedicated box will be opened when the accounts are available. For the moment, the request is recorded by the contact form and processed manually."
+     ]
+    },
+    {
+     "title": "Deadlines and follow-up",
+     "bullets": [
+      "Acknowledgment of receipt: immediately upon sending the form.",
+      "Reasoned response: within 10 working days in principle.",
+      "If the dispute is founded: the finding is corrected, the audit is relaunched and the score updated with the date of the new control.",
+      "If personal data is in question: the withdrawal or rectification is made without undue delay, and at the latest within 30 days."
+     ]
+    },
+    {
+     "title": "Withdrawal of a public report",
+     "paragraphs": [
+      "The withdrawal of a public report or a badge is studied as a priority when requested by the site manager, or when content cites a person without legal basis. Details can be found on the /legal/withdrawal page."
+     ],
+     "note": "A dispute is never a reason for anger or sanction: it is a normal mechanism of an automatic audit. You can also contest an audit that concerns you even though you have not requested anything."
+    }
+   ]
+  },
+  {
+   "slug": "donnees-personnelles",
+   "title": "Your personal data and the audit",
+   "excerpt": "What data Clairmark processes, how long it keeps it, and how to exercise your rights when you are cited in an audit.",
+   "category": "Data and privacy",
+   "updated": "2026-12-23",
+   "readMinutes": 3,
+   "intro": "Clairmark analyzes public pages. These pages may contain names, photos and positions of people cited in testimony. Here is how this information is processed.",
+   "sections": [
+    {
+     "title": "What we record during an audit",
+     "bullets": [
+      "The site address and date of the audit.",
+      "The score, findings and evidence: short snippets of text, the source URL and, if enabled, a screenshot.",
+      "A technical fingerprint of the IP address of the person launching the audit (hashed, never kept in plain text) to apply the audit limit."
+     ]
+    },
+    {
+     "title": "What we don't do",
+     "paragraphs": [
+      "We do not create an advertising profile, we do not resell any data and we do not send any messages to the people cited in the testimonials.",
+      "The extracts preserved are limited to what justifies the finding. A long quote is truncated."
+     ]
+    },
+    {
+     "title": "Your rights",
+     "paragraphs": [
+      "You can request access, rectification or erasure of data concerning you, and object to their processing. Write via the /contact page or to the contact address indicated in the legal notices.",
+      "A response is provided within 30 days. For a request to withdraw an extract citing you, the processing is accelerated."
+     ],
+     "note": "The retention periods, legal basis and list of subcontractors are detailed in the confidentiality policy (/legal/confidentialite) and on /legal/subcontractors."
+    }
+   ]
+  },
+  {
+   "slug": "facturation",
+   "title": "Billing, payment and subscriptions",
+   "excerpt": "What the Pro and Agency offers cover, their price excluding VAT, the VAT added to the payment and how secure payment by Whop works.",
+   "category": "Account and domain",
+   "updated": "2026-12-23",
+   "readMinutes": 2,
+   "intro": "The audit, score and full report are free. The Pro and Agency offers are paid, monthly, without commitment, and paid online by Whop.",
+   "sections": [
+    {
+     "title": "What is free today",
+     "bullets": [
+      "The audit of a public site and its dated score.",
+      "The full report: six sub-scores, the 26 criteria, each evidence cited and the action plan.",
+      "The SVG public badge, associated public report and tracking of 3 sites with a free account."
+     ]
+    },
+    {
+     "title": "Paid offers",
+     "bullets": [
+      "Pro — €19 excluding tax / month (excluding VAT, VAT added to payment): more than 3 sites, unlimited audits, automatic monitoring, competitor comparison, PDF export.",
+      "Agency — €79 excluding tax / month (excluding VAT, VAT added to payment): up to 10 client sites, agency-branded reports, multi-site view, monitoring and comparison."
+     ]
+    },
+    {
+     "title": "Payment and termination",
+     "paragraphs": [
+      "Payment is made by Whop, a secure payment provider. The Pro or Agency button on the /rates page opens the Whop payment page; Clairmark does not store any banking details.",
+      "The subscription is monthly, without commitment, and can be canceled at any time. Termination takes effect at the end of the period already paid, without pro rata reimbursement. Individuals have their 14-day right of withdrawal. Details are in the conditions of sale (/legal/cgv)."
+     ],
+     "note": "After payment, your /app space displays the active offer. A question about a sample? Write via /contact, subject “Billing and paid offers”."
+    }
+   ]
+  },
+  {
+   "slug": "score-critique",
+   "title": "What to do with a critical score?",
+   "excerpt": "A score below 50 is not a penalty. Five simple actions, classified by effort, to get back on track in a few days.",
+   "category": "Understanding the score",
+   "updated": "2026-12-23",
+   "readMinutes": 4,
+   "intro": "A critical score means that a visitor who discovers your site finds little verifiable evidence, or finds it too late. This is good news: the criteria concerned are often corrected without overhaul.",
+   "sections": [
+    {
+     "title": "Week 1: low-effort corrections",
+     "bullets": [
+      "Add a short testimonial with first name, position and company under your main title.",
+      "Show an email address on your domain, and if possible a telephone or postal address.",
+      "Complete the legal notices page: legal form, registration, address, publication manager.",
+      "Check that each link in the footer leads to a page that exists (prices, customers, contact, confidentiality)."
+     ]
+    },
+    {
+     "title": "Week 2: authenticity",
+     "paragraphs": [
+      "Ask two or three clients for permission to display their name, title, photo and date of collection. Add a link to their LinkedIn profile or review platform.",
+      "If you don't have customers yet, show what you can prove: test results, design commitments, free trial without credit card, real presence of the team."
+     ]
+    },
+    {
+     "title": "Week 3 and 4: transparency and proof of authority",
+     "paragraphs": [
+      "Publish a “reviews” page that explains how you collect and vet testimonials. Link your customer logos to short case studies with a number.",
+      "Add at least one quantified case study: initial situation, action, measured result. Two are better than one."
+     ]
+    },
+    {
+     "title": "Then run the audit again",
+     "paragraphs": [
+      "Rerun the audit after each batch of corrections. The score is dated: it is the progress between two dates which proves your progress."
+     ],
+     "note": "Never modify a badge by hand or display an outdated score. Let the badge update via a new audit, and remove it until you are satisfied with the score."
+    }
+   ]
+  },
+  {
+   "slug": "widget-auto-actualise",
+   "title": "Install the self-refreshing widget",
+   "excerpt": "A badge that automatically tracks the last completed audit of the site, without re-pasting the code for each audit.",
+   "category": "Badge and report",
+   "updated": "2026-12-23",
+   "readMinutes": 2,
+   "intro": "The self-refreshing widget is available for Pro and Agency plans. It always displays the site's most recent score, without manual intervention.",
+   "sections": [
+    {
+     "title": "Retrieve the code",
+     "paragraphs": [
+      "In your space, open a tracked site. If your offer is Pro or Agency, the “Auto-updated widget” section displays the code to copy."
+     ],
+     "bullets": [
+      "Paste the code once on your site (footer or header).",
+      "The script itself creates its location and renders in a Shadow DOM: no style of the host site breaks it.",
+      "No cookies or localStorage are used."
+     ]
+    },
+    {
+     "title": "How it updates",
+     "paragraphs": [
+      "The widget checks the ETag every 15 minutes and each time you return to the tab. It pauses if it is not visible. If the audit is older than 90 days, it displays “To be refreshed”."
+     ]
+    },
+    {
+     "title": "Renew key",
+     "paragraphs": [
+      "The “Renew key” button invalidates the old key and generates a new one. A free site does not have a key and sees the Pro offer screen instead."
+     ]
+    }
+   ]
+  }
+ ],
+ "legal": [
+  {
+   "slug": "mentions",
+   "title": "Legal notices",
+   "updated": "2026-12-23",
+   "intro": "Information on the publisher of Clairmark, its hosting and payment providers, and the ownership of its content. In accordance with the law for confidence in the digital economy, these notices are brought to the attention of users.",
+   "sections": [
+    {
+     "title": "Site editor",
+     "paragraphs": [
+      "Clairmark is a service published in Paris, France, by Paul Dumas, individual.",
+      "No company is incorporated: Clairmark has no corporate form, no share capital, or registration number. Paul Dumas is the publishing director.",
+      "Contact: fcostalulu@gmail.com, or the form on the /contact page."
+     ],
+     "note": "Clairmark does not collect VAT. Paid offers are shown excluding taxes; Applicable VAT is added by Whop at checkout."
+    },
+    {
+     "title": "Hosting and technical service providers",
+     "bullets": [
+      "Vercel Inc.: hosting and running the Clairmark application.",
+      "Supabase: database, account authentication and capture storage, in the eu-west-1 region (European Union).",
+      "Whop: payment processing and management of Pro and Agency subscriptions.",
+      "Google: Identity provider, used only if you choose “Continue with Google”."
+     ],
+     "links": [
+      {
+       "label": "Vercel Inc. — legal and political information",
+       "href": "https://vercel.com/legal"
+      },
+      {
+       "label": "Supabase — legal information",
+       "href": "https://supabase.com/legal"
+      },
+      {
+       "label": "Whop — terms of use",
+       "href": "https://whop.com/tos/"
+      },
+      {
+       "label": "Whop — privacy policy",
+       "href": "https://whop.com/privacy/"
+      },
+      {
+       "label": "Google — privacy policies",
+       "href": "https://policies.google.com/privacy"
+      }
+     ]
+    },
+    {
+     "title": "Intellectual property",
+     "paragraphs": [
+      "The Clairmark brand, the name, the graphics, the score grid, the texts of the editorial pages and the site code are protected by intellectual property rules. Any unauthorized reproduction is prohibited.",
+      "Public audit reports include short extracts from public pages of the audited sites. These extracts are cited as proof of the finding, in compliance with the right to quote, and withdrawn upon justified request."
+     ]
+    },
+    {
+     "title": "Nature of service",
+     "paragraphs": [
+      "Clairmark is an information tool that scores social proof visible on public pages. The scores are indicative, dated and constitute neither a certification, nor a legal audit, nor a guarantee of quality or conformity.",
+      "Scores and badges cannot be modified by audited sites. The dispute and withdrawal procedure is described on the /legal/withdrawal page."
+     ]
+    },
+    {
+     "title": "Links and responsibility",
+     "paragraphs": [
+      "Public pages may contain links to third-party sites (review platforms, press, customer sites). Clairmark has no control over this content and assumes no responsibility for it.",
+      "The publisher makes every effort to ensure the availability of the site and the accuracy of the information, without being able to guarantee the total absence of errors or interruptions. Detailed limits of liability can be found in the general conditions of use (/legal/cgu)."
+     ]
+    }
+   ]
+  },
+  {
+   "slug": "cgu",
+   "title": "General conditions of use",
+   "updated": "2026-12-23",
+   "intro": "These conditions govern the use of the Clairmark site and its services: public audit of an address, customer account, report, badge and information pages. By using the site, you agree to these conditions.",
+   "sections": [
+    {
+     "title": "Purpose and definition of the service",
+     "paragraphs": [
+      "Clairmark is published by Paul Dumas, private (see the legal notices on /legal/mentions). It analyzes public web pages and produces a score out of 100, findings accompanied by evidence and suggestions for correction. The service accessible without an account is hereinafter referred to as “free trial”.",
+      "The Service is provided “as is”. The scores have an informative value: they describe the social proof detected on the pages read on a given date, not the actual quality of the company."
+     ]
+    },
+    {
+     "title": "Access to the service",
+     "paragraphs": [
+      "The free trial requires no account. It is subject to reasonable limits, displayed on the /audit page: number of audits per hour and per address, and time between two audits of the same domain. These limits may change to preserve the service.",
+      "The complete audit report (score, pillars, 26 criteria and evidence) is free and lock-free. A free account allows you to follow up to 3 sites, with their history and action plan. Paid offers (Pro: more than 3 sites, unlimited audits, automatic monitoring, competitor comparison, PDF export; Agency: 10 client sites, reports to the brand) are subscribed via the /rates page and paid online by Whop."
+     ]
+    },
+    {
+     "title": "What you agree not to do",
+     "bullets": [
+      "Initiate mass automated audits, bypass limits, or attempt to audit internal or private addresses.",
+      "Use the Service to harass, disparage or target any person or company.",
+      "Reproduce, modify or imitate a badge or report in a manner that suggests a certification or score other than that of the audit.",
+      "Introduce illicit content, viruses or scripts into site forms."
+     ]
+    },
+    {
+     "title": "Public reports, badges and protests",
+     "paragraphs": [
+      "A completed audit produces a public, readable report and a dated badge that the audited site can display. The score cannot be modified by the audited site; it only changes with a new audit, or after a well-founded challenge.",
+      "Any data subject may request correction or removal under the conditions described at /legal/removal. Requests are processed in good faith and within the specified timeframes."
+     ]
+    },
+    {
+     "title": "Responsibility",
+     "paragraphs": [
+      "Clairmark uses reasonable means to provide a deterministic score and accurate evidence, without guaranteeing that the analysis reflects the entire reality of a site: the engine reads at most four public pages and does not execute JavaScript.",
+      "The publisher cannot be held responsible for commercial decisions made on the basis of a score. Indirect damage, loss of turnover or loss of data are excluded to the extent permitted by law."
+     ]
+    },
+    {
+     "title": "Modification, termination and applicable law",
+     "paragraphs": [
+      "These conditions may be modified to take into account developments in the service or regulations. The applicable version is always the one published on this page, with its update date.",
+      "You can stop using the Service at any time and delete your account from /app/account. We may suspend access in the event of a serious breach, after information when circumstances permit. French law applies; the French courts with territorial jurisdiction may be seized, subject to the protective rules applicable to consumers."
+     ]
+    }
+   ]
+  },
+  {
+   "slug": "cgv",
+   "title": "General conditions of sale",
+   "updated": "2026-12-23",
+   "intro": "These conditions govern paid Clairmark offers (Pro and Agency), subscribed online and paid for by Whop. They apply to any monthly subscription taken out on /rates.",
+   "sections": [
+    {
+     "title": "Offers and prices",
+     "bullets": [
+      "Free — €0: up to 3 sites monitored, full report for each audit (score, five sub-scores, 26 criteria and evidence), action plan, history, public report and badge.",
+      "Pro — €19 excluding tax / month (excluding VAT, VAT added to payment): more than 3 sites, unlimited audits, automatic monitoring and planned reminders, competitor comparison, PDF export of the report.",
+      "Agency — €79 excluding tax / month (excluding VAT, VAT added to payment): up to 10 client sites, agency-branded reports, multi-site view, monitoring and comparison."
+     ],
+     "note": "Clairmark does not collect VAT. Prices are indicated excluding taxes; Applicable VAT is added by Whop at checkout."
+    },
+    {
+     "title": "Order and payment",
+     "paragraphs": [
+      "Payment is made online by Whop, a secure payment provider. No bank details are stored by Clairmark. The subscription is activated after payment is confirmed by Whop.",
+      "Receipts and invoices are issued by Whop and accessible from Whop. Clairmark only keeps the information necessary to track access (offer, subscription status and Whop identifier). The subscription is monthly, without commitment, renewable by tacit agreement. It can be terminated at any time; termination takes effect at the end of the period already paid, without pro rata reimbursement unless otherwise provided by law."
+     ]
+    },
+    {
+     "title": "Right of withdrawal",
+     "paragraphs": [
+      "If you subscribe as a consumer, you have a period of fourteen days from the conclusion of the contract to exercise your right of withdrawal, without reason. For digital content provided immediately, you will be invited to expressly request execution before the end of this period and to waive your right of withdrawal for this content.",
+      "For a professional, the right of withdrawal does not apply. A commercial gesture may be considered in the event of proven technical difficulty."
+     ]
+    },
+    {
+     "title": "Execution, availability and reimbursement",
+     "paragraphs": [
+      "Clairmark undertakes to provide subscribed access with reasonable means. The service is provided without guarantee of absolute availability; Planned interruptions are reported on the /status page when possible.",
+      "If access could not be provided due to a technical blockage by Clairmark, the corresponding amount will be refunded upon request. A site that is inaccessible or prohibits reading in robots.txt does not give rise to a refund if it is reported before purchase, but an undelivered report is always refunded."
+     ]
+    },
+    {
+     "title": "Customer Obligations",
+     "paragraphs": [
+      "The client guarantees that it has the necessary authority to request an audit of the site concerned. You are prohibited from reselling access to a single report or sharing a Pro account beyond your organization.",
+      "For the Agency offer, the agency remains responsible for the use it makes of the reports provided to its clients, including any “payment” or “certification” mentions that it might be tempted to add."
+     ]
+    },
+    {
+     "title": "Guarantees and disputes",
+     "paragraphs": [
+      "Clairmark has not appointed a consumer mediator. In the event of a dispute, an amicable solution will be sought first with the publisher, who can be reached at fcostalulu@gmail.com. Failing this, the competent French courts may be seized under the conditions provided for by law, without depriving the consumer of the protective rules applicable to him."
+     ]
+    }
+   ]
+  },
+  {
+   "slug": "confidentialite",
+   "title": "Privacy Policy",
+   "updated": "2026-12-23",
+   "intro": "This policy explains what personal data Clairmark processes, why, for how long, and how to exercise your rights, in accordance with the General Data Protection Regulation (GDPR) and the Data Protection Act.",
+   "sections": [
+    {
+     "title": "Data controller",
+     "paragraphs": [
+      "The data controller is Paul Dumas, private publisher of Clairmark. For any questions relating to your data, write to fcostalulu@gmail.com or use the form on the /contact page.",
+      "No data protection officer (DPO) has been designated: requests are processed by Paul Dumas."
+     ]
+    },
+    {
+     "title": "Data processed and legal bases",
+     "bullets": [
+      "Audit of a public site: site address, date, findings and evidence (extracts from public pages that may contain names and functions). Legal basis: legitimate interest in providing an information service on social proof (article 6.1.f of the GDPR).",
+      "Audit boundary: IP address hash and timestamp. Legal basis: legitimate interest in preventing abuse.",
+      "Customer account: name, email address, Supabase Auth identifier, sites monitored, audits, action plan checked and active offer. If you use \"Continue with Google\", Google transmits your email address and profile name. Legal basis: execution of the contract (article 6.1.b of the GDPR).",
+      "Payment and subscription: offer subscribed, subscription status and Whop identifier. Bank details are processed by Whop, never by Clairmark. Legal basis: execution of the contract and legitimate interest in managing access to paid offers.",
+      "Contact and dispute requests: name, email address, message, site concerned and possible documents. Legal basis: legitimate interest to respond and fulfillment of a pre-contractual measure or legal obligation for opt-out requests."
+     ]
+    },
+    {
+     "title": "Shelf life",
+     "bullets": [
+      "Audits, findings, evidence and public reports: kept until their withdrawal or replacement, and no more than 24 months after the last site audit.",
+      "Screenshots (option disabled by default): 12 months at most.",
+      "Customer account: until the account is deleted, which immediately deletes the profile, sites and associated audits.",
+      "Audit limitation IP fingerprints: 24 hours.",
+      "Contact and dispute requests: 24 months after the request is closed.",
+      "Technical security logs: 12 months.",
+      "Receipts and invoices: kept by Whop for its own durations, accessible from your Whop account."
+     ]
+    },
+    {
+     "title": "Recipients and transfers",
+     "paragraphs": [
+      "The data is processed by Paul Dumas and by the technical service providers listed on the /legal/subcontractors page: Vercel Inc. (application), Supabase (database, authentication and storage), Whop (payments and subscriptions) and, if you choose, Google (Google connection). They are neither sold nor rented.",
+      "The Supabase database used for Clairmark is hosted in the eu-west-1 region (European Union). Vercel Inc., Whop and Google are established in the United States and may process data outside the European Union; their transfer policies and commitments are accessible from the /legal/subcontractors page."
+     ]
+    },
+    {
+     "title": "Your rights",
+     "paragraphs": [
+      "You have a right of access, rectification, erasure, limitation, opposition and portability of your data. You can also set guidelines for what happens to your data after your death.",
+      "To exercise these rights, write to fcostalulu@gmail.com or via /contact specifying the subject of the request. A response is provided within one month, extendable by two months in the event of a complex request. You can lodge a complaint with the CNIL (www.cnil.fr) if you believe that your rights are not respected."
+     ]
+    },
+    {
+     "title": "Security, prospecting and communications",
+     "paragraphs": [
+      "Access to data is limited, exchanges with the site are encrypted and passwords are managed by Supabase Auth: Clairmark never stores them in plain text. Public pages analyzed are treated as untrusted content: no script is executed.",
+      "Clairmark does not carry out any automated prospecting or sending messages to people cited in the audited pages. The only automatic emails linked to the accounts are those from Supabase Auth (password recovery, and confirmation or change of address if activated)."
+     ]
+    }
+   ]
+  },
+  {
+   "slug": "cookies",
+   "title": "Cookies and trackers",
+   "updated": "2026-12-23",
+   "intro": "This page explains what cookies are used on Clairmark and why you do not see a consent banner.",
+   "sections": [
+    {
+     "title": "What is used today",
+     "paragraphs": [
+      "Clairmark does not use any advertising cookies, any social network tracker or any audience measurement tool. The fonts are self-hosted: no call is made to Google Fonts or any other third party for display.",
+      "Two strictly technical cookies are set: the Supabase Auth session cookie, necessary to stay connected to your customer area, and the cm_csrf cookie, a token to protect forms against forged requests (httpOnly, duration 30 days)."
+     ]
+    },
+    {
+     "title": "Why there is no headband",
+     "paragraphs": [
+      "A consent banner is mandatory for trackers that are not strictly necessary (advertising, non-exempt audience measurement, third-party content). Session and security cookies strictly necessary for the service requested are exempt. We prefer this sobriety to a facade strip."
+     ]
+    },
+    {
+     "title": "Your browser",
+     "paragraphs": [
+      "You can delete or block cookies at any time from your browser settings. Blocking the session cookie prevents you from remaining connected to your customer area; public pages and accountless auditing remain accessible. Deleting the cm_csrf cookie simply requires reloading the form before sending it."
+     ]
+    }
+   ]
+  },
+  {
+   "slug": "sous-traitants",
+   "title": "Subcontractors and recipients",
+   "updated": "2026-12-23",
+   "intro": "The list of service providers who can access personal data on behalf of Clairmark, with their role, location and link to their legal information.",
+   "sections": [
+    {
+     "title": "Subcontractors and services used",
+     "bullets": [
+      "Vercel Inc. — hosting and running the Clairmark application. Data concerned: pages viewed, account information and technical logs. Company established in the United States.",
+      "Supabase — Postgres database, account authentication (email and Google) and capture storage, in the eu-west-1 (European Union) region. Supabase Auth also sends password recovery and, if enabled, confirmation or change of address emails.",
+      "Whop — payment processing and management of Pro and Agency subscriptions. Whop receives payment data, billing data and purchase email address; Clairmark does not store any banking details. Whop, Inc. is established in the United States.",
+      "Google — identity provider used only if you choose “Continue with Google” (email address and profile name provided by Google). Google is established in the United States."
+     ],
+     "links": [
+      {
+       "label": "Vercel — policies and legal information",
+       "href": "https://vercel.com/legal"
+      },
+      {
+       "label": "Supabase — legal information",
+       "href": "https://supabase.com/legal"
+      },
+      {
+       "label": "Whop — terms of use",
+       "href": "https://whop.com/tos/"
+      },
+      {
+       "label": "Whop — privacy policy",
+       "href": "https://whop.com/privacy/"
+      },
+      {
+       "label": "Google — privacy",
+       "href": "https://policies.google.com/privacy"
+      },
+      {
+       "label": "Google — terms of use",
+       "href": "https://policies.google.com/terms"
+      }
+     ],
+     "note": "No commercial prospecting or audience measurement tool is used. No email marketing provider is connected."
+    },
+    {
+     "title": "Internal recipients",
+     "paragraphs": [
+      "The publisher, Paul Dumas, accesses the data strictly necessary for the operation of the service and the processing of requests for contact, withdrawal or exercise of rights. No other person has access to customer account data."
+     ]
+    },
+    {
+     "title": "Transfers outside the European Union",
+     "paragraphs": [
+      "Clairmark's Supabase is hosted in the eu-west-1 region (European Union). Vercel Inc., Whop and Google are established in the United States and may process data outside the European Union within the framework of their own contractual commitments and policies, accessible via the links above. For any questions about these transfers, write to fcostalulu@gmail.com."
+     ]
+    }
+   ]
+  },
+  {
+   "slug": "retrait",
+   "title": "Challenge and withdrawal of an audit",
+   "updated": "2026-12-23",
+   "intro": "An automatic audit can be wrong, and an audited site does not always ask to be audited. This page describes how to contest a finding, have a score corrected or request the withdrawal of a report or badge.",
+   "sections": [
+    {
+     "title": "What can be disputed",
+     "bullets": [
+      "An erroneous finding: misread testimony, inaccurate attribution, misinterpreted date, unread page or link wrongly tested as broken.",
+      "A score from an analysis of a site that has since changed, or from an obsolete version of the grid.",
+      "The presence of a public report or badge that targets you, whether you are responsible for the site or the person cited in an extract.",
+      "Personal data that is inaccurate, excessive or processed without a legal basis."
+     ]
+    },
+    {
+     "title": "How to apply",
+     "paragraphs": [
+      "Write to fcostalulu@gmail.com or send your request via the form on the /contact page, with the subject “Score dispute” or “Withdrawal request”. Indicate the site address, the report identifier (aud_…) if you have it, the criterion or extract concerned, and attach the proof which contradicts the finding (page extract, URL, capture).",
+      "A dispute sent from a domain address of the audited site, or justifying a mandate (agency, employee), is processed as a priority. An anonymous request is examined if the finding is clearly erroneous."
+     ]
+    },
+    {
+     "title": "Processing times",
+     "bullets": [
+      "Acknowledgment of registration: immediate via the form.",
+      "Reasoned response: within 10 working days as a general rule.",
+      "Request relating to personal data: response within 30 days at most, and withdrawal or rectification without undue delay when the request is well-founded.",
+      "Emergency (minor person, sensitive data, significant reputational risk): precautionary measure possible within 48 working hours."
+     ]
+    },
+    {
+     "title": "What we do if the request is well-founded",
+     "paragraphs": [
+      "The finding is corrected or the audit is restarted. The new score bears the date of the new test. If the public report or badge is removed, the badge then links to a page indicating that the audit was removed and why, without revealing any confidential information.",
+      "The score is never modified manually: it changes because the evidence has changed or because the audit has been redone."
+     ]
+    },
+    {
+     "title": "Simple withdrawal request",
+     "paragraphs": [
+      "The manager of a site can request the withdrawal of his public report and his badge without having to justify himself. Withdrawal is made within 10 working days. The findings remain privately archived for the time necessary to process the disputes, then are deleted."
+     ],
+     "note": "A removal request does not prevent a new audit of the same public site by a third party later. It simply ensures that the report and badge you don't want to be public are disabled or removed."
+    },
+    {
+     "title": "Appeal",
+     "paragraphs": [
+      "If you are not satisfied with the response, you can request a second review by mentioning “Reconsideration” in your message. For personal data, you can contact the CNIL. For consumers, the usual avenues of appeal remain open."
+     ]
+    }
+   ]
+  }
+ ],
+ "blog": [
+  {
+   "slug": "citation-cachee-en-bas-de-page",
+   "title": "Your best quote is probably hidden at the bottom of the page",
+   "seoTitle": "Your best quote is hidden at the bottom of the page",
+   "excerpt": "Most SaaS sites reserve their testimonials for a “They trust us” section located after the prices. Too late for the doubting visitor.",
+   "category": "Visible evidence",
+   "updated": "2026-12-18",
+   "readMinutes": 5,
+   "intro": "A visitor who arrives on your site asks three questions in the first ten seconds: is it for me, does it work, and can I trust you. Your best quote should answer the third before he has to scroll down the page.",
+   "sections": [
+    {
+     "title": "The first screen decides the playback",
+     "paragraphs": [
+      "On mobile, the first screen is around 650 pixels high. It contains your logo, your title, two or three lines and a button. If the first social proof arrives on the third screen, some visitors will never see it.",
+      "The v3 grid has reduced the layout to two light criteria: the proof on the first screen weighs only one point out of 100. It remains useful to the visitor: a short quote with first name, position and company, or an aggregate rating (“4.8/5 out of 120 reviews”), is enough."
+     ]
+    },
+    {
+     "title": "Why teams are delaying their testimonies",
+     "bullets": [
+      "By habit: the classic layout places the proof after the functionalities.",
+      "For fear of “overloading” the first screen.",
+      "Because the testimony is long and does not fit into a column."
+     ],
+     "paragraphs": [
+      "The correction does not require an overhaul. A 15-25 word quote with attribution, placed under the title or next to the main button, fits in a discreet card. The hesitant visitor reads it, the others ignore it."
+     ]
+    },
+    {
+     "title": "Place it near the button, not in a dedicated page",
+     "paragraphs": [
+      "A comprehensive “Testimonials” page is useful, but it only serves those who visit it. The moment when doubt is strongest is when the finger hesitates above the “Request a demo” or “Try for free” button. A quote there weighs more than an entire page of quotes.",
+      "The v3 grid no longer measures proximity to the button: it favors the volume of testimonials, names, enriched evidence, dates and the identifiable third-party source (Trustpilot, G2, Product Hunt, Google or widget). Placing a quote near the button remains a good conversion reflex."
+     ]
+    },
+    {
+     "title": "A simple test to do today",
+     "bullets": [
+      "Open your site on a phone, without counting the elements: how many scrolls does it take to see the first proof?",
+      "Ask an outsider what they remembered from the first screen.",
+      "Move a single citation under your main title, then run an audit again to compare the criterion."
+     ],
+     "note": "Do not multiply citations on the first screen. Just one, short and attributed, is more credible than a wall of logos and quotes that makes you lose the thread."
+    }
+   ]
+  },
+  {
+   "slug": "temoignages-anonymes",
+   "title": "“A satisfied customer”: what anonymous testimonials really cost",
+   "seoTitle": "Anonymous testimonials: what they really cost",
+   "excerpt": "A quote without a name or function is less reassuring than an absence of a quote. The v3 grid values ​​nominal testimonies (6 points) and enriched evidence (4 points): an anonymous quote earns almost nothing.",
+   "category": "Authenticity",
+   "updated": "2026-12-10",
+   "readMinutes": 5,
+   "intro": "Many sites display quotes like “Great tool, we love it!” » without saying who is speaking. The intention is good. The effect is often the opposite: the reader wonders if the sentence was written by a client or by the team itself.",
+   "sections": [
+    {
+     "title": "Three elements turn a quote into evidence",
+     "bullets": [
+      "A full name and position, with the company if possible: “Marie Dupont, Director of Operations at Acme”.",
+      "One way to verify: a link to the LinkedIn profile, company website or public notice page.",
+      "A date: month and year are enough. A quote from 2022 read in 2026 requires the visitor to make an effort that he or she will not make."
+     ],
+     "paragraphs": [
+      "The v3 grid devotes 24 points to the Testimonials and Reviews pillar: 6 for volume, 6 for named testimonials, 4 for enriched evidence (photo, video or verifiable link), 3 for dates and 5 for an identifiable third-party source (Trustpilot, G2, Product Hunt, Google or widget)."
+     ]
+    },
+    {
+     "title": "Why customers accept more often than you think",
+     "paragraphs": [
+      "The blockage is often in the request, not in the agreement. A vague request (“do you have an opinion to give?”) produces a vague response. A specific request (“would you agree if we displayed your name, your title and a sentence about time saved?”) produces an actionable response.",
+      "Offer to show the citation before publication. Let the customer request a withdrawal at any time. Some will refuse the full name: then offer the first name, position and industry, never total anonymity."
+     ]
+    },
+    {
+     "title": "And the photos?",
+     "paragraphs": [
+      "A photo greatly increases perceived credibility, but it also asks questions. A professional portrait provided by the client helps very well; a stock photo that does not correspond to the person cited is a mistake.",
+      "Without a photo, a short video or a capture of a public message (with consent) gives a comparable signal: what the customer said exists elsewhere than on your page."
+     ]
+    },
+    {
+     "title": "If you don't have any customers yet",
+     "paragraphs": [
+      "Don’t fabricate quotes or buy opinions: this is obvious and destroys trust. Show what is verifiable: pilot test results, reimbursement commitment, team identity, actual contact page.",
+      "From the first satisfied customer, ask them for the complete and dated quote. This is the starting point for everything else."
+     ]
+    }
+   ]
+  },
+  {
+   "slug": "chiffres-qui-se-contredisent",
+   "title": "“More than 2,000 customers” on reception, “500 customers” on prices",
+   "seoTitle": "Figures that contradict each other on a SaaS site",
+   "excerpt": "Public figures often contradict each other without us realizing it. An attentive visitor sees it, and all the rest of your social proof becomes suspect.",
+   "category": "Freshness and consistency",
+   "updated": "2026-12-02",
+   "readMinutes": 4,
+   "intro": "A number written on a home page rarely survives a change of offer. The prices page uses an old text, the customers page keeps the original figure, and no one makes the connection.",
+   "sections": [
+    {
+     "title": "Why this is a problem",
+     "paragraphs": [
+      "A visitor who compares two pages and finds two different numbers for the same thing can no longer believe either one. The doubt does not only concern the figure: it extends to your testimonies and your results.",
+      "The v3 grid no longer compares figures between pages: it checks the consistency between the welcome promise and the offer (5 points) and the proof of quantified results (6 points). A contradictory figure remains a warning signal for the buyer."
+     ]
+    },
+    {
+     "title": "The places where numbers hide",
+     "bullets": [
+      "The title or subtitle of the home page.",
+      "The prices section and frequently asked questions.",
+      "The footer and legal notice pages (old versions).",
+      "Downloadable case studies and presentations."
+     ]
+    },
+    {
+     "title": "A simple method to restore order",
+     "bullets": [
+      "List all public figures: customers, users, countries, ratings, years. For each, note the source and date.",
+      "Choose a single value per indicator, with a stable formulation (“more than 500 active customers, as of December 1, 2026”).",
+      "Replace everywhere, including in the footer and old blog posts.",
+      "Reread after each new level: a figure announced once is a promise, a dated figure is proof."
+     ]
+    },
+    {
+     "title": "And the fake round numbers?",
+     "paragraphs": [
+      "“10,000 users” when you count 40 is quickly noticed when the product page cites 3. Better a small, exact number than a large, unverifiable number. A precise number (“47 teams”) rings truer than a round number, as long as it is exact."
+     ],
+     "note": "Consistency doesn't just happen between your pages: if you cite an aggregated rating, it must correspond to the platform you name."
+    }
+   ]
+  }
+ ],
+ "guides": [
+  {
+   "slug": "rendre-ses-temoignages-credibles",
+   "title": "Making your testimonies credible: the seven-step guide",
+   "seoTitle": "Make your testimonials credible: 7-step guide",
+   "excerpt": "From customer request to on-site integration: a complete guide to transforming vague quotes into verifiable evidence.",
+   "category": "Practical guide",
+   "updated": "2026-12-20",
+   "readMinutes": 9,
+   "intro": "This guide assumes that you have a few happy customers and little time. It includes the criteria of the Testimonials and Reviews and Quality of Service pillars of the v3 grid, in the order in which they are most easily corrected.",
+   "sections": [
+    {
+     "title": "1. Choose the right client and the right time",
+     "paragraphs": [
+      "The best testimonial doesn't always come from the biggest client. It comes from someone who has obtained a measurable result and who agrees to be nominated. The right time is right after a success you can talk about or right after a renewal.",
+      "Prepare a list of three to five recent clients. For each person, write in one sentence the result they obtained: this is the raw material for the quote."
+     ]
+    },
+    {
+     "title": "2. Make a specific request",
+     "paragraphs": [
+      "Write a short message that says what you are going to display: name, position, company, photo or not, link to their profile. Explain where it will be visible and how long you plan to keep it.",
+      "A good request leaves the customer in control of what he accepts. A five-line email gets more responses than a long questionnaire."
+     ],
+     "note": "Typical request: “Can I display “First name Last name, position at Company” with a sentence of your choice about what the last six weeks have brought you? I will show you the quote before publication and you can ask me to remove it at any time. »"
+    },
+    {
+     "title": "3. Ask two questions, not ten",
+     "bullets": [
+      "What was your problem before?",
+      "What has changed, with a number if possible?"
+     ],
+     "paragraphs": [
+      "You do not write the testimony for them: you start from their words and you only keep the most concrete sentence. Customers tend to be too nice; look for a sentence with a before, after and a number."
+     ]
+    },
+    {
+     "title": "4. Collect verification items",
+     "bullets": [
+      "The link to the client's LinkedIn profile or company website.",
+      "The date of collection: month and year at least.",
+      "If possible a professional photo provided by the customer, or a 30 second video."
+     ]
+    },
+    {
+     "title": "5. Embed the quote in the right place",
+     "paragraphs": [
+      "A short quote near the main button on the home page, a “What our customers say” section with two or three attributed quotes, and a dedicated page for all. On mobile, keep quotes under 250 characters.",
+      "If you use an aggregated rating (e.g. 4.8/5), name the platform and the number of reviews."
+     ]
+    },
+    {
+     "title": "6. Connect logos and testimonials to evidence",
+     "paragraphs": [
+      "A wall of unrelated logos is decoration. Each logo must refer to something: a quote, a case study or a customer profile. This requirement is worth up to 6 points in the Authority pillar.",
+      "Write at least two short case studies (one page each): initial situation, action simply described, quantified result."
+     ]
+    },
+    {
+     "title": "7. Disclaim and explain your method",
+     "paragraphs": [
+      "Display the collection date of each quote and refresh the oldest ones every twelve months. Explain in three sentences how you collect and monitor reviews, and what you do with takedown requests.",
+      "The v3 grid gives 3 points to dated testimonials and 5 points to an identifiable third-party review source (Trustpilot, G2, Product Hunt, Google or widget). This is not marketing: this is what distinguishes proof from a statement."
+     ]
+    }
+   ]
+  },
+  {
+   "slug": "expliquer-sa-methode-davis",
+   "title": "Explain your method of collecting and monitoring reviews",
+   "seoTitle": "Explain your method of collecting and monitoring reviews",
+   "excerpt": "A clear paragraph on “how our opinions are collected” is worth up to 6 points, and reassures the visitor. Writing model and examples.",
+   "category": "Practical guide",
+   "updated": "2026-12-14",
+   "readMinutes": 7,
+   "intro": "Review platforms have their own verification rules. For your testimonials on your site, there are none by default. Saying in a few sentences how they are collected and controlled changes the way they are read.",
+   "sections": [
+    {
+     "title": "Why a method?",
+     "paragraphs": [
+      "A visitor does not know where the quotes he reads come from. Is this a selection of the best returns? A text rewritten by the team? The result of a satisfaction survey? Without an answer, he assumes the worst.",
+      "The v3 grid mainly rewards the presence of an identifiable third-party source (5 points) and named, dated and enriched testimonies. Explaining your method remains useful to the visitor, even if it is no longer a separate criterion."
+     ]
+    },
+    {
+     "title": "What the method should say",
+     "bullets": [
+      "Where do the testimonials come from: requested after use, collected during an interview, from a third-party platform.",
+      "What is checked: that it is indeed an active or past customer, that the name and function are correct.",
+      "What is modified: for example only the length or spelling, never the content, always with the customer's agreement.",
+      "What is not done: no opinions purchased, no text written by the team on behalf of the customer.",
+      "How to request a correction or removal."
+     ]
+    },
+    {
+     "title": "A model to adapt",
+     "paragraphs": [
+      "“Our testimonials are collected directly from customers after at least one month of use. We verify each quote with the client before publication and we do not rewrite their words. Quotes are dated and removed upon request. No reviews are purchased or paid for. »",
+      "This 45 word paragraph is enough if it is true. Adapt it to your actual practice: if you change the spelling, say so."
+     ]
+    },
+    {
+     "title": "Where to display it",
+     "paragraphs": [
+      "Three places work: a “Reviews” page which brings together the testimonials and the method at the head of the page, a box at the bottom of the testimonials section of the reception, and the legal notices or the T&Cs for the conservation part.",
+      "Add a link from each quote to the method or in the same box. The visitor who wants to check must get there in one click."
+     ]
+    },
+    {
+     "title": "When you use a third-party platform",
+     "paragraphs": [
+      "If your reviews come from Trustpilot, G2 or Capterra, say so and provide the link to your page on the platform. The verification comes from the platform: your method then consists of explaining how you solicit customers and how you respond to negative reviews."
+     ],
+     "note": "Never let a badge or temporary mention give the impression of a check that you are not carrying out. A true but imperfect method is better than an unverifiable promise."
+    }
+   ]
+  }
+ ],
+ "changelog": [
+  {
+   "date": "23.12.2026",
+   "version": "Grid v3",
+   "title": "Grid v3 oriented towards confidence and quality",
+   "items": [
+    "Six weighted pillars (22 / 24 / 22 / 14 / 16 / 2): Credibility of the publisher, Testimonials and reviews, Quality of service, Cookies and privacy, Security and data, Secondary layout.",
+    "Twenty-six criteria: real HTTP headers, tracers before consent, proof of results, reimbursement, guarantees; the layout only weighs 2 points.",
+    "Each criterion cites its actual evidence or indicates “not measured.” The v2 grid remains archived in grid_versions and is not modified."
+   ]
+  },
+  {
+   "date": "23.12.2026",
+   "version": "Grid v2",
+   "title": "Publication of the v2 score grid",
+   "items": [
+    "Five weighted pillars (29 / 26 / 15 / 16 / 14): Visible evidence, Real evidence, Authority, Freshness and consistency, Trust and transparency.",
+    "Twenty-one public criteria, with their points, the expected proof and an example of correction.",
+    "Thresholds: Solid 70-100, Needs Strengthening 40-69, Critical 0-39. Any evolution gives rise to a new dated version."
+   ]
+  },
+  {
+   "date": "22.12.2026",
+   "version": "Grid v1",
+   "title": "Publication of the v1 score grid",
+   "items": [
+    "Five pillars of 20 points and eighteen public criteria.",
+    "Thresholds: Solid 75-100, Needs Strengthening 50-74, Critical 0-49."
+   ]
+  },
+  {
+   "date": "22.12.2026",
+   "version": "Base 0.1",
+   "title": "Test route, public report and dated badge",
+   "items": [
+    "Audit of a public URL: up to four pages read, respecting robots.txt.",
+    "Protection against internal addresses, limited response times and sizes.",
+    "Free report with three priority brakes, full public report and dated SVG badge, “to be refreshed” after 90 days.",
+    "Two analyzes of the same unchanged site give exactly the same score."
+   ]
+  },
+  {
+   "date": "22.12.2026",
+   "version": "Public pages",
+   "title": "Method, prices, help, resources and legal pages",
+   "items": [
+    "Method and history of the grid, detailed functionalities, prices announced without payment.",
+    "Help center in eight articles, blog, guides and legal pages currently undergoing legal validation.",
+    "Contact form that actually records requests."
+   ]
+  }
+ ]
+}

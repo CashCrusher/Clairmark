@@ -1,5 +1,7 @@
 'use client';
 
+
+import { useT } from '@/i18n/client';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { DEMO_SITE, HERO_DEMO } from '@/lib/clairmark/landing-demo';
 import { bandForScore } from '@/lib/clairmark/scoring';
@@ -59,6 +61,7 @@ function ReplayIcon() {
  * visible. L'animation respecte prefers-reduced-motion.
  */
 export function HeroDemo() {
+  const t = useT();
   const [elapsed, setElapsed] = useState(TOTAL_MS);
   const frame = useRef<number | null>(null);
   const startedAt = useRef(0);
@@ -104,7 +107,7 @@ export function HeroDemo() {
       className="lp-demo"
       data-stage={analyzing ? 'analyzing' : elapsed < TOTAL_MS ? 'revealing' : 'done'}
       role="group"
-      aria-label={`Démonstration du rapport Clairmark pour le site fictif ${DEMO_SITE.domain} : ${HERO_DEMO.score} sur 100, ${BAND.label}.`}
+      aria-label={t('Démonstration du rapport Clairmark pour le site fictif {domain} : {score} sur 100, {band}.', { domain: DEMO_SITE.domain, score: HERO_DEMO.score, band: t(BAND.label) })}
     >
       <div className="lp-demo__chrome">
         <span className="lp-demo__dots" aria-hidden="true">
@@ -116,14 +119,14 @@ export function HeroDemo() {
           <LockIcon />
           {DEMO_SITE.domain}
         </span>
-        <span className="lp-demo__tag">Démonstration, site fictif</span>
+        <span className="lp-demo__tag">{t("Démonstration, site fictif")}</span>
       </div>
 
       <div className="lp-demo__body">
         <div className="lp-demo__head">
           <div className="lp-demo__id">
             <span className="lp-demo__eyebrow">
-              Rapport Clairmark · <span className="cm-tnum">{DEMO_SITE.dateFr}</span>
+              {t("Rapport Clairmark ·")}{' '}<span className="cm-tnum">{DEMO_SITE.dateFr}</span>
             </span>
             <strong className="lp-demo__domain">{DEMO_SITE.domain}</strong>
           </div>
@@ -134,9 +137,9 @@ export function HeroDemo() {
         </div>
 
         <div className="lp-demo__statusrow">
-          <span className={`lp-demo__band lp-demo__band--${BAND.tone}`}>{analyzing ? 'Analyse…' : BAND.label}</span>
+          <span className={`lp-demo__band lp-demo__band--${BAND.tone}`}>{analyzing ? t('Analyse…') : t(BAND.label)}</span>
           <span className="lp-demo__status">
-            {analyzing ? `Lecture de ${DEMO_SITE.domain}…` : 'Grille v3 · 26 critères · 6 piliers'}
+            {analyzing ? t('Lecture de {domain}…', { domain: DEMO_SITE.domain }) : t("Grille v3 · 26 critères · 6 piliers")}
           </span>
         </div>
 
@@ -146,7 +149,7 @@ export function HeroDemo() {
           </div>
         ) : null}
 
-        <ul className="lp-demo__pillars" aria-label="Points par pilier">
+        <ul className="lp-demo__pillars" aria-label={t("Points par pilier")}>
           {HERO_DEMO.pillars.map((pillar, index) => {
             const on = elapsed >= ANALYZE_MS + index * PILLAR_STEP;
             const ratio = pillar.max > 0 ? pillar.earned / pillar.max : 0;
@@ -155,7 +158,7 @@ export function HeroDemo() {
                 <span className="lp-demo__check" aria-hidden="true">
                   <CheckIcon />
                 </span>
-                <span className="lp-demo__plabel">{pillar.label}</span>
+                <span className="lp-demo__plabel">{t(pillar.label)}</span>
                 <span className="lp-demo__ptrack" aria-hidden="true">
                   <span style={{ width: `${Math.round(ratio * eased * 100)}%` }} />
                 </span>
@@ -168,15 +171,15 @@ export function HeroDemo() {
         </ul>
 
         <div className="lp-demo__prio">
-          <span className="lp-demo__priolabel">Trois priorités</span>
+          <span className="lp-demo__priolabel">{t("Trois priorités")}</span>
           <ul>
             {HERO_DEMO.priorities.map((priority, index) => (
               <li key={priority.criterionId} data-on={index < shownPriorities ? 'true' : 'false'}>
                 <span className="lp-demo__prank cm-tnum" aria-hidden="true">
                   {index + 1}
                 </span>
-                <span className="lp-demo__plabel2">{priority.label}</span>
-                <strong className="lp-demo__pgain cm-tnum">+{priority.gain} pts</strong>
+                <span className="lp-demo__plabel2">{t(priority.label)}</span>
+                <strong className="lp-demo__pgain cm-tnum">+{priority.gain} {t("pts")}</strong>
               </li>
             ))}
           </ul>
@@ -184,10 +187,10 @@ export function HeroDemo() {
       </div>
 
       <div className="lp-demo__foot">
-        <span className="lp-demo__note">Chiffres d’illustration construits avec la grille v3 réelle.</span>
+        <span className="lp-demo__note">{t("Chiffres d’illustration construits avec la grille v3 réelle.")}</span>
         <button type="button" className="lp-demo__replay" onClick={run}>
           <ReplayIcon />
-          Rejouer
+          {t("Rejouer")}
         </button>
       </div>
     </div>

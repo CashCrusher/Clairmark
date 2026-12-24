@@ -1,44 +1,49 @@
+import { getI18n } from '@/i18n/server';
 import type { Metadata } from 'next';
-import Link from 'next/link';
+import { LocalizedLink as Link } from '@/components/LocalizedLink';
 import { buttonClass } from '@/components/Button';
 import { Card } from '@/components/Card';
 import { PageHead } from '@/components/PageHead';
 import { SiteShell } from '@/components/SiteHeader';
-import { CHANGELOG } from '@/content/resources';
+import { getChangelog } from '@/i18n/content';
 
 import { pageMetadata } from '@/lib/seo';
 
-export const metadata: Metadata = pageMetadata({
-  title: 'Nouveautés',
-  description: 'Journal des versions de Clairmark et de la grille de score : ce qui est livré, daté, sans annonce prématurée.',
+export async function generateMetadata(): Promise<Metadata> {
+  const { locale, t } = await getI18n();
+  return pageMetadata({
+  title: t("Nouveautés"),
+  description: t("Journal des versions de Clairmark et de la grille de score : ce qui est livré, daté, sans annonce prématurée."),
   path: '/ressources/nouveautes',
   updated: '2026-12-23',
+  locale,
 });
+}
 
-export default function ChangelogPage() {
+export default async function ChangelogPage() {
+  const { locale, t } = await getI18n();
+  const CHANGELOG = getChangelog(locale);
   return (
     <SiteShell>
       <div className="cm-container">
         <PageHead
-          breadcrumb={[{ href: '/', label: 'Accueil' }, { href: '/ressources', label: 'Ressources' }, { label: 'Nouveautés' }]}
+          breadcrumb={[{ href: '/', label: 'Accueil' }, { href: '/ressources', label: 'Ressources' }, { label: t("Nouveautés") }]}
           path="/ressources/nouveautes"
-          eyebrow="Nouveautés"
-          title="Ce qui a changé, et quand"
-          lede="Un journal court et honnête : chaque ligne correspond à quelque chose de livré. Les fonctions annoncées mais non disponibles sont signalées comme telles sur leurs pages dédiées."
+          eyebrow={t("Nouveautés")}
+          title={t("Ce qui a changé, et quand")}
+          lede={t("Un journal court et honnête : chaque ligne correspond à quelque chose de livré. Les fonctions annoncées mais non disponibles sont signalées comme telles sur leurs pages dédiées.")}
           compact
         >
           <div className="cm-row">
             <Link href="/methode/historique" className={buttonClass('secondary')}>
-              Historique de la grille
-            </Link>
+              {t("Historique de la grille")}{' '}</Link>
             <Link href="/statut" className={buttonClass('ghost')}>
-              État du service →
-            </Link>
+              {t("État du service →")}{' '}</Link>
           </div>
         </PageHead>
       </div>
 
-      <section className="cm-section cm-section--tight" aria-label="Journal des versions">
+      <section className="cm-section cm-section--tight" aria-label={t("Journal des versions")}>
         <div className="cm-container cm-stack--lg cm-stack">
           {CHANGELOG.map((entry) => (
             <Card key={`${entry.date}-${entry.version}`} className="cm-stack" style={{ gap: 12 }}>
@@ -47,7 +52,7 @@ export default function ChangelogPage() {
                 <span className="cm-meta">{entry.version}</span>
               </div>
               <h2 className="cm-h2" style={{ fontSize: 'clamp(1.3rem, 2.8vw, 1.7rem)' }}>
-                {entry.title}
+                {t(entry.title)}
               </h2>
               <ul className="cm-list">
                 {entry.items.map((item) => (
@@ -62,9 +67,7 @@ export default function ChangelogPage() {
             </Card>
           ))}
           <p className="cm-small cm-muted">
-            Les prochaines étapes (fonctions de suivi avancées, API publique) seront ajoutées ici le jour où elles seront
-            utilisables, pas avant.
-          </p>
+            {t("Les prochaines étapes (fonctions de suivi avancées, API publique) seront ajoutées ici le jour où elles seront utilisables, pas avant.")}{' '}</p>
         </div>
       </section>
     </SiteShell>

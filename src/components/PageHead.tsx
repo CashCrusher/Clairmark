@@ -1,7 +1,9 @@
-import Link from 'next/link';
+import { getI18n, getT } from '@/i18n/server';
+import { formatLongDate } from '@/lib/format';
+import { LocalizedLink as Link } from '@/components/LocalizedLink';
 import type { ReactNode } from 'react';
 import { JsonLd } from '@/components/JsonLd';
-import { frenchDate, jsonLdBreadcrumb } from '@/lib/seo';
+import { jsonLdBreadcrumb } from '@/lib/seo';
 
 export interface Crumb {
   href?: string;
@@ -9,14 +11,15 @@ export interface Crumb {
 }
 
 /** Fil d'Ariane accessible (le dernier élément est la page courante). */
-export function Breadcrumb({ items }: { items: Crumb[] }) {
+export async function Breadcrumb({ items }: { items: Crumb[] }) {
+  const t = await getT();
   return (
-    <nav className="cm-breadcrumb" aria-label="Fil d’Ariane">
+    <nav className="cm-breadcrumb" aria-label={t("Fil d’Ariane")}>
       {items.map((item, index) => {
         const last = index === items.length - 1;
         return (
           <span key={`${item.label}-${index}`} style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
-            {item.href && !last ? <Link href={item.href}>{item.label}</Link> : <span aria-current={last ? 'page' : undefined}>{item.label}</span>}
+            {item.href && !last ? <Link href={item.href}>{t(item.label)}</Link> : <span aria-current={last ? 'page' : undefined}>{t(item.label)}</span>}
             {!last ? (
               <span aria-hidden="true" className="cm-muted">
                 /
@@ -44,7 +47,8 @@ export interface PageHeadProps {
 }
 
 /** En-tête de page standard des pages publiques. */
-export function PageHead({ eyebrow, title, lede, breadcrumb, children, compact = false, path, updated }: PageHeadProps) {
+export async function PageHead({ eyebrow, title, lede, breadcrumb, children, compact = false, path, updated }: PageHeadProps) {
+  const { locale, t } = await getI18n();
   const crumbs = breadcrumb?.map((crumb, index) => {
     const last = index === (breadcrumb.length - 1);
     const itemPath = crumb.href ?? (last ? path : undefined);
@@ -69,7 +73,7 @@ export function PageHead({ eyebrow, title, lede, breadcrumb, children, compact =
       ) : null}
       {updated ? (
         <p className="cm-small cm-muted" style={{ marginTop: 4 }}>
-          Dernière mise à jour : <time dateTime={updated}>{frenchDate(updated)}</time>
+          {t("Dernière mise à jour :")}{' '}<time dateTime={updated}>{formatLongDate(updated, locale)}</time>
         </p>
       ) : null}
       {children}

@@ -1,4 +1,6 @@
 import { badgeSvgWidth } from './badge-svg';
+import type { Locale } from '@/i18n/config';
+import { translate } from '@/i18n/translate';
 
 /**
  * Extraits à coller pour intégrer le badge Clairmark sur un site client.
@@ -14,30 +16,40 @@ export interface BadgeEmbedInput {
   score: number;
   date: string;
   stale?: boolean;
+  /** Langue du badge intégré (anglais par défaut). */
+  lang?: Locale;
 }
 
 export const BADGE_IFRAME_HEIGHT = 64;
 
 export function badgeIframeSnippet(input: BadgeEmbedInput, theme: 'light' | 'dark' = 'light'): string {
   const { appUrl, auditId, domain, score, date, stale } = input;
-  const src = `${appUrl}/badge/${auditId}/embed?theme=${theme}`;
-  const title = `Badge Clairmark — ${domain} : ${score}/100, audité le ${date}${stale ? ', à actualiser' : ''}`;
+  const lang = input.lang ?? 'en';
+  const src = `${appUrl}/badge/${auditId}/embed?theme=${theme}&lang=${lang}`;
+  const title = translate(lang, 'Badge Clairmark — {domain} : {score}/100, audité le {date}{stale}', { domain, score, date, stale: stale ? translate(lang, ', à actualiser') : '' });
   return `<iframe src="${src}" title="${title}" width="560" height="${BADGE_IFRAME_HEIGHT}" loading="lazy" style="border:0;max-width:100%;height:${BADGE_IFRAME_HEIGHT}px;background:transparent" allowtransparency="true"></iframe>`;
 }
 
 export function badgeImgSnippet(input: BadgeEmbedInput, theme: 'light' | 'dark' = 'light'): string {
   const { appUrl, auditId, reportUrl, domain, score, date, stale } = input;
-  const width = badgeSvgWidth({ score, date, domain, stale });
-  const src = `${appUrl}/badge/${auditId}/svg${theme === 'dark' ? '?theme=dark' : ''}`;
-  return `<a href="${reportUrl}" target="_blank" rel="noopener"><img src="${src}" alt="Badge Clairmark — ${domain} : ${score}/100, audité le ${date}" width="${width}" height="64"></a>`;
+  const lang = input.lang ?? 'en';
+  const width = badgeSvgWidth({ score, date, domain, stale, lang });
+  const params = new URLSearchParams();
+  if (theme === 'dark') params.set('theme', 'dark');
+  params.set('lang', lang);
+  const src = `${appUrl}/badge/${auditId}/svg?${params.toString()}`;
+  const alt = translate(lang, 'Badge Clairmark — {domain} : {score}/100, audité le {date}', { domain, score, date });
+  return `<a href="${reportUrl}" target="_blank" rel="noopener"><img src="${src}" alt="${alt}" width="${width}" height="64"></a>`;
 }
 
-export function badgeDownloadUrls(appUrl: string, auditId: string, theme: 'light' | 'dark' = 'light') {
+export function badgeDownloadUrls(appUrl: string, auditId: string, theme: 'light' | 'dark' = 'light', lang: Locale = 'en') {
   const base = `${appUrl}/badge/${auditId}`;
+  const dark = theme === 'dark' ? '&theme=dark' : '';
+  const darkOnly = theme === 'dark' ? '?theme=dark&' : '?';
   return {
-    svg: `${base}/svg?download=1${theme === 'dark' ? '&theme=dark' : ''}`,
-    png: `${base}/png?download=1${theme === 'dark' ? '&theme=dark' : ''}`,
-    svgEmbed: `${base}/svg${theme === 'dark' ? '?theme=dark' : ''}`,
-    pngEmbed: `${base}/png${theme === 'dark' ? '?theme=dark' : ''}`,
+    svg: `${base}/svg?download=1${dark}&lang=${lang}`,
+    png: `${base}/png?download=1${dark}&lang=${lang}`,
+    svgEmbed: `${base}/svg${darkOnly}lang=${lang}`,
+    pngEmbed: `${base}/png${darkOnly}lang=${lang}`,
   };
 }

@@ -1,6 +1,10 @@
 'use client';
 
-import Link from 'next/link';
+
+import { useT } from '@/i18n/client';
+import { LocaleSwitcher } from './LocaleSwitcher';
+import { splitLocalePath } from '@/i18n/config';
+import { LocalizedLink as Link } from '@/components/LocalizedLink';
 import { usePathname } from 'next/navigation';
 import { Logo } from './Logo';
 import { logoutAction } from '@/lib/clairmark/server/auth-actions';
@@ -15,18 +19,18 @@ const ADMIN_NAV = [
 ] as const;
 
 export function AdminNav({ csrf, adminEmail }: { csrf: string; adminEmail: string }) {
-  const pathname = usePathname();
+  const t = useT();
+  const pathname = splitLocalePath(usePathname() || '/').path;
   const isActive = (href: string, exact: boolean) => (exact ? pathname === href : pathname === href || pathname.startsWith(`${href}/`));
   return (
     <>
-      <aside className="cm-sidebar" aria-label="Navigation administration">
+      <aside className="cm-sidebar" aria-label={t("Navigation administration")}>
         <div className="cm-sidebar__brand">
           <Logo href="/admin" size="md" />
           <span className="cm-pill cm-pill--outline" style={{ marginTop: 8 }}>
-            Administration
-          </span>
+            {t("Administration")}{' '}</span>
         </div>
-        <nav className="cm-sidebar__nav" aria-label="Administration">
+        <nav className="cm-sidebar__nav" aria-label={t("Administration")}>
           {ADMIN_NAV.map((item) => {
             const active = isActive(item.href, item.exact);
             return (
@@ -36,7 +40,7 @@ export function AdminNav({ csrf, adminEmail }: { csrf: string; adminEmail: strin
                 className={`cm-appnav__link${active ? ' is-active' : ''}`}
                 aria-current={active ? 'page' : undefined}
               >
-                <span>{item.label}</span>
+                <span>{t(item.label)}</span>
               </Link>
             );
           })}
@@ -44,7 +48,7 @@ export function AdminNav({ csrf, adminEmail }: { csrf: string; adminEmail: strin
         <div className="cm-sidebar__foot">
           <Link href="/app" className="cm-appnav__link cm-appnav__link--soft">
             <span aria-hidden="true">←</span>
-            <span>Espace client</span>
+            <span>{t("Espace client")}</span>
           </Link>
           <p className="cm-small cm-muted" style={{ overflowWrap: 'anywhere', padding: '0 6px' }}>
             {adminEmail}
@@ -52,18 +56,18 @@ export function AdminNav({ csrf, adminEmail }: { csrf: string; adminEmail: strin
           <form action={logoutAction}>
             <input type="hidden" name="csrf" value={csrf} />
             <button type="submit" className="cm-btn cm-btn--ghost cm-btn--sm cm-btn--block">
-              Se déconnecter
-            </button>
+              {t("Se déconnecter")}{' '}</button>
           </form>
         </div>
       </aside>
 
       <header className="cm-appbar">
         <Logo href="/admin" size="sm" />
-        <span className="cm-pill">Administration</span>
+        <span className="cm-pill">{t("Administration")}</span>
+        <LocaleSwitcher />
       </header>
 
-      <nav className="cm-admin-tabs" aria-label="Navigation administration mobile">
+      <nav className="cm-admin-tabs" aria-label={t("Navigation administration mobile")}>
         {ADMIN_NAV.map((item) => {
           const active = isActive(item.href, item.exact);
           return (
@@ -73,13 +77,12 @@ export function AdminNav({ csrf, adminEmail }: { csrf: string; adminEmail: strin
               className={`cm-admin-tabs__link${active ? ' is-active' : ''}`}
               aria-current={active ? 'page' : undefined}
             >
-              {item.label}
+              {t(item.label)}
             </Link>
           );
         })}
         <Link href="/app" className="cm-admin-tabs__link">
-          Espace client
-        </Link>
+          {t("Espace client")}{' '}</Link>
       </nav>
     </>
   );

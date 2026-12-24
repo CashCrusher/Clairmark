@@ -1,5 +1,6 @@
+import { getI18n, getT } from '@/i18n/server';
 import type { Metadata } from 'next';
-import Link from 'next/link';
+import { LocalizedLink as Link } from '@/components/LocalizedLink';
 import { BrakeCard } from '@/components/BrakeCard';
 import { buttonClass } from '@/components/Button';
 import { JsonLd } from '@/components/JsonLd';
@@ -17,15 +18,20 @@ import { GRID_LABEL } from '@/lib/clairmark/grid-v3';
 import { bandForScore } from '@/lib/clairmark/scoring';
 import { jsonLdArticle, pageMetadata } from '@/lib/seo';
 
-export const metadata: Metadata = pageMetadata({
-  title: 'Exemple de rapport',
+export async function generateMetadata(): Promise<Metadata> {
+  const { locale, t } = await getI18n();
+  return pageMetadata({
+  title: t("Exemple de rapport"),
   description:
-    'Exemple de rapport complet Clairmark : score 90/100, six piliers, preuves citées et pistes de correction pour un site SaaS fictif.',
+    t("Exemple de rapport complet Clairmark : score 90/100, six piliers, preuves citées et pistes de correction pour un site SaaS fictif."),
   path: '/exemple-de-rapport',
   updated: '2026-12-23',
+  locale,
 });
+}
 
-export default function ExampleReportPage() {
+export default async function ExampleReportPage() {
+  const t = await getT();
   const outcome = EXAMPLE_OUTCOME;
   const band = bandForScore(outcome.score);
   const tone = band.tone;
@@ -38,9 +44,9 @@ export default function ExampleReportPage() {
     <SiteShell>
       <JsonLd
         data={jsonLdArticle({
-          title: 'Exemple de rapport d’audit de preuve sociale',
+          title: t("Exemple de rapport d’audit de preuve sociale"),
           description:
-            'Rapport complet d’illustration pour un site SaaS fictif : score 90/100, six piliers, preuves citées et pistes de correction.',
+            t("Rapport complet d’illustration pour un site SaaS fictif : score 90/100, six piliers, preuves citées et pistes de correction."),
           path: '/exemple-de-rapport',
           updated: '2026-12-23',
           section: 'Exemple',
@@ -49,9 +55,7 @@ export default function ExampleReportPage() {
       />
       <div className="cm-rp">
         <p className="cm-notice" role="note">
-          Exemple de rapport complet — site fictif <strong>{EXAMPLE_URL.replace('https://', '')}</strong>. Rapport
-          d’illustration construit avec la {GRID_LABEL} : les extraits montrent le niveau de détail d’un rapport complet.
-        </p>
+          {t("Exemple de rapport complet — site fictif")}{' '}<strong>{EXAMPLE_URL.replace('https://', '')}</strong>{t(". Rapport d’illustration construit avec la")}{' '}{t(GRID_LABEL)} {t(": les extraits montrent le niveau de détail d’un rapport complet.")}{' '}</p>
 
         {/* Score global */}
         <header className="cm-rp-hero">
@@ -59,7 +63,7 @@ export default function ExampleReportPage() {
             <div
               className={`cm-rp-score cm-rp-score--${tone}`}
               role="img"
-              aria-label={`Score ${score} sur 100, ${band.label}, audité le ${EXAMPLE_DATE_FR}`}
+              aria-label={t('Score {score} sur 100, {band}, audité le {date}', { score, band: t(band.label), date: EXAMPLE_DATE_FR })}
             >
               <span className="cm-rp-score__num cm-tnum" aria-hidden="true">
                 {score}
@@ -73,25 +77,25 @@ export default function ExampleReportPage() {
             </div>
             <span className={`cm-rp-verdict cm-rp-verdict--${tone}`}>
               <span className="cm-rp-verdict__dot" aria-hidden="true" />
-              {band.label}
+              {t(band.label)}
             </span>
             <p className="cm-rp-date">
-              Audité le <strong className="cm-tnum">{EXAMPLE_DATE_FR}</strong>
+              {t("Audité le")}{' '}<strong className="cm-tnum">{EXAMPLE_DATE_FR}</strong>
             </p>
           </div>
           <div className="cm-rp-herocopy">
-            <span className="cm-eyebrow">Exemple · {EXAMPLE_LABEL}</span>
-            <h1 className="cm-rp-title">Preuve sociale de exemple-saas.fr</h1>
-            <p className="cm-rp-lede">{band.hint}</p>
+            <span className="cm-eyebrow">{t("Exemple ·")}{' '}{EXAMPLE_LABEL}</span>
+            <h1 className="cm-rp-title">{t("Preuve sociale de exemple-saas.fr")}</h1>
+            <p className="cm-rp-lede">{t(band.hint)}</p>
             <div className="cm-rp-kv">
               <span>
-                Grille <strong className="cm-tnum">v3 · 23.12.2026</strong>
+                {t("Grille")}{' '}<strong className="cm-tnum">v3 · 23.12.2026</strong>
               </span>
               <span>
-                Pages analysées : <strong className="cm-tnum">{outcome.pages.length}</strong>
+                {t("Pages analysées :")}{' '}<strong className="cm-tnum">{outcome.pages.length}</strong>
               </span>
               <span>
-                <strong className="cm-tnum">{grid.criteriaCount} critères</strong> sur {outcome.subscores.length} piliers
+                <strong className="cm-tnum">{grid.criteriaCount} {t("critères")}</strong> sur {outcome.subscores.length} {t('piliers')}
               </span>
             </div>
             <div>
@@ -103,10 +107,9 @@ export default function ExampleReportPage() {
         {/* Piliers */}
         <section aria-labelledby="exemple-piliers-titre">
           <div className="cm-rp-sectionhead">
-            <span className="cm-eyebrow">Lecture en cinq secondes</span>
+            <span className="cm-eyebrow">{t("Lecture en cinq secondes")}</span>
             <h2 id="exemple-piliers-titre" className="cm-rp-h2">
-              {grid.pillarsLabel} piliers, note et poids
-            </h2>
+              {t(grid.pillarsLabel)} {t("piliers, note et poids")}{' '}</h2>
           </div>
           <ul className="cm-rp-pillars">
             {outcome.subscores.map((sub) => {
@@ -115,7 +118,7 @@ export default function ExampleReportPage() {
               return (
                 <li key={sub.pillarId} className="cm-rp-pillar">
                   <div className="cm-rp-pillar__top">
-                    <span className="cm-rp-pillar__label">{sub.label}</span>
+                    <span className="cm-rp-pillar__label">{t(sub.label)}</span>
                     <span className="cm-rp-pillar__pts cm-tnum">
                       {sub.earned}
                       <small>/{sub.max}</small>
@@ -124,13 +127,13 @@ export default function ExampleReportPage() {
                   <div
                     className={`cm-rp-bar cm-rp-bar--${subBand.tone}`}
                     role="img"
-                    aria-label={`${sub.label} : ${sub.earned} sur ${sub.max}, ${subBand.label}`}
+                    aria-label={t('{label} : {earned} sur {max}, {band}', { label: t(sub.label), earned: sub.earned, max: sub.max, band: t(subBand.label) })}
                   >
                     <span style={{ width: `${pct}%` }} />
                   </div>
                   <div className="cm-rp-pillar__foot">
-                    <span className={`cm-rp-pillar__status cm-rp-pillar__status--${subBand.tone}`}>{subBand.label}</span>
-                    <span className="cm-tnum">poids {sub.max} pts</span>
+                    <span className={`cm-rp-pillar__status cm-rp-pillar__status--${subBand.tone}`}>{t(subBand.label)}</span>
+                    <span className="cm-tnum">{t('poids {max} pts', { max: sub.max })}</span>
                   </div>
                 </li>
               );
@@ -141,11 +144,10 @@ export default function ExampleReportPage() {
         {/* Priorités */}
         <section aria-labelledby="freins-exemple-titre">
           <div className="cm-rp-sectionhead">
-            <span className="cm-eyebrow">Par où commencer</span>
+            <span className="cm-eyebrow">{t("Par où commencer")}</span>
             <h2 id="freins-exemple-titre" className="cm-rp-h2">
-              Les trois freins prioritaires
-            </h2>
-            <p className="cm-rp-sub">Meilleur rapport entre points gagnés et effort demandé.</p>
+              {t("Les trois freins prioritaires")}{' '}</h2>
+            <p className="cm-rp-sub">{t("Meilleur rapport entre points gagnés et effort demandé.")}</p>
           </div>
           <ol className="cm-rp-prios">
             {outcome.topBrakes.map((brake, index) => (
@@ -159,10 +161,9 @@ export default function ExampleReportPage() {
         {/* Constats */}
         <section aria-labelledby="exemple-constats-titre">
           <div className="cm-rp-sectionhead">
-            <span className="cm-eyebrow">Le rapport complet</span>
+            <span className="cm-eyebrow">{t("Le rapport complet")}</span>
             <h2 id="exemple-constats-titre" className="cm-rp-h2">
-              Tous les constats, leur preuve et leur correction
-            </h2>
+              {t("Tous les constats, leur preuve et leur correction")}{' '}</h2>
           </div>
           <ReportView outcome={outcome} fixFor={exampleFixExample} />
         </section>
@@ -170,39 +171,32 @@ export default function ExampleReportPage() {
         {/* Pages analysées */}
         <section className="cm-rp-card cm-rp-card--mint" aria-labelledby="exemple-pages-titre">
           <h2 id="exemple-pages-titre" className="cm-rp-h3">
-            Pages analysées
-          </h2>
+            {t("Pages analysées")}{' '}</h2>
           <ul className="cm-rp-pages">
             {outcome.pages.map((page) => (
               <li key={page.url}>
-                <span>{page.title}</span>
+                <span>{t(page.title)}</span>
                 <small className="cm-tnum">{page.url}</small>
               </li>
             ))}
           </ul>
           <p className="cm-rp-method">
-            Méthode : analyse par règles de la {GRID_LABEL}, sans IA, sur quatre pages publiques au maximum. Chaque constat cite
-            sa source. Le score n’est pas modifiable par le site audité.
-          </p>
+            {t("Méthode : analyse par règles de la")}{' '}{t(GRID_LABEL)}{t(", sans IA, sur quatre pages publiques au maximum. Chaque constat cite sa source. Le score n’est pas modifiable par le site audité.")}{' '}</p>
         </section>
 
         {/* Action */}
         <section className="cm-rp-cta" aria-labelledby="exemple-cta-titre">
           <div>
             <h2 id="exemple-cta-titre" className="cm-rp-h2">
-              Et votre site, que prouve-t-il ?
-            </h2>
+              {t("Et votre site, que prouve-t-il ?")}{' '}</h2>
             <p className="cm-rp-sub" style={{ marginTop: 8 }}>
-              Un score sur 100, daté, six piliers et trois priorités concrètes. Gratuit, sans compte.
-            </p>
+              {t("Un score sur 100, daté, six piliers et trois priorités concrètes. Gratuit, sans compte.")}{' '}</p>
           </div>
           <div className="cm-rp-cta__actions">
             <Link href="/audit" className={buttonClass('primary', 'lg')}>
-              Auditer mon site
-            </Link>
+              {t("Auditer mon site")}{' '}</Link>
             <Link href="/" className={buttonClass('secondary')}>
-              Retour à l’accueil
-            </Link>
+              {t("Retour à l’accueil")}{' '}</Link>
           </div>
         </section>
       </div>

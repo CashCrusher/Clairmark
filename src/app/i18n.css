@@ -1,0 +1,138 @@
+/* --------------------------------- Langue -------------------------------- */
+
+.cm-locale {
+  font-size: 0.82rem;
+}
+
+.cm-locale__list {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cm-locale__link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  padding: 4px 8px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  color: var(--cm-slate, var(--p-slate, #5f6f6f));
+  text-decoration: none;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.cm-locale__link:hover {
+  color: var(--cm-ink, var(--p-ink, #0e1f1f));
+  text-decoration: underline;
+}
+
+.cm-locale__link.is-active {
+  color: var(--cm-ink, var(--p-ink, #0e1f1f));
+  border-color: var(--cm-line, var(--p-line, #c9dfdb));
+  background: var(--cm-mint, var(--p-mint, #ddf4ef));
+  font-weight: 600;
+}
+
+.cm-locale__link:focus-visible {
+  outline: 2px solid var(--cm-teal, var(--p-teal, #0b6b6b));
+  outline-offset: 2px;
+}
+
+.cm-footer__bottommeta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 18px;
+}
+
+.cm-sidebar__locale {
+  padding: 6px 4px 8px;
+  border-top: 1px solid var(--p-line, #e3ecea);
+  margin-top: 6px;
+}
+
+.cm-app .cm-locale__link {
+  color: var(--p-slate, #5f6f6f);
+}
+
+.cm-app .cm-locale__link.is-active {
+  color: var(--p-teal-deep, #084f4f);
+  background: var(--p-mint, #ddf4ef);
+  border-color: var(--p-line, #c9dfdb);
+}
+
+.cm-authx__foot .cm-locale {
+  margin-top: 10px;
+}
+
+.cm-authx__foot .cm-locale__link {
+  color: rgba(246, 251, 250, 0.82);
+}
+
+.cm-authx__foot .cm-locale__link:hover,
+.cm-authx__foot .cm-locale__link.is-active {
+  color: #ffffff;
+}
+
+.cm-authx__foot .cm-locale__link.is-active {
+  background: rgba(255, 255, 255, 0.12);
+  border-color: rgba(255, 255, 255, 0.35);
+}
+
+/* ------------------------------ Hébreu (RTL) ------------------------------ */
+
+[dir='rtl'] body {
+  text-align: start;
+}
+
+/* Icônes strictement directionnelles (flèches, chevrons) à retourner. */
+[dir='rtl'] .cm-flip-rtl,
+[dir='rtl'] .cm-link-card__more > span,
+[dir='rtl'] .cm-nav-toggle__bars {
+  transform: none;
+}
+
+[dir='rtl'] .cm-nav-toggle__bars {
+  align-items: flex-end;
+}
+
+/* Les tirets décoratifs restent centrés ; les listes suivent le flux RTL. */
+[dir='rtl'] .cm-list__dash {
+  display: inline-block;
+}
+
+[dir='rtl'] input,
+[dir='rtl'] textarea,
+[dir='rtl'] select {
+  text-align: start;
+}
+
+[dir='rtl'] code,
+[dir='rtl'] pre,
+[dir='rtl'] .cm-tnum,
+[dir='rtl'] .cm-lp-urlform__input,
+[dir='rtl'] .cm-score__num,
+[dir='rtl'] .cm-rp-score__num {
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+
+[dir='rtl'] code,
+[dir='rtl'] pre {
+  text-align: start;
+}
+
+[dir='rtl'] .cm-locale__link {
+  font-family: var(--font-inter, system-ui), 'Segoe UI', Arial, sans-serif;
+}
+
+/* En hébreu, la police Inter est complétée par une police système hébraïque. */
+html[dir='rtl'] body {
+  font-family: var(--font-inter, system-ui), 'Noto Sans Hebrew', 'Arial Hebrew', 'Segoe UI', Arial, sans-serif;
+}

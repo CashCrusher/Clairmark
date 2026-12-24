@@ -11,7 +11,13 @@ process.env.CLAIRMARK_RATE_LIMIT_IP_PER_HOUR = '999';
 process.env.CLAIRMARK_RATE_LIMIT_DOMAIN_COOLDOWN_MIN = '30';
 process.env.CLAIRMARK_ADMIN_EMAIL = 'Admin@Example.fr';
 
-import { buildLinkedInMessage } from '@/lib/clairmark/share';
+import { buildAdvicePlan, canViewAdvice } from '@/lib/clairmark/advice';
+import { EXAMPLE_OUTCOME } from '@/lib/clairmark/example';
+import {
+  buildLinkedInCertificationUrl,
+  buildLinkedInMessage,
+  linkedInCertificationName,
+} from '@/lib/clairmark/share';
 import {
   addSiteForOrg,
   createAccount,
@@ -374,6 +380,70 @@ describe('Rapport complet gratuit et partage', () => {
     });
     expect(noBrake).toContain('91/100 (Solide)');
     expect(noBrake).toContain('Aucun frein prioritaire détecté');
+  });
+
+  it('construit un lien de certification LinkedIn encodé (et non un partage de post)', () => {
+    const id = 'aud_130a0ac4630f4cf99730';
+    const certUrl = 'https://clairmark.app/rapport/' + id;
+    const href = buildLinkedInCertificationUrl({
+      domain: 'tempoign.com',
+      score: 64,
+      certUrl,
+      certId: id,
+      issuedAtIso: '2026-12-24T09:30:00.000Z',
+    });
+    expect(href.startsWith('https://www.linkedin.com/profile/add?')).toBe(true);
+    expect(href).not.toContain('sharing/share-offsite');
+    const params = new URL(href).searchParams;
+    expect(params.get('startTask')).toBe('CERTIFICATION_NAME');
+    expect(params.get('name')).toBe(linkedInCertificationName({ domain: 'tempoign.com', score: 64 }));
+    expect(params.get('name')).toBe('Audit de preuve sociale Clairmark : tempoign.com (64/100)');
+    expect(params.get('organizationName')).toBe('Clairmark');
+    expect(params.get('issueYear')).toBe('2026');
+    expect(params.get('issueMonth')).toBe('12');
+    expect(params.get('certUrl')).toBe(certUrl);
+    expect(params.get('certId')).toBe(id);
+    expect(params.has('organizationId')).toBe(false);
+    expect(href).toContain('name=Audit+de+preuve+sociale+Clairmark+%3A+tempoign.com+%2864%2F100%29');
+    // Le composant client reçoit le lien déjà construit : aucune URL LinkedIn de partage n'y subsiste.
+    const shareComponent = fs.readFileSync(path.resolve('src/components/ReportShare.tsx'), 'utf8');
+    expect(shareComponent).not.toContain('sharing/share-offsite');
+    expect(shareComponent).toContain('linkedinCertUrl');
+    expect(shareComponent).toContain('Ajouter à mon profil LinkedIn');
+  });
+
+  it('construit le plan de conseils par pilier avec les vrais points de la grille', () => {
+    const plan = buildAdvicePlan({
+      outcome: EXAMPLE_OUTCOME,
+      domain: 'exemple-saas.fr',
+      auditedAt: '2026-12-23T10:00:00.000Z',
+    });
+    expect(plan.source).toBe('regles');
+    expect(plan.generatedAt).toBe('2026-12-23T10:00:00.000Z');
+    expect(plan.totalGain).toBe(plan.pillars.reduce((sum, p) => sum + p.gain, 0));
+    const items = plan.pillars.flatMap((p) => p.items);
+    expect(items.length).toBeGreaterThan(0);
+    for (const item of items) {
+      expect(item.gain).toBeGreaterThan(0);
+      expect(item.gain).toBe(item.max - item.earned);
+      expect(item.note.length).toBeGreaterThan(0);
+      expect(item.fix.length).toBeGreaterThan(0);
+    }
+    const priorities = items.map((i) => i.priority).sort((a, b) => a - b);
+    expect(priorities).toEqual(Array.from({ length: items.length }, (_, i) => i + 1));
+    // Tri global par points gagnables décroissants.
+    const sorted = [...items].sort((a, b) => a.priority - b.priority).map((i) => i.gain);
+    expect(sorted).toEqual([...sorted].sort((a, b) => b - a));
+    expect(plan.score).toBe(EXAMPLE_OUTCOME.score);
+  });
+
+  it('réserve les conseils en clair au membre connecté de l’organisation propriétaire, en Pro ou Agence', () => {
+    expect(canViewAdvice({ viewerOrgId: 'org_1', ownerOrgId: 'org_1', viewerPlan: 'pro' })).toBe(true);
+    expect(canViewAdvice({ viewerOrgId: 'org_1', ownerOrgId: 'org_1', viewerPlan: 'agence' })).toBe(true);
+    expect(canViewAdvice({ viewerOrgId: 'org_1', ownerOrgId: 'org_1', viewerPlan: 'gratuit' })).toBe(false);
+    expect(canViewAdvice({ viewerOrgId: 'org_2', ownerOrgId: 'org_1', viewerPlan: 'pro' })).toBe(false);
+    expect(canViewAdvice({ viewerOrgId: null, ownerOrgId: 'org_1', viewerPlan: null })).toBe(false);
+    expect(canViewAdvice({ viewerOrgId: 'org_1', ownerOrgId: null, viewerPlan: 'pro' })).toBe(false);
   });
 
   it('une action du plan reste liée au site après suppression de l’audit d’origine', async () => {

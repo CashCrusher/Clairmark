@@ -1,5 +1,6 @@
+import { getI18n, getT } from '@/i18n/server';
 import type { Metadata } from 'next';
-import Link from 'next/link';
+import { LocalizedLink as Link } from '@/components/LocalizedLink';
 import { notFound } from 'next/navigation';
 import { ChecklistToggle, CopyBadgeButton, CopyCodeButton, CopyLinkedInButton, PlanProgress, RelaunchButton } from '@/components/AppForms';
 import { EvidenceList } from '@/components/EvidenceList';
@@ -18,9 +19,13 @@ import { outcomeFromDetails } from '@/lib/clairmark/server/report-data';
 import { getSiteDetailForOrg, getWidgetKeyForSite, getOrgPlan } from '@/lib/clairmark/storage/account-repo';
 import { renewWidgetKeyAction } from '@/lib/clairmark/server/site-actions';
 
-export const metadata: Metadata = { title: 'Site suivi' };
+export async function generateMetadata(): Promise<Metadata> {
+  const { t } = await getI18n();
+  return { title: t("Site suivi") };
+}
 
-function HistoryChart({ points }: { points: { auditId: string; date: string; score: number }[] }) {
+async function HistoryChart({ points }: { points: { auditId: string; date: string; score: number }[] }) {
+  const t = await getT();
   if (points.length === 0) return null;
   const width = 560;
   const height = 168;
@@ -63,7 +68,7 @@ function HistoryChart({ points }: { points: { auditId: string; date: string; sco
         ))}
       </svg>
       <figcaption className="cm-small cm-muted">
-        Score sur 100 à chaque audit terminé ({points.length} point{points.length > 1 ? 's' : ''}).
+        {t("Score sur 100 à chaque audit terminé (")}{points.length} point{points.length > 1 ? 's' : ''}).
       </figcaption>
     </figure>
   );
@@ -81,6 +86,7 @@ function Delta({ value }: { value: number }) {
 }
 
 export default async function AppSitePage({ params }: { params: Promise<{ id: string }> }) {
+  const t = await getT();
   const { id } = await params;
   const auth = await getAuthContext();
   if (!auth) return null;
@@ -161,8 +167,8 @@ export default async function AppSitePage({ params }: { params: Promise<{ id: st
 
   return (
     <div className="cm-app__inner cm-stack--lg cm-stack">
-      <nav className="cm-breadcrumb" aria-label="Fil d’Ariane">
-        <Link href="/app">Mes sites</Link>
+      <nav className="cm-breadcrumb" aria-label={t("Fil d’Ariane")}>
+        <Link href="/app">{t("Mes sites")}</Link>
         <span aria-hidden="true">/</span>
         <span>{site.domain}</span>
       </nav>
@@ -174,7 +180,7 @@ export default async function AppSitePage({ params }: { params: Promise<{ id: st
             {site.domain}
           </h1>
           <p className="cm-small cm-muted cm-tnum" style={{ overflowWrap: 'anywhere' }}>
-            {site.url} · ajouté le {formatAuditDate(site.createdAt)}
+            {site.url} {t("· ajouté le")}{' '}{formatAuditDate(site.createdAt)}
           </p>
         </div>
         <RelaunchButton siteId={site.id} csrf={csrf} activeAuditId={inProgress?.id ?? null} size="md" />
@@ -182,42 +188,35 @@ export default async function AppSitePage({ params }: { params: Promise<{ id: st
 
       {inProgress ? (
         <section className="cm-notice cm-notice--info" role="status" aria-live="polite">
-          <strong>Audit en cours.</strong> La progression réelle s’affiche à côté du bouton (lecture, rendu, analyse, rapport).
-          La page se met à jour dès qu’il se termine.
-        </section>
+          <strong>{t("Audit en cours.")}</strong> {t("La progression réelle s’affiche à côté du bouton (lecture, rendu, analyse, rapport). La page se met à jour dès qu’il se termine.")}{' '}</section>
       ) : null}
       {lastError && !inProgress && audits[0]?.id === lastError.id ? (
         <p className="cm-notice cm-notice--error" role="alert">
-          Le dernier audit s’est interrompu : {lastError.errorMessage ?? 'le site n’a pas pu être analysé.'} Aucun score n’est
-          inventé. Relancez l’audit pour réessayer.
-        </p>
+          {t("Le dernier audit s’est interrompu :")}{' '}{lastError.errorMessage ?? t("le site n’a pas pu être analysé.")} {t("Aucun score n’est inventé. Relancez l’audit pour réessayer.")}{' '}</p>
       ) : null}
 
       {latest && outcome ? (
         <>
-          <section className="cm-site-hero" aria-label="Score global">
+          <section className="cm-site-hero" aria-label={t("Score global")}>
             <div className="cm-site-hero__score">
               <ScoreRing score={outcome.score} band={outcome.band} date={date} size="lg" />
             </div>
             <div className="cm-stack" style={{ gap: 16, flex: 1, minWidth: 0 }}>
               <div className="cm-site-hero__actions">
                 <Link href={`/rapport/${reportId}`} className="cm-btn cm-btn--secondary cm-btn--sm">
-                  Voir le rapport public
-                </Link>
+                  {t("Voir le rapport public")}{' '}</Link>
                 <CopyBadgeButton code={embed} />
                 <a href={downloads?.png ?? `/badge/${latest.id}/png?download=1`} download className="cm-btn cm-btn--ghost cm-btn--sm">
-                  Télécharger le PNG
-                </a>
+                  {t("Télécharger le PNG")}{' '}</a>
                 <a href={downloads?.svg ?? `/badge/${latest.id}/svg?download=1`} download className="cm-btn cm-btn--ghost cm-btn--sm">
-                  Télécharger le SVG
-                </a>
+                  {t("Télécharger le SVG")}{' '}</a>
                 <CopyLinkedInButton message={linkedInMessage} />
               </div>
-              <ul className="cm-pillars" aria-label="Points par pilier">
+              <ul className="cm-pillars" aria-label={t("Points par pilier")}>
                 {outcome.subscores.map((pillar) => (
                   <li key={pillar.pillarId} className="cm-pillars__row">
                     <div className="cm-subscore__head">
-                      <span className="cm-subscore__label">{pillar.label}</span>
+                      <span className="cm-subscore__label">{t(pillar.label)}</span>
                       <span className="cm-subscore__value cm-tnum">
                         {pillar.earned} / {pillar.max}
                       </span>
@@ -226,9 +225,9 @@ export default async function AppSitePage({ params }: { params: Promise<{ id: st
                       <div className="cm-meter__bar" style={{ width: `${Math.round((pillar.earned / pillar.max) * 100)}%` }} />
                     </div>
                     {pillar.recoverable > 0 ? (
-                      <span className="cm-small cm-muted">+{pillar.recoverable} pt{pillar.recoverable > 1 ? 's' : ''} encore récupérables</span>
+                      <span className="cm-small cm-muted">+{pillar.recoverable} pt{pillar.recoverable > 1 ? 's' : ''} {t("encore récupérables")}</span>
                     ) : (
-                      <span className="cm-small cm-muted">Pilier complet</span>
+                      <span className="cm-small cm-muted">{t("Pilier complet")}</span>
                     )}
                   </li>
                 ))}
@@ -241,24 +240,20 @@ export default async function AppSitePage({ params }: { params: Promise<{ id: st
             <div className="cm-between" style={{ alignItems: 'flex-end' }}>
               <div className="cm-stack" style={{ gap: 6 }}>
                 <h2 id="plan-titre" className="cm-h2">
-                  Plan d’action
-                </h2>
+                  {t("Plan d’action")}{' '}</h2>
                 <p className="cm-muted">
-                  {brakes.length} frein{brakes.length > 1 ? 's' : ''} trié{brakes.length > 1 ? 's' : ''} par impact, du plus
-                  rentable au moins rentable. Chaque action est enregistrée dès que vous la cochez.
-                </p>
+                  {brakes.length} frein{brakes.length > 1 ? 's' : ''} {t("trié")}{brakes.length > 1 ? 's' : ''} {t("par impact, du plus rentable au moins rentable. Chaque action est enregistrée dès que vous la cochez.")}{' '}</p>
               </div>
               {brakes.length > 0 ? <PlanProgress initialDoneIds={checklist} total={brakes.length} /> : null}
             </div>
 
             {brakes.length === 0 ? (
               <p className="cm-notice cm-notice--success">
-                Tous les critères évaluables sont conformes sur cet audit. Rien à corriger : datez vos prochaines preuves et
-                relancez un audit dans quelques mois.
-              </p>
+                {t("Tous les critères évaluables sont conformes sur cet audit. Rien à corriger : datez vos prochaines preuves et relancez un audit dans quelques mois.")}{' '}</p>
             ) : (
               <ol className="cm-plan">
-                {brakes.map((brake, index) => {
+                {brakes.map(async (brake, index) => {
+  const t = await getT();
                   const done = checklistSet.has(brake.criterionId);
                   const finding = (findingsByAudit[latest.id] ?? []).find((f) => f.criterionId === brake.criterionId);
                   const max = finding?.max ?? brake.gain + (finding?.earned ?? 0);
@@ -268,20 +263,20 @@ export default async function AppSitePage({ params }: { params: Promise<{ id: st
                       <div className="cm-plan__head">
                         <div className="cm-stack" style={{ gap: 4, minWidth: 0 }}>
                           <span className="cm-caption cm-muted">
-                            Priorité {index + 1} · {brake.pillarLabel} · {effortLabel(brake.effort)}
+                            {t("Priorité")}{' '}{index + 1} · {brake.pillarLabel} · {effortLabel(brake.effort)}
                           </span>
-                          <h3 className="cm-h3">{brake.label}</h3>
+                          <h3 className="cm-h3">{t(brake.label)}</h3>
                         </div>
                         <span className="cm-pill cm-plan__impact cm-tnum">
-                          {brake.gain} pt{brake.gain > 1 ? 's' : ''} à gagner · {earned}/{max}
+                          {brake.gain} pt{brake.gain > 1 ? 's' : ''} {t("à gagner ·")}{' '}{earned}/{max}
                         </span>
                       </div>
                       <p className="cm-small" style={{ fontWeight: 600 }}>
-                        {brake.note}
+                        {t(brake.note)}
                       </p>
                       <EvidenceList items={brake.evidence} />
                       <div className="cm-fix">
-                        <span className="cm-fix__label">Action :</span>
+                        <span className="cm-fix__label">{t("Action :")}</span>
                         <span>{brake.action}</span>
                       </div>
                       <div className="cm-plan__foot">
@@ -304,12 +299,9 @@ export default async function AppSitePage({ params }: { params: Promise<{ id: st
           <section className="cm-stack" aria-labelledby="historique-titre">
             <div className="cm-stack" style={{ gap: 6 }}>
               <h2 id="historique-titre" className="cm-h2">
-                Historique des audits
-              </h2>
+                {t("Historique des audits")}{' '}</h2>
               <p className="cm-muted">
-                Chaque audit est daté et conservé. La comparaison ne porte que sur les critères présents dans les deux audits et
-                dans la grille en vigueur : aucun chiffre n’est extrapolé.
-              </p>
+                {t("Chaque audit est daté et conservé. La comparaison ne porte que sur les critères présents dans les deux audits et dans la grille en vigueur : aucun chiffre n’est extrapolé.")}{' '}</p>
             </div>
 
             {points.length > 0 ? (
@@ -322,8 +314,7 @@ export default async function AppSitePage({ params }: { params: Promise<{ id: st
               <div className="cm-compare">
                 <div className="cm-between">
                   <h3 className="cm-h3">
-                    Dernier audit comparé au précédent
-                  </h3>
+                    {t("Dernier audit comparé au précédent")}{' '}</h3>
                   <span className="cm-small cm-muted cm-tnum">
                     {formatAuditDate(previous.completedAt ?? previous.createdAt)} → {formatAuditDate(latest.completedAt ?? latest.createdAt)}
                   </span>
@@ -336,16 +327,16 @@ export default async function AppSitePage({ params }: { params: Promise<{ id: st
                           <tr>
                             <th scope="col">Pilier</th>
                             <th scope="col">Avant</th>
-                            <th scope="col">Après</th>
+                            <th scope="col">{t("Après")}</th>
                             <th scope="col">Variation</th>
                           </tr>
                         </thead>
                         <tbody>
                           {comparison.pillars.map((p) => (
                             <tr key={p.pillarId}>
-                              <td>{p.label}</td>
-                              <td className="cm-tnum">{p.before} pts comparés</td>
-                              <td className="cm-tnum">{p.after} pts comparés</td>
+                              <td>{t(p.label)}</td>
+                              <td className="cm-tnum">{p.before} {t("pts comparés")}</td>
+                              <td className="cm-tnum">{p.after} {t("pts comparés")}</td>
                               <td>
                                 <Delta value={p.delta} />
                               </td>
@@ -355,8 +346,7 @@ export default async function AppSitePage({ params }: { params: Promise<{ id: st
                       </table>
                     </div>
                     <p className="cm-small cm-muted">
-                      {comparison.comparedCriteria} critère{comparison.comparedCriteria > 1 ? 's' : ''} comparé
-                      {comparison.comparedCriteria > 1 ? 's' : ''} sur les deux audits (variation totale {comparison.totalDelta > 0 ? '+' : ''}
+                      {comparison.comparedCriteria} {t("critère")}{comparison.comparedCriteria > 1 ? 's' : ''} {t("comparé")}{' '}{comparison.comparedCriteria > 1 ? 's' : ''} {t("sur les deux audits (variation totale")}{' '}{comparison.totalDelta > 0 ? '+' : ''}
                       {comparison.totalDelta} pt{Math.abs(comparison.totalDelta) > 1 ? 's' : ''}).
                       {skippedUnknown > 0
                         ? ` ${skippedUnknown} critère${skippedUnknown > 1 ? 's' : ''} de l’ancien audit n’existe${skippedUnknown > 1 ? 'nt' : ''} plus dans la grille actuelle et n’est pas comparé.`
@@ -365,12 +355,11 @@ export default async function AppSitePage({ params }: { params: Promise<{ id: st
                   </>
                 ) : (
                   <p className="cm-small cm-muted">
-                    Les deux audits ne partagent aucun critère de la grille actuelle : aucune comparaison chiffrée n’est possible.
-                  </p>
+                    {t("Les deux audits ne partagent aucun critère de la grille actuelle : aucune comparaison chiffrée n’est possible.")}{' '}</p>
                 )}
               </div>
             ) : doneAudits.length === 1 ? (
-              <p className="cm-small cm-muted">Premier audit terminé : la comparaison apparaîtra après la prochaine relance.</p>
+              <p className="cm-small cm-muted">{t("Premier audit terminé : la comparaison apparaîtra après la prochaine relance.")}</p>
             ) : null}
 
             <div className="cm-table-wrap">
@@ -379,9 +368,9 @@ export default async function AppSitePage({ params }: { params: Promise<{ id: st
                   <tr>
                     <th scope="col">Date</th>
                     <th scope="col">Score</th>
-                    <th scope="col">Statut</th>
-                    <th scope="col">Grille</th>
-                    <th scope="col">Rapport</th>
+                    <th scope="col">{t("Statut")}</th>
+                    <th scope="col">{t("Grille")}</th>
+                    <th scope="col">{t("Rapport")}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -392,18 +381,18 @@ export default async function AppSitePage({ params }: { params: Promise<{ id: st
                       <td>
                         {audit.status === 'termine' && audit.band ? (
                           <span className={`cm-status cm-status--${audit.band === 'solide' ? 'ok' : audit.band === 'a-renforcer' ? 'warn' : 'crit'}`}>
-                            {audit.band === 'solide' ? 'Solide' : audit.band === 'a-renforcer' ? 'À renforcer' : 'Critique'}
+                            {audit.band === 'solide' ? 'Solide' : audit.band === 'a-renforcer' ? t("À renforcer") : 'Critique'}
                           </span>
                         ) : audit.status === 'erreur' ? (
                           <span className="cm-status cm-status--err">Interrompu</span>
                         ) : (
-                          <span className="cm-status cm-status--run">En cours</span>
+                          <span className="cm-status cm-status--run">{t("En cours")}</span>
                         )}
                       </td>
                       <td>{audit.gridVersion}</td>
                       <td>
                         {audit.status === 'termine' ? (
-                          <Link href={`/rapport/${audit.id}`}>Rapport public</Link>
+                          <Link href={`/rapport/${audit.id}`}>{t("Rapport public")}</Link>
                         ) : (
                           <span className="cm-muted">—</span>
                         )}
@@ -417,19 +406,17 @@ export default async function AppSitePage({ params }: { params: Promise<{ id: st
         </>
       ) : inProgress ? (
         <section className="cm-empty">
-          <h2 className="cm-h2">Premier audit en cours pour {site.domain}</h2>
+          <h2 className="cm-h2">{t("Premier audit en cours pour")}{' '}{site.domain}</h2>
           <p className="cm-muted">
-            Le score, le plan d’action et l’historique apparaîtront ici dès la fin de l’analyse. Vous pouvez quitter la page :
-            l’audit continue côté serveur.
-          </p>
+            {t("Le score, le plan d’action et l’historique apparaîtront ici dès la fin de l’analyse. Vous pouvez quitter la page : l’audit continue côté serveur.")}{' '}</p>
         </section>
       ) : (
         <section className="cm-empty">
-          <h2 className="cm-h2">Aucun audit terminé pour {site.domain}</h2>
+          <h2 className="cm-h2">{t("Aucun audit terminé pour")}{' '}{site.domain}</h2>
           <p className="cm-muted">
             {lastError
-              ? 'Le dernier essai s’est interrompu. Relancez l’audit avec le bouton ci-dessus.'
-              : 'Lancez le premier audit avec le bouton ci-dessus : lecture des pages, rendu mobile et bureau, analyse, rapport.'}
+              ? t("Le dernier essai s’est interrompu. Relancez l’audit avec le bouton ci-dessus.")
+              : t("Lancez le premier audit avec le bouton ci-dessus : lecture des pages, rendu mobile et bureau, analyse, rapport.")}
           </p>
         </section>
       )}

@@ -1,13 +1,16 @@
+import { getI18n } from '@/i18n/server';
 import type { Metadata } from 'next';
-import Link from 'next/link';
+import { LocalizedLink as Link } from '@/components/LocalizedLink';
 import { notFound } from 'next/navigation';
 import { LegalDraftBanner, Prose } from '@/components/Prose';
 import { PageHead } from '@/components/PageHead';
 import { SiteShell } from '@/components/SiteHeader';
-import { LEGAL_BY_SLUG, LEGAL_DOCS } from '@/content/legal';
+import { LEGAL_DOCS } from '@/content/legal';
+import { getLegalDoc, getLegalDocs } from '@/i18n/content';
 import { formatLongDate } from '@/lib/format';
 import { pageMetadata } from '@/lib/seo';
 
+export const dynamic = 'force-dynamic';
 export const dynamicParams = false;
 
 export function generateStaticParams() {
@@ -15,36 +18,39 @@ export function generateStaticParams() {
 }
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
+  const { locale, t } = await getI18n();
   const { slug } = await params;
-  const doc = LEGAL_BY_SLUG.get(slug);
-  if (!doc) return { title: 'Document introuvable', robots: { index: false, follow: false } };
+  const doc = getLegalDoc(locale, slug);
+  if (!doc) return { title: t("Document introuvable"), robots: { index: false, follow: false } };
   return pageMetadata({
     title: doc.title,
     description: doc.intro.slice(0, 155),
     path: `/legal/${doc.slug}`,
     type: 'article',
     updated: doc.updated,
+    locale,
   });
 }
 
 export default async function LegalDocumentPage({ params }: { params: Promise<{ slug: string }> }) {
+  const { locale, t } = await getI18n();
   const { slug } = await params;
-  const doc = LEGAL_BY_SLUG.get(slug);
+  const doc = getLegalDoc(locale, slug);
   if (!doc) notFound();
-  const others = LEGAL_DOCS.filter((d) => d.slug !== doc.slug);
+  const others = getLegalDocs(locale).filter((d) => d.slug !== doc.slug);
 
   return (
     <SiteShell>
       <div className="cm-container cm-narrow">
         <PageHead
-          breadcrumb={[{ href: '/', label: 'Accueil' }, { href: '/legal', label: 'Informations légales' }, { label: doc.title }]}
+          breadcrumb={[{ href: '/', label: t('Accueil') }, { href: '/legal', label: t("Informations légales") }, { label: doc.title }]}
           path={`/legal/${doc.slug}`}
-          eyebrow="Informations légales"
+          eyebrow={t("Informations légales")}
           title={doc.title}
           lede={doc.intro}
           compact
         >
-          <p className="cm-small cm-muted">Dernière mise à jour : {formatLongDate(doc.updated)}</p>
+          <p className="cm-small cm-muted">{t("Dernière mise à jour :")}{' '}{formatLongDate(doc.updated, locale)}</p>
           <LegalDraftBanner />
         </PageHead>
       </div>
@@ -55,26 +61,26 @@ export default async function LegalDocumentPage({ params }: { params: Promise<{ 
 
           {doc.slug === 'confidentialite' ? (
             <p className="cm-small cm-muted">
-              Droits prévus par le RGPD :{' '}
-              <Link href="/legal/retrait">exercer vos droits RGPD (contestation et retrait)</Link>, ou écrire via la page{' '}
+              {t("Droits prévus par le RGPD :")}{' '}
+              <Link href="/legal/retrait">{t("exercer vos droits RGPD (contestation et retrait)")}</Link>{t(", ou écrire via la page")}{' '}
               <Link href="/contact">contact</Link>.
             </p>
           ) : null}
 
-          <nav className="cm-card cm-stack" aria-label="Autres documents légaux" style={{ gap: 10 }}>
-            <h2 className="cm-h3">Autres documents</h2>
+          <nav className="cm-card cm-stack" aria-label={t("Autres documents légaux")} style={{ gap: 10 }}>
+            <h2 className="cm-h3">{t("Autres documents")}</h2>
             <ul className="cm-list">
               {others.map((other) => (
                 <li key={other.slug} className="cm-list__item">
                   <span className="cm-list__dash" aria-hidden="true">
                     —
                   </span>
-                  <Link href={`/legal/${other.slug}`}>{other.title}</Link>
+                  <Link href={`/legal/${other.slug}`}>{t(other.title)}</Link>
                 </li>
               ))}
             </ul>
             <p className="cm-small cm-muted">
-              Une question sur ces documents ? Écrivez-nous via la <Link href="/contact">page contact</Link>.
+              {t("Une question sur ces documents ? Écrivez-nous via la")}{' '}<Link href="/contact">page contact</Link>.
             </p>
           </nav>
         </div>

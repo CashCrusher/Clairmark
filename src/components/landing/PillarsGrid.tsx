@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { getT } from '@/i18n/server';
 import { CRITERIA, PILLARS } from '@/lib/clairmark/grid-v3';
 
 /**
@@ -16,36 +16,34 @@ const VISUAL_ORDER = [
   'mise-en-page',
 ] as const;
 
-function MiniUi({ id }: { id: string }) {
+async function MiniUi({ id }: { id: string }) {
+  const t = await getT();
   switch (id) {
     case 'credibilite-editeur':
       return (
         <div className="lp-ui lp-ui--legal">
           <span className="lp-ui__row">
-            <b>Éditeur</b> Fluxline SAS
-          </span>
+            <b>{t("Éditeur")}</b> {t("Fluxline SAS")}{' '}</span>
           <span className="lp-ui__row">
-            <b>Immatriculation</b> RCS Lyon 894 512 307
-          </span>
+            <b>{t("Immatriculation")}</b> {t("RCS Lyon 894 512 307")}{' '}</span>
           <span className="lp-ui__row">
-            <b>Pays</b> France
-          </span>
+            <b>{t("Pays")}</b> {t("France")}{' '}</span>
           <span className="lp-ui__row">
-            <b>Contact</b> bonjour@fluxline.fr
+            <b>{t("Contact")}</b> bonjour@fluxline.fr
           </span>
         </div>
       );
     case 'avis-temoignages':
       return (
         <div className="lp-ui lp-ui--quote">
-          <p>« Nos équipes ont divisé par deux leur temps de reporting. »</p>
+          <p>{t("« Nos équipes ont divisé par deux leur temps de reporting. »")}</p>
           <span className="lp-ui__authorrow">
             <span className="lp-ui__avatar">CR</span>
             <span>
-              <strong>Camille Roy</strong>
-              <small>Directrice financière · Nordis · octobre 2026</small>
+              <strong>{t("Camille Roy")}</strong>
+              <small>{t("Directrice financière · Nordis · octobre 2026")}</small>
             </span>
-            <span className="lp-ui__source">Trustpilot</span>
+            <span className="lp-ui__source">{t("Trustpilot")}</span>
           </span>
         </div>
       );
@@ -53,28 +51,24 @@ function MiniUi({ id }: { id: string }) {
       return (
         <div className="lp-ui lp-ui--steps">
           <span className="lp-ui__step">
-            <b className="cm-tnum">1</b> Connectez vos sources
-          </span>
+            <b className="cm-tnum">1</b> {t("Connectez vos sources")}{' '}</span>
           <span className="lp-ui__step">
-            <b className="cm-tnum">2</b> Suivez vos indicateurs
-          </span>
+            <b className="cm-tnum">2</b> {t("Suivez vos indicateurs")}{' '}</span>
           <span className="lp-ui__step">
-            <b className="cm-tnum">3</b> Partagez vos prévisions
-          </span>
-          <span className="lp-ui__result">−42 % de temps de reporting chez Nordis</span>
+            <b className="cm-tnum">3</b> {t("Partagez vos prévisions")}{' '}</span>
+          <span className="lp-ui__result">{t("−42 % de temps de reporting chez Nordis")}</span>
         </div>
       );
     case 'cookies-vie-privee':
       return (
         <div className="lp-ui lp-ui--cookies">
           <span className="lp-ui__row">
-            <b>Essentiels</b> toujours actifs
+            <b>{t("Essentiels")}</b> {t("toujours actifs")}
           </span>
           <span className="lp-ui__row">
-            <b>Mesure d’audience</b> après accord
-          </span>
+            <b>{t("Mesure d’audience")}</b> {t("après accord")}{' '}</span>
           <span className="lp-ui__row">
-            <b>Publicité</b> aucun traceur
+            <b>{t("Publicité")}</b> {t("aucun traceur")}
           </span>
         </div>
       );
@@ -101,15 +95,14 @@ function MiniUi({ id }: { id: string }) {
             <span />
           </span>
           <span>
-            <b>390 px</b> · aucun débordement
-            <small>Preuve visible au premier écran</small>
+            <b>390 px</b> {t("· aucun débordement")}{' '}<small>{t("Preuve visible au premier écran")}</small>
           </span>
         </div>
       );
   }
 }
 
-const EXCERPT_NOTES: Record<string, ReactNode> = {
+const EXCERPT_NOTES: Record<string, string> = {
   'credibilite-editeur': 'Qui édite, où, et comment écrire.',
   'avis-temoignages': 'Des citations attribuées, datées et sourcées.',
   'qualite-service': 'Des étapes claires et des résultats attribués.',
@@ -118,7 +111,8 @@ const EXCERPT_NOTES: Record<string, ReactNode> = {
   'mise-en-page': 'Deux vérifications légères seulement.',
 };
 
-export function PillarsGrid() {
+export async function PillarsGrid() {
+  const t = await getT();
   const ordered = VISUAL_ORDER.map((id) => PILLARS.find((pillar) => pillar.id === id)).filter(
     (pillar): pillar is (typeof PILLARS)[number] => Boolean(pillar),
   );
@@ -129,19 +123,19 @@ export function PillarsGrid() {
         return (
           <article key={pillar.id} className={`lp-pillar lp-pillar--${pillar.id}`}>
             <header className="lp-pillar__head">
-              <h3 className="lp-pillar__title">{pillar.label}</h3>
+              <h3 className="lp-pillar__title">{t(pillar.label)}</h3>
               <span className="lp-pillar__pts cm-tnum">
                 {pillar.points}
-                <small> pts</small>
+                <small> {t("pts")}</small>
               </span>
             </header>
-            <p className="lp-pillar__text">{pillar.summary}</p>
+            <p className="lp-pillar__text">{t(pillar.summary)}</p>
             <div className="lp-pillar__ui" aria-hidden="true">
               <MiniUi id={pillar.id} />
             </div>
             <footer className="lp-pillar__foot">
               <span className="lp-pillar__meta">
-                <span className="cm-tnum">{count} critères</span> · {EXCERPT_NOTES[pillar.id]}
+                <span className="cm-tnum">{count} {t("critères")}</span> · {t(EXCERPT_NOTES[pillar.id])}
               </span>
               <span className="lp-pillar__bar" aria-hidden="true">
                 <span style={{ width: `${pillar.points}%` }} />

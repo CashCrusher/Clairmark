@@ -1,7 +1,9 @@
-export default function AppLoading() {
+import { getT } from '@/i18n/server';
+export default async function AppLoading() {
+  const t = await getT();
   return (
     <div className="cm-app__inner cm-skelpage cm-skelpage--app" aria-busy="true" aria-live="polite">
-      <span className="cm-visually-hidden">Chargement de l’espace client…</span>
+      <span className="cm-visually-hidden">{t("Chargement de l’espace client…")}</span>
       {/* En-tête réel : titre + quota */}
       <div className="cm-dash-head">
         <div className="cm-skel-stack">

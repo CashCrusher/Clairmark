@@ -1,4 +1,7 @@
-import Link from 'next/link';
+'use client';
+
+import { useT } from '@/i18n/client';
+import { LocalizedLink as Link } from '@/components/LocalizedLink';
 import { BRAND, wordmarkWidth } from '@/lib/clairmark/brand/wordmark';
 import { WORDMARK_PATH, WORDMARK_TRAIT, WORDMARK_VIEWBOX } from '@/lib/clairmark/brand/logo-paths';
 
@@ -19,6 +22,7 @@ const VB = WORDMARK_VIEWBOX.split(' ').map(Number);
  * d'une police chargée.
  */
 export function Logo({ tone = 'light', size = 'md', href = '/' }: LogoProps) {
+  const t = useT();
   const link = href === null ? null : href;
   const height = HEIGHTS[size];
   const width = Math.round(wordmarkWidth(height) * 100) / 100;
@@ -47,7 +51,7 @@ export function Logo({ tone = 'light', size = 'md', href = '/' }: LogoProps) {
   );
   if (!link) return content;
   return (
-    <Link href={link} aria-label="Clairmark — accueil" className="cm-logo-link">
+    <Link href={link} aria-label={t("Clairmark — accueil")} className="cm-logo-link">
       {content}
     </Link>
   );

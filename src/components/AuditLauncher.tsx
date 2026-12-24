@@ -1,5 +1,7 @@
 'use client';
 
+
+import { useT } from '@/i18n/client';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import type { AuditProgress, AuditStatus } from '@/lib/clairmark/domain';
@@ -31,6 +33,7 @@ const INITIAL_PROGRESS: AuditProgress = {
 };
 
 export function AuditLauncher({ initialUrl = '', resumeAuditId }: AuditLauncherProps) {
+  const t = useT();
   const router = useRouter();
   const [url, setUrl] = useState(initialUrl);
   const [phase, setPhase] = useState<'idle' | 'starting' | 'running'>(resumeAuditId ? 'running' : 'idle');
@@ -44,7 +47,7 @@ export function AuditLauncher({ initialUrl = '', resumeAuditId }: AuditLauncherP
     async (raw: string) => {
       const trimmed = raw.trim();
       if (!trimmed) {
-        setError('Saisissez l’adresse de votre site, par exemple exemple.fr.');
+        setError(t("Saisissez l’adresse de votre site, par exemple exemple.fr."));
         return;
       }
       setError(null);
@@ -58,16 +61,16 @@ export function AuditLauncher({ initialUrl = '', resumeAuditId }: AuditLauncherP
         });
         const data = (await res.json().catch(() => ({}))) as { id?: string; error?: string };
         if (!res.ok || !data.id) {
-          setError(data.error ?? 'L’analyse n’a pas pu démarrer. Réessayez dans un instant.');
+          setError(data.error ?? t("L’analyse n’a pas pu démarrer. Réessayez dans un instant."));
           setPhase('idle');
           return;
         }
         setAuditId(data.id);
         track('audit_lance', { emplacement: 'audit' });
-        setProgress({ step: 'validation', stepIndex: 0, stepCount: AUDIT_STEPS.length, detail: 'Audit en file d’attente' });
+        setProgress({ step: 'validation', stepIndex: 0, stepCount: AUDIT_STEPS.length, detail: t("Audit en file d’attente") });
         setPhase('running');
       } catch {
-        setError('Connexion impossible. Vérifiez votre réseau puis réessayez.');
+        setError(t("Connexion impossible. Vérifiez votre réseau puis réessayez."));
         setPhase('idle');
       }
     },
@@ -94,7 +97,7 @@ export function AuditLauncher({ initialUrl = '', resumeAuditId }: AuditLauncherP
         const res = await fetch(`/api/audit/${auditId}`, { cache: 'no-store' });
         if (cancelled) return;
         if (res.status === 404) {
-          setError('Cet audit est introuvable. Relancez une analyse.');
+          setError(t("Cet audit est introuvable. Relancez une analyse."));
           setPhase('idle');
           setAuditId(null);
           return;
@@ -116,7 +119,7 @@ export function AuditLauncher({ initialUrl = '', resumeAuditId }: AuditLauncherP
       }
       if (cancelled) return;
       if (failures >= 8) {
-        setError('Le suivi de l’analyse a été interrompu. Rechargez la page pour reprendre.');
+        setError(t("Le suivi de l’analyse a été interrompu. Rechargez la page pour reprendre."));
         setPhase('idle');
         return;
       }
@@ -134,15 +137,14 @@ export function AuditLauncher({ initialUrl = '', resumeAuditId }: AuditLauncherP
     const stepIndex = phase === 'starting' ? 0 : progress.stepIndex;
     const value = phase === 'starting' ? 0.04 : Math.min(1, (stepIndex + 1) / AUDIT_STEPS.length);
     const pct = Math.round(value * 100);
-    const currentLabel = AUDIT_STEPS[stepIndex]?.label ?? 'Analyse en cours';
+    const currentLabel = AUDIT_STEPS[stepIndex]?.label ?? t("Analyse en cours");
     return (
       <section className="cm-wait" aria-live="polite" aria-busy="true">
         <div className="cm-wait__live">
-          <span className="cm-eyebrow">Analyse en cours</span>
-          <h2 className="cm-wait__title">Nous lisons votre site, sans rien y modifier.</h2>
+          <span className="cm-eyebrow">{t("Analyse en cours")}</span>
+          <h2 className="cm-wait__title">{t("Nous lisons votre site, sans rien y modifier.")}</h2>
           <p className="cm-wait__detail">
-            {progress.detail || currentLabel}. Quelques secondes suffisent : quatre pages au maximum sont lues.
-          </p>
+            {progress.detail || currentLabel}{t(". Quelques secondes suffisent : quatre pages au maximum sont lues.")}{' '}</p>
           <div>
             <div className="cm-wait__pct">
               <span>{currentLabel}</span>
@@ -162,10 +164,10 @@ export function AuditLauncher({ initialUrl = '', resumeAuditId }: AuditLauncherP
             </div>
           </div>
           <noscript>
-            <p className="cm-wait__detail">L’analyse nécessite JavaScript. Activez-le puis rechargez cette page.</p>
+            <p className="cm-wait__detail">{t("L’analyse nécessite JavaScript. Activez-le puis rechargez cette page.")}</p>
           </noscript>
         </div>
-        <ol className="cm-waitsteps" aria-label="Étapes de l’analyse">
+        <ol className="cm-waitsteps" aria-label={t("Étapes de l’analyse")}>
           {AUDIT_STEPS.map((step, index) => {
             const state =
               phase === 'starting' ? (index === 0 ? 'current' : 'todo') : index < stepIndex ? 'done' : index === stepIndex ? 'current' : 'todo';
@@ -175,9 +177,9 @@ export function AuditLauncher({ initialUrl = '', resumeAuditId }: AuditLauncherP
                   {state === 'done' ? '✓' : String(index + 1)}
                 </span>
                 <span>
-                  {step.label}
-                  {state === 'current' ? <span className="cm-visually-hidden"> (en cours)</span> : null}
-                  {state === 'done' ? <span className="cm-visually-hidden"> (terminé)</span> : null}
+                  {t(step.label)}
+                  {state === 'current' ? <span className="cm-visually-hidden"> {t("(en cours)")}</span> : null}
+                  {state === 'done' ? <span className="cm-visually-hidden"> {t("(terminé)")}</span> : null}
                 </span>
               </li>
             );
@@ -201,8 +203,8 @@ export function AuditLauncher({ initialUrl = '', resumeAuditId }: AuditLauncherP
         <Field
           id="site-url"
           name="url"
-          label="L’adresse de votre site"
-          hint="Une adresse publique, par exemple exemple.fr. Nous lisons l’accueil, les tarifs, les clients et les mentions légales."
+          label={t("L’adresse de votre site")}
+          hint={t("Une adresse publique, par exemple exemple.fr. Nous lisons l’accueil, les tarifs, les clients et les mentions légales.")}
           placeholder="exemple.fr"
           type="text"
           inputMode="url"
@@ -218,14 +220,11 @@ export function AuditLauncher({ initialUrl = '', resumeAuditId }: AuditLauncherP
           required
           action={
             <Button type="submit" size="lg">
-              Auditer mon site
-            </Button>
+              {t("Auditer mon site")}{' '}</Button>
           }
         />
         <p className="cm-rp-method" style={{ marginTop: 0 }}>
-          Gratuit et sans compte. Aucune modification n’est faite sur votre site. Les pages publiques sont lues comme le ferait
-          un visiteur.
-        </p>
+          {t("Gratuit et sans compte. Aucune modification n’est faite sur votre site. Les pages publiques sont lues comme le ferait un visiteur.")}{' '}</p>
       </form>
     </section>
   );

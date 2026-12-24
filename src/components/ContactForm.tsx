@@ -1,7 +1,9 @@
 'use client';
 
+
+import { useT } from '@/i18n/client';
 import { useState } from 'react';
-import Link from 'next/link';
+import { LocalizedLink as Link } from '@/components/LocalizedLink';
 import { Button } from '@/components/Button';
 import { FieldShell } from '@/components/Field';
 import { CONTACT_SUBJECTS } from '@/lib/clairmark/contact';
@@ -14,6 +16,7 @@ interface ContactFormProps {
 type Status = 'idle' | 'submitting' | 'success' | 'error';
 
 export function ContactForm({ defaultSubject = 'question-generale', defaultSite = '' }: ContactFormProps) {
+  const t = useT();
   const [status, setStatus] = useState<Status>('idle');
   const [reference, setReference] = useState('');
   const [globalError, setGlobalError] = useState('');
@@ -35,7 +38,7 @@ export function ContactForm({ defaultSubject = 'question-generale', defaultSite 
       consent: String(data.get('consent') ?? ''),
     };
     if (!payload.consent) {
-      setFieldErrors({ consent: 'Cochez la case pour confirmer que nous pouvons traiter votre demande.' });
+      setFieldErrors({ consent: t("Cochez la case pour confirmer que nous pouvons traiter votre demande.") });
       setGlobalError('');
       setStatus('error');
       return;
@@ -62,10 +65,10 @@ export function ContactForm({ defaultSubject = 'question-generale', defaultSite 
         return;
       }
       setFieldErrors(json.fields ?? {});
-      setGlobalError(json.error ?? 'La demande n’a pas pu être enregistrée. Réessayez dans un instant.');
+      setGlobalError(json.error ? t(json.error) : t("La demande n’a pas pu être enregistrée. Réessayez dans un instant."));
       setStatus('error');
     } catch {
-      setGlobalError('Impossible de joindre le serveur. Vérifiez votre connexion et réessayez : rien n’a été enregistré.');
+      setGlobalError(t("Impossible de joindre le serveur. Vérifiez votre connexion et réessayez : rien n’a été enregistré."));
       setStatus('error');
     }
   }
@@ -73,17 +76,13 @@ export function ContactForm({ defaultSubject = 'question-generale', defaultSite 
   if (status === 'success') {
     return (
       <div className="cm-notice cm-notice--success cm-stack" role="status" style={{ gap: 8 }}>
-        <strong>Demande enregistrée.</strong>
+        <strong>{t("Demande enregistrée.")}</strong>
         <p>
-          Référence : <code>{reference}</code>. Votre message est bien stocké côté Clairmark avec l’adresse e-mail indiquée
-          pour la réponse. Aucun e-mail de confirmation n’est envoyé pour l’instant : Paul Dumas lit la demande
-          directement et répond en général sous deux jours ouvrés.
-        </p>
+          {t("Référence :")}{' '}<code>{reference}</code>{t(". Votre message est bien stocké côté Clairmark avec l’adresse e-mail indiquée pour la réponse. Aucun e-mail de confirmation n’est envoyé pour l’instant : Paul Dumas lit la demande directement et répond en général sous deux jours ouvrés.")}{' '}</p>
         <p className="cm-small">
-          Besoin d’écrire à nouveau ?{' '}
+          {t("Besoin d’écrire à nouveau ?")}{' '}
           <button type="button" className="cm-link-btn" onClick={() => setStatus('idle')}>
-            Envoyer une autre demande
-          </button>
+            {t("Envoyer une autre demande")}{' '}</button>
         </p>
       </div>
     );
@@ -101,12 +100,12 @@ export function ContactForm({ defaultSubject = 'question-generale', defaultSite 
     >
       {globalError ? (
         <div id="contact-error" className="cm-notice cm-notice--error" role="alert">
-          <strong>Demande non enregistrée.</strong> {globalError}
+          <strong>{t("Demande non enregistrée.")}</strong> {globalError}
         </div>
       ) : null}
 
       <div className="cm-grid cm-grid--2" style={{ gap: 16 }}>
-        <FieldShell id="contact-name" label="Votre nom" required error={fieldErrors.name ?? null}>
+        <FieldShell id="contact-name" label={t("Votre nom")} required error={fieldErrors.name ?? null}>
           <input
             id="contact-name"
             name="name"
@@ -115,17 +114,17 @@ export function ContactForm({ defaultSubject = 'question-generale', defaultSite 
             required
             maxLength={100}
             className="cm-input"
-            placeholder="Camille Martin"
+            placeholder={t("Camille Martin")}
             aria-invalid={fieldErrors.name ? true : undefined}
             aria-describedby={fieldErrors.name ? 'contact-name-error' : undefined}
           />
         </FieldShell>
         <FieldShell
           id="contact-email"
-          label="Votre e-mail"
+          label={t("Votre e-mail")}
           required
           error={fieldErrors.email ?? null}
-          hint="Sert uniquement à vous répondre."
+          hint={t("Sert uniquement à vous répondre.")}
         >
           <input
             id="contact-email"
@@ -155,12 +154,12 @@ export function ContactForm({ defaultSubject = 'question-generale', defaultSite 
           >
             {CONTACT_SUBJECTS.map((s) => (
               <option key={s.id} value={s.id}>
-                {s.label}
+                {t(s.label)}
               </option>
             ))}
           </select>
         </FieldShell>
-        <FieldShell id="contact-site" label="Site concerné" hint="Facultatif. Ex. : monsite.fr" error={fieldErrors.site ?? null}>
+        <FieldShell id="contact-site" label={t("Site concerné")} hint={t("Facultatif. Ex. : monsite.fr")} error={fieldErrors.site ?? null}>
           <input
             id="contact-site"
             name="site"
@@ -177,10 +176,10 @@ export function ContactForm({ defaultSubject = 'question-generale', defaultSite 
 
       <FieldShell
         id="contact-message"
-        label="Votre message"
+        label={t("Votre message")}
         required
         error={fieldErrors.message ?? null}
-        hint="20 caractères minimum, 4 000 maximum."
+        hint={t("20 caractères minimum, 4 000 maximum.")}
       >
         <textarea
           id="contact-message"
@@ -189,7 +188,7 @@ export function ContactForm({ defaultSubject = 'question-generale', defaultSite 
           rows={7}
           maxLength={4000}
           className="cm-input"
-          placeholder="Décrivez votre question ou votre demande."
+          placeholder={t("Décrivez votre question ou votre demande.")}
           aria-invalid={fieldErrors.message ? true : undefined}
           aria-describedby={fieldErrors.message ? 'contact-message-error' : 'contact-message-hint'}
         />
@@ -197,7 +196,7 @@ export function ContactForm({ defaultSubject = 'question-generale', defaultSite 
 
       {/* Piège à robots, invisible pour les personnes. */}
       <div aria-hidden="true" style={{ position: 'absolute', left: '-9999px', width: 1, height: 1, overflow: 'hidden' }}>
-        <label htmlFor="contact-website">Ne pas remplir ce champ</label>
+        <label htmlFor="contact-website">{t("Ne pas remplir ce champ")}</label>
         <input id="contact-website" name="website" type="text" tabIndex={-1} autoComplete="off" />
       </div>
 
@@ -205,8 +204,8 @@ export function ContactForm({ defaultSubject = 'question-generale', defaultSite 
         <label className="cm-checkline" htmlFor="contact-consent">
           <input id="contact-consent" name="consent" type="checkbox" required value="oui" className="cm-checkbox" />
           <span>
-            J’accepte que mon nom, mon e-mail et mon message soient enregistrés pour traiter ma demande. Voir la{' '}
-            <Link href="/legal/confidentialite">politique de confidentialité</Link>.
+            {t("J’accepte que mon nom, mon e-mail et mon message soient enregistrés pour traiter ma demande. Voir la")}{' '}
+            <Link href="/legal/confidentialite">{t("politique de confidentialité")}</Link>.
           </span>
         </label>
         {fieldErrors.consent ? (
@@ -219,9 +218,9 @@ export function ContactForm({ defaultSubject = 'question-generale', defaultSite 
 
       <div className="cm-row">
         <Button type="submit" disabled={busy}>
-          {busy ? 'Enregistrement…' : 'Envoyer la demande'}
+          {busy ? t("Enregistrement…") : t("Envoyer la demande")}
         </Button>
-        <span className="cm-small cm-muted">Champs obligatoires : nom, e-mail, sujet, message.</span>
+        <span className="cm-small cm-muted">{t("Champs obligatoires : nom, e-mail, sujet, message.")}</span>
       </div>
     </form>
   );

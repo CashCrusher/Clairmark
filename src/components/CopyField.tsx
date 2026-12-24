@@ -1,9 +1,12 @@
 'use client';
 
+
+import { useT } from '@/i18n/client';
 import { useState } from 'react';
 
 /** Bloc copiable propre : code affiché, bouton « Copier » avec confirmation. */
 export function CopyField({ value, label, mono = true }: { value: string; label?: string; mono?: boolean }) {
+  const t = useT();
   const [copied, setCopied] = useState(false);
 
   async function copy() {
@@ -25,7 +28,7 @@ export function CopyField({ value, label, mono = true }: { value: string; label?
           {value}
         </code>
         <button type="button" className="cm-btn cm-btn--secondary cm-btn--sm cm-copy__btn" onClick={copy}>
-          {copied ? 'Copié ✓' : 'Copier'}
+          {copied ? t("Copié ✓") : t("Copier")}
         </button>
       </div>
     </div>

@@ -1,80 +1,76 @@
+import { getI18n, getT } from '@/i18n/server';
 import type { Metadata } from 'next';
-import Link from 'next/link';
+import { LocalizedLink as Link } from '@/components/LocalizedLink';
 import { buttonClass } from '@/components/Button';
 import { Card } from '@/components/Card';
 import { PageHead } from '@/components/PageHead';
 import { SiteShell } from '@/components/SiteHeader';
 import { WHOP_PAYMENT_MENTION } from '@/lib/clairmark/whop';
 
-export const metadata: Metadata = {
-  title: 'Paiement',
+export async function generateMetadata(): Promise<Metadata> {
+  const { t } = await getI18n();
+  return {
+  title: t("Paiement"),
   description:
-    'Paiement Clairmark opéré par Whop : retrouvez votre offre Pro ou Agence dans votre espace client après confirmation.',
+    t("Paiement Clairmark opéré par Whop : retrouvez votre offre Pro ou Agence dans votre espace client après confirmation."),
   robots: { index: false, follow: true },
 };
+}
 
-export default function PaymentSuccessPage() {
+export default async function PaymentSuccessPage() {
+  const t = await getT();
   return (
     <SiteShell>
       <div className="cm-container cm-narrow">
         <PageHead
-          eyebrow="Paiement"
-          title="Merci pour votre confiance"
-          lede="Le paiement des offres Clairmark est opéré par Whop. Après un paiement confirmé, l’offre Pro ou Agence active apparaît dans votre espace client."
+          eyebrow={t("Paiement")}
+          title={t("Merci pour votre confiance")}
+          lede={t("Le paiement des offres Clairmark est opéré par Whop. Après un paiement confirmé, l’offre Pro ou Agence active apparaît dans votre espace client.")}
         />
       </div>
       <section className="cm-section cm-section--tight">
         <div className="cm-container cm-narrow cm-stack--lg cm-stack">
           <Card className="cm-stack" style={{ gap: 10 }}>
-            <h2 className="cm-h3">Ce qu’il faut retenir</h2>
+            <h2 className="cm-h3">{t("Ce qu’il faut retenir")}</h2>
             <ul className="cm-list">
               <li className="cm-list__item">
                 <span className="cm-list__dash" aria-hidden="true">
                   —
                 </span>
-                <span>{WHOP_PAYMENT_MENTION}</span>
+                <span>{t(WHOP_PAYMENT_MENTION)}</span>
               </li>
               <li className="cm-list__item">
                 <span className="cm-list__dash" aria-hidden="true">
                   —
                 </span>
                 <span>
-                  Votre offre et votre quota de sites sont visibles dans <Link href="/app">votre espace client</Link>. Si vous
-                  venez de payer, ouvrez-le : la confirmation Whop y est prise en compte automatiquement.
-                </span>
+                  {t("Votre offre et votre quota de sites sont visibles dans")}{' '}<Link href="/app">{t("votre espace client")}</Link>{t(". Si vous venez de payer, ouvrez-le : la confirmation Whop y est prise en compte automatiquement.")}{' '}</span>
               </li>
               <li className="cm-list__item">
                 <span className="cm-list__dash" aria-hidden="true">
                   —
                 </span>
                 <span>
-                  Les tarifs et le détail des offres sont sur la page <Link href="/tarifs">Tarifs</Link> : Pro 19 € HT / mois,
-                  Agence 79 € HT / mois, HT, TVA ajoutée au paiement.
-                </span>
+                  {t("Les tarifs et le détail des offres sont sur la page")}{' '}<Link href="/tarifs">{t("Tarifs")}</Link> {t(": Pro 19 € HT / mois, Agence 79 € HT / mois, HT, TVA ajoutée au paiement.")}{' '}</span>
               </li>
               <li className="cm-list__item">
                 <span className="cm-list__dash" aria-hidden="true">
                   —
                 </span>
-                <span>Le rapport complet d’un audit reste gratuit sur toutes les offres.</span>
+                <span>{t("Le rapport complet d’un audit reste gratuit sur toutes les offres.")}</span>
               </li>
             </ul>
             <div className="cm-row">
               <Link href="/app" className={buttonClass('primary')}>
-                Ouvrir mon espace
-              </Link>
+                {t("Ouvrir mon espace")}{' '}</Link>
               <Link href="/tarifs" className={buttonClass('secondary')}>
-                Revoir les tarifs
-              </Link>
+                {t("Revoir les tarifs")}{' '}</Link>
               <Link href="/contact?objet=facturation" className={buttonClass('ghost')}>
-                Une question ? Écrivez-nous
-              </Link>
+                {t("Une question ? Écrivez-nous")}{' '}</Link>
             </div>
           </Card>
           <p className="cm-small cm-muted">
-            Clairmark ne stocke aucune coordonnée bancaire : le paiement et la facture sont gérés par Whop. Pour toute question
-            sur un prélèvement, écrivez-nous via la page contact avec la date et le montant.
-          </p>
+            {t("Clairmark ne stocke aucune coordonnée bancaire : le paiement et la facture sont gérés par Whop. Pour toute question sur un prélèvement, écrivez-nous via la page contact avec la date et le montant.")}{' '}</p>
         </div>
       </section>
     </SiteShell>

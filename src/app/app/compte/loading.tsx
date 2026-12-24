@@ -1,7 +1,9 @@
-export default function AppCompteLoading() {
+import { getT } from '@/i18n/server';
+export default async function AppCompteLoading() {
+  const t = await getT();
   return (
     <div className="cm-app__inner cm-skelpage cm-skelpage--app" aria-busy="true" aria-live="polite">
-      <span className="cm-visually-hidden">Chargement de votre compte…</span>
+      <span className="cm-visually-hidden">{t("Chargement de votre compte…")}</span>
       <div className="cm-skel-stack">
         <div className="cm-skel cm-skel--eyebrow" />
         <div className="cm-skel cm-skel--title" />

@@ -1,6 +1,10 @@
 'use client';
 
-import Link from 'next/link';
+
+import { useT } from '@/i18n/client';
+import { LocaleSwitcher } from './LocaleSwitcher';
+import { splitLocalePath } from '@/i18n/config';
+import { LocalizedLink as Link } from '@/components/LocalizedLink';
 import { usePathname } from 'next/navigation';
 import { Logo } from './Logo';
 import { logoutAction } from '@/lib/clairmark/server/auth-actions';
@@ -50,20 +54,20 @@ function NavIcon({ name }: { name: 'sites' | 'compte' | 'aide' }) {
 }
 
 export function AppNav({ csrf, userName, userEmail }: { csrf: string; userName: string; userEmail: string }) {
-  const pathname = usePathname();
+  const t = useT();
+  const pathname = splitLocalePath(usePathname() || '/').path;
   const isActive = (href: string, exact: boolean) => (exact ? pathname === href : pathname === href || pathname.startsWith(`${href}/`));
   const initials = (userName || userEmail).trim().slice(0, 1).toUpperCase();
 
   return (
     <>
-      <aside className="cm-sidebar" aria-label="Navigation de l’espace client">
+      <aside className="cm-sidebar" aria-label={t("Navigation de l’espace client")}>
         <div className="cm-sidebar__brand">
           <Logo href="/app" size="md" />
           <span className="cm-pill cm-pill--outline" style={{ marginTop: 8 }}>
-            Espace client
-          </span>
+            {t("Espace client")}{' '}</span>
         </div>
-        <nav className="cm-sidebar__nav" aria-label="Espace client">
+        <nav className="cm-sidebar__nav" aria-label={t("Espace client")}>
           {NAV_ITEMS.map((item) => {
             const active = isActive(item.href, item.exact);
             return (
@@ -74,7 +78,7 @@ export function AppNav({ csrf, userName, userEmail }: { csrf: string; userName: 
                 aria-current={active ? 'page' : undefined}
               >
                 <NavIcon name={item.icon} />
-                <span>{item.label}</span>
+                <span>{t(item.label)}</span>
               </Link>
             );
           })}
@@ -82,7 +86,7 @@ export function AppNav({ csrf, userName, userEmail }: { csrf: string; userName: 
         <div className="cm-sidebar__foot">
           <Link href="/audit" className="cm-appnav__link cm-appnav__link--soft">
             <span aria-hidden="true">+</span>
-            <span>Auditer un autre site</span>
+            <span>{t("Auditer un autre site")}</span>
           </Link>
           <div className="cm-sidebar__user">
             <span className="cm-avatar" aria-hidden="true">
@@ -90,32 +94,35 @@ export function AppNav({ csrf, userName, userEmail }: { csrf: string; userName: 
             </span>
             <div style={{ minWidth: 0 }}>
               <p className="cm-small" style={{ fontWeight: 600, overflowWrap: 'anywhere' }}>
-                {userName || 'Compte Clairmark'}
+                {userName || t("Compte Clairmark")}
               </p>
               <p className="cm-small cm-muted" style={{ overflowWrap: 'anywhere' }}>
                 {userEmail}
               </p>
             </div>
           </div>
+          <div className="cm-sidebar__locale">
+            <LocaleSwitcher />
+          </div>
           <form action={logoutAction}>
             <input type="hidden" name="csrf" value={csrf} />
             <button type="submit" className="cm-btn cm-btn--ghost cm-btn--sm cm-btn--block">
-              Se déconnecter
-            </button>
+              {t("Se déconnecter")}{' '}</button>
           </form>
         </div>
       </aside>
 
       <header className="cm-appbar">
         <Logo href="/app" size="sm" />
-        <div className="cm-row" style={{ gap: 6, flexWrap: 'nowrap' }}>
+        <div className="cm-row" style={{ gap: 8, flexWrap: 'nowrap', alignItems: 'center' }}>
           <span className="cm-pill cm-pill--outline" style={{ maxWidth: 160, overflow: 'hidden', textOverflow: 'ellipsis' }}>
             {userEmail}
           </span>
+          <LocaleSwitcher />
         </div>
       </header>
 
-      <nav className="cm-bottomnav" aria-label="Navigation mobile de l’espace client">
+      <nav className="cm-bottomnav" aria-label={t("Navigation mobile de l’espace client")}>
         {NAV_ITEMS.map((item) => {
           const active = isActive(item.href, item.exact);
           return (
@@ -126,7 +133,7 @@ export function AppNav({ csrf, userName, userEmail }: { csrf: string; userName: 
               aria-current={active ? 'page' : undefined}
             >
               <NavIcon name={item.icon} />
-              <span>{item.label}</span>
+              <span>{t(item.label)}</span>
             </Link>
           );
         })}

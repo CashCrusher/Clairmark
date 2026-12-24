@@ -1,7 +1,11 @@
 'use client';
 
+
+import { useT } from '@/i18n/client';
+import { LocaleSwitcher } from './LocaleSwitcher';
+import { splitLocalePath } from '@/i18n/config';
 import { useEffect, useState } from 'react';
-import Link from 'next/link';
+import { LocalizedLink as Link } from '@/components/LocalizedLink';
 import { usePathname } from 'next/navigation';
 import { Logo } from './Logo';
 import { buttonClass } from './Button';
@@ -22,8 +26,9 @@ const SECONDARY_NAV = [
 ] as const;
 
 export function SiteHeader() {
+  const t = useT();
   const [open, setOpen] = useState(false);
-  const pathname = usePathname();
+  const pathname = splitLocalePath(usePathname() || '/').path;
 
   useEffect(() => {
     setOpen(false);
@@ -45,7 +50,7 @@ export function SiteHeader() {
       <div className="cm-container cm-header__inner">
         <Logo href="/" size="md" />
 
-        <nav className="cm-header__desktop" aria-label="Navigation principale">
+        <nav className="cm-header__desktop" aria-label={t("Navigation principale")}>
           <div className="cm-navpill">
             {PRIMARY_NAV.map((item) => (
               <Link
@@ -54,17 +59,15 @@ export function SiteHeader() {
                 className="cm-nav-link"
                 aria-current={isCurrent(item.href) ? 'page' : undefined}
               >
-                {item.label}
+                {t(item.label)}
               </Link>
             ))}
           </div>
           <div className="cm-header__actions">
             <Link href="/connexion" className={buttonClass('soft', 'sm')} aria-current={isCurrent('/connexion') ? 'page' : undefined}>
-              Connexion
-            </Link>
+              {t("Connexion")}{' '}</Link>
             <Link href="/audit" className={buttonClass('primary', 'sm')}>
-              Auditer mon site
-            </Link>
+              {t("Auditer mon site")}{' '}</Link>
           </div>
         </nav>
 
@@ -73,7 +76,7 @@ export function SiteHeader() {
           className="cm-nav-toggle"
           aria-expanded={open}
           aria-controls="menu-mobile"
-          aria-label={open ? 'Fermer le menu' : 'Ouvrir le menu'}
+          aria-label={open ? t("Fermer le menu") : t("Ouvrir le menu")}
           onClick={() => setOpen((value) => !value)}
         >
           <span className={`cm-nav-toggle__bars${open ? ' is-open' : ''}`} aria-hidden="true">
@@ -88,22 +91,20 @@ export function SiteHeader() {
       {open ? (
         <div id="menu-mobile" className="cm-mobile-panel">
           <div className="cm-container">
-            <nav className="cm-mobile-nav" aria-label="Navigation mobile">
+            <nav className="cm-mobile-nav" aria-label={t("Navigation mobile")}>
               {PRIMARY_NAV.map((item) => (
                 <Link key={item.href} href={item.href} aria-current={isCurrent(item.href) ? 'page' : undefined}>
-                  {item.label}
+                  {t(item.label)}
                 </Link>
               ))}
               <Link href="/connexion" aria-current={isCurrent('/connexion') ? 'page' : undefined}>
-                Connexion
-              </Link>
+                {t("Connexion")}{' '}</Link>
               <Link href="/audit" className={buttonClass('primary', 'md', true, 'cm-mobile-nav__cta')}>
-                Auditer mon site
-              </Link>
+                {t("Auditer mon site")}{' '}</Link>
               <div className="cm-mobile-nav__group">
                 {SECONDARY_NAV.map((item) => (
                   <Link key={item.href} href={item.href} aria-current={isCurrent(item.href) ? 'page' : undefined}>
-                    {item.label}
+                    {t(item.label)}
                   </Link>
                 ))}
               </div>
@@ -166,6 +167,7 @@ const FOOTER_COLUMNS: { title: string; links: { href: string; label: string }[] 
 ];
 
 export function SiteFooter() {
+  const t = useT();
   return (
     <footer className="cm-footer">
       <div className="cm-container">
@@ -173,17 +175,16 @@ export function SiteFooter() {
           <div className="cm-footer__brand">
             <Logo href="/" size="md" />
             <p className="cm-footer__tagline">
-              Voyez ce qui freine la confiance, puis prouvez vos progrès. Chaque constat cite sa source.
-            </p>
-            <p className="cm-footer__meta cm-tnum">Grille v3 · 23.12.2026</p>
+              {t("Voyez ce qui freine la confiance, puis prouvez vos progrès. Chaque constat cite sa source.")}{' '}</p>
+            <p className="cm-footer__meta cm-tnum">{t("Grille v3 · 23.12.2026")}</p>
           </div>
           <div className="cm-footer__cols">
             {FOOTER_COLUMNS.map((column) => (
-              <nav key={column.title} className="cm-footer__col" aria-label={column.title}>
-                <span className="cm-footer__title">{column.title}</span>
+              <nav key={column.title} className="cm-footer__col" aria-label={t(column.title)}>
+                <span className="cm-footer__title">{t(column.title)}</span>
                 {column.links.map((link) => (
                   <Link key={link.href} href={link.href}>
-                    {link.label}
+                    {t(link.label)}
                   </Link>
                 ))}
               </nav>
@@ -192,14 +193,15 @@ export function SiteFooter() {
         </div>
         <div className="cm-footer__bottom">
           <p>
-            © {new Date().getFullYear()} Clairmark, service édité en France par Paul Dumas, particulier. Scores
-            indicatifs, datés et non modifiables par les sites audités. Clairmark n’est ni un organisme de certification ni
-            un cabinet d’audit légal. Contact :{' '}
+            © {new Date().getFullYear()} {t("Clairmark, service édité en France par Paul Dumas, particulier. Scores indicatifs, datés et non modifiables par les sites audités. Clairmark n’est ni un organisme de certification ni un cabinet d’audit légal. Contact :")}{' '}
             <a href="mailto:fcostalulu@gmail.com">fcostalulu@gmail.com</a>.
           </p>
-          <p>
-            <Link href="/legal/mentions">Informations légales</Link>
-          </p>
+          <div className="cm-footer__bottommeta">
+            <p>
+              <Link href="/legal/mentions">{t("Informations légales")}</Link>
+            </p>
+            <LocaleSwitcher />
+          </div>
         </div>
       </div>
     </footer>
@@ -207,11 +209,11 @@ export function SiteFooter() {
 }
 
 export function SiteShell({ children }: { children: React.ReactNode }) {
+  const t = useT();
   return (
     <div id="haut">
       <a className="cm-skip-link" href="#contenu">
-        Aller au contenu
-      </a>
+        {t("Aller au contenu")}{' '}</a>
       <SiteHeader />
       <main id="contenu">{children}</main>
       <SiteFooter />

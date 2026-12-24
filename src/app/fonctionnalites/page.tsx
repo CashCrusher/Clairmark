@@ -1,5 +1,6 @@
+import { getI18n, getT } from '@/i18n/server';
 import type { Metadata } from 'next';
-import Link from 'next/link';
+import { LocalizedLink as Link } from '@/components/LocalizedLink';
 import { Card } from '@/components/Card';
 import { DemoTag } from '@/components/DemoTag';
 import { PageHead } from '@/components/PageHead';
@@ -11,13 +12,17 @@ import { REAL_AUDIT } from '@/lib/clairmark/real-example';
 
 import { pageMetadata } from '@/lib/seo';
 
-export const metadata: Metadata = pageMetadata({
-  title: 'Fonctionnalités',
+export async function generateMetadata(): Promise<Metadata> {
+  const { locale, t } = await getI18n();
+  return pageMetadata({
+  title: t("Fonctionnalités"),
   description:
-    'Les briques de Clairmark : score sur 100, badge public daté, suivi des progrès et comparaison avec les concurrents. Ce qui est disponible et ce qui est annoncé.',
+    t("Les briques de Clairmark : score sur 100, badge public daté, suivi des progrès et comparaison avec les concurrents. Ce qui est disponible et ce qui est annoncé."),
   path: '/fonctionnalites',
   updated: '2026-12-23',
+  locale,
 });
+}
 
 const FEATURES = [
   {
@@ -52,29 +57,28 @@ const FEATURES = [
   },
 ];
 
-export default function FeaturesPage() {
+export default async function FeaturesPage() {
+  const t = await getT();
   return (
     <SiteShell>
       <div className="cm-container">
         <PageHead
-          breadcrumb={[{ href: '/', label: 'Accueil' }, { label: 'Fonctionnalités' }]}
+          breadcrumb={[{ href: '/', label: 'Accueil' }, { label: t("Fonctionnalités") }]}
           path="/fonctionnalites"
-          eyebrow="Fonctionnalités"
-          title="Ce que Clairmark fait, brique par brique"
-          lede="Clairmark tient en quatre briques : un score daté et expliqué, un badge public qui prouve vos progrès, un suivi dans le temps et une comparaison avec vos concurrents. Deux sont disponibles aujourd’hui, deux arrivent avec l’offre Pro."
+          eyebrow={t("Fonctionnalités")}
+          title={t("Ce que Clairmark fait, brique par brique")}
+          lede={t("Clairmark tient en quatre briques : un score daté et expliqué, un badge public qui prouve vos progrès, un suivi dans le temps et une comparaison avec vos concurrents. Deux sont disponibles aujourd’hui, deux arrivent avec l’offre Pro.")}
         >
           <div className="cm-row">
             <Link href="/audit" className={buttonClass('primary', 'lg')}>
-              Auditer mon site
-            </Link>
+              {t("Auditer mon site")}{' '}</Link>
             <Link href="/tarifs" className={buttonClass('secondary')}>
-              Voir les tarifs
-            </Link>
+              {t("Voir les tarifs")}{' '}</Link>
           </div>
         </PageHead>
       </div>
 
-      <section className="cm-section cm-section--tight" aria-label="Les briques de Clairmark">
+      <section className="cm-section cm-section--tight" aria-label={t("Les briques de Clairmark")}>
         <div className="cm-container">
           <div className="cm-feature-list">
             {FEATURES.map((feature, index) => (
@@ -82,12 +86,12 @@ export default function FeaturesPage() {
                 <span className="cm-feature-row__idx cm-tnum">0{index + 1}</span>
                 <span className="cm-feature-row__body">
                   <span className="cm-between" style={{ gap: 8 }}>
-                    <span className="cm-feature-row__title">{feature.title}</span>
-                    <span className="cm-pill cm-pill--outline">{feature.status}</span>
+                    <span className="cm-feature-row__title">{t(feature.title)}</span>
+                    <span className="cm-pill cm-pill--outline">{t(feature.status)}</span>
                   </span>
-                  <span className="cm-muted">{feature.body}</span>
+                  <span className="cm-muted">{t(feature.body)}</span>
                 </span>
-                <span className="cm-feature-row__go">Découvrir →</span>
+                <span className="cm-feature-row__go">{t("Découvrir →")}</span>
               </Link>
             ))}
           </div>
@@ -98,26 +102,20 @@ export default function FeaturesPage() {
         <div className="cm-container">
           <Card tone="mint" flat className="cm-grid cm-grid--2" style={{ gap: 28, alignItems: 'center' }}>
             <div className="cm-stack" style={{ gap: 12 }}>
-              <span className="cm-eyebrow">Aperçu</span>
+              <span className="cm-eyebrow">{t("Aperçu")}</span>
               <h2 id="apercu-titre" className="cm-h2">
-                Du score au badge, en passant par les preuves
-              </h2>
+                {t("Du score au badge, en passant par les preuves")}{' '}</h2>
               <p>
-                Un audit terminé donne un score daté, lisible avec son libellé. Le badge reprend ce score sans le changer et
-                pointe vers le rapport public. Le rapport complet détaille les 26 critères, preuve et piste de correction à
-                l’appui.
-              </p>
+                {t("Un audit terminé donne un score daté, lisible avec son libellé. Le badge reprend ce score sans le changer et pointe vers le rapport public. Le rapport complet détaille les 26 critères, preuve et piste de correction à l’appui.")}{' '}</p>
               <div className="cm-row">
                 <Link href="/exemple-de-rapport" className={buttonClass('secondary')}>
-                  Voir un exemple de rapport complet
-                </Link>
+                  {t("Voir un exemple de rapport complet")}{' '}</Link>
                 <Link href="/fonctionnalites/score" className={buttonClass('ghost')}>
-                  Comment lire le score →
-                </Link>
+                  {t("Comment lire le score →")}{' '}</Link>
               </div>
             </div>
             <div className="cm-stack" style={{ gap: 14, alignItems: 'center' }}>
-              <DemoTag>Exemple réel : {REAL_AUDIT.domain}, audité le {REAL_AUDIT.dateFr} · grille v3</DemoTag>
+              <DemoTag>{t("Exemple réel :")}{' '}{REAL_AUDIT.domain}{t(", audité le")}{' '}{REAL_AUDIT.dateFr} · {t("grille v3")}</DemoTag>
               <ScoreRing score={REAL_AUDIT.score} band={REAL_AUDIT.bandId} date={REAL_AUDIT.dateFr} />
               <ScoreBadge score={REAL_AUDIT.score} date={REAL_AUDIT.dateFr} />
             </div>

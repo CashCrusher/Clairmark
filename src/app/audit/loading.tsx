@@ -1,7 +1,9 @@
-export default function AuditLoading() {
+import { getT } from '@/i18n/server';
+export default async function AuditLoading() {
+  const t = await getT();
   return (
     <div className="cm-skelpage" aria-busy="true" aria-live="polite">
-      <span className="cm-visually-hidden">Chargement du formulaire d’audit…</span>
+      <span className="cm-visually-hidden">{t("Chargement du formulaire d’audit…")}</span>
       <div className="cm-skel-stack" style={{ gap: 12 }}>
         <div className="cm-skel cm-skel--eyebrow" />
         <div className="cm-skel cm-skel--title" style={{ width: 'min(480px, 88%)' }} />

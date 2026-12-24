@@ -1,5 +1,7 @@
 'use client';
 
+
+import { useT } from '@/i18n/client';
 import { useEffect, useRef, useState } from 'react';
 import { DEMO_SITE, HERO_DEMO } from '@/lib/clairmark/landing-demo';
 import { bandForScore } from '@/lib/clairmark/scoring';
@@ -25,10 +27,11 @@ const FIXED_SCORE = HERO_DEMO.score + FIXES.reduce((total, fix) => total + fix.g
 const FIXED_BAND = bandForScore(FIXED_SCORE);
 
 function Visual({ index }: { index: number }) {
+  const t = useT();
   if (index === 0) {
     return (
       <div className="lp-howvis">
-        <span className="lp-howvis__label">L’adresse de votre site</span>
+        <span className="lp-howvis__label">{t("L’adresse de votre site")}</span>
         <div className="lp-howvis__urlrow">
           <span className="lp-howvis__input">
             {DEMO_SITE.domain}
@@ -39,11 +42,11 @@ function Visual({ index }: { index: number }) {
             </span>
           </span>
           <span className="lp-howvis__btn">
-            Obtenir mon score gratuit <span aria-hidden="true">→</span>
+            {t("Obtenir mon score gratuit")}{' '}<span aria-hidden="true">→</span>
           </span>
         </div>
-        <span className="lp-howvis__hint">Rapport complet gratuit. Sans compte ni carte bancaire.</span>
-        <span className="lp-howvis__tag">Démonstration, site fictif</span>
+        <span className="lp-howvis__hint">{t("Rapport complet gratuit. Sans compte ni carte bancaire.")}</span>
+        <span className="lp-howvis__tag">{t("Démonstration, site fictif")}</span>
       </div>
     );
   }
@@ -58,11 +61,11 @@ function Visual({ index }: { index: number }) {
             <small>/100</small>
           </span>
         </div>
-        <span className={`lp-howvis__band lp-demo__band--${START_BAND.tone}`}>{START_BAND.label}</span>
+        <span className={`lp-howvis__band lp-demo__band--${START_BAND.tone}`}>{t(START_BAND.label)}</span>
         <ul className="lp-howvis__pillars">
           {HERO_DEMO.pillars.map((pillar) => (
             <li key={pillar.id}>
-              <span>{pillar.label}</span>
+              <span>{t(pillar.label)}</span>
               <span className="lp-demo__ptrack" aria-hidden="true">
                 <span style={{ width: `${Math.round((pillar.earned / pillar.max) * 100)}%` }} />
               </span>
@@ -72,14 +75,14 @@ function Visual({ index }: { index: number }) {
             </li>
           ))}
         </ul>
-        <span className="lp-howvis__tag">Démonstration, site fictif</span>
+        <span className="lp-howvis__tag">{t("Démonstration, site fictif")}</span>
       </div>
     );
   }
 
   return (
     <div className="lp-howvis">
-      <span className="lp-howvis__label">Après correction et nouvel audit</span>
+      <span className="lp-howvis__label">{t("Après correction et nouvel audit")}</span>
       <ul className="lp-howvis__fixes">
         {FIXES.map((fix) => (
           <li key={fix.criterionId}>
@@ -88,21 +91,21 @@ function Visual({ index }: { index: number }) {
                 <path d="M2.4 6.2 4.9 8.7 9.6 3.6" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" />
               </svg>
             </span>
-            <span>{fix.label}</span>
-            <strong className="cm-tnum">+{fix.gain} pts</strong>
+            <span>{t(fix.label)}</span>
+            <strong className="cm-tnum">+{fix.gain} {t("pts")}</strong>
           </li>
         ))}
       </ul>
       <div className="lp-howvis__delta" aria-hidden="true">
         <span className="lp-howvis__old cm-tnum">{HERO_DEMO.score}</span>
         <span className="lp-howvis__arrow" aria-hidden="true">
-          →
+          {t("→")}
         </span>
         <span className="lp-howvis__new cm-tnum">{FIXED_SCORE}</span>
         <small>/100</small>
-        <span className={`lp-demo__band lp-demo__band--${FIXED_BAND.tone}`}>{FIXED_BAND.label}</span>
+        <span className={`lp-demo__band lp-demo__band--${FIXED_BAND.tone}`}>{t(FIXED_BAND.label)}</span>
       </div>
-      <span className="lp-howvis__tag">Démonstration, site fictif</span>
+      <span className="lp-howvis__tag">{t("Démonstration, site fictif")}</span>
     </div>
   );
 }
@@ -113,6 +116,7 @@ function Visual({ index }: { index: number }) {
  * garde son visuel juste en dessous.
  */
 export function HowItWorks() {
+  const t = useT();
   const [active, setActive] = useState(0);
   const list = useRef<HTMLOListElement | null>(null);
 
@@ -160,8 +164,8 @@ export function HowItWorks() {
             <span className="lp-how__num cm-tnum" aria-hidden="true">
               0{index + 1}
             </span>
-            <h3 className="lp-how__title">{step.title}</h3>
-            <p className="lp-how__body">{step.body}</p>
+            <h3 className="lp-how__title">{t(step.title)}</h3>
+            <p className="lp-how__body">{t(step.body)}</p>
             <div className="lp-how__inline">
               <Visual index={index} />
             </div>

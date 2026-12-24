@@ -16,7 +16,7 @@ export const LEGAL_DOCS: LegalDocument[] = [
       {
         title: 'Éditeur du site',
         paragraphs: [
-          'Clairmark est un service édité en France par Paul Dumas, particulier.',
+          'Clairmark est un service édité à Paris, France, par Paul Dumas, particulier.',
           'Aucune société n’est constituée : Clairmark n’a ni forme sociale, ni capital social, ni numéro d’immatriculation. Paul Dumas est le directeur de la publication.',
           'Contact : fcostalulu@gmail.com, ou le formulaire de la page /contact.',
         ],

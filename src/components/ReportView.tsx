@@ -14,7 +14,7 @@ export interface ReportViewProps {
   };
   /** Fournit l'exemple de correction d'un critère (grille de l'audit). */
   fixFor?: (criterionId: string) => string;
-  /** Affiche les 5 sous-scores au-dessus du détail par pilier. */
+  /** Affiche les sous-scores par pilier au-dessus du détail. */
   showSubscores?: boolean;
   /** Analyse IA enregistrée pour l'audit ; absente ou rules_only = analyse par règles. */
   aiAnalysis?: AiAnalysis;
@@ -34,7 +34,7 @@ function toView(result: CriterionResult, fixFor?: (id: string) => string): Crite
   };
 }
 
-/** Rapport complet : sous-scores, puis les critères de la grille de l'audit regroupés par pilier. */
+/** Rapport complet : piliers, puis les critères de la grille de l'audit regroupés par pilier. */
 export function ReportView({ outcome, fixFor, showSubscores = true, aiAnalysis, webSearch }: ReportViewProps) {
   const grid = gridForVersion(outcome.gridVersion);
   const pillarCountLabel = grid.pillars.length === 6 ? 'Six' : 'Cinq';
@@ -44,18 +44,22 @@ export function ReportView({ outcome, fixFor, showSubscores = true, aiAnalysis, 
     return sum + Math.max(0, c.max - c.earned);
   }, 0);
   return (
-    <div className="cm-stack--lg cm-stack">
+    <div className="cm-rp-report">
       <RenderNotice render={outcome.render} />
       <WebSearchPanel report={webSearch} />
       <AiAnalysisPanel analysis={aiAnalysis} />
       {showSubscores ? (
-        <section className="cm-stack" aria-labelledby="sous-scores-titre">
-          <h2 id="sous-scores-titre" className="cm-h2">
-            {pillarCountLabel} piliers, {grid.pillars.map((p) => p.points).join(' / ')} points
-          </h2>
-          <p className="cm-small cm-muted cm-tnum">
-            Points encore récupérables : <strong>{recoverable} points</strong> sur 100 (somme des points manquants par critère, hors critères non vérifiables).
-          </p>
+        <section aria-labelledby="sous-scores-titre">
+          <div className="cm-rp-sectionhead">
+            <h2 id="sous-scores-titre" className="cm-rp-h2">
+              {pillarCountLabel} piliers, {grid.pillars.map((p) => p.points).join(' / ')} points
+            </h2>
+            <p className="cm-rp-sub">
+              Points encore récupérables :{' '}
+              <strong className="cm-tnum">{recoverable} points</strong> sur 100 (somme des points manquants par critère, hors
+              critères non vérifiables).
+            </p>
+          </div>
           <SubscoreBars subscores={outcome.subscores} />
         </section>
       ) : null}
@@ -64,17 +68,20 @@ export function ReportView({ outcome, fixFor, showSubscores = true, aiAnalysis, 
         const rows = grid.criteria.filter((c) => c.pillarId === pillar.id);
         const earned = rows.reduce((s, c) => s + (byId.get(c.id)?.earned ?? 0), 0);
         return (
-          <section key={pillar.id} className="cm-stack" aria-labelledby={`pilier-${pillar.id}`}>
-            <div className="cm-stack" style={{ gap: 6 }}>
-              <h2 id={`pilier-${pillar.id}`} className="cm-h2">
-                {pillar.label}{' '}
-                <span className="cm-tnum" style={{ color: 'var(--cm-slate)', fontWeight: 600, fontSize: '0.65em' }}>
-                  {earned}/{pillar.points} · {bandForScore((earned / pillar.points) * 100).label}
-                </span>
-              </h2>
-              <p className="cm-muted">{pillar.summary}</p>
+          <section key={pillar.id} className="cm-rp-block" aria-labelledby={`pilier-${pillar.id}`}>
+            <div className="cm-rp-block__head">
+              <h3 id={`pilier-${pillar.id}`} className="cm-rp-block__title">
+                {pillar.label}
+              </h3>
+              <span className="cm-rp-block__pts cm-tnum">
+                <strong>
+                  {earned}/{pillar.points}
+                </strong>{' '}
+                pts · {bandForScore((earned / pillar.points) * 100).label}
+              </span>
             </div>
-            <div className="cm-criteria">
+            <p className="cm-rp-block__desc">{pillar.summary}</p>
+            <div className="cm-rp-findings">
               {rows.map((def) => {
                 const result = byId.get(def.id);
                 if (!result) return null;

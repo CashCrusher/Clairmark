@@ -27,12 +27,11 @@ export default async function InscriptionPage({
   const owned = rattacher ? await findAuditOwner(rattacher) : null;
 
   return (
-    <div className="cm-stack cm-stack--lg">
-      <div className="cm-stack" style={{ gap: 8 }}>
-        <h1 className="cm-h1" style={{ fontSize: 'clamp(1.9rem, 4.5vw, 2.5rem)' }}>
-          Créer un compte
-        </h1>
-        <p className="cm-lede" style={{ fontSize: '1.0625rem' }}>
+    <div className="cm-authx__content">
+      <div className="cm-authx__head">
+        <span className="cm-eyebrow">Espace client</span>
+        <h1 className="cm-authx__title">Créer un compte</h1>
+        <p className="cm-authx__lede">
           Offre gratuite : 3 sites suivis, audits illimités, historique et plan d’action. Aucune carte bancaire demandée.
         </p>
       </div>
@@ -54,9 +53,13 @@ export default async function InscriptionPage({
       ) : null}
       <GoogleButton next={next} />
       <SignupForm csrf={csrf} next={next} rattacher={rattacher && owned ? rattacher : undefined} />
-      <p className="cm-small cm-muted">
-        Vous lancez un audit sans compte ? <Link href="/audit">Auditez un site</Link>, le résultat reste public et rattachable
-        ensuite.
+      <p className="cm-authx__legal">
+        Vous lancez un audit sans compte ? <Link href="/audit">Auditez un site</Link> : le résultat reste public et
+        rattachable ensuite.
+      </p>
+      <p className="cm-authx__legal">
+        En continuant, vous acceptez les <Link href="/legal/cgu">conditions d’utilisation</Link> et la{' '}
+        <Link href="/legal/confidentialite">politique de confidentialité</Link>.
       </p>
     </div>
   );

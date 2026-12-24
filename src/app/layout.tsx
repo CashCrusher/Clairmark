@@ -3,6 +3,7 @@ import localFont from 'next/font/local';
 import './globals.css';
 import './vitrine.css';
 import './landing.css';
+import './product.css';
 
 const inter = localFont({
   src: [{ path: '../fonts/InterVariable.woff2', weight: '100 900', style: 'normal' }],
@@ -65,7 +66,7 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
-  themeColor: '#F6FBFA',
+  themeColor: '#FFFFFF',
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

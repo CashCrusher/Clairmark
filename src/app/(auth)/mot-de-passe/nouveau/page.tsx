@@ -35,19 +35,18 @@ export default async function NouveauMotDePassePage() {
   }
 
   return (
-    <div className="cm-stack cm-stack--lg">
-      <div className="cm-stack" style={{ gap: 8 }}>
-        <h1 className="cm-h1" style={{ fontSize: 'clamp(1.9rem, 4.5vw, 2.5rem)' }}>
-          Nouveau mot de passe
-        </h1>
-        <p className="cm-lede" style={{ fontSize: '1.0625rem' }}>
+    <div className="cm-authx__content">
+      <div className="cm-authx__head">
+        <span className="cm-eyebrow">Espace client</span>
+        <h1 className="cm-authx__title">Nouveau mot de passe</h1>
+        <p className="cm-authx__lede">
           Choisissez un mot de passe pour votre compte Clairmark. Votre session de récupération reste ouverte à la fin :
           vous arrivez directement dans votre espace.
         </p>
       </div>
       {validRecovery ? (
         <>
-          <p className="cm-small cm-muted">
+          <p className="cm-authx__legal">
             Règles : 8 caractères minimum, 72 caractères maximum. Le mot de passe est géré par Supabase Auth et n’est jamais
             stocké en clair par Clairmark.
           </p>

@@ -33,27 +33,44 @@ export function StateChip({ state }: { state: CriterionState }) {
   );
 }
 
+/**
+ * Un constat : état et points, constat en une phrase, preuve citée (extrait, source, capture)
+ * puis correction concrète. La classe `cm-criterion` garde l'ancre #id utilisée par l'analyse IA.
+ */
 export function CriterionRow({ criterion, result }: { criterion: GridCriterion; result: CriterionView }) {
+  const fix = result.fixExample || criterion.fixExample;
+  const hasEvidence = result.evidence.length > 0;
   return (
-    <article className="cm-criterion" id={criterion.id}>
-      <div className="cm-criterion__head">
-        <h3 className="cm-criterion__title">
-          {criterion.label}
+    <article className="cm-criterion cm-rp-finding" id={criterion.id}>
+      <div className="cm-rp-finding__head">
+        <h3 className="cm-rp-finding__title">
+          <span>{criterion.label}</span>
           <StateChip state={result.state} />
         </h3>
-        <span className="cm-criterion__points">
-          {result.earned}/{result.max} pts
+        <span className="cm-rp-finding__pts">
+          {result.earned}/{result.max}
+          <small> pts</small>
         </span>
       </div>
-      <p className="cm-small cm-muted">{criterion.description}</p>
-      <p className="cm-small" style={{ fontWeight: 600 }}>
-        {result.note}
-      </p>
-      <EvidenceList items={result.evidence} />
-      <div className="cm-fix">
-        <span className="cm-fix__label">Piste :</span>
-        <span>{result.fixExample || criterion.fixExample}</span>
-      </div>
+      <p className="cm-rp-finding__note">{result.note}</p>
+      <p className="cm-rp-finding__desc">{criterion.description}</p>
+      {hasEvidence ? (
+        <div>
+          <span className="cm-rp-label">Preuve citée</span>
+          <EvidenceList items={result.evidence} />
+        </div>
+      ) : (
+        <div>
+          <span className="cm-rp-label">Preuve citée</span>
+          <p className="cm-rp-finding__desc">Aucune preuve relevée pour ce critère sur les pages lues.</p>
+        </div>
+      )}
+      {fix ? (
+        <div className="cm-fix">
+          <span className="cm-fix__label">Correction</span>
+          <span>{fix}</span>
+        </div>
+      ) : null}
     </article>
   );
 }

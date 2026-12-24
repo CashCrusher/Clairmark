@@ -2,30 +2,42 @@ import type { Effort, TopBrake } from '@/lib/clairmark/domain';
 import { effortLabel } from '@/lib/clairmark/scoring';
 import { EvidenceList } from './EvidenceList';
 
-/** Un des trois freins prioritaires (gain / effort) de l'affichage gratuit. */
+/** Une priorité (gain / effort) : rang, gain en points, constat, preuve citée et correction. */
 export function BrakeCard({ brake, rank }: { brake: Omit<TopBrake, 'effort'> & { effort: Effort }; rank: number }) {
   const loss = brake.loss ?? -brake.gain;
   const action = brake.action ?? `${brake.fixExample} : +${brake.gain} point${brake.gain > 1 ? 's' : ''}`;
   return (
-    <article className="cm-card cm-stack" style={{ gap: 12 }}>
-      <div className="cm-between" style={{ gap: 8 }}>
-        <span className="cm-eyebrow">Frein {rank}</span>
-        <span className="cm-pill">
-          {loss} point{Math.abs(loss) > 1 ? 's' : ''} · +{brake.gain} pt{brake.gain > 1 ? 's' : ''} à gagner
+    <article className="cm-rp-prio" data-testid={`priority-${rank}`}>
+      <div className="cm-rp-prio__head">
+        <div className="cm-rp-prio__titlewrap">
+          <span className="cm-rp-prio__rank cm-tnum" aria-label={`Priorité ${rank}`}>
+            {rank}
+          </span>
+          <h3 className="cm-rp-prio__title">{brake.label}</h3>
+        </div>
+        <span className="cm-rp-gain">
+          <span className="cm-tnum">+{brake.gain}</span>
+          <small>pt{brake.gain > 1 ? 's' : ''} à gagner</small>
         </span>
       </div>
-      <h3 className="cm-h3">{brake.label}</h3>
-      <p className="cm-small cm-muted">
-        {brake.pillarLabel} · {effortLabel(brake.effort)}
+      <p className="cm-rp-prio__meta">
+        {brake.pillarLabel} · {effortLabel(brake.effort)} · {Math.abs(loss)} point{Math.abs(loss) > 1 ? 's' : ''} manquant
+        {Math.abs(loss) > 1 ? 's' : ''}
       </p>
-      <p className="cm-small" style={{ fontWeight: 600 }}>
-        {brake.note}
-      </p>
-      <EvidenceList items={brake.evidence} />
+      <p className="cm-rp-prio__note">{brake.note}</p>
+      {brake.evidence.length > 0 ? (
+        <div>
+          <span className="cm-rp-label">Preuve citée</span>
+          <EvidenceList items={brake.evidence} />
+        </div>
+      ) : null}
       <div className="cm-fix">
-        <span className="cm-fix__label">Action :</span>
+        <span className="cm-fix__label">Correction</span>
         <span>{action}</span>
       </div>
+      <a href={`#${brake.criterionId}`} className="cm-rp-prio__more">
+        Voir le constat détaillé →
+      </a>
     </article>
   );
 }

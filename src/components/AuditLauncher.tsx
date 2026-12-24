@@ -6,9 +6,7 @@ import type { AuditProgress, AuditStatus } from '@/lib/clairmark/domain';
 import { AUDIT_STEPS } from '@/lib/clairmark/steps';
 import { track } from '@/lib/clairmark/track';
 import { Button } from './Button';
-import { Card } from './Card';
 import { Field } from './Field';
-import { ProgressBar } from './ProgressBar';
 
 interface AuditLauncherProps {
   /** URL pré-remplie (depuis l'accueil) : l'analyse démarre automatiquement. */
@@ -135,45 +133,62 @@ export function AuditLauncher({ initialUrl = '', resumeAuditId }: AuditLauncherP
   if (busy) {
     const stepIndex = phase === 'starting' ? 0 : progress.stepIndex;
     const value = phase === 'starting' ? 0.04 : Math.min(1, (stepIndex + 1) / AUDIT_STEPS.length);
+    const pct = Math.round(value * 100);
     const currentLabel = AUDIT_STEPS[stepIndex]?.label ?? 'Analyse en cours';
     return (
-      <Card hero>
-        <div className="cm-stack--lg cm-stack" aria-live="polite">
-          <div className="cm-stack" style={{ gap: 6 }}>
-            <span className="cm-eyebrow">Analyse en cours</span>
-            <h2 className="cm-h2">Nous lisons votre site, sans rien y modifier.</h2>
-            <p className="cm-muted">
-              {progress.detail || currentLabel}. Quelques secondes suffisent : quatre pages au maximum sont lues.
-            </p>
+      <section className="cm-wait" aria-live="polite" aria-busy="true">
+        <div className="cm-wait__live">
+          <span className="cm-eyebrow">Analyse en cours</span>
+          <h2 className="cm-wait__title">Nous lisons votre site, sans rien y modifier.</h2>
+          <p className="cm-wait__detail">
+            {progress.detail || currentLabel}. Quelques secondes suffisent : quatre pages au maximum sont lues.
+          </p>
+          <div>
+            <div className="cm-wait__pct">
+              <span>{currentLabel}</span>
+              <span className="cm-tnum">{pct} %</span>
+            </div>
+            <div
+              className="cm-wait__progress"
+              role="progressbar"
+              aria-label={currentLabel}
+              aria-valuemin={0}
+              aria-valuemax={100}
+              aria-valuenow={pct}
+              aria-valuetext={`${pct} %`}
+              style={{ marginTop: 8 }}
+            >
+              <span style={{ width: `${pct}%` }} />
+            </div>
           </div>
-          <ProgressBar value={value} label={currentLabel} />
-          <ol className="cm-steps" aria-label="Étapes de l’analyse">
-            {AUDIT_STEPS.map((step, index) => {
-              const state = phase === 'starting' ? (index === 0 ? 'current' : 'todo') : index < stepIndex ? 'done' : index === stepIndex ? 'current' : 'todo';
-              return (
-                <li key={step.id} className={`cm-step${state === 'done' ? ' cm-step--done' : state === 'current' ? ' cm-step--current' : ''}`}>
-                  <span className="cm-step__icon" aria-hidden="true">
-                    {state === 'done' ? '✓' : String(index + 1)}
-                  </span>
-                  <span>
-                    {step.label}
-                    {state === 'current' ? <span className="cm-visually-hidden"> (en cours)</span> : null}
-                    {state === 'done' ? <span className="cm-visually-hidden"> (terminé)</span> : null}
-                  </span>
-                </li>
-              );
-            })}
-          </ol>
           <noscript>
-            <p>L’analyse nécessite JavaScript. Activez-le puis rechargez cette page.</p>
+            <p className="cm-wait__detail">L’analyse nécessite JavaScript. Activez-le puis rechargez cette page.</p>
           </noscript>
         </div>
-      </Card>
+        <ol className="cm-waitsteps" aria-label="Étapes de l’analyse">
+          {AUDIT_STEPS.map((step, index) => {
+            const state =
+              phase === 'starting' ? (index === 0 ? 'current' : 'todo') : index < stepIndex ? 'done' : index === stepIndex ? 'current' : 'todo';
+            return (
+              <li key={step.id} className={state === 'done' ? 'is-done' : state === 'current' ? 'is-current' : ''}>
+                <span className="cm-waitsteps__icon" aria-hidden="true">
+                  {state === 'done' ? '✓' : String(index + 1)}
+                </span>
+                <span>
+                  {step.label}
+                  {state === 'current' ? <span className="cm-visually-hidden"> (en cours)</span> : null}
+                  {state === 'done' ? <span className="cm-visually-hidden"> (terminé)</span> : null}
+                </span>
+              </li>
+            );
+          })}
+        </ol>
+      </section>
     );
   }
 
   return (
-    <Card hero>
+    <section className="cm-rp-card">
       <form
         className="cm-stack"
         style={{ gap: 18 }}
@@ -207,11 +222,11 @@ export function AuditLauncher({ initialUrl = '', resumeAuditId }: AuditLauncherP
             </Button>
           }
         />
-        <p className="cm-small cm-muted">
-          Gratuit et sans compte. Aucune modification n’est faite sur votre site. Les pages publiques sont lues comme le ferait un
-          visiteur.
+        <p className="cm-rp-method" style={{ marginTop: 0 }}>
+          Gratuit et sans compte. Aucune modification n’est faite sur votre site. Les pages publiques sont lues comme le ferait
+          un visiteur.
         </p>
       </form>
-    </Card>
+    </section>
   );
 }

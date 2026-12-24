@@ -73,10 +73,54 @@ export default async function AppDashboardPage({
     .sort()
     .pop();
 
+  // Prochaine action mise en avant : un seul conseil clair, calculé sur les données réelles.
+  const activeSite = summaries.find((s) => s.inProgress) ?? null;
+  const scoredSites = summaries
+    .filter((s) => s.latest && s.latest.score !== null)
+    .sort((a, b) => (a.latest!.score ?? 0) - (b.latest!.score ?? 0));
+  const weakest = scoredSites[0] ?? null;
+  const unscored = summaries.find((s) => !s.latest && !s.inProgress) ?? null;
+  let nextAction: { title: string; text: string; primary: { href: string; label: string }; secondary?: { href: string; label: string } };
+  if (used === 0) {
+    nextAction = {
+      title: 'Ajoutez votre premier site',
+      text: 'Entrez une adresse publique ci-dessous. Clairmark lance l’audit, affiche le score et la liste des freins à corriger.',
+      primary: { href: '#add-site-url', label: 'Ajouter mon premier site' },
+      secondary: { href: '/app/aide', label: 'Comment ça marche' },
+    };
+  } else if (activeSite) {
+    nextAction = {
+      title: `Audit en cours pour ${activeSite.site.domain}`,
+      text: 'La progression s’affiche sur la fiche du site. Le score et le plan d’action arrivent dès la fin de l’analyse.',
+      primary: { href: `/app/sites/${activeSite.site.id}`, label: 'Suivre l’audit' },
+    };
+  } else if (weakest && (weakest.latest?.score ?? 0) < 70) {
+    const score = weakest.latest?.score ?? 0;
+    nextAction = {
+      title: `Corrigez les freins de ${weakest.site.domain}`,
+      text: `Score actuel : ${score}/100 (${bandForScore(score).label}). Ouvrez le plan d’action trié par impact : chaque correction indique les points à gagner et sa preuve.`,
+      primary: { href: `/app/sites/${weakest.site.id}#plan-titre`, label: 'Ouvrir le plan d’action' },
+      secondary: { href: `/rapport/${weakest.audits.find((a) => a.status === 'termine')?.id ?? ''}`, label: 'Voir le rapport public' },
+    };
+  } else if (unscored) {
+    nextAction = {
+      title: `Lancez le premier audit de ${unscored.site.domain}`,
+      text: 'Le site est ajouté mais n’a pas encore de score. Relancez l’audit depuis sa fiche pour obtenir le rapport complet.',
+      primary: { href: `/app/sites/${unscored.site.id}`, label: 'Ouvrir la fiche du site' },
+    };
+  } else {
+    nextAction = {
+      title: 'Vos scores sont solides, gardez-les à jour',
+      text: 'Datez vos nouvelles preuves puis relancez un audit pour comparer les piliers au précédent.',
+      primary: { href: `/app/sites/${weakest?.site.id ?? ''}`, label: 'Ouvrir la fiche du site' },
+      secondary: { href: '/audit', label: 'Auditer un autre site' },
+    };
+  }
+
   return (
     <div className="cm-app__inner cm-stack--lg cm-stack">
-      <header className="cm-between" style={{ alignItems: 'flex-end' }}>
-        <div className="cm-stack" style={{ gap: 6 }}>
+      <header className="cm-dash-head">
+        <div className="cm-stack" style={{ gap: 6, minWidth: 0 }}>
           <span className="cm-eyebrow">Espace client</span>
           <h1 className="cm-app__title">Mes sites</h1>
           <p className="cm-muted" style={{ maxWidth: '62ch' }}>
@@ -116,7 +160,25 @@ export default async function AppDashboardPage({
         </p>
       ) : null}
 
-      <section className="cm-addsite" aria-label="Ajouter un site">
+      <section className="cm-dash-next" aria-labelledby="next-action-titre" data-testid="next-action">
+        <span className="cm-dash-next__label">Prochaine action</span>
+        <h2 id="next-action-titre" className="cm-dash-next__title">
+          {nextAction.title}
+        </h2>
+        <p className="cm-dash-next__text">{nextAction.text}</p>
+        <div className="cm-dash-next__actions">
+          <Link href={nextAction.primary.href} className="cm-btn cm-btn--primary">
+            {nextAction.primary.label}
+          </Link>
+          {nextAction.secondary ? (
+            <Link href={nextAction.secondary.href} className="cm-btn cm-btn--ghost">
+              {nextAction.secondary.label}
+            </Link>
+          ) : null}
+        </div>
+      </section>
+
+      <section className="cm-addsite" aria-label="Ajouter un site" id="add-site">
         <div className="cm-addsite__form">
           <AddSiteForm csrf={csrf} quotaReached={quotaReached} maxSites={planInfo.maxSites} />
         </div>
@@ -142,6 +204,7 @@ export default async function AppDashboardPage({
 
       {summaries.length === 0 ? (
         <section className="cm-empty">
+          <span className="cm-eyebrow">Aucun site suivi</span>
           <h2 className="cm-h2">Aucun site suivi pour l’instant</h2>
           <p className="cm-muted" style={{ maxWidth: '58ch' }}>
             Ajoutez l’adresse publique d’un site ci-dessus : Clairmark lance l’audit, l’affiche ici avec son score et son
@@ -154,11 +217,13 @@ export default async function AppDashboardPage({
         </section>
       ) : (
         <section className="cm-stack" aria-labelledby="sites-titre">
-          <div className="cm-between">
+          <div className="cm-between" style={{ flexWrap: 'wrap', gap: 8 }}>
             <h2 id="sites-titre" className="cm-h2">
               {used} site{used > 1 ? 's' : ''} suivi{used > 1 ? 's' : ''}
             </h2>
-            <span className="cm-small cm-muted">Quota : {planInfo.maxSites} sites sur l’offre {plan.label.toLowerCase()}</span>
+            <span className="cm-small cm-muted">
+              Quota : {planInfo.maxSites} sites sur l’offre {plan.label.toLowerCase()}
+            </span>
           </div>
 
           <div className="cm-site-table cm-table-wrap">
@@ -182,7 +247,7 @@ export default async function AppDashboardPage({
                   return (
                     <tr key={site.id}>
                       <td data-label="Site">
-                        <Link href={`/app/sites/${site.id}`} className="cm-site-table__domain">
+                        <Link href={`/app/sites/${site.id}`} className="cm-site-table__domain cm-dash-sitecard__domain">
                           {site.domain}
                         </Link>
                         <span className="cm-small cm-muted cm-site-table__url">{site.url}</span>

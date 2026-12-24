@@ -6,27 +6,44 @@ const BAND_LABEL: Record<PillarScore['status'], string> = {
   critique: 'Critique',
 };
 
-/** Les sous-scores par pilier (poids v3 : 22 / 24 / 22 / 14 / 16 / 2) : chiffre, libellé et jauge. */
+const BAND_TONE: Record<PillarScore['status'], string> = {
+  solide: 'success',
+  'a-renforcer': 'warning',
+  critique: 'critical',
+};
+
+/** Les sous-scores par pilier : note, poids, barre fine et libellé (la couleur ne porte jamais le sens seule). */
 export function SubscoreBars({ subscores }: { subscores: PillarScore[] }) {
   return (
-    <div className="cm-grid cm-grid--2" style={{ gap: '18px 28px' }}>
-      {subscores.map((sub) => (
-        <div key={sub.pillarId} className="cm-subscore">
-          <div className="cm-subscore__head">
-            <span className="cm-subscore__label">{sub.label}</span>
-            <span className="cm-subscore__value cm-tnum">
-              {sub.earned}/{sub.max} · {BAND_LABEL[sub.status]}
-            </span>
-          </div>
-          <div
-            className="cm-meter"
-            role="img"
-            aria-label={`${sub.label} : ${sub.earned} sur ${sub.max}, ${BAND_LABEL[sub.status]}`}
-          >
-            <div className="cm-meter__bar" style={{ width: `${Math.round((sub.earned / sub.max) * 100)}%` }} />
-          </div>
-        </div>
-      ))}
-    </div>
+    <ul className="cm-rp-pillars">
+      {subscores.map((sub) => {
+        const pct = Math.round((sub.earned / sub.max) * 100);
+        const tone = BAND_TONE[sub.status];
+        return (
+          <li key={sub.pillarId} className="cm-rp-pillar">
+            <div className="cm-rp-pillar__top">
+              <span className="cm-rp-pillar__label">{sub.label}</span>
+              <span className="cm-rp-pillar__pts cm-tnum">
+                {sub.earned}
+                <small>/{sub.max}</small>
+              </span>
+            </div>
+            <div
+              className={`cm-rp-bar cm-rp-bar--${tone}`}
+              role="img"
+              aria-label={`${sub.label} : ${sub.earned} sur ${sub.max}, ${BAND_LABEL[sub.status]}`}
+            >
+              <span style={{ width: `${pct}%` }} />
+            </div>
+            <div className="cm-rp-pillar__foot">
+              <span className={`cm-rp-pillar__status cm-rp-pillar__status--${tone}`}>{BAND_LABEL[sub.status]}</span>
+              <span className="cm-tnum">
+                {sub.max} pts de poids{sub.recoverable > 0 ? ` · +${sub.recoverable} récupérables` : ' · complet'}
+              </span>
+            </div>
+          </li>
+        );
+      })}
+    </ul>
   );
 }

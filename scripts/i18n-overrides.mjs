@@ -8,6 +8,14 @@ const en = JSON.parse(fs.readFileSync(enPath, 'utf8'));
 const he = JSON.parse(fs.readFileSync(hePath, 'utf8'));
 
 const overrides = {
+  'points': ['points', 'נקודות'],
+  'effort': ['effort', 'מאמץ'],
+  'bureau': ['desktop', 'מחשב שולחני'],
+  'piliers': ['pillars', 'עמודים'],
+  'inconnu': ['unknown', 'לא ידוע'],
+  'Pro': ['Pro', 'Pro'],
+  'À actualiser': ['Refresh needed', 'יש לרענן'],
+  '/100, domaine audité, date et appel vers le rapport. Inter Display embarquée.': ['/100, audited domain, date and report link. Inter Display embedded.', '/100, דומיין נבדק, תאריך וקישור לדוח. Inter Display מוטמע.'],
   'Langue': ['Language', 'שפה'],
   'Connexion': ['Sign in', 'התחברות'],
   'Se connecter': ['Sign in', 'התחברות'],

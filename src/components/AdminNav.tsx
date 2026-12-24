@@ -2,7 +2,6 @@
 
 
 import { useT } from '@/i18n/client';
-import { LocaleSwitcher } from './LocaleSwitcher';
 import { splitLocalePath } from '@/i18n/config';
 import { LocalizedLink as Link } from '@/components/LocalizedLink';
 import { usePathname } from 'next/navigation';
@@ -64,7 +63,6 @@ export function AdminNav({ csrf, adminEmail }: { csrf: string; adminEmail: strin
       <header className="cm-appbar">
         <Logo href="/admin" size="sm" />
         <span className="cm-pill">{t("Administration")}</span>
-        <LocaleSwitcher />
       </header>
 
       <nav className="cm-admin-tabs" aria-label={t("Navigation administration mobile")}>

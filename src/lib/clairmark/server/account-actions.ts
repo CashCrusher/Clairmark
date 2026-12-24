@@ -1,12 +1,23 @@
 'use server';
 
+import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { verifyCsrfFromFormData } from '../auth/csrf';
 import { validatePassword } from '../auth/password';
 import { getAuthContext } from '../auth/session';
-import { deleteAccount, updateAccountName } from '../storage/account-repo';
+import { deleteAccount, updateAccountLocale, updateAccountName } from '../storage/account-repo';
+import { LOCALE_COOKIE, isLocale, type Locale } from '@/i18n/config';
 import { deleteAuditCaptures } from '../storage/supabase-storage';
 import { createSupabaseAdmin, createSupabasePasswordCheck, createSupabaseServer } from '../supabase/server';
+
+/** Enregistre la langue du compte connecté (profil + cookie) depuis les paramètres. */
+export async function saveLocalePreference(locale: string): Promise<void> {
+  const next: Locale = isLocale(locale) ? locale : 'en';
+  const auth = await getAuthContext().catch(() => null);
+  if (auth) await updateAccountLocale(auth.user.id, next);
+  const store = await cookies();
+  store.set(LOCALE_COOKIE, next, { path: '/', maxAge: 365 * 24 * 60 * 60, sameSite: 'lax' });
+}
 
 export interface AccountFormState {
   error?: string;

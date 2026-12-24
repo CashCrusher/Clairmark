@@ -2,6 +2,7 @@ import { getI18n, getT } from '@/i18n/server';
 import type { Metadata } from 'next';
 import { LocalizedLink as Link } from '@/components/LocalizedLink';
 import { ChangePasswordForm, DeleteAccountForm, UpdateNameForm } from '@/components/AppForms';
+import { LocaleSwitcher } from '@/components/LocaleSwitcher';
 import { getCsrfToken } from '@/lib/clairmark/auth/csrf';
 import { getAuthContext } from '@/lib/clairmark/auth/session';
 import { logoutAllAction } from '@/lib/clairmark/server/auth-actions';
@@ -66,6 +67,15 @@ export default async function AppComptePage() {
             </div>
           </dl>
           <UpdateNameForm csrf={csrf} name={auth.user.name} />
+        </section>
+
+        <section className="cm-panel cm-stack" aria-labelledby="langue-titre" data-testid="account-language">
+          <h2 id="langue-titre" className="cm-h3">
+            {t("Langue")}{' '}</h2>
+          <p className="cm-small cm-muted">
+            {t("Choisissez la langue de votre espace et des pages publiques. L’anglais est la langue par défaut.")}{' '}
+          </p>
+          <LocaleSwitcher />
         </section>
 
         <section className="cm-panel cm-stack" aria-labelledby="plan-titre">

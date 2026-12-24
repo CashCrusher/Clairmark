@@ -1,7 +1,6 @@
 import type { Metadata } from 'next';
 import Link from '@/components/LocalizedLink';
 import { Logo } from '@/components/Logo';
-import { LocaleSwitcher } from '@/components/LocaleSwitcher';
 import { REAL_AUDIT } from '@/lib/clairmark/real-example';
 import { getI18n } from '@/i18n/server';
 import { localizeText } from '@/i18n/grid';
@@ -81,7 +80,6 @@ export default async function AuthLayout({ children }: { children: React.ReactNo
 
         <div className="cm-authx__foot">
           <p>{t('Offres Pro et Agence : paiement sécurisé par Whop, résiliable, sans engagement.')}</p>
-          <LocaleSwitcher />
         </div>
       </aside>
 

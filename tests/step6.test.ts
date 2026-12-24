@@ -342,14 +342,24 @@ describe('Contestations', () => {
 });
 
 describe('Rapport complet gratuit et partage', () => {
-  it('aucun composant de verrouillage ne subsiste dans les pages de rapport', () => {
+  it('sépare le rapport public en lecture seule du rapport privé avec description et actions', () => {
     const auditPage = fs.readFileSync(path.resolve('src/app/audit/[id]/page.tsx'), 'utf8');
     const reportPage = fs.readFileSync(path.resolve('src/app/rapport/[id]/page.tsx'), 'utf8');
     const sitePage = fs.readFileSync(path.resolve('src/app/app/sites/[id]/page.tsx'), 'utf8');
+    // Résultat d'audit : description complète pour un compte connecté, verrou pour un visiteur.
     expect(auditPage).toContain('ReportView');
-    expect(auditPage).not.toMatch(/LockedPreview|verrouill/i);
-    expect(reportPage).not.toMatch(/LockedPreview|verrouill/i);
-    expect(sitePage).not.toMatch(/LockedPreview/);
+    expect(auditPage).toContain('score-description-locked');
+    expect(auditPage).toContain('widget-locked');
+    // Rapport public : lecture seule, ni description détaillée ni action.
+    expect(reportPage).not.toContain('ReportView');
+    expect(reportPage).not.toContain('ReportShare');
+    expect(reportPage).not.toContain('AdvicePlan');
+    expect(reportPage).toContain('Auditer mon site');
+    // Rapport privé : description, plan payant et actions (LinkedIn, PNG).
+    expect(sitePage).toContain('private-report-description');
+    expect(sitePage).toContain('linkedin-certification');
+    expect(sitePage).toContain('download-png');
+    expect(sitePage).not.toContain('downloads.svg');
     expect(fs.existsSync(path.resolve('src/components/LockedPreview.tsx'))).toBe(false);
     // Les rapports créés sont marqués complets (fullAccess) et le plafond gratuit reste sur les sites.
     const repo = fs.readFileSync(path.resolve('src/lib/clairmark/storage/account-repo.ts'), 'utf8');

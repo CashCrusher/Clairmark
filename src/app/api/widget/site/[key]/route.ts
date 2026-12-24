@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getEnv } from '@/lib/clairmark/env';
 import { getWidgetPayload } from '@/lib/clairmark/storage/account-repo';
+import { isLocale, DEFAULT_LOCALE } from '@/i18n/config';
 
 export const dynamic = 'force-dynamic';
 
@@ -24,7 +25,9 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
     return NextResponse.json({ error: 'Clé invalide.' }, { status: 404, headers: CORS });
   }
   const appUrl = getEnv().appUrl;
-  const payload = await getWidgetPayload(key, appUrl);
+  const lang = request.nextUrl.searchParams.get('lang');
+  const locale = isLocale(lang) ? lang : DEFAULT_LOCALE;
+  const payload = await getWidgetPayload(key, appUrl, locale);
   if (!payload) {
     return NextResponse.json({ error: 'Widget introuvable.' }, { status: 404, headers: CORS });
   }

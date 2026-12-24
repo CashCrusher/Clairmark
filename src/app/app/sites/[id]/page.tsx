@@ -2,8 +2,9 @@ import { getI18n, getT } from '@/i18n/server';
 import type { Metadata } from 'next';
 import { LocalizedLink as Link } from '@/components/LocalizedLink';
 import { notFound } from 'next/navigation';
-import { ChecklistToggle, CopyBadgeButton, CopyCodeButton, CopyLinkedInButton, PlanProgress, RelaunchButton } from '@/components/AppForms';
+import { ChecklistToggle, CopyBadgeButton, CopyCodeButton, PlanProgress, RelaunchButton } from '@/components/AppForms';
 import { EvidenceList } from '@/components/EvidenceList';
+import { ReportView } from '@/components/ReportView';
 import { ScoreRing } from '@/components/ScoreRing';
 import { getCsrfToken } from '@/lib/clairmark/auth/csrf';
 import { getAuthContext } from '@/lib/clairmark/auth/session';
@@ -13,9 +14,10 @@ import { ALL_CRITERIA_BY_ID as CRITERIA_BY_ID } from '@/lib/clairmark/grid-regis
 import { GRID_LABEL } from '@/lib/clairmark/grid-v3';
 import { compareAuditFindings, scoreHistory } from '@/lib/clairmark/history';
 import { badgeDownloadUrls, badgeIframeSnippet } from '@/lib/clairmark/badge-embed';
-import { bandForScore, effortLabel, formatAuditDate } from '@/lib/clairmark/scoring';
-import { buildLinkedInMessage } from '@/lib/clairmark/share';
-import { outcomeFromDetails } from '@/lib/clairmark/server/report-data';
+import { effortLabel, formatAuditDate } from '@/lib/clairmark/scoring';
+import { widgetModeForPlan } from '@/lib/clairmark/report-access';
+import { buildLinkedInCertificationUrl } from '@/lib/clairmark/share';
+import { fixForCriterion, outcomeFromDetails } from '@/lib/clairmark/server/report-data';
 import { getSiteDetailForOrg, getWidgetKeyForSite, getOrgPlan } from '@/lib/clairmark/storage/account-repo';
 import { renewWidgetKeyAction } from '@/lib/clairmark/server/site-actions';
 
@@ -86,7 +88,7 @@ function Delta({ value }: { value: number }) {
 }
 
 export default async function AppSitePage({ params }: { params: Promise<{ id: string }> }) {
-  const t = await getT();
+  const { locale, t } = await getI18n();
   const { id } = await params;
   const auth = await getAuthContext();
   if (!auth) return null;
@@ -96,9 +98,10 @@ export default async function AppSitePage({ params }: { params: Promise<{ id: st
   const { site, audits, latest, findingsByAudit, checklist, checklistDates, reportId } = detail;
   const orgPlanInfo = await getOrgPlan(auth.organization.id);
   const isPaid = orgPlanInfo.plan === 'pro' || orgPlanInfo.plan === 'agence';
+  const widgetMode = widgetModeForPlan(orgPlanInfo.plan);
   const widgetKey = isPaid ? await getWidgetKeyForSite(auth.organization.id, id) : null;
   const widgetCode = widgetKey
-    ? `<script src="${getEnv().appUrl}/widget.js" data-site="${widgetKey}" data-theme="auto" data-format="compact" async></script>`
+    ? `<script src="${getEnv().appUrl}/widget.js" data-site="${widgetKey}" data-lang="${locale}" data-theme="auto" data-format="compact" async></script>`
     : '';
   const inProgress = audits.find((a) => a.status === 'en_attente' || a.status === 'en_cours') ?? null;
   const doneAudits = audits.filter((a) => a.status === 'termine' && a.score !== null);
@@ -154,14 +157,13 @@ export default async function AppSitePage({ params }: { params: Promise<{ id: st
   const skippedUnknown = comparison ? comparison.skippedCriteria.filter((cid) => !CRITERIA_BY_ID.has(cid)).length : 0;
 
   const points = scoreHistory(audits);
-  const topBrake = brakes[0] ?? null;
-  const linkedInMessage = outcome && reportId
-    ? buildLinkedInMessage({
+  const linkedinCertUrl = latest && outcome && reportId
+    ? buildLinkedInCertificationUrl({
         domain: site.domain,
         score: outcome.score,
-        bandLabel: bandForScore(outcome.score).label,
-        topBrake: topBrake ? { label: topBrake.label, gain: topBrake.gain } : null,
-        reportUrl: `${appUrl}/rapport/${reportId}`,
+        certUrl: `${appUrl}/rapport/${reportId}`,
+        certId: latest.id,
+        issuedAtIso: latest.completedAt ?? latest.createdAt,
       })
     : '';
 
@@ -206,11 +208,12 @@ export default async function AppSitePage({ params }: { params: Promise<{ id: st
                 <Link href={`/rapport/${reportId}`} className="cm-btn cm-btn--secondary cm-btn--sm">
                   {t("Voir le rapport public")}{' '}</Link>
                 <CopyBadgeButton code={embed} />
-                <a href={downloads?.png ?? `/badge/${latest.id}/png?download=1`} download className="cm-btn cm-btn--ghost cm-btn--sm">
+                <a href={downloads?.png ?? `/badge/${latest.id}/png?download=1`} download className="cm-btn cm-btn--ghost cm-btn--sm" data-testid="download-png">
                   {t("Télécharger le PNG")}{' '}</a>
-                <a href={downloads?.svg ?? `/badge/${latest.id}/svg?download=1`} download className="cm-btn cm-btn--ghost cm-btn--sm">
-                  {t("Télécharger le SVG")}{' '}</a>
-                <CopyLinkedInButton message={linkedInMessage} />
+                {linkedinCertUrl ? (
+                  <a href={linkedinCertUrl} target="_blank" rel="noopener noreferrer" className="cm-btn cm-btn--secondary cm-btn--sm" data-testid="linkedin-certification">
+                    {t("Ajouter à mon profil LinkedIn")}{' '}</a>
+                ) : null}
               </div>
               <ul className="cm-pillars" aria-label={t("Points par pilier")}>
                 {outcome.subscores.map((pillar) => (
@@ -235,7 +238,27 @@ export default async function AppSitePage({ params }: { params: Promise<{ id: st
             </div>
           </section>
 
-          {/* Plan d'action */}
+          {/* Description détaillée : critères, constats et preuves (compte connecté) */}
+          <section className="cm-stack" aria-labelledby="description-detaillee-titre" data-testid="private-report-description">
+            <div className="cm-stack" style={{ gap: 6 }}>
+              <span className="cm-eyebrow">{t("Description de la note")}</span>
+              <h2 id="description-detaillee-titre" className="cm-h2">{t("Tous les constats et leur preuve")}{' '}</h2>
+              <p className="cm-muted">
+                {t("Le détail des critères de la grille, les constats et leurs preuves sont visibles avec votre compte. Les corrections et le plan d’action sont inclus dans les offres Pro et Agence.")}{' '}
+              </p>
+            </div>
+            <ReportView
+              outcome={outcome}
+              fixFor={isPaid ? fixForCriterion : undefined}
+              showFix={isPaid}
+              showSubscores={false}
+              aiAnalysis={latest.aiAnalysis}
+              webSearch={latest.webSearch}
+            />
+          </section>
+
+          {/* Plan d'action (offres payantes uniquement) */}
+          {isPaid ? (
           <section className="cm-stack" aria-labelledby="plan-titre">
             <div className="cm-between" style={{ alignItems: 'flex-end' }}>
               <div className="cm-stack" style={{ gap: 6 }}>
@@ -294,6 +317,17 @@ export default async function AppSitePage({ params }: { params: Promise<{ id: st
               </ol>
             )}
           </section>
+          ) : (
+            <section className="cm-card cm-stack" aria-labelledby="plan-upgrade-titre" data-testid="plan-upgrade-card">
+              <h2 id="plan-upgrade-titre" className="cm-h2">{t("Envie de savoir comment améliorer cette note ?")}</h2>
+              <p className="cm-muted">
+                {t("Le plan d’action personnalisé, les correctifs concrets et le widget auto-actualisé sont inclus dans les offres Pro et Agence.")}{' '}
+              </p>
+              <div className="cm-row" style={{ gap: 8, flexWrap: 'wrap' }}>
+                <Link href="/tarifs" className="cm-btn cm-btn--primary cm-btn--sm">{t("Voir les offres et tarifs")}</Link>
+              </div>
+            </section>
+          )}
 
           {/* Historique */}
           <section className="cm-stack" aria-labelledby="historique-titre">
@@ -421,18 +455,20 @@ export default async function AppSitePage({ params }: { params: Promise<{ id: st
         </section>
       )}
 
-      <section className="cm-card cm-stack" aria-labelledby="widget-titre">
+      <section className="cm-card cm-stack" aria-labelledby="widget-titre" data-testid="widget-section" data-widget-mode={widgetMode}>
         <div className="cm-stack" style={{ gap: 6 }}>
           <h2 id="widget-titre" className="cm-h2">
-            Widget auto-actualisé
+            {isPaid ? t("Widget auto-actualisé") : t("Widget statique")}
           </h2>
           <p className="cm-muted">
-            Un badge qui suit automatiquement le dernier audit terminé de ce site. Collez le code une seule fois sur votre site.
+            {isPaid
+              ? t("Un badge qui suit automatiquement le dernier audit terminé de ce site. Collez le code une seule fois sur votre site.")
+              : t("Le widget est gratuit avec votre compte. Version statique : le score affiché reste celui de l’audit choisi. Pour l’actualiser, relancez un audit puis remplacez le code sur votre site.")}
           </p>
         </div>
         {isPaid && widgetKey ? (
           <>
-            <code className="cm-code" style={{ whiteSpace: 'pre-wrap', wordBreak: 'break-all' }}>
+            <code className="cm-code" style={{ whiteSpace: 'pre-wrap', wordBreak: 'break-all' }} data-testid="widget-code-auto">
               {widgetCode}
             </code>
             <div className="cm-row" style={{ gap: 8, flexWrap: 'wrap' }}>
@@ -441,25 +477,52 @@ export default async function AppSitePage({ params }: { params: Promise<{ id: st
                 <input type="hidden" name="csrf" value={csrf} />
                 <input type="hidden" name="siteId" value={site.id} />
                 <button type="submit" className="cm-btn cm-btn--ghost cm-btn--sm">
-                  Renouveler la clé
+                  {t("Renouveler la clé")}{' '}
                 </button>
               </form>
             </div>
             <p className="cm-small cm-muted">
-              La clé actuelle est <code className="cm-inline-code">{widgetKey}</code>. Renouveler l’invalide l’ancienne.
+              {t("La clé actuelle est")}{' '}<code className="cm-inline-code">{widgetKey}</code>{' '}{t("Renouveler l’invalide l’ancienne.")}{' '}
+            </p>
+          </>
+        ) : embed ? (
+          <>
+            <code className="cm-code" style={{ whiteSpace: 'pre-wrap', wordBreak: 'break-all' }} data-testid="widget-code-static">
+              {embed}
+            </code>
+            <div className="cm-row" style={{ gap: 8, flexWrap: 'wrap' }}>
+              <CopyCodeButton code={embed} />
+              <Link href="/tarifs" className="cm-btn cm-btn--secondary cm-btn--sm">
+                {t("Passer à Pro pour le widget auto-actualisé")}{' '}
+              </Link>
+            </div>
+            <p className="cm-small cm-muted">
+              {t("Widget statique : le score affiché reste celui de cet audit. Il ne se met pas à jour tout seul : relancez un audit et changez le code pour actualiser.")}{' '}
             </p>
           </>
         ) : (
-          <>
-            <p className="cm-small cm-muted">
-              Le widget auto-actualisé est disponible avec les offres Pro et Agence. Un site gratuit n’a pas de clé.
-            </p>
-            <Link href="/tarifs" className="cm-btn cm-btn--secondary cm-btn--sm">
-              Voir les offres
-            </Link>
-          </>
+          <p className="cm-small cm-muted">
+            {t("Le widget sera disponible dès que votre premier audit sera terminé.")}{' '}
+          </p>
         )}
       </section>
+
+      {linkedinCertUrl ? (
+        <section className="cm-card cm-stack" aria-labelledby="linkedin-titre" data-testid="linkedin-certification-section">
+          <div className="cm-stack" style={{ gap: 6 }}>
+            <span className="cm-eyebrow">{t("Certification LinkedIn")}</span>
+            <h2 id="linkedin-titre" className="cm-h2">{t("Ajouter cet audit à votre profil LinkedIn")}{' '}</h2>
+            <p className="cm-muted">
+              {t("Ajoutez l’audit comme certification sur votre profil LinkedIn, avec sa date et le lien de vérification vers le rapport public.")}{' '}
+            </p>
+          </div>
+          <div className="cm-row">
+            <a href={linkedinCertUrl} target="_blank" rel="noopener noreferrer" className="cm-btn cm-btn--primary cm-btn--sm" data-testid="linkedin-certification-end">
+              {t("Ajouter à mon profil LinkedIn")}{' '}
+            </a>
+          </div>
+        </section>
+      ) : null}
     </div>
   );
 }

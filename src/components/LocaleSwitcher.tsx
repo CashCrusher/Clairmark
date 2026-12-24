@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { useLocale, useT } from '@/i18n/client';
+import { saveLocalePreference } from '@/lib/clairmark/server/account-actions';
 import {
   LOCALE_COOKIE,
   LOCALE_LABELS,
@@ -45,10 +46,17 @@ export function LocaleSwitcher({ className = '' }: { className?: string }) {
     setLocaleCookie(target);
     if (!isPrivate) return;
     event.preventDefault();
-    if (pathname !== barePath) {
-      router.replace(hrefFor(target));
-    }
-    router.refresh();
+    void (async () => {
+      try {
+        await saveLocalePreference(target);
+      } catch {
+        // Le cookie local suffit si l'enregistrement serveur échoue.
+      }
+      if (pathname !== barePath) {
+        router.replace(hrefFor(target));
+      }
+      router.refresh();
+    })();
   }
 
   return (

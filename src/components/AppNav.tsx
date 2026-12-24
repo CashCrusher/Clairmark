@@ -2,7 +2,6 @@
 
 
 import { useT } from '@/i18n/client';
-import { LocaleSwitcher } from './LocaleSwitcher';
 import { splitLocalePath } from '@/i18n/config';
 import { LocalizedLink as Link } from '@/components/LocalizedLink';
 import { usePathname } from 'next/navigation';
@@ -101,9 +100,6 @@ export function AppNav({ csrf, userName, userEmail }: { csrf: string; userName: 
               </p>
             </div>
           </div>
-          <div className="cm-sidebar__locale">
-            <LocaleSwitcher />
-          </div>
           <form action={logoutAction}>
             <input type="hidden" name="csrf" value={csrf} />
             <button type="submit" className="cm-btn cm-btn--ghost cm-btn--sm cm-btn--block">
@@ -118,7 +114,6 @@ export function AppNav({ csrf, userName, userEmail }: { csrf: string; userName: 
           <span className="cm-pill cm-pill--outline" style={{ maxWidth: 160, overflow: 'hidden', textOverflow: 'ellipsis' }}>
             {userEmail}
           </span>
-          <LocaleSwitcher />
         </div>
       </header>
 

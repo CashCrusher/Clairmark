@@ -121,8 +121,6 @@ export default async function BadgePage({ params }: { params: Promise<{ id: stri
           <div className="cm-row">
             <a href={downloads.png} className={buttonClass('primary', 'sm')} download>
               {t("Télécharger le PNG (×2, fond transparent)")}{' '}</a>
-            <a href={downloads.svg} className={buttonClass('secondary', 'sm')} download>
-              {t("Télécharger le SVG")}{' '}</a>
           </div>
           <p className="cm-small" style={{ color: 'rgba(246, 251, 250, 0.7)' }}>
             {t("Le score, le domaine et la date viennent de l’audit enregistré : aucune valeur ne se règle par l’URL.")}{' '}</p>

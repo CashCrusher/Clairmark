@@ -24,6 +24,8 @@ export interface CriterionView {
   note: string;
   evidence: EvidenceDraft[];
   fixExample: string;
+  /** Faux pour un compte gratuit : la correction n'est pas affichée. */
+  showFix?: boolean;
 }
 
 export async function StateChip({ state }: { state: CriterionState }) {
@@ -43,7 +45,7 @@ export async function StateChip({ state }: { state: CriterionState }) {
 export async function CriterionRow({ criterion, result }: { criterion: GridCriterion; result: CriterionView }) {
   const { locale, t } = await getI18n();
   const localized = localizeCriterion(locale, criterion);
-  const fix = t(result.fixExample || localized.fixExample);
+  const fix = result.showFix === false ? '' : t(result.fixExample || localized.fixExample);
   const hasEvidence = result.evidence.length > 0;
   return (
     <article className="cm-criterion cm-rp-finding" id={criterion.id}>

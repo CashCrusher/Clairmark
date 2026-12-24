@@ -18,6 +18,8 @@ import { DEFAULT_PLAN, siteQuotaFor } from '../plans';
 import { refreshDate } from '../scoring';
 import { normalizePageUrl, validatePublicUrl } from '../engine/url';
 import { newId, parseJsonRow, readDb, updateDb, usesPostgres } from './json-store';
+import { translate } from '@/i18n/translate';
+import { localizedPath, type Locale } from '@/i18n/config';
 import { getSql } from './pg';
 import crypto from 'node:crypto';
 
@@ -138,6 +140,15 @@ export async function createAccount(params: {
   }
   const account = await ensureAccountForAuthUser({ id: params.id, email, name: params.name, now: params.now });
   return { ok: true, account };
+}
+
+export async function updateAccountLocale(userId: string, locale: 'en' | 'fr' | 'he'): Promise<void> {
+  await updateDb((db) => {
+    const user = db.users.find((u) => u.id === userId);
+    if (!user) return;
+    user.locale = locale;
+    user.updatedAt = new Date().toISOString();
+  });
 }
 
 export async function updateAccountName(userId: string, name: string): Promise<void> {
@@ -552,8 +563,8 @@ export async function findSiteByWidgetKey(key: string): Promise<Site | null> {
   return db.sites.find((s) => s.widgetKey === key) ?? null;
 }
 
-/** Données publiques du widget pour la clé donnée (dernier audit terminé). */
-export async function getWidgetPayload(key: string, appUrl: string): Promise<{
+/** Données publiques du widget auto-actualisé (Pro/Agence) pour la clé donnée. */
+export async function getWidgetPayload(key: string, appUrl: string, locale: Locale = 'en'): Promise<{
   score: number;
   verdict: string;
   date: string;
@@ -561,6 +572,8 @@ export async function getWidgetPayload(key: string, appUrl: string): Promise<{
   reportUrl: string;
   updatedAt: string;
   etag: string;
+  locale: Locale;
+  labels: { loading: string; stale: string; aria: string };
 } | null> {
   const db = await readDb();
   const site = db.sites.find((s) => s.widgetKey === key);
@@ -571,16 +584,24 @@ export async function getWidgetPayload(key: string, appUrl: string): Promise<{
   const latest = audits[0];
   if (!latest || latest.score === null) return null;
   const report = db.reports.find((r) => r.auditId === latest.id);
-  const reportUrl = report ? `${appUrl}/rapport/${report.publicSlug}` : `${appUrl}/audit/${latest.id}`;
+  const reportUrl = report
+    ? `${appUrl}${localizedPath(`/rapport/${report.publicSlug}`, locale)}`
+    : `${appUrl}${localizedPath(`/audit/${latest.id}`, locale)}`;
   const band = bandForScore(latest.score);
   const updatedAt = latest.completedAt ?? latest.createdAt;
   return {
     score: latest.score,
-    verdict: band.label,
+    verdict: translate(locale, band.label),
     date: updatedAt,
     domain: site.domain,
     reportUrl,
     updatedAt,
-    etag: `"${latest.id}:${updatedAt}"`,
+    etag: `"${latest.id}:${updatedAt}:${locale}"`,
+    locale,
+    labels: {
+      loading: translate(locale, 'Chargement…'),
+      stale: translate(locale, 'À actualiser'),
+      aria: translate(locale, 'Badge Clairmark'),
+    },
   };
 }

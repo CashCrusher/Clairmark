@@ -286,6 +286,8 @@ export interface User {
   name: string;
   /** Rôle admin : attribué uniquement si l'e-mail figure dans CLAIRMARK_ADMIN_EMAIL. */
   role: UserRole;
+  /** Langue enregistrée dans les paramètres du compte (cookie cm_locale). */
+  locale?: 'en' | 'fr' | 'he';
   createdAt: ISODate;
   updatedAt: ISODate;
 }

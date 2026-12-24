@@ -8,9 +8,10 @@
     if (!key) return;
     var themeAttr = script.getAttribute('data-theme') || 'auto';
     var format = script.getAttribute('data-format') || 'compact';
+    var lang = script.getAttribute('data-lang') || 'en';
     var origin;
     try { origin = new URL(script.src).origin; } catch (e) { origin = window.location.origin; }
-    var api = origin + '/api/widget/site/' + encodeURIComponent(key);
+    var api = origin + '/api/widget/site/' + encodeURIComponent(key) + '?lang=' + encodeURIComponent(lang);
 
     var host = document.createElement('div');
     host.style.display = 'inline-block';
@@ -41,7 +42,7 @@
     var a = document.createElement('a');
     a.setAttribute('rel', 'noopener noreferrer');
     a.setAttribute('target', '_blank');
-    a.setAttribute('aria-label', 'Badge Clairmark');
+    a.setAttribute('aria-label', 'Clairmark');
     shadow.appendChild(a);
 
     var resolvedTheme = themeAttr;
@@ -68,12 +69,12 @@
         a.textContent = '';
         var span = document.createElement('span');
         span.className = 'meta';
-        span.textContent = 'Chargement…';
+        span.textContent = (window.__cmWidgetLabels && window.__cmWidgetLabels.loading) || 'Loading…';
         a.appendChild(span);
         return;
       }
       a.href = data.reportUrl;
-      a.setAttribute('aria-label', 'Badge Clairmark — ' + data.domain + ' : ' + data.score + '/100');
+      a.setAttribute('aria-label', (data.labels && data.labels.aria || 'Clairmark') + ' — ' + data.domain + ' : ' + data.score + '/100');
       a.textContent = '';
       var wrap = document.createElement('span');
       wrap.style.display = 'contents';
@@ -98,18 +99,18 @@
         var verdict = document.createElement('span');
         verdict.className = 'verdict';
         var stale = isStale(data.date);
-        if (stale) { verdict.className = 'verdict stale'; verdict.textContent = 'À actualiser'; }
+        if (stale) { verdict.className = 'verdict stale'; verdict.textContent = (data.labels && data.labels.stale) || 'Refresh needed'; }
         else verdict.textContent = data.verdict;
         a.appendChild(verdict);
         var meta = document.createElement('span');
         meta.className = 'meta';
-        meta.textContent = data.domain + ' · ' + formatDate(data.date);
+        meta.textContent = data.domain + ' · ' + formatDate(data.date, data.locale);
         a.appendChild(meta);
       } else {
         var meta2 = document.createElement('span');
         meta2.className = 'meta';
         var stale2 = isStale(data.date);
-        meta2.textContent = stale2 ? 'À actualiser' : formatDate(data.date);
+        meta2.textContent = stale2 ? ((data.labels && data.labels.stale) || 'Refresh needed') : formatDate(data.date, data.locale);
         if (stale2) meta2.className = 'meta stale';
         a.appendChild(meta2);
       }
@@ -120,10 +121,11 @@
       if (isNaN(d.getTime())) return false;
       return (Date.now() - d.getTime()) > 90 * 86400000;
     }
-    function formatDate(iso) {
+    function formatDate(iso, locale) {
       var d = new Date(iso);
       if (isNaN(d.getTime())) return '';
-      return d.toLocaleDateString('fr-FR', { day: '2-digit', month: '2-digit', year: 'numeric' });
+      var intl = locale === 'fr' ? 'fr-FR' : locale === 'he' ? 'he-IL' : 'en-US';
+      return d.toLocaleDateString(intl, { day: '2-digit', month: '2-digit', year: 'numeric' });
     }
 
     function fetchWidget() {

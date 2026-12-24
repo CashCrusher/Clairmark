@@ -18,13 +18,15 @@ export interface ReportViewProps {
   fixFor?: (criterionId: string) => string;
   /** Affiche les sous-scores par pilier au-dessus du détail. */
   showSubscores?: boolean;
+  /** Affiche les correctifs (réservés aux offres payantes). */
+  showFix?: boolean;
   /** Analyse IA enregistrée pour l'audit ; absente ou rules_only = analyse par règles. */
   aiAnalysis?: AiAnalysis;
   /** Recherche en ligne réelle : URL, date, statut HTTP et vérification d'identité. */
   webSearch?: WebSearchReport;
 }
 
-function toView(result: CriterionResult, fixFor?: (id: string) => string): CriterionView {
+function toView(result: CriterionResult, fixFor: ((id: string) => string) | undefined, showFix: boolean): CriterionView {
   const def = ALL_CRITERIA_BY_ID.get(result.criterionId);
   return {
     state: result.state,
@@ -32,12 +34,13 @@ function toView(result: CriterionResult, fixFor?: (id: string) => string): Crite
     max: result.max,
     note: result.note,
     evidence: result.evidence,
-    fixExample: fixFor ? fixFor(result.criterionId) : def?.fixExample ?? '',
+    fixExample: showFix ? (fixFor ? fixFor(result.criterionId) : def?.fixExample ?? '') : '',
+    showFix,
   };
 }
 
 /** Rapport complet : piliers, puis les critères de la grille de l'audit regroupés par pilier. */
-export async function ReportView({ outcome, fixFor, showSubscores = true, aiAnalysis, webSearch }: ReportViewProps) {
+export async function ReportView({ outcome, fixFor, showSubscores = true, showFix = true, aiAnalysis, webSearch }: ReportViewProps) {
   const { locale, t } = await getI18n();
   const grid = localizeGrid(locale, gridForVersion(outcome.gridVersion));
   const byId = new Map(outcome.criteria.map((c) => [c.criterionId, c]));
@@ -85,7 +88,7 @@ export async function ReportView({ outcome, fixFor, showSubscores = true, aiAnal
               {rows.map((def) => {
                 const result = byId.get(def.id);
                 if (!result) return null;
-                return <CriterionRow key={def.id} criterion={def} result={toView(result, fixFor)} />;
+                return <CriterionRow key={def.id} criterion={def} result={toView(result, fixFor, showFix)} />;
               })}
             </div>
           </section>

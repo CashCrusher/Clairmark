@@ -23,6 +23,7 @@ import { newId, parseJsonRow, readDb, updateDb, usesPostgres } from './json-stor
 import { translate } from '@/i18n/translate';
 import { localizedPath, type Locale } from '@/i18n/config';
 import { getSql } from './pg';
+import { expireStaleAudits, expireStaleAuditsInDb } from './repo';
 import crypto from 'node:crypto';
 
 /* ------------------------------- Comptes ---------------------------------- */
@@ -196,6 +197,7 @@ export async function findAuditForOrg(
   orgId: string,
   auditId: string,
 ): Promise<{ audit: Audit; site: Site; report: Report | null } | null> {
+  await expireStaleAudits();
   const db = await readDb();
   const audit = db.audits.find((a) => a.id === auditId);
   if (!audit) return null;
@@ -289,6 +291,7 @@ function summarizeSite(db: Database, site: Site): SiteSummary {
 }
 
 export async function listSitesForOrg(orgId: string): Promise<SiteSummary[]> {
+  await expireStaleAudits();
   const db = await readDb();
   return db.sites
     .filter((s) => s.organizationId === orgId)
@@ -349,6 +352,7 @@ export async function startSiteAudit(params: { orgId: string; siteId: string; no
   const now = params.now ?? new Date();
   const nowIso = now.toISOString();
   return updateDb((db): StartSiteAuditResult => {
+    expireStaleAuditsInDb(db, now);
     const site = db.sites.find((s) => s.id === params.siteId && s.organizationId === params.orgId);
     if (!site) return { ok: false, reason: 'introuvable', message: 'Site introuvable dans votre espace.' };
     const active = db.audits.find((a) => a.siteId === site.id && (a.status === 'en_attente' || a.status === 'en_cours'));
@@ -481,6 +485,7 @@ export interface SiteDetail {
 }
 
 export async function getSiteDetailForOrg(orgId: string, siteId: string): Promise<SiteDetail | null> {
+  await expireStaleAudits();
   const db = await readDb();
   const site = db.sites.find((s) => s.id === siteId && s.organizationId === orgId);
   if (!site) return null;
@@ -571,6 +576,7 @@ export async function findAuditOwner(auditId: string): Promise<{ audit: Audit; s
 
 /** Dernier statut connu d'un audit (pour l'affichage de la progression). */
 export async function getAuditStatusForOrg(orgId: string, auditId: string): Promise<{ status: AuditStatus; audit: Audit } | null> {
+  await expireStaleAudits();
   const db = await readDb();
   const audit = db.audits.find((a) => a.id === auditId);
   if (!audit) return null;

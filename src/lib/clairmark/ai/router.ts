@@ -13,8 +13,8 @@
  * the Software. THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND.
  *
  * Ici : pool de fournisseurs gratuits + bascule automatique + état persistant
- * (Postgres Supabase), délai maximum par appel, jamais plus de 2 tentatives
- * sur un même fournisseur, cooldown après 429 / 5xx / quota.
+ * (Postgres Supabase), délai maximum par appel, 2 à 3 tentatives sur un même
+ * fournisseur (retry court sur les 5xx), cooldown après 429 / 5xx / quota.
  */
 
 import {
@@ -67,8 +67,14 @@ export interface GenerateJsonOptions extends ChatCompletionOptions {
   schema: JsonSchema;
   /** Validation métier supplémentaire (références, score inchangé, etc.). */
   validate?: (data: unknown) => string[];
-  /** Nombre maximal de tentatives par fournisseur (1 ou 2, défaut 2). */
+  /** Nombre maximal de tentatives par fournisseur (1 à 3, défaut 2). */
   maxAttemptsPerProvider?: number;
+  /** Attend un cooldown court (≤ 10 s) si le budget le permet au lieu de sauter le fournisseur. */
+  waitShortCooldown?: boolean;
+  /** Garde les fournisseurs prioritaires (Google en tête) avant les autres, même après un échec. */
+  preferPrimary?: boolean;
+  /** Dernière passe sur tous les fournisseurs disponibles si la première passe échoue. */
+  finalPass?: boolean;
 }
 
 export interface ProviderRef {
@@ -162,11 +168,15 @@ function friendlyHttpError(status: number, body: string): string {
   return `HTTP ${status}${compact ? ` : ${compact}` : ''}`;
 }
 
+const SHORT_COOLDOWN_MS = 8_000;
+const MAX_SHORT_COOLDOWN_WAIT_MS = 10_000;
+
 function cooldownFor(status: number, headers: Headers | undefined, now: Date): string | null {
   if (status === 429) return new Date(now.getTime() + retryAfterSeconds(headers, 60) * 1000).toISOString();
   if (status === 402) return new Date(now.getTime() + retryAfterSeconds(headers, 60) * 1000).toISOString();
-  // Erreur serveur passagère : cooldown court pour ne pas condamner tout un audit.
-  if (status >= 500) return new Date(now.getTime() + 20_000).toISOString();
+  // Erreur serveur passagère (503 « high demand ») : cooldown court, le temps de
+  // réessayer sur le même fournisseur sans condamner l'étape.
+  if (status >= 500) return new Date(now.getTime() + SHORT_COOLDOWN_MS).toISOString();
   if (status === 401) return new Date(now.getTime() + 30 * 60_000).toISOString();
   if (status === 403) return new Date(now.getTime() + 10 * 60_000).toISOString();
   return null;
@@ -294,6 +304,9 @@ async function callProviderOnce(params: {
   if (result.ok) {
     state.healthy = true;
     state.lastSuccessAt = finishedAt.toISOString();
+    state.lastError = null;
+    state.lastErrorAt = null;
+    state.cooldownUntil = null;
   } else {
     state.healthy = false;
     state.totalFailures += 1;
@@ -313,11 +326,14 @@ function providerLabel(config: ProviderConfig): string {
 interface Candidate {
   resolved: ResolvedProvider;
   state: ProviderState;
+  /** Attente imposée par un cooldown court (0 si le fournisseur est disponible). */
+  waitMs: number;
 }
 
 async function prepareCandidates(
   opts: RouterCommonOptions,
   now: () => Date,
+  behavior: { waitShortCooldown?: boolean; preferPrimary?: boolean } = {},
 ): Promise<{ candidates: Candidate[]; off: boolean; skipped: string[] }> {
   const env = opts.env ?? process.env;
   if (isAiModeOff(env)) return { candidates: [], off: true, skipped: [] };
@@ -334,10 +350,16 @@ async function prepareCandidates(
       states[config.id] ?? defaultProviderState(config.id, nowDate.toISOString()),
       nowDate,
     );
+    let waitMs = 0;
     if (state.cooldownUntil && new Date(state.cooldownUntil).getTime() > nowDate.getTime()) {
-      const rest = Math.max(1, Math.ceil((new Date(state.cooldownUntil).getTime() - nowDate.getTime()) / 1000));
-      skipped.push(`${providerLabel(config)} : en cooldown (${rest} s restantes)`);
-      continue;
+      const cooldownMs = new Date(state.cooldownUntil).getTime() - nowDate.getTime();
+      if (behavior.waitShortCooldown && cooldownMs <= MAX_SHORT_COOLDOWN_WAIT_MS) {
+        waitMs = cooldownMs;
+      } else {
+        const rest = Math.max(1, Math.ceil(cooldownMs / 1000));
+        skipped.push(`${providerLabel(config)} : en cooldown (${rest} s restantes)`);
+        continue;
+      }
     }
     if (state.minuteCount >= config.limits.rpm) {
       skipped.push(`${providerLabel(config)} : limite par minute atteinte`);
@@ -347,10 +369,10 @@ async function prepareCandidates(
       skipped.push(`${providerLabel(config)} : limite par jour atteinte`);
       continue;
     }
-    candidates.push({ resolved, state });
+    candidates.push({ resolved, state, waitMs });
   }
   candidates.sort((a, b) => {
-    if (a.state.healthy !== b.state.healthy) return a.state.healthy ? -1 : 1;
+    if (!behavior.preferPrimary && a.state.healthy !== b.state.healthy) return a.state.healthy ? -1 : 1;
     return a.resolved.config.priority - b.resolved.config.priority;
   });
   return { candidates, off: false, skipped };
@@ -443,11 +465,22 @@ export async function chatCompletion(opts: ChatCompletionOptions): Promise<ChatR
 export async function generateJson<T>(opts: GenerateJsonOptions): Promise<GenerateJsonResult<T>> {
   const now = opts.now ?? (() => new Date());
   const fetchImpl = opts.fetchImpl ?? fetch;
+  const sleepFn = opts.sleep ?? ((ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms)));
   const started = now();
   const totalTimeout = opts.totalTimeoutMs ?? defaultTotalTimeoutMs();
   const deadline = started.getTime() + totalTimeout;
   const attempts: AttemptRecord[] = [];
-  const { candidates, off, skipped } = await prepareCandidates(opts, now);
+  const skipped: string[] = [];
+  const maxTokens = opts.maxTokens ?? 1600;
+  const maxAttempts = Math.max(1, Math.min(3, opts.maxAttemptsPerProvider ?? 2));
+  // Les appels longs (synthèse) attendent un cooldown court et gardent le fournisseur
+  // prioritaire (Google) en tête ; les petits appels gardent l'ordre habituel.
+  const isLongCall = maxTokens >= 2500;
+  const waitShortCooldown = opts.waitShortCooldown ?? true;
+  const preferPrimary = opts.preferPrimary ?? isLongCall;
+  const finalPassEnabled = opts.finalPass ?? isLongCall;
+  const { candidates, off, skipped: initialSkipped } = await prepareCandidates(opts, now, { waitShortCooldown, preferPrimary });
+  skipped.push(...initialSkipped);
   if (off) {
     return {
       ok: false,
@@ -459,149 +492,193 @@ export async function generateJson<T>(opts: GenerateJsonOptions): Promise<Genera
     };
   }
 
-  const maxAttempts = Math.max(1, Math.min(2, opts.maxAttemptsPerProvider ?? 2));
-  const maxTokens = opts.maxTokens ?? 1600;
   let lastError = skipped.length > 0 ? skipped.join(' ; ') : 'Aucun fournisseur disponible.';
   let sawInvalidSchema = false;
+  const sleep = async (ms: number): Promise<void> => {
+    if (ms > 0) await sleepFn(ms);
+  };
 
-  for (let ci = 0; ci < candidates.length; ci += 1) {
-    const candidate = candidates[ci];
-    if (remainingMs(deadline, now) <= 300) {
-      lastError = 'Délai total IA dépassé.';
-      break;
-    }
-    const othersAfter = candidates.length - ci - 1;
-    let state = candidate.state;
-    let messages = opts.messages;
-    for (let attempt = 1; attempt <= maxAttempts; attempt += 1) {
+  const runPass = async (list: Candidate[], final: boolean): Promise<GenerateJsonResult<T> | null> => {
+    for (let ci = 0; ci < list.length; ci += 1) {
+      const candidate = list[ci];
+      const label = candidate.resolved.config.label;
       if (remainingMs(deadline, now) <= 300) {
         lastError = 'Délai total IA dépassé.';
         break;
       }
-      if (attempt > 1) {
-        // Limite explicite : jamais plus de 2 tentatives sur un même fournisseur.
+      const othersAfter = list.length - ci - 1;
+      let state = candidate.state;
+      let messages = opts.messages;
+      if (candidate.waitMs > 0) {
+        // Cooldown court : on l'attend si le budget laisse encore de quoi appeler.
+        const reserve = Math.min(providerBaseTimeout(opts, candidate.resolved, maxTokens), 4_000);
+        if (remainingMs(deadline, now) <= candidate.waitMs + reserve) {
+          skipped.push(`${label} : cooldown trop long pour le budget (${Math.ceil(candidate.waitMs / 1000)} s restantes)`);
+          continue;
+        }
+        await sleep(candidate.waitMs);
         state = refreshCounters(state, now());
-        if (state.minuteCount >= candidate.resolved.config.limits.rpm || state.dayCount >= candidate.resolved.config.limits.rpd) {
-          skipped.push(`${candidate.resolved.config.label} : limite atteinte, pas de 2e tentative`);
-          break;
-        }
+        state.cooldownUntil = null;
       }
-      const base = providerBaseTimeout(opts, candidate.resolved, maxTokens);
-      const timeout = callTimeoutMs(base, remainingMs(deadline, now), othersAfter);
-      const callStarted = Date.now();
-      const { result, state: nextState } = await callProviderOnce({
-        provider: candidate.resolved,
-        state,
-        messages,
-        temperature: opts.temperature ?? 0.2,
-        maxTokens,
-        timeoutMs: timeout,
-        fetchImpl,
-        now,
-      });
-      state = nextState;
-      await persistState(state);
-      attempts.push({
-        provider: candidate.resolved.config.id,
-        model: candidate.resolved.model,
-        attempt,
-        ok: result.ok,
-        httpStatus: result.status,
-        error: result.error,
-        durationMs: Math.max(0, Date.now() - callStarted),
-      });
-      if (!result.ok || !result.content) {
-        lastError = `${candidate.resolved.config.label} : ${result.error ?? 'échec'}`;
-        if (attempt === 1 && (result.status === 429 || (result.status ?? 0) >= 500 || result.status === 402 || result.status === 401 || result.status === 403)) {
-          // Cooldown déjà posé par callProviderOnce : bascule immédiate vers le suivant.
+      const passAttempts = final ? Math.min(maxAttempts, 2) : maxAttempts;
+      for (let attempt = 1; attempt <= passAttempts; attempt += 1) {
+        if (remainingMs(deadline, now) <= 300) {
+          lastError = 'Délai total IA dépassé.';
           break;
         }
-        if (attempt === 1 && result.timeout) {
-          // Délai dépassé : inutile de réessayer le même fournisseur, on bascule.
-          break;
+        if (attempt > 1) {
+          state = refreshCounters(state, now());
+          if (state.minuteCount >= candidate.resolved.config.limits.rpm || state.dayCount >= candidate.resolved.config.limits.rpd) {
+            skipped.push(`${label} : limite atteinte, pas de ${attempt}e tentative`);
+            break;
+          }
         }
-        if (attempt === 1 && result.status !== undefined) {
-          break;
-        }
-        // Erreur réseau ou réponse vide : une seule seconde tentative au maximum.
-        if (attempt < maxAttempts) continue;
-        break;
-      }
-
-      const parsed = extractJsonObject(result.content);
-      if (!parsed) {
-        lastError = `${candidate.resolved.config.label} : réponse non JSON`;
-        sawInvalidSchema = true;
-        state.healthy = false;
-        state.lastError = 'Réponse non JSON';
-        state.lastErrorAt = now().toISOString();
-        state.totalFailures += 1;
-        state.updatedAt = now().toISOString();
+        const base = providerBaseTimeout(opts, candidate.resolved, maxTokens);
+        const timeout = callTimeoutMs(base, remainingMs(deadline, now), othersAfter);
+        const callStarted = Date.now();
+        const { result, state: nextState } = await callProviderOnce({
+          provider: candidate.resolved,
+          state,
+          messages,
+          temperature: opts.temperature ?? 0.2,
+          maxTokens,
+          timeoutMs: timeout,
+          fetchImpl,
+          now,
+        });
+        state = nextState;
         await persistState(state);
-        // Réessayer coûte cher (quota Pollinations, lenteur d'un modèle à raisonnement) :
-        // une seule seconde tentative, et seulement pour les appels longs ou rapides.
-        const canRetry = attempt < maxAttempts && candidate.resolved.config.id !== 'pollinations' && (!candidate.resolved.reasoning || maxTokens >= 2500);
-        if (canRetry) {
-          messages = [
-            ...opts.messages,
-            { role: 'assistant', content: result.content.slice(0, 1500) },
-            {
-              role: 'user',
-              content:
-                'Ta réponse précédente n’était pas un objet JSON valide. Renvoie uniquement l’objet JSON demandé, sans texte avant ni après, sans balise Markdown.',
-            },
-          ];
-          continue;
-        }
-        break;
-      }
-
-      const schemaCheck = validateJsonSchema(parsed, opts.schema);
-      const semanticErrors = schemaCheck.ok && opts.validate ? opts.validate(parsed) : [];
-      if (!schemaCheck.ok || semanticErrors.length > 0) {
-        const errors = schemaCheck.ok ? semanticErrors : schemaCheck.errors;
-        lastError = `${candidate.resolved.config.label} : JSON hors schéma (${errors.slice(0, 3).join(' ; ')})`;
-        const failedAttempt = attempts[attempts.length - 1];
-        if (failedAttempt) failedAttempt.error = `validation : ${errors.slice(0, 2).join(' ; ')}`.slice(0, 180);
-        sawInvalidSchema = true;
-        state.healthy = false;
-        state.lastError = `JSON hors schéma : ${errors.slice(0, 2).join(' ; ')}`.slice(0, 300);
-        state.lastErrorAt = now().toISOString();
-        state.totalFailures += 1;
-        state.updatedAt = now().toISOString();
-        await persistState(state);
-        const canRetry = attempt < maxAttempts && candidate.resolved.config.id !== 'pollinations' && (!candidate.resolved.reasoning || maxTokens >= 2500);
-        if (canRetry) {
-          messages = [
-            ...opts.messages,
-            { role: 'assistant', content: result.content.slice(0, 1500) },
-            {
-              role: 'user',
-              content: `Ta réponse ne respecte pas le schéma imposé : ${errors.slice(0, 6).join(' ; ')}. Corrige-la et renvoie uniquement l’objet JSON valide, sans texte autour.`,
-            },
-          ];
-          continue;
-        }
-        break;
-      }
-
-      // Succès validé.
-      state.healthy = true;
-      state.lastSuccessAt = now().toISOString();
-      state.updatedAt = now().toISOString();
-      await persistState(state);
-      return {
-        ok: true,
-        data: parsed as T,
-        provider: {
-          id: candidate.resolved.config.id,
-          label: candidate.resolved.config.label,
+        attempts.push({
+          provider: candidate.resolved.config.id,
           model: candidate.resolved.model,
-        },
-        attempts,
-        skipped,
-        durationMs: Math.max(0, now().getTime() - started.getTime()),
-      };
+          attempt,
+          ok: result.ok,
+          httpStatus: result.status,
+          error: result.error,
+          durationMs: Math.max(0, Date.now() - callStarted),
+        });
+        if (!result.ok || !result.content) {
+          lastError = `${label} : ${result.error ?? 'échec'}`;
+          if (result.timeout) {
+            // Délai dépassé : inutile de réessayer le même fournisseur, on bascule.
+            break;
+          }
+          const status = result.status;
+          if (status !== undefined) {
+            const transient = status >= 500 && status < 600;
+            if (transient && attempt < passAttempts) {
+              // 503 « high demand » : nouvelle tentative sur le même fournisseur après 1 à 2 s.
+              const delay = Math.min(3_000, 1_000 * attempt);
+              if (remainingMs(deadline, now) <= delay + 1_500) {
+                lastError = 'Délai total IA dépassé pendant une nouvelle tentative.';
+                break;
+              }
+              await sleep(delay);
+              continue;
+            }
+            // 429 / 402 / 401 / 403 ou 5xx épuisé : bascule immédiate vers le suivant.
+            break;
+          }
+          // Erreur réseau ou réponse vide : seconde tentative si le budget le permet.
+          if (attempt < passAttempts) continue;
+          break;
+        }
+
+        const parsed = extractJsonObject(result.content);
+        if (!parsed) {
+          lastError = `${label} : réponse non JSON`;
+          sawInvalidSchema = true;
+          state.healthy = false;
+          state.lastError = 'Réponse non JSON';
+          state.lastErrorAt = now().toISOString();
+          state.totalFailures += 1;
+          state.updatedAt = now().toISOString();
+          await persistState(state);
+          // Réessayer coûte cher (quota Pollinations, lenteur d'un modèle à raisonnement) :
+          // une seule seconde tentative, et seulement pour les appels longs ou rapides.
+          const canRetry = attempt < passAttempts && candidate.resolved.config.id !== 'pollinations' && (!candidate.resolved.reasoning || maxTokens >= 2500);
+          if (canRetry) {
+            messages = [
+              ...opts.messages,
+              { role: 'assistant', content: result.content.slice(0, 1500) },
+              {
+                role: 'user',
+                content:
+                  'Ta réponse précédente n’était pas un objet JSON valide. Renvoie uniquement l’objet JSON demandé, sans texte avant ni après, sans balise Markdown.',
+              },
+            ];
+            continue;
+          }
+          break;
+        }
+
+        const schemaCheck = validateJsonSchema(parsed, opts.schema);
+        const semanticErrors = schemaCheck.ok && opts.validate ? opts.validate(parsed) : [];
+        if (!schemaCheck.ok || semanticErrors.length > 0) {
+          const errors = schemaCheck.ok ? semanticErrors : schemaCheck.errors;
+          lastError = `${label} : JSON hors schéma (${errors.slice(0, 3).join(' ; ')})`;
+          const failedAttempt = attempts[attempts.length - 1];
+          if (failedAttempt) failedAttempt.error = `validation : ${errors.slice(0, 2).join(' ; ')}`.slice(0, 180);
+          sawInvalidSchema = true;
+          state.healthy = false;
+          state.lastError = `JSON hors schéma : ${errors.slice(0, 2).join(' ; ')}`.slice(0, 300);
+          state.lastErrorAt = now().toISOString();
+          state.totalFailures += 1;
+          state.updatedAt = now().toISOString();
+          await persistState(state);
+          const canRetry = attempt < passAttempts && candidate.resolved.config.id !== 'pollinations' && (!candidate.resolved.reasoning || maxTokens >= 2500);
+          if (canRetry) {
+            messages = [
+              ...opts.messages,
+              { role: 'assistant', content: result.content.slice(0, 1500) },
+              {
+                role: 'user',
+                content: `Ta réponse ne respecte pas le schéma imposé : ${errors.slice(0, 6).join(' ; ')}. Corrige-la et renvoie uniquement l’objet JSON valide, sans texte autour.`,
+              },
+            ];
+            continue;
+          }
+          break;
+        }
+
+        // Succès validé : on efface le cooldown éventuel posé par un 503 précédent.
+        state.healthy = true;
+        state.lastSuccessAt = now().toISOString();
+        state.lastError = null;
+        state.lastErrorAt = null;
+        state.cooldownUntil = null;
+        state.updatedAt = now().toISOString();
+        await persistState(state);
+        return {
+          ok: true,
+          data: parsed as T,
+          provider: {
+            id: candidate.resolved.config.id,
+            label: candidate.resolved.config.label,
+            model: candidate.resolved.model,
+          },
+          attempts,
+          skipped,
+          durationMs: Math.max(0, now().getTime() - started.getTime()),
+        };
+      }
+    }
+    return null;
+  };
+
+  const first = await runPass(candidates, false);
+  if (first) return first;
+
+  // Dernière passe (synthèse) : on recharge l'état des fournisseurs et on retente
+  // tous ceux qui sont disponibles ou dont le cooldown court est compatible avec le budget.
+  if (finalPassEnabled && remainingMs(deadline, now) > 1_200) {
+    const fresh = await prepareCandidates(opts, now, { waitShortCooldown: true, preferPrimary });
+    for (const reason of fresh.skipped) {
+      if (!skipped.includes(reason)) skipped.push(reason);
+    }
+    if (fresh.candidates.length > 0) {
+      const second = await runPass(fresh.candidates, true);
+      if (second) return second;
     }
   }
 

@@ -121,9 +121,10 @@ describe('Fournisseurs gratuits', () => {
 });
 
 describe('Routeur multi-fournisseurs', () => {
-  it('bascule automatiquement après un 500 et enregistre le cooldown', async () => {
+  it('réessaie un 5xx (2 tentatives) puis bascule et enregistre un cooldown court', async () => {
     const env = baseEnv({ GROQ_API_KEY: 'k1', CEREBRAS_API_KEY: 'k2' });
     const calls: string[] = [];
+    const sleeps: number[] = [];
     const fetchImpl = (async (input: RequestInfo | URL) => {
       const url = String(input);
       calls.push(url);
@@ -136,26 +137,175 @@ describe('Routeur multi-fournisseurs', () => {
       messages: simpleMessages,
       env,
       fetchImpl,
+      sleep: async (ms) => { sleeps.push(ms); },
     });
     expect(result.ok).toBe(true);
     if (!result.ok) return;
     expect(result.provider.id).toBe('cerebras');
     expect(result.data).toEqual({ ok: true, text: 'bonjour' });
-    expect(calls.length).toBe(2);
-    expect(result.attempts.map((a) => a.provider)).toEqual(['groq', 'cerebras']);
+    expect(calls.length).toBe(3);
+    expect(result.attempts.map((a) => a.provider)).toEqual(['groq', 'groq', 'cerebras']);
+    expect(sleeps).toEqual([1000]);
 
     const groqState = await getProviderState('groq');
     expect(groqState.healthy).toBe(false);
     expect(groqState.cooldownUntil).toBeTruthy();
     expect(new Date(groqState.cooldownUntil!).getTime()).toBeGreaterThan(Date.now());
+    expect(new Date(groqState.cooldownUntil!).getTime()).toBeLessThanOrEqual(Date.now() + 10_000);
     expect(groqState.lastError).toContain('HTTP 500');
-    expect(groqState.totalRequests).toBe(1);
-    expect(groqState.dayCount).toBe(1);
-    expect(groqState.minuteCount).toBe(1);
+    expect(groqState.totalRequests).toBe(2);
+    expect(groqState.dayCount).toBe(2);
+    expect(groqState.minuteCount).toBe(2);
 
     const cerebrasState = await getProviderState('cerebras');
     expect(cerebrasState.healthy).toBe(true);
     expect(cerebrasState.lastSuccessAt).toBeTruthy();
+  });
+
+  it('réessaie un 503 « high demand » sur le même fournisseur et réussit sans cooldown', async () => {
+    const env = baseEnv({ GOOGLE_AI_STUDIO_API_KEY: 'gk' });
+    let calls = 0;
+    const sleeps: number[] = [];
+    const fetchImpl = (async () => {
+      calls += 1;
+      if (calls === 1) return jsonResponse({ error: { message: 'This model is currently experiencing high demand' } }, 503);
+      return completion('{"ok":true,"text":"bonjour"}');
+    }) as typeof fetch;
+    const result = await generateJson<{ ok: boolean; text: string }>({
+      schema: simpleSchema,
+      messages: simpleMessages,
+      env,
+      fetchImpl,
+      sleep: async (ms) => { sleeps.push(ms); },
+    });
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(result.provider.id).toBe('google');
+    expect(result.attempts.map((a) => `${a.provider}:${a.ok}:${a.httpStatus ?? ''}`)).toEqual([
+      'google:false:503',
+      'google:true:200',
+    ]);
+    expect(sleeps).toEqual([1000]);
+    const state = await getProviderState('google');
+    expect(state.healthy).toBe(true);
+    expect(state.cooldownUntil).toBeNull();
+  });
+
+  it('synthèse : 3 tentatives sur un 503 puis succès, Google reste prioritaire', async () => {
+    const env = baseEnv({ GOOGLE_AI_STUDIO_API_KEY: 'gk', GROQ_API_KEY: 'gr' });
+    let calls = 0;
+    const sleeps: number[] = [];
+    const fetchImpl = (async (input: RequestInfo | URL) => {
+      calls += 1;
+      if (String(input).includes('generativelanguage')) {
+        return calls <= 2 ? jsonResponse({ error: 'high demand' }, 503) : completion('{"ok":true,"text":"synthèse"}');
+      }
+      return completion('{"ok":true,"text":"secours"}');
+    }) as typeof fetch;
+    const result = await generateJson<{ ok: boolean; text: string }>({
+      schema: simpleSchema,
+      messages: simpleMessages,
+      env,
+      fetchImpl,
+      maxTokens: 3_900,
+      maxAttemptsPerProvider: 3,
+      sleep: async (ms) => { sleeps.push(ms); },
+    });
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(result.provider.id).toBe('google');
+    expect(result.attempts.map((a) => a.provider)).toEqual(['google', 'google', 'google']);
+    expect(sleeps).toEqual([1000, 2000]);
+  });
+
+  it('attend un cooldown court (≤ 10 s) au lieu de sauter le fournisseur', async () => {
+    const env = baseEnv({ GROQ_API_KEY: 'gk' });
+    let calls = 0;
+    const sleeps: number[] = [];
+    const fetchImpl = (async () => {
+      calls += 1;
+      if (calls === 1) return jsonResponse({ error: 'high demand' }, 503);
+      return completion('{"ok":true,"text":"bonjour"}');
+    }) as typeof fetch;
+    const first = await generateJson({
+      schema: simpleSchema,
+      messages: simpleMessages,
+      env,
+      fetchImpl,
+      maxAttemptsPerProvider: 1,
+      sleep: async () => {},
+    });
+    expect(first.ok).toBe(false);
+    const second = await generateJson({
+      schema: simpleSchema,
+      messages: simpleMessages,
+      env,
+      fetchImpl,
+      maxAttemptsPerProvider: 1,
+      sleep: async (ms) => { sleeps.push(ms); },
+    });
+    expect(second.ok).toBe(true);
+    if (!second.ok) return;
+    expect(calls).toBe(2);
+    expect(sleeps).toHaveLength(1);
+    expect(sleeps[0]).toBeGreaterThan(5_000);
+    expect(sleeps[0]).toBeLessThanOrEqual(8_000);
+    expect((second.skipped ?? []).join(' ')).not.toContain('cooldown');
+  });
+
+  it('passe finale : retente Google après un 503 passager même après échec de la première passe', async () => {
+    const env = baseEnv({ GOOGLE_AI_STUDIO_API_KEY: 'gk' });
+    let calls = 0;
+    const sleeps: number[] = [];
+    const fetchImpl = (async () => {
+      calls += 1;
+      // Première passe : 2 échecs 503. Passe finale : succès.
+      return calls <= 2 ? jsonResponse({ error: 'high demand' }, 503) : completion('{"ok":true,"text":"synthèse"}');
+    }) as typeof fetch;
+    const result = await generateJson<{ ok: boolean; text: string }>({
+      schema: simpleSchema,
+      messages: simpleMessages,
+      env,
+      fetchImpl,
+      maxTokens: 3_900,
+      maxAttemptsPerProvider: 2,
+      sleep: async (ms) => { sleeps.push(ms); },
+    });
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(result.provider.id).toBe('google');
+    expect(calls).toBe(3);
+    expect(result.attempts.map((a) => a.ok)).toEqual([false, false, true]);
+    expect(sleeps[0]).toBe(1000);
+  });
+
+  it('un 402 Pollinations ne condamne pas l’étape si Google peut répondre à la passe finale', async () => {
+    const env = baseEnv({ GOOGLE_AI_STUDIO_API_KEY: 'gk', CLAIRMARK_AI_POLLINATIONS: undefined });
+    let googleCalls = 0;
+    const providers: string[] = [];
+    const fetchImpl = (async (input: RequestInfo | URL) => {
+      const url = String(input);
+      if (url.includes('generativelanguage')) {
+        providers.push('google');
+        googleCalls += 1;
+        return googleCalls <= 2 ? jsonResponse({ error: 'high demand' }, 503) : completion('{"ok":true,"text":"synthèse"}');
+      }
+      providers.push('pollinations');
+      return jsonResponse({ error: { code: 'FREE_LIMIT', message: 'Free limit reached: 1 reply every 45 seconds per network. Retry after 39s' } }, 402, { 'Retry-After': '39' });
+    }) as typeof fetch;
+    const result = await generateJson<{ ok: boolean; text: string }>({
+      schema: simpleSchema,
+      messages: simpleMessages,
+      env,
+      fetchImpl,
+      maxTokens: 3_900,
+      maxAttemptsPerProvider: 2,
+      sleep: async () => {},
+    });
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(result.provider.id).toBe('google');
+    expect(providers).toEqual(['google', 'google', 'pollinations', 'google']);
   });
 
   it('respecte Retry-After sur un 429 et passe au fournisseur suivant', async () => {
@@ -185,12 +335,12 @@ describe('Routeur multi-fournisseurs', () => {
     expect(state.lastError).toContain('FREE_LIMIT');
   });
 
-  it('skip un fournisseur en cooldown sans le rappeler', async () => {
+  it('skip un fournisseur en cooldown long sans le rappeler', async () => {
     const env = baseEnv({ GROQ_API_KEY: 'k1', CEREBRAS_API_KEY: 'k2' });
     let calls = 0;
     const fetchImpl = (async (input: RequestInfo | URL) => {
       calls += 1;
-      if (String(input).includes('groq')) return jsonResponse({ error: 'boom' }, 500);
+      if (String(input).includes('groq')) return jsonResponse({ error: 'rate limited' }, 429, { 'Retry-After': '120' });
       return completion('{"ok":true,"text":"ok"}');
     }) as typeof fetch;
     await generateJson({ schema: simpleSchema, messages: simpleMessages, env, fetchImpl });

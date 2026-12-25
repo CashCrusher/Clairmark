@@ -371,8 +371,8 @@ describe('Réponses partielles et repli sur les règles seules', () => {
     expect(synthesisLog?.attempts.map((a) => `${a.provider}:${a.ok}`)).toEqual(['google:false', 'openrouter:true']);
     expect(synthesisLog?.attempts[0].error).toMatch(/Délai dépassé/);
     expect((analysis.attemptNotes ?? []).join(' ')).toContain('synthese');
-    // Un délai dépassé n'a pas condamné Google : il n'est pas en cooldown, il passe
-    // simplement après le fournisseur sain (OpenRouter) au prochain appel.
+    // Un délai dépassé n'a pas condamné Google : pas de cooldown, et la synthèse
+    // le garde en priorité (Google est retenté avant OpenRouter).
     const again = await analyzeOutcomeWithAi(outcome, {
       env,
       fetchImpl,
@@ -382,7 +382,7 @@ describe('Réponses partielles et repli sur les règles seules', () => {
     });
     expect(again.status).toBe('ok');
     const synthAgain = again.status === 'ok' ? again.stageLogs?.find((l) => l.stage === 'synthese') : undefined;
-    expect(synthAgain?.attempts[0]?.provider).toBe('openrouter');
+    expect(synthAgain?.attempts.map((a) => `${a.provider}:${a.ok}`)).toEqual(['google:false', 'openrouter:true']);
     expect((synthAgain?.skipped ?? []).join(' ')).not.toMatch(/Google .* cooldown/);
   });
 });

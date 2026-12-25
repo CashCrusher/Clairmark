@@ -15,6 +15,7 @@ import { ALL_CRITERIA_BY_ID as CRITERIA_BY_ID } from '../grid-registry';
 import { getEnv } from '../env';
 import { refreshDate } from '../scoring';
 import { newId, readDb, updateDb } from './json-store';
+import { expireStaleAudits, expireStaleAuditsInDb } from './repo';
 import { deleteAuditCaptures } from './supabase-storage';
 
 /** Journal admin : trace chaque action d'administration (table admin_log). */
@@ -66,6 +67,7 @@ export interface AdminStats {
 
 /** Indicateurs du tableau de bord admin, calculés sur les données réelles stockées. */
 export async function getAdminStats(now = new Date()): Promise<AdminStats> {
+  await expireStaleAudits(now);
   const db = await readDb();
   return computeAdminStats(db, now);
 }
@@ -161,6 +163,7 @@ export interface AdminAuditRow {
 }
 
 export async function listAdminAudits(filters: AdminAuditFilters = {}): Promise<AdminAuditRow[]> {
+  await expireStaleAudits();
   const db = await readDb();
   const statuses: AuditStatus[] = ['en_attente', 'en_cours', 'termine', 'erreur'];
   const domain = (filters.domain ?? '').trim().toLowerCase();
@@ -246,8 +249,10 @@ export type AdminRelaunchResult =
 
 /** Relance admin : crée un nouvel audit (nouvelle version du rapport) pour le site de l'audit. */
 export async function relaunchAuditAsAdmin(params: { auditId: string; now?: Date }): Promise<AdminRelaunchResult> {
-  const nowIso = (params.now ?? new Date()).toISOString();
+  const nowDate = params.now ?? new Date();
+  const nowIso = nowDate.toISOString();
   return updateDb((db): AdminRelaunchResult => {
+    expireStaleAuditsInDb(db, nowDate);
     const source = db.audits.find((a) => a.id === params.auditId);
     if (!source) return { ok: false, reason: 'introuvable', message: 'Audit introuvable.' };
     const site = db.sites.find((s) => s.id === source.siteId);
@@ -539,8 +544,10 @@ export async function reauditDispute(params: {
   note?: string | null;
   now?: Date;
 }): Promise<{ ok: true; audit: Audit; site: Site; dispute: Dispute } | { ok: false; message: string; reason?: 'en_cours' | 'introuvable' }> {
-  const nowIso = (params.now ?? new Date()).toISOString();
+  const nowDate = params.now ?? new Date();
+  const nowIso = nowDate.toISOString();
   return updateDb((db) => {
+    expireStaleAuditsInDb(db, nowDate);
     const dispute = db.disputes.find((d) => d.id === params.id);
     if (!dispute) return { ok: false as const, message: 'Contestation introuvable.', reason: 'introuvable' as const };
     if (dispute.status === 'sans_suite' || dispute.status === 'corrigee') {

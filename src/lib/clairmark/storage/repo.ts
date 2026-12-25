@@ -19,6 +19,69 @@ export function hashIp(ip: string): string {
   return crypto.createHash('sha256').update(`clairmark:${ip}`).digest('hex').slice(0, 16);
 }
 
+/* --------------------------- Audits bloqués ------------------------------- */
+
+/** Au-delà de ce délai, un audit encore actif est forcément interrompu (fonction coupée). */
+export const AUDIT_STALE_MESSAGE =
+  'L’audit a été interrompu avant la fin (fonction coupée ou délai dépassé). Relancez l’audit pour obtenir un nouveau rapport.';
+
+export function auditStaleAfterMs(): number {
+  const raw = Number(process.env.CLAIRMARK_AUDIT_STALE_AFTER_MS);
+  return Number.isFinite(raw) && raw >= 30_000 ? raw : 360_000;
+}
+
+/** Un audit « en attente » ou « en cours » dont le démarrage dépasse le délai est expiré. */
+export function isStaleActiveAudit(audit: Audit, now = new Date()): boolean {
+  if (audit.status !== 'en_attente' && audit.status !== 'en_cours') return false;
+  const ref = Date.parse(audit.startedAt ?? audit.createdAt);
+  if (!Number.isFinite(ref)) return false;
+  return now.getTime() - ref > auditStaleAfterMs();
+}
+
+/** Marque un audit bloqué en erreur, avec un message clair et relançable. */
+export function expireStaleAuditInPlace(audit: Audit, now = new Date()): boolean {
+  if (!isStaleActiveAudit(audit, now)) return false;
+  const ref = Date.parse(audit.startedAt ?? audit.createdAt);
+  audit.status = 'erreur';
+  audit.errorCode = 'timeout';
+  audit.errorMessage = AUDIT_STALE_MESSAGE;
+  audit.completedAt = now.toISOString();
+  audit.durationMs = Math.max(0, now.getTime() - ref);
+  audit.score = null;
+  audit.band = null;
+  audit.progress = { step: 'score', stepIndex: 6, stepCount: 7, detail: 'Analyse interrompue' };
+  return true;
+}
+
+/** Expire tous les audits bloqués d'un instantané (mutation en place). */
+export function expireStaleAuditsInDb(db: Database, now = new Date()): Audit[] {
+  const expired: Audit[] = [];
+  for (const audit of db.audits) {
+    if (expireStaleAuditInPlace(audit, now)) expired.push(audit);
+  }
+  return expired;
+}
+
+/**
+ * Marque en base les audits bloqués (fonction coupée sans écriture finale).
+ * N'écrit que s'il y a réellement un audit à expirer.
+ */
+export async function expireStaleAudits(now = new Date()): Promise<number> {
+  const snapshot = await readDb();
+  if (!snapshot.audits.some((a) => isStaleActiveAudit(a, now))) return 0;
+  return updateDb((db) => expireStaleAuditsInDb(db, now).length);
+}
+
+async function persistExpiredAudit(audit: Audit, now = new Date()): Promise<Audit> {
+  if (!expireStaleAuditInPlace(audit, now)) return audit;
+  const id = audit.id;
+  await updateDb((db) => {
+    const row = db.audits.find((a) => a.id === id);
+    if (row) expireStaleAuditInPlace(row, now);
+  }).catch(() => undefined);
+  return audit;
+}
+
 /* --------------------------------- Lecture -------------------------------- */
 
 export interface AuditDetails {
@@ -32,6 +95,7 @@ export async function getAuditDetails(id: string): Promise<AuditDetails | null> 
   const db = await readDb();
   const audit = db.audits.find((a) => a.id === id);
   if (!audit) return null;
+  await persistExpiredAudit(audit);
   const findings = db.findings
     .filter((f) => f.auditId === id)
     .map((f) => ({ ...f, evidence: db.evidence.filter((e) => e.findingId === f.id) }));
@@ -58,18 +122,22 @@ export async function getBadgeEmbedData(id: string): Promise<{ audit: Audit; rep
     const audit = parseJsonRow(row.audit) as unknown as Audit | null;
     if (!audit) return null;
     const report = parseJsonRow(row.report) as unknown as Report | null;
+    if (audit) await persistExpiredAudit(audit);
     return { audit, report };
   }
   const db = await readDb();
   const audit = db.audits.find((a) => a.id === id);
   if (!audit) return null;
+  await persistExpiredAudit(audit);
   const report = db.reports.find((r) => r.auditId === id) ?? null;
   return { audit, report };
 }
 
 export async function getAudit(id: string): Promise<Audit | null> {
   const db = await readDb();
-  return db.audits.find((a) => a.id === id) ?? null;
+  const audit = db.audits.find((a) => a.id === id);
+  if (!audit) return null;
+  return persistExpiredAudit(audit);
 }
 
 export async function findReportByAudit(auditId: string): Promise<Report | null> {

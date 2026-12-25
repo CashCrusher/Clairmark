@@ -1310,7 +1310,11 @@ interface RouterCommonOptionsLike {
   fetchImpl: typeof fetch;
   now: () => Date;
   env: NodeJS.ProcessEnv;
+  sleep?: (ms: number) => Promise<void>;
 }
+
+/** Budget minimal réservé à la synthèse (l'étape qui compte) en fin de pipeline. */
+const SYNTHESIS_RESERVE_MS = 24_000;
 
 function analysisBudgetMs(override?: number): number {
   if (override && Number.isFinite(override) && override > 0) return override;
@@ -1419,6 +1423,7 @@ export async function analyzeOutcomeWithAi(outcome: AuditOutcome, opts: AnalyzeO
     fetchImpl: opts.fetchImpl,
     now: opts.now,
     env: opts.env,
+    sleep: opts.sleep,
     ...extra,
   });
   const budgetedCall = (extra: Partial<GenerateJsonOptions>): GenerateJsonOptions => {
@@ -1438,18 +1443,18 @@ export async function analyzeOutcomeWithAi(outcome: AuditOutcome, opts: AnalyzeO
       for (let pi = 0; pi < pages.length; pi += 1) {
         const page = pages[pi];
         const pagePhaseLeft = pagePhaseEnd - Date.now();
-        // On garde au moins 24 s pour la synthèse finale, et chaque page reste courte.
-        if (remaining() < 24_000 || pagePhaseLeft < 1_500) {
+        // On garde au moins le budget de synthèse, et chaque page reste courte.
+        if (remaining() < SYNTHESIS_RESERVE_MS + 4_000 || pagePhaseLeft < 1_500) {
           for (const rest of pages.slice(pi)) pageReadingFailures.push(rest.url);
           break;
         }
-        const pageCallTotal = Math.min(10_000, pagePhaseLeft, Math.max(2_000, remaining() - 24_000));
+        const pageCallTotal = Math.min(10_000, pagePhaseLeft, Math.max(2_000, remaining() - SYNTHESIS_RESERVE_MS));
         const result = await logger('lecture_page', page.url)(
           budgetedCall({
             schema: AI_PAGE_READING_SCHEMA,
             messages: buildPageReadingMessages(page, outcome, locale),
             maxTokens: 1_300,
-            maxAttemptsPerProvider: 1,
+            maxAttemptsPerProvider: 2,
             totalTimeoutMs: pageCallTotal,
             validate: (data) => validatePageReadingData(data, page, outcome),
           }),
@@ -1471,7 +1476,7 @@ export async function analyzeOutcomeWithAi(outcome: AuditOutcome, opts: AnalyzeO
     /* Étape 2 — recherche web complémentaire demandée par l'IA (hors score). */
     let webResearch: AiWebResearch | undefined = opts.webResearch;
     const web = outcome.webSearch;
-    if (!webResearch && !opts.skipWebResearch && !lowQuotaSingle && web && remaining() > 20_000) {
+    if (!webResearch && !opts.skipWebResearch && !lowQuotaSingle && web && remaining() > SYNTHESIS_RESERVE_MS + 4_000) {
       const brand = web.brand;
       const domain = web.domain;
       const plan = await logger('plan_requetes')(
@@ -1480,8 +1485,8 @@ export async function analyzeOutcomeWithAi(outcome: AuditOutcome, opts: AnalyzeO
           messages: buildQueryPlanMessages({ brand, domain, outcome, existingQueries: web.queries, locale }),
           maxTokens: 300,
           temperature: 0.1,
-          maxAttemptsPerProvider: 1,
-          totalTimeoutMs: Math.min(Math.max(3_000, remaining() - 20_000), 6_000),
+          maxAttemptsPerProvider: 2,
+          totalTimeoutMs: Math.min(Math.max(2_500, remaining() - SYNTHESIS_RESERVE_MS), 5_000),
           validate: (data) => validateQueryPlan(data, brand, domain, web.queries),
         }),
       );
@@ -1490,14 +1495,14 @@ export async function analyzeOutcomeWithAi(outcome: AuditOutcome, opts: AnalyzeO
           .map((q) => String(q ?? '').replace(/\s+/g, ' ').trim())
           .filter(Boolean)
           .slice(0, MAX_AI_QUERIES);
-        if (queries.length > 0 && remaining() > 14_000) {
+        if (queries.length > 0 && remaining() > SYNTHESIS_RESERVE_MS + 2_000) {
           webResearch = await researchWebQueries({
             domain,
             brand,
             queries,
             now: nowFn(),
             // Date.now() réel : la recherche réseau borne ses délais sur l'horloge murale.
-            deadlineAt: Date.now() + Math.max(3_000, Math.min(remaining() - 14_000, 10_000)),
+            deadlineAt: Date.now() + Math.max(2_000, Math.min(remaining() - SYNTHESIS_RESERVE_MS, 8_000)),
             fetchOpts: opts.webFetchOpts,
           }).catch((): AiWebResearch => ({
             searchedAt: nowFn().toISOString(),
@@ -1522,6 +1527,12 @@ export async function analyzeOutcomeWithAi(outcome: AuditOutcome, opts: AnalyzeO
         schema: AI_ANALYSIS_SCHEMA,
         messages,
         maxTokens: 3_900,
+        // Synthèse protégée : 3 tentatives sur les 5xx, Google en priorité, attente
+        // des cooldowns courts et dernière passe sur tous les fournisseurs disponibles.
+        maxAttemptsPerProvider: 3,
+        preferPrimary: true,
+        waitShortCooldown: true,
+        finalPass: true,
         validate: (data) => {
           const typed = data as RawAiAnalysis;
           const raw: RawAiAnalysis = {

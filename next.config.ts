@@ -55,11 +55,8 @@ const nextConfig: NextConfig = {
     ];
     return [
       {
-        // Badge intégré en iframe sur les sites clients : autorisé à être encadré.
-        source: '/badge/:id/embed',
-        headers: [...base, { key: 'Content-Security-Policy', value: 'frame-ancestors *' }],
-      },
-      {
+        // Le badge intégré (/badge/[id]/embed) est une route autonome qui pose
+        // elle-même ses en-têtes (frame-ancestors *, pas de X-Frame-Options, cache court).
         source: '/((?!badge/[^/]+/embed).*)',
         headers: [...base, { key: 'X-Frame-Options', value: 'SAMEORIGIN' }],
       },

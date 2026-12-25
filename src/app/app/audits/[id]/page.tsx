@@ -83,7 +83,7 @@ export default async function AppAuditDetailPage({ params }: { params: Promise<{
   const checklistDates = isLatest ? detail?.checklistDates ?? {} : {};
 
   const embed = outcome
-    ? badgeIframeSnippet({ appUrl, auditId: audit.id, reportUrl, domain: site.domain, score: outcome.score, date })
+    ? badgeIframeSnippet({ appUrl, auditId: audit.id, reportUrl, domain: site.domain, score: outcome.score, date, lang: locale })
     : '';
   const widgetCode =
     isPaid && widgetKey

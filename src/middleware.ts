@@ -74,5 +74,7 @@ function ensureCsrfCookie(request: NextRequest, response: NextResponse) {
 }
 
 export const config = {
-  matcher: ['/((?!_next/static|_next/image|favicon.ico|captures|badge/.*/svg).*)'],
+  // Le badge intégré (/badge/[id]/embed) et les SVG ne passent pas par le middleware :
+  // aucune session, aucun cookie, aucun jeton CSRF dans l’iframe.
+  matcher: ['/((?!_next/static|_next/image|favicon.ico|captures|badge/.*/svg|badge/[^/]+/embed).*)'],
 };

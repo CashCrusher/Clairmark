@@ -40,6 +40,7 @@ export default async function AppWidgetsPage({ searchParams }: { searchParams: P
 
   let widgetKey: string | null = null;
   let widgetCode = '';
+  let badgeIframe = '';
   let previewAuditId: string | null = null;
   let previewDate = '';
   if (selected) {
@@ -60,15 +61,18 @@ export default async function AppWidgetsPage({ searchParams }: { searchParams: P
       if (isPaid && widgetKey) {
         const config = selected.site.widgetConfig ?? null;
         widgetCode = `<script src="${appUrl}/widget.js" data-site="${widgetKey}" data-lang="${locale}" data-theme="${config?.theme ?? 'auto'}" data-format="${config?.format ?? 'compact'}" data-style="${config?.style ?? 'rounded'}" data-color="${config?.color ?? '#0E8C87'}" data-bg="${config?.background ?? 'transparent'}" data-transparent="${config?.transparent ? '1' : '0'}" async></script>`;
-      } else if (outcome) {
-        widgetCode = badgeIframeSnippet({
+      }
+      if (outcome) {
+        badgeIframe = badgeIframeSnippet({
           appUrl,
           auditId: latest.id,
           reportUrl: `${appUrl}/rapport/${detail?.reportId ?? latest.id}`,
           domain: selected.site.domain,
           score: outcome.score,
           date: previewDate,
+          lang: locale,
         });
+        if (!isPaid) widgetCode = badgeIframe;
       }
     }
   }
@@ -144,6 +148,20 @@ export default async function AppWidgetsPage({ searchParams }: { searchParams: P
                       <div className="cm-notice" role="note">
                         {t('Le widget auto-actualisé, le plan d’action et le comparatif sont inclus dans les offres Pro et Agence.')}{' '}
                         <Link href="/app/facturation">{t('Voir les offres')}</Link>.
+                      </div>
+                    ) : null}
+                    {isPaid && badgeIframe ? (
+                      <div className="cm-stack" style={{ gap: 8 }}>
+                        <h3 className="cm-h3">{t('Badge iframe (score daté)')}</h3>
+                        <p className="cm-small cm-muted">
+                          {t('Badge iframe lié au rapport public : largeur 560, hauteur 64 px, chargé en différé. Collez-le tel quel dans votre page.')}
+                        </p>
+                        <code className="cm-code" style={{ whiteSpace: 'pre-wrap', wordBreak: 'break-all' }} data-testid="widget-page-badge-iframe">
+                          {badgeIframe}
+                        </code>
+                        <div>
+                          <CopyCodeButton code={badgeIframe} />
+                        </div>
                       </div>
                     ) : null}
                     <p className="cm-small cm-muted">

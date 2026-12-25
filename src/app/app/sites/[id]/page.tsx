@@ -125,6 +125,7 @@ export default async function AppSitePage({ params }: { params: Promise<{ id: st
           domain: site.domain,
           score: outcome.score,
           date,
+          lang: locale,
         })
       : '';
   const downloads = latest ? badgeDownloadUrls(appUrl, latest.id) : null;

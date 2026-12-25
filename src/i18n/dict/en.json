@@ -3881,5 +3881,7 @@
   "Votre rapport est gratuit. Débloquez les conseils et le widget auto-actualisé.": "Your report is free. Unlock tailored advice and the self-updating widget.",
   "Le score, les 23 critères et leurs preuves restent gratuits. Pro et Agence ajoutent les conseils personnalisés par pilier, le widget auto-actualisé et jusqu’à 10 sites suivis.": "The score, the 23 criteria and their evidence stay free. Pro and Agence add tailored advice per pillar, the self-updating widget and up to 10 tracked sites.",
   "Depuis le parcours d’audit": "From the audit flow",
-  "Relancer un audit": "Run another audit"
+  "Relancer un audit": "Run another audit",
+  "Badge iframe (score daté)": "Iframe badge (dated score)",
+  "Badge iframe lié au rapport public : largeur 560, hauteur 64 px, chargé en différé. Collez-le tel quel dans votre page.": "Iframe badge linked to the public report: width 560, height 64 px, lazy loaded. Paste it as is in your page."
 }

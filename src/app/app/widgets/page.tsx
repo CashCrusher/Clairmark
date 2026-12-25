@@ -3,6 +3,7 @@ import type { Metadata } from 'next';
 import { LocalizedLink as Link } from '@/components/LocalizedLink';
 import { CopyCodeButton } from '@/components/AppForms';
 import { badgeIframeSnippet } from '@/lib/clairmark/badge-embed';
+import { widgetSnippet } from '@/lib/clairmark/widget-embed';
 import { getAuthContext } from '@/lib/clairmark/auth/session';
 import { getEnv } from '@/lib/clairmark/env';
 import { widgetModeForPlan } from '@/lib/clairmark/report-access';
@@ -59,8 +60,7 @@ export default async function AppWidgetsPage({ searchParams }: { searchParams: P
         badge: null,
       });
       if (isPaid && widgetKey) {
-        const config = selected.site.widgetConfig ?? null;
-        widgetCode = `<script src="${appUrl}/widget.js" data-site="${widgetKey}" data-lang="${locale}" data-theme="${config?.theme ?? 'auto'}" data-format="${config?.format ?? 'compact'}" data-style="${config?.style ?? 'rounded'}" data-color="${config?.color ?? '#0E8C87'}" data-bg="${config?.background ?? 'transparent'}" data-transparent="${config?.transparent ? '1' : '0'}" async></script>`;
+        widgetCode = widgetSnippet({ appUrl, widgetKey, locale, config: selected.site.widgetConfig ?? null });
       }
       if (outcome) {
         badgeIframe = badgeIframeSnippet({

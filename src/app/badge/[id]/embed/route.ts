@@ -3,7 +3,7 @@ import { translate } from '@/i18n/translate';
 import { BRAND, wordmarkGroup, wordmarkWidth } from '@/lib/clairmark/brand/wordmark';
 import { getEnv } from '@/lib/clairmark/env';
 import { BADGE_REFRESH_DAYS, formatAuditDate } from '@/lib/clairmark/scoring';
-import { getAuditDetails } from '@/lib/clairmark/storage/repo';
+import { getBadgeEmbedData } from '@/lib/clairmark/storage/repo';
 
 /**
  * Badge intégré en iframe sur un site client.
@@ -12,7 +12,7 @@ import { getAuditDetails } from '@/lib/clairmark/storage/repo';
  * session) : HTML + CSS en ligne uniquement. Fond transparent, hauteur exacte
  * 64 px, thème clair (?theme=light) ou sombre (?theme=dark), langue
  * ?lang=en|fr|he (hébreu en RTL). Le clic ouvre le rapport public dans la
- * fenêtre principale (target="_top").
+ * nouvel onglet (target="_blank", rel="noopener noreferrer").
  */
 export const dynamic = 'force-dynamic';
 
@@ -23,7 +23,7 @@ const EMBED_HEADERS = {
   'permissions-policy': 'camera=(), microphone=(), geolocation=(), payment=(), usb=()',
   'x-content-type-options': 'nosniff',
   // Le score peut changer après un ré-audit : cache court et revalidation en arrière-plan.
-  'cache-control': 'public, max-age=60, s-maxage=300, stale-while-revalidate=600',
+  'cache-control': 'public, max-age=60, s-maxage=300, stale-while-revalidate=86400, stale-if-error=86400',
 } as const;
 
 function escapeHtml(value: string): string {
@@ -55,7 +55,7 @@ function notFoundPage(): Response {
 export async function GET(request: Request, context: { params: Promise<{ id: string }> }) {
   const { id } = await context.params;
   const url = new URL(request.url);
-  const details = await getAuditDetails(id);
+  const details = await getBadgeEmbedData(id);
   if (!details || details.audit.status !== 'termine' || details.audit.score === null) {
     return notFoundPage();
   }
@@ -122,7 +122,7 @@ body{font-family:"Badge Inter","Inter",system-ui,-apple-system,"Segoe UI",sans-s
 <style>${css}</style>
 </head>
 <body>
-<a class="badge${dark ? ' badge--dark' : ''}" href="${escapeHtml(href)}" target="_top" rel="noopener" aria-label="${escapeHtml(aria)}"><span class="logo" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="-3.17 -79.39 399.01 100.39" width="${logoWidth}" height="22" focusable="false">${logo}</svg></span><span class="divider" aria-hidden="true"></span><strong class="score">${score}<span class="denom">/100</span></strong><span class="info"><span class="domain">${escapeHtml(domain)}</span><span class="meta">${escapeHtml(meta)}</span></span><span class="cta">${escapeHtml(cta)}</span></a>
+<a class="badge${dark ? ' badge--dark' : ''}" href="${escapeHtml(href)}" target="_blank" rel="noopener noreferrer" aria-label="${escapeHtml(aria)}"><span class="logo" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="-3.17 -79.39 399.01 100.39" width="${logoWidth}" height="22" focusable="false">${logo}</svg></span><span class="divider" aria-hidden="true"></span><strong class="score">${score}<span class="denom">/100</span></strong><span class="info"><span class="domain">${escapeHtml(domain)}</span><span class="meta">${escapeHtml(meta)}</span></span><span class="cta">${escapeHtml(cta)}</span></a>
 </body>
 </html>`;
 

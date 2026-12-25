@@ -5,7 +5,8 @@
   "description": "Clairmark — socle du SaaS d'audit de preuve sociale (Next.js 15 + TypeScript).",
   "scripts": {
     "dev": "next dev -p 3001",
-    "build": "next build",
+    "build:widget": "node scripts/build-widget.mjs",
+    "build": "node scripts/build-widget.mjs && next build",
     "start": "next start -p 3001",
     "lint": "next lint",
     "typecheck": "tsc --noEmit",

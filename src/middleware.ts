@@ -74,7 +74,9 @@ function ensureCsrfCookie(request: NextRequest, response: NextResponse) {
 }
 
 export const config = {
-  // Le badge intégré (/badge/[id]/embed) et les SVG ne passent pas par le middleware :
-  // aucune session, aucun cookie, aucun jeton CSRF dans l’iframe.
-  matcher: ['/((?!_next/static|_next/image|favicon.ico|captures|badge/.*/svg|badge/[^/]+/embed).*)'],
+  // Hors middleware : assets statiques et endpoints publics du widget et du
+  // badge intégré (ni session Supabase, ni cookie CSRF, aucune latence ajoutée).
+  matcher: [
+    '/((?!_next/static|_next/image|favicon.ico|captures|widget\\.js|api/widget/|badge/[^/]+/(?:embed|svg|png)).*)',
+  ],
 };

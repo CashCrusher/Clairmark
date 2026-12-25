@@ -902,6 +902,15 @@ a.cm-logo--dark:hover {
   border-color: var(--cm-ink);
 }
 
+.cm-badge:focus-visible {
+  outline: 2px solid var(--cm-teal-strong);
+  outline-offset: 2px;
+}
+
+.cm-badge--dark:focus-visible {
+  outline-color: var(--cm-lagoon);
+}
+
 .cm-badge__divider {
   width: 1px;
   height: 32px;

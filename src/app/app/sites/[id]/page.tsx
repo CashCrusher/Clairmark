@@ -15,6 +15,7 @@ import { ALL_CRITERIA_BY_ID as CRITERIA_BY_ID } from '@/lib/clairmark/grid-regis
 import { GRID_LABEL } from '@/lib/clairmark/grid-v4';
 import { compareAuditFindings, scoreHistory } from '@/lib/clairmark/history';
 import { badgeDownloadUrls, badgeIframeSnippet } from '@/lib/clairmark/badge-embed';
+import { widgetSnippet } from '@/lib/clairmark/widget-embed';
 import { effortLabel, formatAuditDate } from '@/lib/clairmark/scoring';
 import { widgetModeForPlan } from '@/lib/clairmark/report-access';
 import { buildLinkedInCertificationUrl } from '@/lib/clairmark/share';
@@ -103,7 +104,7 @@ export default async function AppSitePage({ params }: { params: Promise<{ id: st
   const widgetKey = isPaid ? await getWidgetKeyForSite(auth.organization.id, id) : null;
   const widgetConfig = site.widgetConfig ?? null;
   const widgetCode = widgetKey
-    ? `<script src="${getEnv().appUrl}/widget.js" data-site="${widgetKey}" data-lang="${locale}" data-theme="${widgetConfig?.theme ?? 'auto'}" data-format="${widgetConfig?.format ?? 'compact'}" data-style="${widgetConfig?.style ?? 'rounded'}" data-color="${widgetConfig?.color ?? '#0E8C87'}" data-bg="${widgetConfig?.background ?? 'transparent'}" data-transparent="${widgetConfig?.transparent ? '1' : '0'}" async></script>`
+    ? widgetSnippet({ appUrl: getEnv().appUrl, widgetKey, locale, config: widgetConfig })
     : '';
   const inProgress = audits.find((a) => a.status === 'en_attente' || a.status === 'en_cours') ?? null;
   const doneAudits = audits.filter((a) => a.status === 'termine' && a.score !== null);

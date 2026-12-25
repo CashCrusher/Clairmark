@@ -6,7 +6,8 @@ import { ALL_CRITERIA_BY_ID as CRITERIA_BY_ID } from '../grid-registry';
 import { refreshDate } from '../scoring';
 import { getEnv } from '../env';
 import { normalizePageUrl, validatePublicUrl } from '../engine/url';
-import { newId, readDb, updateDb } from './json-store';
+import { newId, parseJsonRow, readDb, updateDb, usesPostgres } from './json-store';
+import { getSql } from './pg';
 
 /**
  * Dépôt de données Clairmark. Seules les lectures/écritures du parcours d'essai
@@ -37,6 +38,33 @@ export async function getAuditDetails(id: string): Promise<AuditDetails | null> 
   const report = db.reports.find((r) => r.auditId === id) ?? null;
   const badge = db.badges.find((b) => b.auditId === id) ?? null;
   return { audit, findings, report, badge };
+}
+
+/**
+ * Données minimales du badge intégré en iframe (audit + rapport), lues en une
+ * seule requête ciblée en production au lieu de charger toute la base.
+ */
+export async function getBadgeEmbedData(id: string): Promise<{ audit: Audit; report: Report | null } | null> {
+  if (usesPostgres()) {
+    const sql = getSql();
+    const rows = (await sql`
+      select a.data as audit,
+        (select r.data from reports r where r.audit_id = a.id limit 1) as report
+      from audits a
+      where a.id = ${id}
+      limit 1`) as Array<Record<string, unknown>>;
+    const row = rows[0];
+    if (!row) return null;
+    const audit = parseJsonRow(row.audit) as unknown as Audit | null;
+    if (!audit) return null;
+    const report = parseJsonRow(row.report) as unknown as Report | null;
+    return { audit, report };
+  }
+  const db = await readDb();
+  const audit = db.audits.find((a) => a.id === id);
+  if (!audit) return null;
+  const report = db.reports.find((r) => r.auditId === id) ?? null;
+  return { audit, report };
 }
 
 export async function getAudit(id: string): Promise<Audit | null> {

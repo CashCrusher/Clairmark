@@ -9,6 +9,7 @@ import { ScoreRing } from '@/components/ScoreRing';
 import { getCsrfToken } from '@/lib/clairmark/auth/csrf';
 import { getAuthContext } from '@/lib/clairmark/auth/session';
 import { badgeDownloadUrls, badgeIframeSnippet } from '@/lib/clairmark/badge-embed';
+import { widgetSnippet } from '@/lib/clairmark/widget-embed';
 import { getEnv } from '@/lib/clairmark/env';
 import { ALL_CRITERIA_BY_ID as CRITERIA_BY_ID } from '@/lib/clairmark/grid-registry';
 import { GRID_LABEL } from '@/lib/clairmark/grid-v4';
@@ -87,7 +88,7 @@ export default async function AppAuditDetailPage({ params }: { params: Promise<{
     : '';
   const widgetCode =
     isPaid && widgetKey
-      ? `<script src="${appUrl}/widget.js" data-site="${widgetKey}" data-lang="${locale}" data-theme="${widgetConfig?.theme ?? 'auto'}" data-format="${widgetConfig?.format ?? 'compact'}" data-style="${widgetConfig?.style ?? 'rounded'}" data-color="${widgetConfig?.color ?? '#0E8C87'}" data-bg="${widgetConfig?.background ?? 'transparent'}" data-transparent="${widgetConfig?.transparent ? '1' : '0'}" async></script>`
+      ? widgetSnippet({ appUrl, widgetKey, locale, config: widgetConfig })
       : embed;
   const downloads = badgeDownloadUrls(appUrl, audit.id);
   const certificateUrl = `/rapport/${reportId}/certificat`;

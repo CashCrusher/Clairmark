@@ -5,6 +5,7 @@ import { useState, useEffect, useRef, useCallback, useTransition } from 'react';
 import { CopyCodeButton } from './AppForms';
 import type { WidgetConfig } from '@/lib/clairmark/domain';
 import { updateWidgetConfigAction } from '@/lib/clairmark/server/site-actions';
+import { widgetSnippet } from '@/lib/clairmark/widget-embed';
 
 interface Props {
   mode: 'static' | 'auto';
@@ -79,7 +80,7 @@ export function WidgetCustomizer({ mode, appUrl, locale, widgetKey, embed, isPai
 
   const code =
     mode === 'auto' && widgetKey
-      ? `<script src="${appUrl}/widget.js" data-site="${widgetKey}" data-lang="${locale}" data-theme="${theme}" data-format="${format}" data-style="${style}" data-color="${color}" data-bg="${background}" data-transparent="${transparent ? '1' : '0'}" async></script>`
+      ? widgetSnippet({ appUrl, widgetKey, locale, config: { theme, format, style, color, background, transparent } })
       : embed || '';
 
   return (

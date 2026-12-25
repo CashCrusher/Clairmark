@@ -55,6 +55,16 @@ const nextConfig: NextConfig = {
     ];
     return [
       {
+        // Script public du widget : chargeable depuis n'importe quel site client.
+        source: '/widget.js',
+        headers: [
+          ...base,
+          { key: 'Access-Control-Allow-Origin', value: '*' },
+          { key: 'Cross-Origin-Resource-Policy', value: 'cross-origin' },
+          { key: 'Cache-Control', value: 'public, max-age=3600, stale-while-revalidate=86400' },
+        ],
+      },
+      {
         // Le badge intégré (/badge/[id]/embed) est une route autonome qui pose
         // elle-même ses en-têtes (frame-ancestors *, pas de X-Frame-Options, cache court).
         source: '/((?!badge/[^/]+/embed).*)',

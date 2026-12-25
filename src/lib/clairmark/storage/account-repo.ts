@@ -650,8 +650,14 @@ export async function findSiteByWidgetKey(key: string): Promise<Site | null> {
   return db.sites.find((s) => s.widgetKey === key) ?? null;
 }
 
-/** Données publiques du widget auto-actualisé (Pro/Agence) pour la clé donnée. */
-export async function getWidgetPayload(key: string, appUrl: string, locale: Locale = 'en'): Promise<{
+function buildWidgetPayload(
+  site: Site,
+  org: Organization | null | undefined,
+  latest: Audit | null | undefined,
+  report: Report | null | undefined,
+  appUrl: string,
+  locale: Locale,
+): {
   score: number;
   verdict: string;
   date: string;
@@ -661,16 +667,9 @@ export async function getWidgetPayload(key: string, appUrl: string, locale: Loca
   etag: string;
   locale: Locale;
   labels: { loading: string; stale: string; aria: string };
-} | null> {
-  const db = await readDb();
-  const site = db.sites.find((s) => s.widgetKey === key);
-  if (!site) return null;
-  const org = site.organizationId ? db.organizations.find((o) => o.id === site.organizationId) : null;
+} | null {
   if (!org || (org.plan !== 'pro' && org.plan !== 'agence')) return null;
-  const audits = auditsOfSite(db, site.id).filter((a) => a.status === 'termine' && a.score !== null);
-  const latest = audits[0];
-  if (!latest || latest.score === null) return null;
-  const report = db.reports.find((r) => r.auditId === latest.id);
+  if (!latest || latest.status !== 'termine' || latest.score === null) return null;
   const reportUrl = report
     ? `${appUrl}${localizedPath(`/rapport/${report.publicSlug}`, locale)}`
     : `${appUrl}${localizedPath(`/audit/${latest.id}`, locale)}`;
@@ -691,4 +690,53 @@ export async function getWidgetPayload(key: string, appUrl: string, locale: Loca
       aria: translate(locale, 'Badge Clairmark'),
     },
   };
+}
+
+/** Données publiques du widget auto-actualisé (Pro/Agence) pour la clé donnée. */
+export async function getWidgetPayload(key: string, appUrl: string, locale: Locale = 'en'): Promise<{
+  score: number;
+  verdict: string;
+  date: string;
+  domain: string;
+  reportUrl: string;
+  updatedAt: string;
+  etag: string;
+  locale: Locale;
+  labels: { loading: string; stale: string; aria: string };
+} | null> {
+  // Production : une seule requête ciblée (site + organisation + dernier audit
+  // terminé + rapport), au lieu de charger toute la base.
+  if (usesPostgres()) {
+    const sql = getSql();
+    const rows = (await sql`
+      select s.data as site, o.data as org, la.data as audit,
+        (select r.data from reports r where r.audit_id = la.id limit 1) as report
+      from sites s
+      join organizations o on o.id = s.organization_id
+      join lateral (
+        select a.id, a.data from audits a
+        where a.site_id = s.id and a.status = 'termine' and a.score is not null
+        order by a.created_at desc
+        limit 1
+      ) la on true
+      where s.widget_key = ${key}
+      limit 1`) as Array<Record<string, unknown>>;
+    const row = rows[0];
+    if (!row) return null;
+    const site = parseJsonRow(row.site) as unknown as Site | null;
+    const org = parseJsonRow(row.org) as unknown as Organization | null;
+    const audit = parseJsonRow(row.audit) as unknown as Audit | null;
+    const report = parseJsonRow(row.report) as unknown as Report | null;
+    if (!site) return null;
+    return buildWidgetPayload(site, org, audit, report, appUrl, locale);
+  }
+  const db = await readDb();
+  const site = db.sites.find((s) => s.widgetKey === key);
+  if (!site) return null;
+  const org = site.organizationId ? db.organizations.find((o) => o.id === site.organizationId) : null;
+  const audits = auditsOfSite(db, site.id).filter((a) => a.status === 'termine' && a.score !== null);
+  const latest = audits[0];
+  if (!latest) return null;
+  const report = db.reports.find((r) => r.auditId === latest.id);
+  return buildWidgetPayload(site, org, latest, report, appUrl, locale);
 }

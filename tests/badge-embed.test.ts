@@ -87,14 +87,15 @@ describe('Badge intégré — /badge/[id]/embed', () => {
     expect(res.headers.get('set-cookie')).toBeNull();
   });
 
-  it('affiche le score en anglais et ouvre le rapport dans la fenêtre principale', async () => {
+  it('affiche le score en anglais et ouvre le rapport dans un nouvel onglet', async () => {
     const html = await (await embed('?theme=light&lang=en')).text();
     expect(html).toContain('lang="en"');
     expect(html).toContain('dir="ltr"');
     expect(html).toContain('mytemoign.com');
     expect(html).toContain('67');
     expect(html).toContain('Audited on 24.12.2026');
-    expect(html).toContain('target="_top"');
+    expect(html).toContain('target="_blank"');
+    expect(html).toContain('rel="noopener noreferrer"');
     expect(html).toContain('https://clairmark-beta.vercel.app/rapport/' + AUDIT_ID);
     expect(html).toContain('background:transparent');
     expect(html).toContain('height:64px');
@@ -131,7 +132,7 @@ describe('Snippet iframe du badge', () => {
       date: '24.12.2026',
     });
     expect(snippet).toBe(
-      `<iframe src="https://clairmark-beta.vercel.app/badge/${AUDIT_ID}/embed?theme=light&lang=en" title="Clairmark Badge — mytemoign.com: 67/100, audited on 24.12.2026" width="560" height="64" loading="lazy" style="border:0;max-width:100%;height:64px;background:transparent" allowtransparency="true"></iframe>`,
+      `<iframe src="https://clairmark-beta.vercel.app/badge/${AUDIT_ID}/embed?theme=light&lang=en" title="Clairmark Badge — mytemoign.com: 67/100, audited on 24.12.2026" width="560" height="64" loading="lazy" scrolling="no" style="border:0;max-width:100%;height:64px;background:transparent;overflow:hidden" allowtransparency="true"></iframe>`,
     );
     expect(snippet).toContain('height="64"');
     expect(snippet).toContain('allowtransparency="true"');

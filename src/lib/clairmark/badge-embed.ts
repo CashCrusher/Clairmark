@@ -22,12 +22,20 @@ export interface BadgeEmbedInput {
 
 export const BADGE_IFRAME_HEIGHT = 64;
 
+function escapeAttr(value: string): string {
+  return value
+    .replace(/"/g, '&quot;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;');
+}
+
 export function badgeIframeSnippet(input: BadgeEmbedInput, theme: 'light' | 'dark' = 'light'): string {
   const { appUrl, auditId, domain, score, date, stale } = input;
+  const baseUrl = appUrl.replace(/\/+$/, '');
   const lang = input.lang ?? 'en';
-  const src = `${appUrl}/badge/${auditId}/embed?theme=${theme}&lang=${lang}`;
+  const src = `${baseUrl}/badge/${auditId}/embed?theme=${theme}&lang=${lang}`;
   const title = translate(lang, 'Badge Clairmark — {domain} : {score}/100, audité le {date}{stale}', { domain, score, date, stale: stale ? translate(lang, ', à actualiser') : '' });
-  return `<iframe src="${src}" title="${title}" width="560" height="${BADGE_IFRAME_HEIGHT}" loading="lazy" style="border:0;max-width:100%;height:${BADGE_IFRAME_HEIGHT}px;background:transparent" allowtransparency="true"></iframe>`;
+  return `<iframe src="${escapeAttr(src)}" title="${escapeAttr(title)}" width="560" height="${BADGE_IFRAME_HEIGHT}" loading="lazy" scrolling="no" style="border:0;max-width:100%;height:${BADGE_IFRAME_HEIGHT}px;background:transparent;overflow:hidden" allowtransparency="true"></iframe>`;
 }
 
 export function badgeImgSnippet(input: BadgeEmbedInput, theme: 'light' | 'dark' = 'light'): string {

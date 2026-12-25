@@ -1,225 +1,402 @@
-import { getI18n, getT } from '@/i18n/server';
+import { getI18n } from '@/i18n/server';
 import type { Metadata } from 'next';
+import { headers } from 'next/headers';
 import { LocalizedLink as Link } from '@/components/LocalizedLink';
-import { buttonClass } from '@/components/Button';
-import { Card } from '@/components/Card';
 import { JsonLd } from '@/components/JsonLd';
-import { PageHead } from '@/components/PageHead';
-import { SiteShell } from '@/components/SiteHeader';
+import { CheckoutLink } from '@/components/landing/CheckoutLink';
+import { LandingFooter } from '@/components/landing/LandingFooter';
+import { LandingHeader } from '@/components/landing/LandingHeader';
+import { UrlForm } from '@/components/landing/UrlForm';
 import { GRID_LABEL } from '@/lib/clairmark/grid-v4';
-import { AGENCE_FEATURES, PRO_FEATURES } from '@/lib/clairmark/plans';
-import { WHOP_CHECKOUT_URLS, WHOP_PAYMENT_MENTION } from '@/lib/clairmark/whop';
-import { jsonLdFaq, pageMetadata } from '@/lib/seo';
+import {
+  PRICING_COMPARE_ROWS,
+  PRICING_FAQ,
+  PRICING_PLANS,
+  PRICING_VIEW_COPY,
+  WHOP_PAYMENT_MENTION,
+  parsePricingView,
+  type PricingPlan,
+  type PricingView,
+} from '@/lib/clairmark/pricing';
+import { jsonLdBreadcrumb, jsonLdFaq, pageMetadata } from '@/lib/seo';
 
 export async function generateMetadata(): Promise<Metadata> {
   const { locale, t } = await getI18n();
   return pageMetadata({
-  title: t("Tarifs"),
-  description:
-    t("Tarifs Clairmark : rapport complet gratuit (jusqu’à 3 sites), Pro 19 € HT / mois et Agence 79 € HT / mois (HT, TVA ajoutée au paiement). Paiement sécurisé par Whop, résiliable, sans engagement."),
-  path: '/tarifs',
-  updated: '2026-12-23',
-  locale,
-});
+    title: t('Tarifs'),
+    description: t(
+      'Tarifs Clairmark : rapport complet gratuit (jusqu’à 3 sites), Pro 19 € HT / mois et Agence 79 € HT / mois (HT, TVA ajoutée au paiement). Paiement sécurisé par Whop, résiliable, sans engagement.',
+    ),
+    path: '/tarifs',
+    updated: '2026-12-25',
+    locale,
+  });
 }
 
-/** Réponses de la FAQ affichée sur la page, reprises à l’identique dans le JSON-LD FAQPage. */
-const FAQ_ITEMS = [
-  {
-    question: 'Comment se passe le paiement ?',
-    answer:
-      'Paiement sécurisé par Whop, résiliable, sans engagement. Le bouton d’une offre payante ouvre la page de paiement Whop ; l’abonnement est mensuel et sans engagement. Aucune coordonnée bancaire n’est stockée par Clairmark.',
-  },
-  {
-    question: 'Que comprend l’offre Pro ?',
-    answer:
-      'Pro à 19 € HT / mois (HT, TVA ajoutée au paiement) : Plus de 3 sites suivis ; Audits illimités et enchaînés sans limite horaire ; Suivi automatique et relances planifiées ; Comparatif concurrents sur la même grille ; Export PDF du rapport. Le rapport complet reste gratuit sur toutes les offres.',
-  },
-  {
-    question: 'Que comprend l’offre Agence ?',
-    answer:
-      'Agence à 79 € HT / mois (HT, TVA ajoutée au paiement) : Jusqu’à 10 sites clients ; Rapports à la marque de l’agence ; Vue d’ensemble multi-sites et historique par client ; Suivi et comparaison concurrentielle inclus.',
-  },
-  {
-    question: 'Le rapport sera-t-il tronqué un jour ?',
-    answer:
-      'Non. Un audit lancé affiche toujours le rapport entier : score global, sept piliers, 23 critères, preuves citées, plan d’action, historique et badge. Aucun verrou n’est prévu sur le rapport d’un audit.',
-  },
-  {
-    question: 'Puis-je résilier ou me faire rembourser ?',
-    answer:
-      'L’abonnement est mensuel, résiliable à tout moment et sans engagement. La résiliation prend effet à la fin de la période déjà réglée, sans remboursement au prorata. Les particuliers disposent de leur droit de rétractation de 14 jours. Le détail est dans les conditions de vente.',
-  },
-];
-
-interface Plan {
-  name: string;
-  price: string;
-  period?: string;
-  priceNote?: string;
-  tagline: string;
-  featured?: boolean;
-  badge?: string;
-  features: string[];
-  ctaLabel: string;
-  ctaHref: string;
-  external?: boolean;
-  ctaNote: string;
+function Check() {
+  return (
+    <span className="lp-check" aria-hidden="true">
+      <svg width="12" height="12" viewBox="0 0 12 12" fill="none" focusable="false">
+        <path d="M2.5 6.2 5 8.7l4.5-5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+      </svg>
+    </span>
+  );
 }
 
-const PLANS: Plan[] = [
-  {
-    name: 'Gratuit',
-    price: '0 €',
-    tagline: 'Pour voir où vous en êtes, rapport entier compris.',
-    features: [
-      'Jusqu’à 3 sites suivis',
-      'Rapport complet : score sur 100, 7 piliers, 23 critères détaillés',
-      'Chaque preuve citée (extrait, capture) et le plan d’action',
-      'Historique des audits, comparaison par pilier, plan d’action conservé',
-      'Rapport public, badge daté et texte de partage',
-      'Limites d’essai sans compte : 5 audits par heure, 1 par domaine toutes les 30 minutes',
-    ],
-    ctaLabel: 'Auditer mon site',
-    ctaHref: '/audit',
-    ctaNote: 'Disponible tout de suite, sans compte ou avec un compte gratuit.',
-  },
-  {
-    name: 'Pro',
-    price: '19 €',
-    period: 'HT / mois',
-    priceNote: 'HT, TVA ajoutée au paiement',
-    tagline: 'Pour celles et ceux qui suivent plusieurs sites dans la durée.',
-    featured: true,
-    badge: 'Sans engagement',
-    features: [
-      ...PRO_FEATURES,
-      'Tout le gratuit, avec le rapport complet à chaque audit',
-    ],
-    ctaLabel: 'Choisir Pro',
-    ctaHref: WHOP_CHECKOUT_URLS.pro,
-    external: true,
-    ctaNote: WHOP_PAYMENT_MENTION,
-  },
-  {
-    name: 'Agence',
-    price: '79 €',
-    period: 'HT / mois',
-    priceNote: 'HT, TVA ajoutée au paiement',
-    tagline: 'Pour plusieurs sites clients, à votre marque.',
-    badge: 'Sans engagement',
-    features: [
-      ...AGENCE_FEATURES,
-      'Tout le gratuit, avec le rapport complet à chaque audit',
-    ],
-    ctaLabel: 'Choisir Agence',
-    ctaHref: WHOP_CHECKOUT_URLS.agence,
-    external: true,
-    ctaNote: WHOP_PAYMENT_MENTION,
-  },
-];
-
-async function PlanCta({ plan }: { plan: Plan }) {
-  const t = await getT();
-  const cls = buttonClass(plan.featured ? 'primary' : 'secondary', 'md', true);
-  if (plan.external) {
-    return (
-      <a href={plan.ctaHref} className={cls} target="_blank" rel="noopener noreferrer" data-testid={`checkout-${plan.name.toLowerCase()}`}>
-        {t(plan.ctaLabel)}
-      </a>
-    );
+/** Résout la vue : paramètre ?vue= prioritaire, sinon provenance (landing, espace, audit). */
+function resolveView(param: string | string[] | undefined, referer: string | null): PricingView {
+  if (param !== undefined) {
+    const explicit = parsePricingView(param);
+    return explicit;
   }
-  return (
-    <Link href={plan.ctaHref} className={cls}>
-      {t(plan.ctaLabel)}
-    </Link>
-  );
+  if (referer) {
+    try {
+      const path = new URL(referer).pathname;
+      if (/^\/(app|admin)(\/|$)/.test(path)) return 'app';
+      if (/^\/(audit|rapport)(\/|$)/.test(path)) return 'audit';
+    } catch {
+      // Referer invalide : vue publique par défaut.
+    }
+  }
+  return 'public';
 }
 
-export default async function PricingPage() {
-  const t = await getT();
-  const faqItems = FAQ_ITEMS.map((item) => ({ question: t(item.question), answer: t(item.answer) }));
+async function PricingPlanCard({ plan, view, t }: { plan: PricingPlan; view: PricingView; t: (key: string) => string }) {
+  const isPaid = plan.ctaKind === 'checkout';
   return (
-    <SiteShell>
-      <JsonLd data={jsonLdFaq(faqItems)} />
-      <div className="cm-container">
-        <PageHead
-          breadcrumb={[{ href: '/', label: t('Accueil') }, { label: t('Tarifs') }]}
-          eyebrow={t("Tarifs")}
-          path="/tarifs"
-          updated="2026-12-23"
-          title={t("Le rapport complet est gratuit. Les offres Pro et Agence sont disponibles.")}
-          lede={t("Clairmark se vend sur la confiance et des audits vrais : le rapport entier reste gratuit et sans verrou. Les offres payantes financent ce qui consomme des ressources : plus de 3 sites, audits illimités, suivi automatique, comparatif concurrents, export PDF, et l’offre Agence pour plusieurs sites clients. Le paiement est opéré par Whop, en euros HT ; la TVA est ajoutée par Whop au paiement.")}
-        >
-          <div className="cm-legal-banner" role="note">
-            <span className="cm-dot cm-dot--teal" aria-hidden="true" />
-            <p>
-              <strong>{t("Paiement sécurisé par Whop.")}</strong> {t("Pro : 19 € HT / mois. Agence : 79 € HT / mois. HT, TVA ajoutée au paiement. Abonnement mensuel, résiliable, sans engagement.")}{' '}</p>
-          </div>
-        </PageHead>
+    <article
+      id={`offre-${plan.id}`}
+      className={`lp-plan${plan.featured ? ' lp-plan--featured' : ''}`}
+      data-plan={plan.id}
+    >
+      <div className="lp-plan__head">
+        <div className="lp-plan__namerow">
+          <h3 className="lp-plan__name">{t(plan.name)}</h3>
+          {plan.badge ? <span className="lp-plan__pill">{t(plan.badge)}</span> : null}
+        </div>
+        <p className="lp-plan__tagline">{t(plan.tagline)}</p>
       </div>
-
-      <section className="cm-section cm-section--tight" aria-label={t("Offres Clairmark")}>
-        <div className="cm-container">
-          <div className="cm-price-grid">
-            {PLANS.map((plan) => (
-              <Card key={plan.name} className={`cm-price-card${plan.featured ? ' cm-price-card--featured' : ''}`}>
-                <div className="cm-stack" style={{ gap: 6 }}>
-                  <div className="cm-between" style={{ gap: 8 }}>
-                    <h2 className="cm-h3">{t(plan.name)}</h2>
-                    {plan.badge ? <span className="cm-pill">{t(plan.badge)}</span> : null}
-                  </div>
-                  <p className="cm-small cm-muted">{t(plan.tagline)}</p>
-                </div>
-                <div className="cm-stack" style={{ gap: 4 }}>
-                  <div className="cm-row" style={{ gap: 8, alignItems: 'baseline' }}>
-                    <span className="cm-price__amount cm-tnum">{plan.price}</span>
-                    {plan.period ? <span className="cm-price__period">{t(plan.period)}</span> : null}
-                  </div>
-                  {plan.priceNote ? <p className="cm-small cm-muted">{t(plan.priceNote)}</p> : null}
-                </div>
-                <ul className="cm-price__list">
-                  {plan.features.map((feature) => (
-                    <li key={feature}>
-                      <span className="cm-check" aria-hidden="true">
-                        ✓
-                      </span>
-                      <span>{t(feature)}</span>
-                    </li>
-                  ))}
-                </ul>
-                <div className="cm-price-card__footer">
-                  <PlanCta plan={plan} />
-                  <span className="cm-small cm-muted">{t(plan.ctaNote)}</span>
-                </div>
-              </Card>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      <section className="cm-section cm-section--tight" aria-labelledby="tarifs-details-titre">
-        <div className="cm-container cm-stack--lg cm-stack" style={{ gap: 20 }}>
-          <h2 id="tarifs-details-titre" className="cm-h2">
-            {t("Les questions qu’on se pose avant de payer")}{' '}</h2>
-          <div className="cm-faq">
-            {FAQ_ITEMS.map((item) => (
-              <div key={item.question} className="cm-faq__row">
-                <h3>{t(item.question)}</h3>
-                <p>{t(item.answer)}</p>
-              </div>
-            ))}
-          </div>
-          <div className="cm-row">
-            <Link href="/legal/cgv" className={buttonClass('secondary')}>
-              {t("Lire les conditions de vente")}{' '}</Link>
-            <Link href="/fonctionnalites" className={buttonClass('ghost')}>
-              {t("Voir le détail des fonctionnalités →")}{' '}</Link>
-          </div>
-          <p className="cm-small cm-muted">
-            {t("Tous les audits utilisent la même grille publique :")}{' '}{t(GRID_LABEL)}{t(". Les montants sont indiqués en euros HT ; la TVA applicable est celle du pays de consommation et est ajoutée par Whop au paiement. Les conditions de vente (/legal/cgv) s’appliquent à tout abonnement.")}{' '}</p>
-        </div>
-      </section>
-    </SiteShell>
+      <div className="lp-plan__price">
+        <span className="lp-plan__amount cm-tnum">{plan.price}</span>
+        {plan.period ? <span className="lp-plan__period">{t(plan.period)}</span> : null}
+      </div>
+      <p className="lp-plan__tax">{t(plan.priceNote)}</p>
+      <ul className="lp-plan__list">
+        {plan.features.map((feature) => (
+          <li key={feature}>
+            <Check />
+            <span>{t(feature)}</span>
+          </li>
+        ))}
+      </ul>
+      <div className="lp-plan__foot">
+        {isPaid ? (
+          <CheckoutLink
+            href={plan.ctaHref}
+            label={t(plan.ctaLabel)}
+            plan={plan.id === 'agence' ? 'agence' : 'pro'}
+            className={`lp-btn lp-btn--block ${plan.featured ? 'lp-btn--primary' : 'lp-btn--secondary'}`}
+            testId={plan.ctaTestId}
+          />
+        ) : (
+          <Link
+            href={plan.ctaHref}
+            className="lp-btn lp-btn--secondary lp-btn--block"
+            data-testid={plan.ctaTestId}
+          >
+            {t(plan.ctaLabel)}
+          </Link>
+        )}
+        {isPaid ? (
+          <p className="lp-small lp-plan__secondary">
+            {t('Après paiement, créez votre compte ou connectez-vous avec la même adresse e-mail.')}{' '}
+            <Link href="/inscription" className="lp-inline-link">
+              {t('Créer un compte')}
+            </Link>{' '}
+            ·{' '}
+            <Link href="/connexion" className="lp-inline-link">
+              {t('Se connecter')}
+            </Link>
+          </p>
+        ) : (
+          <p className="lp-small lp-plan__secondary">
+            {t('Sans compte ou avec un compte gratuit.')}{' '}
+            {view === 'app' ? (
+              <Link href="/app" className="lp-inline-link">
+                {t('Retour à mon espace')}
+              </Link>
+            ) : (
+              <Link href="/inscription" className="lp-inline-link">
+                {t('Créer un compte gratuit')}
+              </Link>
+            )}
+          </p>
+        )}
+        {isPaid ? <p className="lp-small lp-plan__secondary">{t(WHOP_PAYMENT_MENTION)}</p> : null}
+      </div>
+      <Link href="#comparer" className="lp-inline-link lp-plan__detail">
+        {t('Voir le détail dans le comparatif')}{' '}
+        <span aria-hidden="true">↓</span>
+      </Link>
+    </article>
   );
 }
+
+export default async function PricingPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ vue?: string | string[] }>;
+}) {
+  const { t } = await getI18n();
+  const params = await searchParams;
+  const referer = (await headers()).get('referer');
+  const view = resolveView(params.vue, referer);
+  const copy = PRICING_VIEW_COPY[view];
+  const faqItems = PRICING_FAQ.map((item) => ({ question: t(item.question), answer: t(item.answer) }));
+
+  const methodFacts = [
+    {
+      value: '23',
+      label: 'critères',
+      note: t('répartis sur 7 piliers pondérés'),
+    },
+    {
+      value: '8',
+      label: t('pages max'),
+      note: t('accueil + 7 pages utiles (clients, tarifs, mentions légales…), plafond configurable 10'),
+    },
+    {
+      value: '3',
+      label: t('bandes publiques'),
+      note: t('Critique 0–39 · À renforcer 40–69 · Solide 70–100'),
+    },
+    {
+      value: '0 €',
+      label: t('rapport complet'),
+      note: t('gratuit sur toutes les offres, aucune offre ne modifie le score'),
+    },
+  ];
+
+  return (
+    <div className="lp lp-pricingpage" data-pricing-view={view}>
+      <a className="cm-skip-link" href="#contenu">
+        {t('Aller au contenu')}{' '}
+      </a>
+      <JsonLd
+        data={[
+          jsonLdBreadcrumb([
+            { name: t('Accueil'), path: '/' },
+            { name: t('Tarifs'), path: '/tarifs' },
+          ]),
+          jsonLdFaq(faqItems),
+        ]}
+      />
+      <LandingHeader />
+
+      <main id="contenu">
+        <section className="lp-pricing-hero" aria-labelledby="pricing-title">
+          <div className="lp-wrap">
+            <nav className="lp-breadcrumb" aria-label={t('Fil d’Ariane')}>
+              <Link href="/">{t('Accueil')}</Link>
+              <span aria-hidden="true">/</span>
+              <span aria-current="page">{t('Tarifs')}</span>
+            </nav>
+            <div className="lp-pricing-context">
+              <span className="lp-eyebrow">{t(copy.eyebrow)}</span>
+              <Link href={copy.contextHref} className="lp-inline-link lp-pricing-context__back">
+                {t(copy.contextBack)}{' '}
+              </Link>
+            </div>
+            <h1 id="pricing-title" className="lp-h1 lp-pricing-hero__title">
+              {t(copy.title)}
+            </h1>
+            <p className="lp-lede">{t(copy.lede)}</p>
+            <p className="lp-pricing-hero__note">
+              {t('Prix en euros HT, TVA ajoutée au paiement.')} {t(WHOP_PAYMENT_MENTION)}
+            </p>
+            <div className="lp-pricing-hero__links">
+              <a href="#offres" className="lp-btn lp-btn--primary">
+                {t('Voir les offres')} <span className="lp-btn__arrow" aria-hidden="true">→</span>
+              </a>
+              <a href="#comparer" className="lp-btn lp-btn--secondary">
+                {t('Comparer les trois offres')}
+              </a>
+              <a href="#faq" className="lp-btn lp-btn--secondary">
+                {t('Questions avant de payer')}
+              </a>
+            </div>
+          </div>
+        </section>
+
+        <section className="lp-section lp-section--line" id="offres" aria-label={t('Offres Clairmark')}>
+          <div className="lp-wrap">
+            <div className="lp-pricing">
+              {PRICING_PLANS.map((plan) => (
+                <PricingPlanCard key={plan.id} plan={plan} view={view} t={t} />
+              ))}
+            </div>
+            <p className="lp-pricing__note">
+              {t('Résiliable à tout moment, sans remboursement au prorata. Détail des limites et questions avant de payer ci-dessous.')}{' '}
+              <Link href="/legal/cgv" className="lp-inline-link">
+                {t('Lire les conditions de vente')}
+              </Link>
+              .
+            </p>
+          </div>
+        </section>
+
+        <section className="lp-section lp-section--line" id="comparer" aria-labelledby="pricing-compare-title">
+          <div className="lp-wrap">
+            <div className="lp-head">
+              <span className="lp-eyebrow">{t('Comparatif')}</span>
+              <h2 id="pricing-compare-title" className="lp-h2">
+                {t('Comparer les trois offres')}
+              </h2>
+              <p className="lp-head__lede">
+                {t('Chaque ligne correspond à une fonction disponible aujourd’hui dans le produit. Le rapport complet reste gratuit sur toutes les offres.')}
+              </p>
+            </div>
+            <div className="lp-compare lp-compare--open">
+              <div className="lp-compare__scroll">
+                <table>
+                  <caption className="cm-visually-hidden">
+                    {t('Comparaison des offres Gratuit, Pro et Agence de Clairmark')}
+                  </caption>
+                  <thead>
+                    <tr>
+                      <th scope="col">{t('Fonctionnalité')}</th>
+                      <th scope="col">{t('Gratuit')}</th>
+                      <th scope="col">Pro</th>
+                      <th scope="col">{t('Agence')}</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {PRICING_COMPARE_ROWS.map((row) => (
+                      <tr key={row.label}>
+                        <th scope="row">{t(row.label)}</th>
+                        <td>{t(row.gratuit)}</td>
+                        <td>{t(row.pro)}</td>
+                        <td>{t(row.agence)}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section className="lp-section lp-section--line" id="methode-score" aria-labelledby="pricing-method-title">
+          <div className="lp-wrap">
+            <div className="lp-head">
+              <span className="lp-eyebrow">{t('La méthode')}</span>
+              <h2 id="pricing-method-title" className="lp-h2">
+                {t('Le score sur 100, la même grille pour toutes les offres.')}
+              </h2>
+              <p className="lp-head__lede">
+                {t('Chaque point s’appuie sur une preuve observée ; quand un critère ne peut pas être mesuré, il est marqué « non mesuré » et aucun point n’est inventé. Gratuit ou payant, la grille et le calcul sont les mêmes.')}{' '}
+                {t(GRID_LABEL)}.
+              </p>
+            </div>
+            <ul className="lp-method-grid">
+              {methodFacts.map((fact) => (
+                <li key={fact.label} className="lp-method-tile">
+                  <span className="lp-method-tile__value cm-tnum">{fact.value}</span>
+                  <span className="lp-method-tile__label">{t(fact.label)}</span>
+                  <span className="lp-method-tile__note">{t(fact.note)}</span>
+                </li>
+              ))}
+            </ul>
+            <div className="lp-actions">
+              <Link href="/methode" className="lp-link">
+                {t('Lire la méthode')} <span aria-hidden="true">→</span>
+              </Link>
+              <Link href="/fonctionnalites/score" className="lp-link">
+                {t('Comprendre le score sur 100')} <span aria-hidden="true">→</span>
+              </Link>
+            </div>
+          </div>
+        </section>
+
+        <section className="lp-section lp-section--line" id="faq" aria-labelledby="pricing-faq-title">
+          <div className="lp-wrap lp-faqgrid">
+            <div className="lp-faqgrid__intro">
+              <span className="lp-eyebrow">{t('Questions fréquentes')}</span>
+              <h2 id="pricing-faq-title" className="lp-h2">
+                {t('Les questions qu’on se pose avant de payer')}
+              </h2>
+              <p className="lp-head__lede">
+                {t('Des réponses courtes, vérifiables dans les conditions de vente et dans le produit. Une autre question ?')}{' '}
+                <Link href="/contact" className="lp-inline-link">
+                  {t('Écrire à Clairmark')}
+                </Link>
+                .
+              </p>
+              <div className="lp-actions">
+                <Link href="/legal/cgv" className="lp-link">
+                  {t('Lire les conditions de vente')} <span aria-hidden="true">→</span>
+                </Link>
+                <Link href="/fonctionnalites" className="lp-link">
+                  {t('Voir le détail des fonctionnalités')} <span aria-hidden="true">→</span>
+                </Link>
+              </div>
+            </div>
+            <div className="lp-faq">
+              {PRICING_FAQ.map((item) => (
+                <details key={item.question} className="lp-faq__item">
+                  <summary>
+                    <span>{t(item.question)}</span>
+                    <span className="lp-faq__icon" aria-hidden="true">
+                      +
+                    </span>
+                  </summary>
+                  <p>{t(item.answer)}</p>
+                </details>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        <section className="lp-final" aria-labelledby="pricing-final-title">
+          <div className="lp-wrap lp-final__inner">
+            <span className="lp-eyebrow lp-eyebrow--onink">
+              {t(view === 'app' ? 'Depuis votre espace' : 'Dernière étape')}
+            </span>
+            <h2 id="pricing-final-title" className="lp-h2 lp-final__title">
+              {t(
+                view === 'app'
+                  ? 'Ajoutez un site ou changez d’offre depuis votre espace.'
+                  : 'Voyez ce que voit un acheteur méfiant.',
+              )}
+            </h2>
+            {view === 'app' ? (
+              <>
+                <p className="lp-final__lede">
+                  {t('Le changement d’offre conserve vos sites et votre historique. Le paiement et la facturation passent par Whop.')}{' '}
+                </p>
+                <div className="lp-actions">
+                  <Link href="/app" className="lp-btn lp-btn--primary">
+                    {t('Retour à mon espace')} <span className="lp-btn__arrow" aria-hidden="true">→</span>
+                  </Link>
+                  <a href="#offres" className="lp-btn lp-btn--secondary">
+                    {t('Voir les offres')}
+                  </a>
+                </div>
+              </>
+            ) : (
+              <>
+                <p className="lp-final__lede">
+                  {t('Entrez l’adresse de votre site. Le rapport s’affiche sans inscription, avec la preuve de chaque constat.')}{' '}
+                </p>
+                <UrlForm inputId="pricing-url" variant="final" />
+              </>
+            )}
+          </div>
+        </section>
+      </main>
+
+      <LandingFooter />
+    </div>
+  );
+}
+

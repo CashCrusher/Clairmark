@@ -3847,3 +3847,181 @@
     animation: none;
   }
 }
+
+/* ------------------------------ Page tarifs ------------------------------- */
+
+.lp-pricingpage {
+  overflow-x: clip;
+}
+
+.lp-pricing-hero {
+  padding-block: clamp(24px, 3.5vw, 48px) clamp(28px, 4vw, 48px);
+}
+
+.lp-breadcrumb {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+  margin-bottom: 14px;
+  font-size: 0.84rem;
+  color: var(--lp-muted);
+}
+
+.lp-breadcrumb a,
+.lp-breadcrumb span {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+}
+
+.lp-breadcrumb a {
+  color: var(--lp-muted);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.lp-breadcrumb a:hover {
+  color: var(--lp-teal);
+}
+
+.lp-breadcrumb [aria-current='page'] {
+  color: var(--lp-ink);
+  font-weight: 600;
+}
+
+.lp-pricing-context {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 18px;
+  margin-bottom: 10px;
+}
+
+.lp-pricing-context__back {
+  min-height: 40px;
+  font-size: 0.9rem;
+}
+
+.lp .lp-pricing-hero__title {
+  max-width: 22ch;
+  font-size: clamp(2.1rem, 4.2vw, 3.5rem);
+}
+
+.lp-pricing-hero__note {
+  margin-top: 18px;
+  font-size: 0.86rem;
+  color: var(--lp-muted);
+}
+
+.lp-pricing-hero__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 24px;
+}
+
+.lp-pricing__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 10px 24px;
+  margin-top: 26px;
+}
+
+.lp-plan[id] {
+  scroll-margin-top: 92px;
+}
+
+.lp-plan__secondary {
+  color: var(--lp-muted);
+}
+
+.lp-plan__detail {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  font-size: 0.86rem;
+}
+
+.lp-compare--open {
+  margin-top: 0;
+}
+
+.lp-compare--open summary {
+  display: none;
+}
+
+.lp-compare--open .lp-compare__scroll {
+  border-top: 0;
+}
+
+.lp-method-grid {
+  list-style: none;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+}
+
+@media (min-width: 720px) {
+  .lp-method-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1040px) {
+  .lp-method-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.lp-method-tile {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  padding: 20px;
+  border: 1px solid var(--lp-line);
+  border-radius: var(--lp-radius-lg);
+  background: #ffffff;
+}
+
+.lp-method-tile__value {
+  font-family: var(--cm-font-display);
+  font-weight: 700;
+  font-size: clamp(1.7rem, 2.6vw, 2.2rem);
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+  color: var(--lp-teal);
+}
+
+.lp-method-tile__label {
+  font-weight: 600;
+  font-size: 0.95rem;
+  color: var(--lp-ink);
+}
+
+.lp-method-tile__note {
+  font-size: 0.84rem;
+  line-height: 1.45;
+  color: var(--lp-muted);
+}
+
+[dir='rtl'] .lp-pricingpage .lp-plan__list li,
+[dir='rtl'] .lp-pricingpage .lp-method-tile {
+  text-align: start;
+}
+
+[dir='rtl'] .lp-compare th,
+[dir='rtl'] .lp-compare td {
+  text-align: right;
+}
+
+[dir='rtl'] .lp-plan__detail span,
+[dir='rtl'] .lp-pricingpage .lp-btn__arrow {
+  transform: scaleX(-1);
+}

@@ -3,15 +3,16 @@
 
 import { useT } from '@/i18n/client';
 import { useCallback, useEffect, useState } from 'react';
+import { usePathname } from 'next/navigation';
 import { LocalizedLink as Link } from '@/components/LocalizedLink';
 import { Logo } from '../Logo';
 import { track } from '@/lib/clairmark/track';
 import { focusHeroUrl } from './focus-url';
+import { splitLocalePath } from '@/i18n/config';
 
 const SECTIONS = [
   { id: 'rapport', label: 'Le rapport' },
   { id: 'methode', label: 'Méthode' },
-  { id: 'tarifs', label: 'Tarifs' },
 ] as const;
 
 /**
@@ -19,13 +20,19 @@ const SECTIONS = [
  * défilement, section active soulignée en corail. Mobile : logo, bouton et menu
  * accessible (Échap ferme). Un bouton fixe apparaît en mobile quand aucun champ
  * d'URL n'est à l'écran.
+ * Sur la landing, « Tarifs » mène à la page publique /tarifs (vue landing) ;
+ * sur /tarifs, les ancres renvoient vers les sections de l'accueil.
  */
 export function LandingHeader() {
   const t = useT();
+  const barePath = splitLocalePath(usePathname() || '/').path;
+  const onLanding = barePath === '/';
+  const onPricing = barePath === '/tarifs';
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState<string | null>(null);
   const [showMobileCta, setShowMobileCta] = useState(false);
+  const pricingHref = onPricing ? '/tarifs' : '/tarifs?vue=landing';
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 8);
@@ -34,8 +41,12 @@ export function LandingHeader() {
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
-  // Section active : soulignement corail dans la navigation.
+  // Section active : soulignement corail dans la navigation (landing uniquement).
   useEffect(() => {
+    if (!onLanding) {
+      setActive(null);
+      return;
+    }
     const targets = SECTIONS.map((section) => document.getElementById(section.id)).filter(
       (element): element is HTMLElement => Boolean(element),
     );
@@ -50,12 +61,15 @@ export function LandingHeader() {
     );
     targets.forEach((target) => observer.observe(target));
     return () => observer.disconnect();
-  }, []);
+  }, [onLanding]);
 
   // Bouton mobile fixe : visible seulement quand aucun champ d'URL n'est à l'écran.
   useEffect(() => {
     const inputs = Array.from(document.querySelectorAll<HTMLElement>('.js-lp-url'));
-    if (!inputs.length || typeof IntersectionObserver === 'undefined') return;
+    if (!inputs.length || typeof IntersectionObserver === 'undefined') {
+      setShowMobileCta(false);
+      return;
+    }
     const visible = new Map<Element, boolean>();
     const observer = new IntersectionObserver(
       (entries) => {
@@ -66,7 +80,7 @@ export function LandingHeader() {
     );
     inputs.forEach((input) => observer.observe(input));
     return () => observer.disconnect();
-  }, []);
+  }, [barePath]);
 
   useEffect(() => {
     if (!open) return;
@@ -78,13 +92,16 @@ export function LandingHeader() {
   }, [open]);
 
   const goToAudit = useCallback((event: React.MouseEvent<HTMLAnchorElement>) => {
+    if (!onLanding) return;
     event.preventDefault();
     setOpen(false);
     track('clic_principal', { emplacement: 'navigation' });
     focusHeroUrl();
-  }, []);
+  }, [onLanding]);
 
   const closeMenu = useCallback(() => setOpen(false), []);
+
+  const sectionHref = (id: string) => (onLanding ? `#${id}` : `/#${id}`);
 
   return (
     <>
@@ -96,20 +113,32 @@ export function LandingHeader() {
             {SECTIONS.map((section) => (
               <a
                 key={section.id}
-                href={`#${section.id}`}
+                href={sectionHref(section.id)}
                 className={active === section.id ? 'is-active' : undefined}
                 aria-current={active === section.id ? 'location' : undefined}
               >
                 {t(section.label)}
               </a>
             ))}
+            <Link
+              href={pricingHref}
+              className={onPricing ? 'is-active' : undefined}
+              aria-current={onPricing ? 'page' : undefined}
+            >
+              {t("Tarifs")}{' '}
+            </Link>
           </nav>
 
           <div className="lp-header__actions">
             <Link href="/connexion" className="lp-header__link">
               {t("Connexion")}{' '}</Link>
-            <a href="#audit" className="lp-btn lp-btn--primary lp-btn--sm lp-header__cta" onClick={goToAudit}>
-              {t("Tester mon site")}{' '}</a>
+            {onLanding ? (
+              <a href="#audit" className="lp-btn lp-btn--primary lp-btn--sm lp-header__cta" onClick={goToAudit}>
+                {t("Tester mon site")}{' '}</a>
+            ) : (
+              <Link href="/audit" className="lp-btn lp-btn--primary lp-btn--sm lp-header__cta">
+                {t("Tester mon site")}{' '}</Link>
+            )}
             <button
               type="button"
               className="cm-nav-toggle lp-navtoggle"
@@ -135,7 +164,7 @@ export function LandingHeader() {
                 {SECTIONS.map((section) => (
                   <a
                     key={section.id}
-                    href={`#${section.id}`}
+                    href={sectionHref(section.id)}
                     className={active === section.id ? 'is-active' : undefined}
                     aria-current={active === section.id ? 'location' : undefined}
                     onClick={closeMenu}
@@ -143,23 +172,46 @@ export function LandingHeader() {
                     {t(section.label)}
                   </a>
                 ))}
+                <Link
+                  href={pricingHref}
+                  className={onPricing ? 'is-active' : undefined}
+                  aria-current={onPricing ? 'page' : undefined}
+                  onClick={closeMenu}
+                >
+                  {t("Tarifs")}{' '}
+                </Link>
                 <Link href="/connexion" onClick={closeMenu}>
                   {t("Connexion")}{' '}</Link>
-                <a href="#audit" className="lp-btn lp-btn--primary lp-btn--block lp-mobile-nav__cta" onClick={goToAudit}>
-                  {t("Tester mon site")}{' '}</a>
+                {onLanding ? (
+                  <a href="#audit" className="lp-btn lp-btn--primary lp-btn--block lp-mobile-nav__cta" onClick={goToAudit}>
+                    {t("Tester mon site")}{' '}</a>
+                ) : (
+                  <Link href="/audit" className="lp-btn lp-btn--primary lp-btn--block lp-mobile-nav__cta" onClick={closeMenu}>
+                    {t("Tester mon site")}{' '}</Link>
+                )}
               </nav>
             </div>
           </div>
         ) : null}
       </header>
 
-      {showMobileCta && !open ? (
+      {showMobileCta && !open && onLanding ? (
         <div className="lp-mobilecta">
           <a href="#audit" className="lp-btn lp-btn--primary lp-btn--block" onClick={goToAudit}>
             {t("Obtenir mon score gratuit")}{' '}<span className="lp-btn__arrow" aria-hidden="true">
               {t("→")}
             </span>
           </a>
+        </div>
+      ) : null}
+
+      {showMobileCta && !open && !onLanding ? (
+        <div className="lp-mobilecta">
+          <Link href="/audit" className="lp-btn lp-btn--primary lp-btn--block">
+            {t("Obtenir mon score gratuit")}{' '}<span className="lp-btn__arrow" aria-hidden="true">
+              {t("→")}
+            </span>
+          </Link>
         </div>
       ) : null}
     </>

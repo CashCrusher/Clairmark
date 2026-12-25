@@ -147,7 +147,7 @@ export const SOFTWARE_OFFERS = [
     name: 'Gratuit',
     price: '0',
     priceCurrency: 'EUR',
-    description: 'Jusqu’à 3 sites suivis, rapport complet (23 critères et preuves), plan d’action, historique, rapport public et badge daté.',
+    description: 'Jusqu’à 3 sites suivis, rapport complet (23 critères et preuves), historique, rapport public, badge daté, certificat image et widget statique.',
     url: '/audit',
   },
   {
@@ -155,7 +155,7 @@ export const SOFTWARE_OFFERS = [
     price: '19',
     priceCurrency: 'EUR',
     description:
-      '19 € HT par mois (HT, TVA ajoutée au paiement), paiement sécurisé par Whop, résiliable, sans engagement : plus de 3 sites, audits illimités, suivi automatique, comparatif concurrents, export PDF.',
+      '19 € HT par mois (HT, TVA ajoutée au paiement), paiement sécurisé par Whop, résiliable, sans engagement : jusqu’à 10 sites suivis, conseils personnalisés par pilier, widget auto-actualisé, rapport complet, historique, badge daté et certificat image.',
     url: '/tarifs',
   },
   {
@@ -163,7 +163,7 @@ export const SOFTWARE_OFFERS = [
     price: '79',
     priceCurrency: 'EUR',
     description:
-      '79 € HT par mois (HT, TVA ajoutée au paiement), paiement sécurisé par Whop, résiliable, sans engagement : jusqu’à 10 sites clients, rapports à la marque de l’agence, suivi et comparaison.',
+      '79 € HT par mois (HT, TVA ajoutée au paiement), paiement sécurisé par Whop, résiliable, sans engagement : jusqu’à 10 sites clients, conseils personnalisés par pilier, widget auto-actualisé, rapport complet, historique, badge daté et certificat image.',
     url: '/agences',
   },
 ] as const;

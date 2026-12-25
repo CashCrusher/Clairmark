@@ -1,6 +1,7 @@
 import { dirFor, localizedPath, type Locale } from '@/i18n/config';
 import { translate } from '@/i18n/translate';
-import { BRAND, wordmarkGroup, wordmarkWidth } from '@/lib/clairmark/brand/wordmark';
+import { WORDMARK_PATH, WORDMARK_TRAIT, WORDMARK_VIEWBOX } from '@/lib/clairmark/brand/logo-paths';
+import { BRAND, wordmarkWidth } from '@/lib/clairmark/brand/wordmark';
 import { getEnv } from '@/lib/clairmark/env';
 import { BADGE_REFRESH_DAYS, formatAuditDate } from '@/lib/clairmark/scoring';
 import { getBadgeEmbedData } from '@/lib/clairmark/storage/repo';
@@ -79,7 +80,10 @@ export async function GET(request: Request, context: { params: Promise<{ id: str
   const meta = `${translate(lang, 'Audité le')} ${date}${staleLabel}`;
   const cta = translate(lang, 'Calculer le vôtre →');
   const logoWidth = Math.round(wordmarkWidth(22) * 100) / 100;
-  const logo = wordmarkGroup({ height: 22, color: dark ? BRAND.paper : BRAND.ink });
+  // Le SVG du badge utilise directement le viewBox du wordmark : pas de
+  // transformation supplémentaire (sinon le logo est mis à l'échelle deux fois).
+  const logoColor = dark ? BRAND.paper : BRAND.ink;
+  const logo = `<path d="${WORDMARK_PATH}" fill="${logoColor}"/><rect x="${WORDMARK_TRAIT.x}" y="${WORDMARK_TRAIT.y}" width="${WORDMARK_TRAIT.width}" height="${WORDMARK_TRAIT.height}" rx="${WORDMARK_TRAIT.rx}" fill="${BRAND.coral}"/>`;
   const docTitle = translate(lang, 'Badge Clairmark — {domain} : {score}/100, audité le {date}{stale}', {
     domain,
     score,
@@ -122,7 +126,7 @@ body{font-family:"Badge Inter","Inter",system-ui,-apple-system,"Segoe UI",sans-s
 <style>${css}</style>
 </head>
 <body>
-<a class="badge${dark ? ' badge--dark' : ''}" href="${escapeHtml(href)}" target="_blank" rel="noopener noreferrer" aria-label="${escapeHtml(aria)}"><span class="logo" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="-3.17 -79.39 399.01 100.39" width="${logoWidth}" height="22" focusable="false">${logo}</svg></span><span class="divider" aria-hidden="true"></span><strong class="score">${score}<span class="denom">/100</span></strong><span class="info"><span class="domain">${escapeHtml(domain)}</span><span class="meta">${escapeHtml(meta)}</span></span><span class="cta">${escapeHtml(cta)}</span></a>
+<a class="badge${dark ? ' badge--dark' : ''}" href="${escapeHtml(href)}" target="_blank" rel="noopener noreferrer" aria-label="${escapeHtml(aria)}"><span class="logo" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="${WORDMARK_VIEWBOX}" width="${logoWidth}" height="22" focusable="false">${logo}</svg></span><span class="divider" aria-hidden="true"></span><strong class="score">${score}<span class="denom">/100</span></strong><span class="info"><span class="domain">${escapeHtml(domain)}</span><span class="meta">${escapeHtml(meta)}</span></span><span class="cta">${escapeHtml(cta)}</span></a>
 </body>
 </html>`;
 

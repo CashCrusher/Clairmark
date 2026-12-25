@@ -61,6 +61,7 @@ fs.writeFileSync(
 
 import { GET } from '@/app/badge/[id]/embed/route';
 import { badgeIframeSnippet } from '@/lib/clairmark/badge-embed';
+import { WORDMARK_VIEWBOX } from '@/lib/clairmark/brand/logo-paths';
 
 afterAll(() => {
   fs.rmSync(tmpDir, { recursive: true, force: true });
@@ -100,6 +101,14 @@ describe('Badge intégré — /badge/[id]/embed', () => {
     expect(html).toContain('background:transparent');
     expect(html).toContain('height:64px');
     expect(html).not.toContain('http://localhost:3001');
+  });
+
+  it('dessine le logo du badge à sa taille réelle, sans double mise à l’échelle', async () => {
+    const html = await (await embed('?theme=light&lang=en')).text();
+    expect(html).toContain(`viewBox="${WORDMARK_VIEWBOX}"`);
+    const svg = html.slice(html.indexOf('<span class="logo"'), html.indexOf('</span><span class="divider"'));
+    expect(svg).not.toContain('scale(');
+    expect(svg).toContain('width="87.44"');
   });
 
   it('sert le thème sombre, le français et l’hébreu RTL', async () => {

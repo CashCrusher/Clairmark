@@ -505,7 +505,8 @@ export async function generateJson<T>(opts: GenerateJsonOptions): Promise<Genera
         state.totalFailures += 1;
         state.updatedAt = now().toISOString();
         await persistState(state);
-        if (attempt === 1) {
+        // Même règle de quota : pas de seconde tentative immédiate sur Pollinations (1 réponse / 45 s).
+        if (attempt === 1 && candidate.resolved.config.id !== 'pollinations') {
           messages = [
             ...opts.messages,
             { role: 'assistant', content: result.content.slice(0, 1500) },
@@ -535,7 +536,9 @@ export async function generateJson<T>(opts: GenerateJsonOptions): Promise<Genera
         state.totalFailures += 1;
         state.updatedAt = now().toISOString();
         await persistState(state);
-        if (attempt === 1) {
+        // Le fournisseur sans clé n'accepte qu'une réponse toutes les 45 s : une seconde
+        // tentative immédiate échouerait en 402. On bascule sans gaspiller le quota.
+        if (attempt === 1 && candidate.resolved.config.id !== 'pollinations') {
           messages = [
             ...opts.messages,
             { role: 'assistant', content: result.content.slice(0, 1500) },

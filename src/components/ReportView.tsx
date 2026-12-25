@@ -8,6 +8,7 @@ import { CriterionRow } from './CriterionRow';
 import { WebSearchPanel } from './WebSearchPanel';
 import type { CriterionView } from './CriterionRow';
 import { RenderNotice } from './RenderNotice';
+import { ReportLimits } from './ReportLimits';
 import { SubscoreBars } from './SubscoreBars';
 
 export interface ReportViewProps {
@@ -24,6 +25,8 @@ export interface ReportViewProps {
   aiAnalysis?: AiAnalysis;
   /** Recherche en ligne réelle : URL, date, statut HTTP et vérification d'identité. */
   webSearch?: WebSearchReport;
+  /** Rapport public en lecture seule : masque les diagnostics internes (raisons brutes des fournisseurs). */
+  hideDiagnostics?: boolean;
 }
 
 function toView(result: CriterionResult, fixFor: ((id: string) => string) | undefined, showFix: boolean): CriterionView {
@@ -40,10 +43,11 @@ function toView(result: CriterionResult, fixFor: ((id: string) => string) | unde
 }
 
 /** Rapport complet : piliers, puis les critères de la grille de l'audit regroupés par pilier. */
-export async function ReportView({ outcome, fixFor, showSubscores = true, showFix = true, aiAnalysis, webSearch }: ReportViewProps) {
+export async function ReportView({ outcome, fixFor, showSubscores = true, showFix = true, aiAnalysis, webSearch, hideDiagnostics = false }: ReportViewProps) {
   const { locale, t } = await getI18n();
   const grid = localizeGrid(locale, gridForVersion(outcome.gridVersion));
   const byId = new Map(outcome.criteria.map((c) => [c.criterionId, c]));
+  const aiOk = aiAnalysis && aiAnalysis.status === 'ok' ? aiAnalysis : null;
   const recoverable = outcome.criteria.reduce((sum, c) => {
     if (c.state === 'non_verifiable') return sum;
     return sum + Math.max(0, c.max - c.earned);
@@ -51,8 +55,8 @@ export async function ReportView({ outcome, fixFor, showSubscores = true, showFi
   return (
     <div className="cm-rp-report">
       <RenderNotice render={outcome.render} />
-      <WebSearchPanel report={webSearch} />
-      <AiAnalysisPanel analysis={aiAnalysis} />
+      <WebSearchPanel report={webSearch} insights={aiOk?.webInsights} research={aiOk?.webResearch} />
+      <AiAnalysisPanel analysis={aiAnalysis} hideDiagnostics={hideDiagnostics} />
       {showSubscores ? (
         <section aria-labelledby="sous-scores-titre">
           <div className="cm-rp-sectionhead">
@@ -70,6 +74,7 @@ export async function ReportView({ outcome, fixFor, showSubscores = true, showFi
       {grid.pillars.map((pillar) => {
         const rows = grid.criteria.filter((c) => c.pillarId === pillar.id);
         const earned = rows.reduce((s, c) => s + (byId.get(c.id)?.earned ?? 0), 0);
+        const pillarInsights = (aiOk?.pillarInsights ?? []).filter((insight) => insight.pillarId === pillar.id);
         return (
           <section key={pillar.id} className="cm-rp-block" aria-labelledby={`pilier-${pillar.id}`}>
             <div className="cm-rp-block__head">
@@ -84,6 +89,28 @@ export async function ReportView({ outcome, fixFor, showSubscores = true, showFi
               </span>
             </div>
             <p className="cm-rp-block__desc">{t(pillar.summary)}</p>
+            {pillarInsights.length > 0 ? (
+              <div className="cm-stack" style={{ gap: 8 }}>
+                {pillarInsights.map((insight, index) => (
+                  <div key={index} className="cm-ai-item cm-ai-proof">
+                    <span className="cm-ai-item__label">{t("Lecture IA de ce pilier")}</span>
+                    <p className="cm-ai-text">{t(insight.text)}</p>
+                    {insight.sourceUrl && insight.quote ? (
+                      <blockquote className="cm-ai-quote">
+                        <span>« {insight.quote} »</span>
+                        <span className="cm-ai-quote__source">
+                          <a href={insight.sourceUrl} target="_blank" rel="noopener noreferrer">
+                            {insight.sourceUrl}
+                          </a>
+                        </span>
+                      </blockquote>
+                    ) : (
+                      <span className="cm-ai-source">{t("Non mesuré : aucune citation exacte disponible dans les preuves.")}</span>
+                    )}
+                  </div>
+                ))}
+              </div>
+            ) : null}
             <div className="cm-rp-findings">
               {rows.map((def) => {
                 const result = byId.get(def.id);
@@ -94,6 +121,7 @@ export async function ReportView({ outcome, fixFor, showSubscores = true, showFi
           </section>
         );
       })}
+      <ReportLimits outcome={outcome} analysis={aiAnalysis} webSearch={webSearch} />
     </div>
   );
 }

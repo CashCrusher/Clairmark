@@ -1,6 +1,8 @@
 import { getEnv } from '../env';
 import { analyzeOutcomeWithAi, rulesOnlyAnalysis } from '../ai/analysis';
 import type { AiAnalysis } from '../domain';
+import { isLocale, type Locale } from '@/i18n/config';
+import { getAudit } from '../storage/repo';
 import { runAudit } from '../engine/engine';
 import { validatePublicUrl } from '../engine/url';
 import { capturePublicDir, uploadAuditCaptures } from '../storage/supabase-storage';
@@ -47,28 +49,28 @@ async function markJobFailed(auditId: string, error: unknown): Promise<void> {
  * dans la requête sur Vercel. À attendre avec `await` partout : en local la
  * promesse se résout immédiatement, sur Vercel elle se résout à la fin de l'audit.
  */
-export async function scheduleAuditJob(auditId: string, url: string): Promise<void> {
+export async function scheduleAuditJob(auditId: string, url: string, locale?: Locale): Promise<void> {
   if (runsAuditInline()) {
     try {
-      await runAuditJob(auditId, url);
+      await runAuditJob(auditId, url, locale);
     } catch (error) {
       await markJobFailed(auditId, error);
     }
     return;
   }
-  void runAuditJob(auditId, url).catch((error) => {
+  void runAuditJob(auditId, url, locale).catch((error) => {
     void markJobFailed(auditId, error);
   });
 }
 
-export async function startAuditJob(params: { rawUrl: string; ip: string }): Promise<StartAuditResult> {
+export async function startAuditJob(params: { rawUrl: string; ip: string; locale?: Locale }): Promise<StartAuditResult> {
   const checked = validatePublicUrl(params.rawUrl);
   if (!checked.ok) {
     return { ok: false, kind: 'validation', message: checked.message };
   }
 
   const ipHash = hashIp(params.ip);
-  const created = await createAuditWithLimit({ url: checked.url.toString(), ipHash });
+  const created = await createAuditWithLimit({ url: checked.url.toString(), ipHash, locale: params.locale });
   if (!created.ok) {
     return {
       ok: false,
@@ -80,7 +82,7 @@ export async function startAuditJob(params: { rawUrl: string; ip: string }): Pro
 
   const auditId = created.created.audit.id;
   // En local : lancement en arrière-plan. Sur Vercel : attend la fin dans la requête.
-  await scheduleAuditJob(auditId, checked.url.toString());
+  await scheduleAuditJob(auditId, checked.url.toString(), params.locale);
 
   return { ok: true, auditId };
 }
@@ -110,7 +112,7 @@ async function acquireAuditSlot(): Promise<() => void> {
   };
 }
 
-export async function runAuditJob(auditId: string, url: string): Promise<void> {
+export async function runAuditJob(auditId: string, url: string, localeOverride?: Locale): Promise<void> {
   const env = getEnv();
   const release = await acquireAuditSlot();
   try {
@@ -168,8 +170,13 @@ export async function runAuditJob(auditId: string, url: string): Promise<void> {
     const ruleDurationMs = Date.now() - startedAt;
     if (result.ok) {
       const aiStartedAt = Date.now();
+      const storedLocale = localeOverride ?? (await getAudit(auditId).catch(() => null))?.locale;
+      const locale: Locale = storedLocale && isLocale(storedLocale) ? storedLocale : 'en';
+      // L'IA (lecture des pages clés, recherche web complémentaire, synthèse) reste
+      // dans le budget temps de l'audit pour ne pas dépasser la limite de la fonction.
+      const aiBudgetMs = deadlineAt ? Math.max(8_000, Math.min(60_000, deadlineAt - Date.now() - 5_000)) : undefined;
       try {
-        aiAnalysis = await analyzeOutcomeWithAi(result.outcome);
+        aiAnalysis = await analyzeOutcomeWithAi(result.outcome, { locale, analysisTimeoutMs: aiBudgetMs });
       } catch (error) {
         aiAnalysis = rulesOnlyAnalysis(
           `Erreur interne pendant l’analyse IA : ${error instanceof Error ? error.message : String(error)}`,

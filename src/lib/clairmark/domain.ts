@@ -196,12 +196,14 @@ export interface SiteDigest {
   pages: SiteDigestPage[];
 }
 
+export type WebSearchConfidence = 'high' | 'medium' | 'low';
+
 export interface WebSearchHit {
   url: string;
   title: string;
   snippet: string;
   /** Type de source d'après le domaine. */
-  platform: 'trustpilot' | 'g2' | 'capterra' | 'producthunt' | 'google' | 'linkedin' | 'presse' | 'mention';
+  platform: 'trustpilot' | 'g2' | 'capterra' | 'producthunt' | 'google' | 'appstore' | 'linkedin' | 'crunchbase' | 'wikipedia' | 'social' | 'presse' | 'mention';
   platformLabel: string;
   /** Statut HTTP de la page vérifiée (ou « erreur »). */
   httpStatus: number | 'erreur';
@@ -215,6 +217,28 @@ export interface WebSearchHit {
   rating?: string;
   /** Nombre d'avis externes si lisible (ex. 320). */
   reviewCount?: number;
+  /** Niveau de confiance de la trace : page chargée + domaine (haute), nom seul ou accès bloqué (moyenne), extrait seul (faible). */
+  confidence?: WebSearchConfidence;
+}
+
+/** Existence et ancienneté du domaine lues via RDAP (source publique gratuite). */
+export interface WebDomainInfo {
+  domain: string;
+  sourceUrl: string;
+  checkedAt: ISODate;
+  status: 'ok' | 'indisponible' | 'erreur';
+  registeredAt?: string;
+  ageYears?: number;
+  registrar?: string;
+  note: string;
+}
+
+/** Résultat trouvé par le moteur mais dont l'identité n'a pas pu être confirmée. */
+export interface WebSearchUnverified {
+  url: string;
+  platformLabel: string;
+  status: number | 'erreur';
+  reason: string;
 }
 
 export interface WebSearchReport {
@@ -230,6 +254,12 @@ export interface WebSearchReport {
   summary: string;
   /** Erreurs de recherche (moteur bloqué, délai) pour rester honnête. */
   searchErrors: string[];
+  /** Domaine : date d'enregistrement et ancienneté (RDAP), ou raison honnête si indisponible. */
+  domainInfo?: WebDomainInfo;
+  /** Liens trouvés mais dont l'identité ou le chargement n'a pas pu être confirmé. */
+  unverified?: WebSearchUnverified[];
+  /** Vrai si le rapport vient du cache (recherche non rejouée). */
+  cached?: boolean;
 }
 
 export interface AiProofFinding {
@@ -258,6 +288,81 @@ export interface AiQualitativeAnalysis {
   unprovenPromises: AiProofFinding[];
   /** Ce qui manque pour décider d'acheter, classé par impact décroissant. */
   decisionGaps: AiProofFinding[];
+}
+
+export type AiAngleId =
+  | 'promise_clarity'
+  | 'message_coherence'
+  | 'social_proof_quality'
+  | 'people_company_credibility'
+  | 'tone'
+  | 'conversion_friction'
+  | 'grid_gaps';
+
+/** Constat multi-angles : sourcé (citation exacte) ou « non mesuré » (aucun point, aucune invention). */
+export interface AiAngleFinding extends AiProofFinding {
+  angle: AiAngleId;
+}
+
+export type AiExtraProofKind =
+  | 'testimonial'
+  | 'case_study'
+  | 'rating'
+  | 'legal_mention'
+  | 'guarantee'
+  | 'certification'
+  | 'press'
+  | 'social_profile'
+  | 'other';
+
+/** Preuve supplémentaire relevée par l'IA : toujours vérifiée par citation exacte. */
+export interface AiExtraProof extends AiProofFinding {
+  kind: AiExtraProofKind;
+  criterionId?: string;
+}
+
+export interface AiSynthesis {
+  overview: AiCitation;
+  strengths: AiCitation[];
+  weaknesses: AiCitation[];
+  /** Ce qui coûte des points, rattaché aux critères perdus. */
+  costliest: AiCitation[];
+}
+
+export interface AiPillarInsight extends AiProofFinding {
+  pillarId: string;
+}
+
+export interface AiWebInsight extends AiProofFinding {
+  checkedAt?: ISODate;
+  confidence?: WebSearchConfidence;
+}
+
+export interface AiPageReadingFinding {
+  angle: AiAngleId;
+  text: string;
+  refs: string[];
+  /** Citation exacte copiée du texte de la page. */
+  quote: string;
+  severity: 'high' | 'medium' | 'low';
+}
+
+export interface AiPageReading {
+  url: string;
+  role: PageRole;
+  title: string;
+  readAt: ISODate;
+  findings: AiPageReadingFinding[];
+  missing: string[];
+  provider: string;
+  model: string;
+}
+
+export interface AiWebResearch {
+  searchedAt: ISODate;
+  queries: string[];
+  hits: WebSearchHit[];
+  errors: string[];
 }
 
 export interface AuditOutcome {
@@ -415,6 +520,8 @@ export interface Audit {
   ruleDurationMs?: number;
   /** Type de site retenu pour la pondération de la grille v4. */
   siteType?: 'saas' | 'ecommerce' | 'agence' | 'local' | 'generic';
+  /** Langue de rédaction demandée pour le rapport IA (anglais par défaut). */
+  locale?: 'fr' | 'en' | 'he';
   /** Analyse qualitative par IA (commentaire uniquement, ne modifie jamais le score). */
   aiAnalysis?: AiAnalysis;
   /** Recherche en ligne réelle (URL, date, statut HTTP, vérification d'identité). */
@@ -464,6 +571,24 @@ export interface AiAnalysisOk {
   actionPlan: AiActionItem[];
   /** Analyse qualitative sourcée (absente des analyses IA de l'étape 15). */
   qualitative?: AiQualitativeAnalysis;
+  /** Synthèse rédigée : vue d'ensemble, points forts, points faibles, ce qui coûte des points. */
+  synthesis?: AiSynthesis;
+  /** Lecture multi-angles du site, chaque constat sourcé ou marqué « non mesuré ». */
+  angles?: AiAngleFinding[];
+  /** Preuves supplémentaires relevées et vérifiées par citation exacte (aucun point ajouté au score). */
+  extraProofs?: AiExtraProof[];
+  /** Lecture IA par pilier de la grille, avec citation exacte. */
+  pillarInsights?: AiPillarInsight[];
+  /** Ce que dit le web, sourcé et daté. */
+  webInsights?: AiWebInsight[];
+  /** Lecture IA page par page (pages clés découpées : accueil, tarifs, clients, à propos). */
+  pageReadings?: AiPageReading[];
+  /** Recherche web complémentaire lancée par l'IA (hors score, sources datées). */
+  webResearch?: AiWebResearch;
+  /** Pages clés qui n'ont pas pu être lues par l'IA (limite de temps, réponse invalide). */
+  pageReadingFailures?: string[];
+  /** Nombre de constats IA sans citation vérifiée : écartés et marqués non mesurés. */
+  droppedUnsourced?: number;
 }
 
 export interface AiAnalysisRulesOnly {

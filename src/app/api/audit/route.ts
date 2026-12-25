@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { LOCALE_HEADER, isLocale } from '@/i18n/config';
 import { clientIpFromHeaders, startAuditJob } from '@/lib/clairmark/server/audit-service';
 
 export const runtime = 'nodejs';
@@ -20,7 +21,9 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: 'Saisissez l’adresse de votre site, par exemple exemple.fr.' }, { status: 400 });
   }
   try {
-    const result = await startAuditJob({ rawUrl, ip: clientIpFromHeaders(request.headers) });
+    const rawLocale = request.headers.get(LOCALE_HEADER);
+    const locale = isLocale(rawLocale) ? rawLocale : undefined;
+    const result = await startAuditJob({ rawUrl, ip: clientIpFromHeaders(request.headers), locale });
     if (!result.ok) {
       return NextResponse.json(
         { error: result.message, kind: result.kind, retryAfterMinutes: result.retryAfterMinutes },

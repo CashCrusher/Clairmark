@@ -4,6 +4,7 @@ import type { Metadata } from 'next';
 import { LocalizedLink as Link } from '@/components/LocalizedLink';
 import { notFound, redirect } from 'next/navigation';
 import { buttonClass } from '@/components/Button';
+import { PublicReportInsights } from '@/components/PublicReportInsights';
 import { SiteShell } from '@/components/SiteHeader';
 import type { PageRole } from '@/lib/clairmark/domain';
 import { ALL_CRITERIA_BY_ID, gridForVersion } from '@/lib/clairmark/grid-registry';
@@ -225,6 +226,9 @@ export default async function PublicReportPage({
             })}
           </ul>
         </section>
+
+        {/* Contenu de lecture seule : synthèse IA, web, limites. Sans correctif ni plan payant. */}
+        <PublicReportInsights outcome={outcome} analysis={audit.aiAnalysis} webSearch={audit.webSearch} />
 
         {/* Pages analysées et méthode */}
         <section className="cm-rp-card cm-rp-card--mint" aria-labelledby="pages-titre">

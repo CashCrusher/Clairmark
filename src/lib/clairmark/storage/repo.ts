@@ -157,6 +157,8 @@ export async function createAuditWithLimit(params: {
   url: string;
   ipHash: string;
   now?: Date;
+  /** Langue de rédaction du rapport IA (anglais par défaut). */
+  locale?: 'fr' | 'en' | 'he';
 }): Promise<{ ok: true; created: CreateAuditResult } | { ok: false; limit: RateLimitResult }> {
   const now = params.now ?? new Date();
   const checked = validatePublicUrl(params.url);
@@ -218,6 +220,7 @@ export async function createAuditWithLimit(params: {
       topBrakes: [],
       pages: [],
       ipHash: params.ipHash,
+      ...(params.locale ? { locale: params.locale } : {}),
       progress: { step: 'validation', stepIndex: 0, stepCount: 7, detail: 'Audit en file d’attente' },
     };
     const report: Report = {

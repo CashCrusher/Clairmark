@@ -3877,3 +3877,24 @@ textarea.cm-input {
 }
 
 /* Étape 16 : styles de la recherche en ligne et des citations qualitatives. */
+
+/* Rapport détaillé : lecture IA multi-angles, pages clés, limites, domaine */
+.cm-web-domain {
+  margin: 0;
+}
+.cm-ai-page-reading {
+  border: 1px solid var(--line, #e5e7eb);
+  border-radius: 10px;
+  padding: 10px 12px;
+}
+.cm-ai-page-reading > summary {
+  cursor: pointer;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.cm-ai-page-reading > summary code {
+  font-weight: 400;
+}
+.cm-report-limits {
+  margin-top: 8px;
+}

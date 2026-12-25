@@ -7,6 +7,7 @@ import { AdvicePlan } from '@/components/AdvicePlan';
 import { AuditLauncher } from '@/components/AuditLauncher';
 import { buttonClass } from '@/components/Button';
 import { Card } from '@/components/Card';
+import { PricingCards } from '@/components/PricingCards';
 import { ReportView } from '@/components/ReportView';
 import { SiteShell } from '@/components/SiteHeader';
 import { buildAdvicePlan } from '@/lib/clairmark/advice';
@@ -246,6 +247,8 @@ export default async function AuditResultPage({ params }: { params: Promise<{ id
           </>
         ) : null}
 
+        {!access.authenticated ? <PricingCards context="onboarding" currentPlan="gratuit" auditId={audit.id} /> : null}
+
         {access.authenticated ? (
           <section aria-labelledby="rapport-complet-titre" data-testid="full-report">
             <div className="cm-rp-sectionhead">
@@ -291,7 +294,7 @@ export default async function AuditResultPage({ params }: { params: Promise<{ id
                 {t("Le plan d’action personnalisé, les correctifs concrets et le widget auto-actualisé sont inclus dans les offres Pro et Agence.")}{' '}
               </p>
               <div className="cm-rp-row">
-                <Link href="/tarifs" className={buttonClass('primary', 'sm')}>{t("Voir les offres et tarifs")}</Link>
+                <Link href="/app/facturation" className={buttonClass('primary', 'sm')}>{t("Voir les offres")}</Link>
                 <Link href={privateHref ?? '/app'} className={buttonClass('secondary', 'sm')}>{t("Ouvrir mon espace")}</Link>
               </div>
             </div>

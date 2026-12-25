@@ -3,16 +3,20 @@
 
 import { useT } from '@/i18n/client';
 import { useActionState, useCallback, useEffect, useRef, useState } from 'react';
+import { useRouter } from 'next/navigation';
 import { Button } from './Button';
-import { Field } from './Field';
+import { Field, FieldShell } from './Field';
 import {
   changePasswordAction,
   deleteAccountAction,
+  renewWidgetKeyStateAction,
   updateNameAction,
+  updateOrganizationAction,
   type AccountFormState,
 } from '@/lib/clairmark/server/account-actions';
 import { addSiteAction, type SiteFormState } from '@/lib/clairmark/server/site-actions';
 import type { AuditProgress, AuditStatus } from '@/lib/clairmark/domain';
+import { AUDIT_STEPS } from '@/lib/clairmark/steps';
 import { formatAuditDate } from '@/lib/clairmark/scoring';
 
 /* ------------------------------- Ajout de site ---------------------------- */
@@ -55,20 +59,10 @@ export function AddSiteForm({ csrf, quotaReached, maxSites }: { csrf: string; qu
 
 /* ----------------------------- Relance d'audit ---------------------------- */
 
-const PHASES: { label: string; steps: number[] }[] = [
-  { label: 'Lecture', steps: [0, 1, 2] },
-  { label: 'Rendu', steps: [3] },
-  { label: 'Analyse', steps: [4, 5] },
-  { label: 'Rapport', steps: [6] },
-];
-
+/** Étape réelle de l'audit (mêmes libellés que l'écran d'attente), sans durée inventée. */
 function phaseFromProgress(progress: AuditProgress | null): { index: number; label: string } {
-  const stepIndex = progress?.stepIndex ?? 0;
-  const index = Math.max(
-    0,
-    PHASES.findIndex((phase) => phase.steps.includes(stepIndex)),
-  );
-  return { index, label: PHASES[index]?.label ?? 'Lecture' };
+  const stepIndex = Math.max(0, Math.min(AUDIT_STEPS.length - 1, progress?.stepIndex ?? 0));
+  return { index: stepIndex, label: AUDIT_STEPS[stepIndex]?.label ?? 'Analyse en cours' };
 }
 
 export function RelaunchButton({
@@ -87,7 +81,7 @@ export function RelaunchButton({
   const [running, setRunning] = useState(Boolean(activeAuditId));
   const [starting, setStarting] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [phase, setPhase] = useState<{ index: number; label: string }>({ index: 0, label: 'Lecture' });
+  const [phase, setPhase] = useState<{ index: number; label: string }>({ index: 0, label: AUDIT_STEPS[0]?.label ?? 'Analyse en cours' });
   const busyRef = useRef(false);
 
   const start = useCallback(async () => {
@@ -96,7 +90,7 @@ export function RelaunchButton({
     busyRef.current = true;
     setStarting(true);
     setError(null);
-    setPhase({ index: 0, label: 'Lecture' });
+    setPhase({ index: 0, label: AUDIT_STEPS[0]?.label ?? 'Analyse en cours' });
     try {
       const res = await fetch(`/api/app/sites/${siteId}/audits`, {
         method: 'POST',
@@ -170,13 +164,13 @@ export function RelaunchButton({
         aria-busy={running || starting}
         data-testid={`relaunch-${siteId}`}
       >
-        {running ? `Audit en cours · ${phase.label}` : starting ? t("Lancement…") : t("Relancer l’audit")}
+        {running ? `${t('Audit en cours')} · ${t(phase.label)}` : starting ? t("Lancement…") : t("Relancer l’audit")}
       </button>
       {running ? (
         <ol className="cm-relaunch__phases" aria-label={t("Progression de l’audit")}>
-          {PHASES.map((item, index) => (
+          {AUDIT_STEPS.map((item, index) => (
             <li
-              key={item.label}
+              key={item.id}
               className={index < phase.index ? 'is-done' : index === phase.index ? 'is-current' : ''}
               aria-current={index === phase.index ? 'step' : undefined}
             >
@@ -435,6 +429,110 @@ export function ChangePasswordForm({ csrf }: { csrf: string }) {
       </div>
     </form>
   );
+}
+
+export function UpdateOrganizationForm({
+  csrf,
+  orgName,
+  primarySiteId,
+  sites,
+}: {
+  csrf: string;
+  orgName: string;
+  primarySiteId: string | null;
+  sites: { id: string; domain: string }[];
+}) {
+  const t = useT();
+  const [state, action, pending] = useActionState(updateOrganizationAction, accountInitial);
+  return (
+    <form action={action} className="cm-stack" style={{ gap: 12 }} noValidate>
+      <input type="hidden" name="csrf" value={csrf} />
+      <AccountNotice state={state} />
+      <Field
+        id="org-name"
+        name="orgName"
+        type="text"
+        label={t("Nom de l’organisation")}
+        hint={t("Affiché dans votre espace et sur les futures pages à votre marque.")}
+        defaultValue={orgName}
+        autoComplete="organization"
+        required
+      />
+      <FieldShell
+        id="org-primary-site"
+        label={t("Site suivi mis en avant")}
+        hint={t("Le site dont la courbe de score s’affiche en premier sur la vue d’ensemble.")}
+      >
+        <select id="org-primary-site" name="primarySiteId" className="cm-input" defaultValue={primarySiteId ?? ''}>
+          <option value="">{t("Aucun site mis en avant")}</option>
+          {sites.map((site) => (
+            <option key={site.id} value={site.id}>
+              {site.domain}
+            </option>
+          ))}
+        </select>
+      </FieldShell>
+      <div>
+        <Button type="submit" size="sm" disabled={pending} data-testid="org-save">
+          {pending ? t("Enregistrement…") : t("Enregistrer l’organisation")}
+        </Button>
+      </div>
+    </form>
+  );
+}
+
+export function RenewWidgetKeyForm({ csrf, siteId, domain }: { csrf: string; siteId: string; domain: string }) {
+  const t = useT();
+  const [state, action, pending] = useActionState(renewWidgetKeyStateAction, accountInitial);
+  return (
+    <form action={action} className="cm-stack" style={{ gap: 8 }}>
+      <input type="hidden" name="csrf" value={csrf} />
+      <input type="hidden" name="siteId" value={siteId} />
+      <AccountNotice state={state} />
+      <div>
+        <Button type="submit" variant="ghost" size="sm" disabled={pending} data-testid={`renew-widget-key-${siteId}`}>
+          {pending ? t("Renouvellement…") : t('Renouveler la clé de {domain}', { domain })}
+        </Button>
+      </div>
+    </form>
+  );
+}
+
+/** Rafraîchit la page dès qu'un audit suivi se termine (progression réelle côté serveur). */
+export function AuditAutoRefresh({ auditId, done }: { auditId: string; done?: boolean }) {
+  const router = useRouter();
+  useEffect(() => {
+    if (done || !auditId) return;
+    let cancelled = false;
+    let timer: ReturnType<typeof setTimeout> | null = null;
+    let failures = 0;
+    const poll = async () => {
+      try {
+        const res = await fetch(`/api/audit/${auditId}`, { cache: 'no-store' });
+        if (cancelled) return;
+        if (res.ok) {
+          failures = 0;
+          const data = (await res.json()) as { status?: AuditStatus };
+          if (data.status === 'termine' || data.status === 'erreur') {
+            router.refresh();
+            return;
+          }
+        } else {
+          failures += 1;
+        }
+      } catch {
+        failures += 1;
+      }
+      if (cancelled || failures >= 8) return;
+      timer = setTimeout(poll, 1500);
+    };
+    timer = setTimeout(poll, 1200);
+    return () => {
+      cancelled = true;
+      if (timer) clearTimeout(timer);
+    };
+  }, [auditId, done, router]);
+  return null;
 }
 
 export function DeleteAccountForm({ csrf, email }: { csrf: string; email: string }) {

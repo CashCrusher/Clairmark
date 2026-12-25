@@ -8,6 +8,7 @@ import type {
   Organization,
   Report,
   Site,
+  Subscription,
   User,
   WidgetConfig,
 } from '../domain';
@@ -150,6 +151,58 @@ export async function updateAccountLocale(userId: string, locale: 'en' | 'fr' | 
     user.locale = locale;
     user.updatedAt = new Date().toISOString();
   });
+}
+
+/** Enregistre le nom de l'organisation et, si fourni, le site suivi mis en avant. */
+export async function updateOrganizationSettings(
+  orgId: string,
+  params: { name?: string; primarySiteId?: string | null },
+): Promise<{ ok: boolean; message?: string }> {
+  return updateDb((db) => {
+    const org = db.organizations.find((o) => o.id === orgId);
+    if (!org) return { ok: false, message: 'Compte introuvable.' };
+    if (params.name !== undefined) {
+      const name = params.name.trim();
+      if (name.length < 2 || name.length > 80) {
+        return { ok: false, message: 'Indiquez un nom d’organisation (2 caractères minimum).' };
+      }
+      org.name = name;
+    }
+    if (params.primarySiteId !== undefined) {
+      if (params.primarySiteId === null || params.primarySiteId === '') {
+        org.primarySiteId = null;
+      } else {
+        const site = db.sites.find((s) => s.id === params.primarySiteId && s.organizationId === orgId);
+        if (!site) return { ok: false, message: 'Site introuvable dans votre espace.' };
+        org.primarySiteId = site.id;
+      }
+    }
+    org.updatedAt = new Date().toISOString();
+    return { ok: true };
+  });
+}
+
+/** Abonnement Whop le plus récent de l'organisation (pour la page Abonnement). */
+export async function getSubscriptionForOrg(orgId: string): Promise<Subscription | null> {
+  const db = await readDb();
+  const list = db.subscriptions
+    .filter((s) => s.organizationId === orgId)
+    .sort((a, b) => new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime());
+  return list[0] ?? null;
+}
+
+/** Retrouve un audit de l'organisation (avec son site et son rapport public). */
+export async function findAuditForOrg(
+  orgId: string,
+  auditId: string,
+): Promise<{ audit: Audit; site: Site; report: Report | null } | null> {
+  const db = await readDb();
+  const audit = db.audits.find((a) => a.id === auditId);
+  if (!audit) return null;
+  const site = db.sites.find((s) => s.id === audit.siteId && s.organizationId === orgId);
+  if (!site) return null;
+  const report = db.reports.find((r) => r.auditId === audit.id) ?? null;
+  return { audit, site, report };
 }
 
 export async function updateAccountName(userId: string, name: string): Promise<void> {

@@ -70,6 +70,21 @@ export const PLANS: Record<PlanId, PlanLimits> = {
   },
 };
 
+export const FREE_FEATURES = [
+  'Jusqu’à 3 sites suivis',
+  'Rapport complet : score sur 100, 7 piliers, 23 critères détaillés',
+  'Chaque preuve citée et le plan d’action',
+  'Historique des audits et comparaison par pilier',
+  'Rapport public, badge daté et widget statique',
+] as const;
+
+/** Contenu des cartes d’offres, partagé par les vues de pricing du tableau de bord et de l’onboarding. */
+export const PLAN_FEATURES: Record<PlanId, readonly string[]> = {
+  gratuit: [...FREE_FEATURES],
+  pro: [...PRO_FEATURES, 'Tout le gratuit, avec le rapport complet à chaque audit'],
+  agence: [...AGENCE_FEATURES, 'Tout le gratuit, avec le rapport complet à chaque audit'],
+};
+
 export const DEFAULT_PLAN: PlanId = 'gratuit';
 
 export function planFor(plan: string | null | undefined): PlanLimits {

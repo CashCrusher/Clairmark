@@ -144,10 +144,12 @@ export function AuditLauncher({ initialUrl = '', resumeAuditId }: AuditLauncherP
           <span className="cm-eyebrow">{t("Analyse en cours")}</span>
           <h2 className="cm-wait__title">{t("Nous lisons votre site, sans rien y modifier.")}</h2>
           <p className="cm-wait__detail">
-            {progress.detail || currentLabel}{t(". Quelques secondes suffisent : quatre pages au maximum sont lues.")}{' '}</p>
+            {t("Étape en cours :")}{' '}<strong>{t(currentLabel)}</strong>. {progress.detail ? `${t(progress.detail)}. ` : ''}
+            {t("Chaque étape s’affiche dès qu’elle commence : la progression suit l’état réel de l’audit, sans durée inventée. Votre audit continue même si vous fermez cette page.")}
+          </p>
           <div>
             <div className="cm-wait__pct">
-              <span>{currentLabel}</span>
+              <span>{t(currentLabel)}</span>
               <span className="cm-tnum">{pct} %</span>
             </div>
             <div
@@ -172,13 +174,17 @@ export function AuditLauncher({ initialUrl = '', resumeAuditId }: AuditLauncherP
             const state =
               phase === 'starting' ? (index === 0 ? 'current' : 'todo') : index < stepIndex ? 'done' : index === stepIndex ? 'current' : 'todo';
             return (
-              <li key={step.id} className={state === 'done' ? 'is-done' : state === 'current' ? 'is-current' : ''}>
+              <li
+                key={step.id}
+                className={state === 'done' ? 'is-done' : state === 'current' ? 'is-current' : ''}
+                aria-current={state === 'current' ? 'step' : undefined}
+              >
                 <span className="cm-waitsteps__icon" aria-hidden="true">
                   {state === 'done' ? '✓' : String(index + 1)}
                 </span>
-                <span>
+                <span className="cm-waitsteps__label">
                   {t(step.label)}
-                  {state === 'current' ? <span className="cm-visually-hidden"> {t("(en cours)")}</span> : null}
+                  {state === 'current' ? <span className="cm-waitsteps__state"> · {t('en cours')}</span> : null}
                   {state === 'done' ? <span className="cm-visually-hidden"> {t("(terminé)")}</span> : null}
                 </span>
               </li>

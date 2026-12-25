@@ -2,7 +2,7 @@ import { getI18n, getT } from '@/i18n/server';
 import type { Metadata } from 'next';
 import { LocalizedLink as Link } from '@/components/LocalizedLink';
 import { notFound } from 'next/navigation';
-import { ChecklistToggle, CopyBadgeButton, CopyCodeButton, PlanProgress, RelaunchButton } from '@/components/AppForms';
+import { AuditAutoRefresh, ChecklistToggle, CopyBadgeButton, CopyCodeButton, PlanProgress, RelaunchButton } from '@/components/AppForms';
 import { EvidenceList } from '@/components/EvidenceList';
 import { ReportView } from '@/components/ReportView';
 import { WidgetCustomizer } from '@/components/WidgetCustomizer';
@@ -190,6 +190,8 @@ export default async function AppSitePage({ params }: { params: Promise<{ id: st
         <RelaunchButton siteId={site.id} csrf={csrf} activeAuditId={inProgress?.id ?? null} size="md" />
       </header>
 
+      {inProgress ? <AuditAutoRefresh auditId={inProgress.id} /> : null}
+
       {inProgress ? (
         <section className="cm-notice cm-notice--info" role="status" aria-live="polite">
           <strong>{t("Audit en cours.")}</strong> {t("La progression réelle s’affiche à côté du bouton (lecture, rendu, analyse, rapport). La page se met à jour dès qu’il se termine.")}{' '}</section>
@@ -326,7 +328,7 @@ export default async function AppSitePage({ params }: { params: Promise<{ id: st
                 {t("Le plan d’action personnalisé, les correctifs concrets et le widget auto-actualisé sont inclus dans les offres Pro et Agence.")}{' '}
               </p>
               <div className="cm-row" style={{ gap: 8, flexWrap: 'wrap' }}>
-                <Link href="/tarifs" className="cm-btn cm-btn--primary cm-btn--sm">{t("Voir les offres et tarifs")}</Link>
+                <Link href="/app/facturation" className="cm-btn cm-btn--primary cm-btn--sm">{t("Voir les offres")}</Link>
               </div>
             </section>
           )}

@@ -330,6 +330,8 @@ export interface Organization {
   slug: string;
   ownerUserId: ID | null;
   plan: 'gratuit' | 'pro' | 'agence';
+  /** Site suivi mis en avant dans l’espace (paramètres de l’organisation). */
+  primarySiteId?: ID | null;
   createdAt: ISODate;
   updatedAt: ISODate;
 }

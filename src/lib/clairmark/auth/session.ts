@@ -12,6 +12,10 @@ import { createSupabaseServer } from '../supabase/server';
 export interface AuthContext {
   user: User;
   organization: Organization;
+  /** Fournisseurs Supabase Auth liés au compte (ex. « email », « google »). */
+  providers: string[];
+  /** Vrai si le compte possède une connexion par mot de passe (Supabase Auth). */
+  hasPassword: boolean;
 }
 
 function metadataName(user: { email?: string | null; user_metadata?: Record<string, unknown> | null }): string {
@@ -34,7 +38,19 @@ export async function getAuthContext(): Promise<AuthContext | null> {
       email: data.user.email,
       name: metadataName(data.user),
     });
-    return { user: account.user, organization: account.organization };
+    const providers = new Set<string>();
+    const metaProviders = data.user.app_metadata?.providers;
+    if (Array.isArray(metaProviders)) {
+      for (const provider of metaProviders) if (typeof provider === 'string') providers.add(provider);
+    }
+    if (Array.isArray(data.user.identities)) {
+      for (const identity of data.user.identities) {
+        if (identity && typeof identity.provider === 'string') providers.add(identity.provider);
+      }
+    }
+    if (providers.size === 0) providers.add('email');
+    const list = Array.from(providers);
+    return { user: account.user, organization: account.organization, providers: list, hasPassword: list.includes('email') };
   } catch (error) {
     console.error('[clairmark] lecture de la session Supabase impossible', error);
     return null;

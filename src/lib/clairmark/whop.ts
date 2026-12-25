@@ -22,6 +22,9 @@ export const WHOP_CHECKOUT_URLS: Record<WhopPlan, string> = {
   agence: 'https://whop.com/checkout/ch_Lejy1QOyPEkSf3x/',
 };
 
+/** Espace membre Whop : gestion et résiliation de l'abonnement en cours. */
+export const WHOP_HUB_URL = 'https://whop.com/hub/';
+
 export const WHOP_PAYMENT_MENTION = 'Paiement sécurisé par Whop, résiliable, sans engagement.';
 
 /** Mention obligatoire à côté des prix : ils sont affichés hors taxes. */

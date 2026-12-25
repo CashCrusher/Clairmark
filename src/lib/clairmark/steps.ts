@@ -14,7 +14,7 @@ export const AUDIT_STEPS: AuditStepInfo[] = [
   { id: 'accueil', label: 'Lecture de la page d’accueil' },
   { id: 'pages', label: 'Lecture des pages utiles' },
   { id: 'liens', label: 'Contrôle des liens' },
-  { id: 'analyse', label: 'Analyse des preuves' },
+  { id: 'analyse', label: 'Vérification des preuves' },
   { id: 'score', label: 'Calcul du score' },
 ];
 

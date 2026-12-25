@@ -2,10 +2,11 @@
 
 import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
+import { revalidatePath } from 'next/cache';
 import { verifyCsrfFromFormData } from '../auth/csrf';
 import { validatePassword } from '../auth/password';
 import { getAuthContext } from '../auth/session';
-import { deleteAccount, updateAccountLocale, updateAccountName } from '../storage/account-repo';
+import { deleteAccount, renewWidgetKey, updateAccountLocale, updateAccountName, updateOrganizationSettings } from '../storage/account-repo';
 import { LOCALE_COOKIE, isLocale, type Locale } from '@/i18n/config';
 import { deleteAuditCaptures } from '../storage/supabase-storage';
 import { createSupabaseAdmin, createSupabasePasswordCheck, createSupabaseServer } from '../supabase/server';
@@ -51,6 +52,37 @@ export async function updateNameAction(_prev: AccountFormState, formData: FormDa
     // Le profil applicatif est déjà enregistré.
   }
   return { notice: 'Nom enregistré.' };
+}
+
+export async function updateOrganizationAction(_prev: AccountFormState, formData: FormData): Promise<AccountFormState> {
+  if (!(await verifyCsrfFromFormData(formData))) return { error: 'Session de formulaire expirée. Rechargez la page.' };
+  const auth = await getAuthContext();
+  if (!auth) return { error: 'Vous devez être connecté.' };
+  const name = String(formData.get('orgName') ?? '').trim();
+  const primarySiteId = String(formData.get('primarySiteId') ?? '').trim();
+  const result = await updateOrganizationSettings(auth.organization.id, {
+    name,
+    primarySiteId: primarySiteId === '' ? null : primarySiteId,
+  });
+  if (!result.ok) return { error: result.message ?? 'Enregistrement impossible.' };
+  revalidatePath('/app', 'layout');
+  revalidatePath('/app/parametres');
+  return { notice: 'Organisation enregistrée.' };
+}
+
+export async function renewWidgetKeyStateAction(_prev: AccountFormState, formData: FormData): Promise<AccountFormState> {
+  if (!(await verifyCsrfFromFormData(formData))) return { error: 'Session de formulaire expirée. Rechargez la page.' };
+  const auth = await getAuthContext();
+  if (!auth) return { error: 'Vous devez être connecté.' };
+  const siteId = String(formData.get('siteId') ?? '').trim();
+  if (!siteId) return { error: 'Site introuvable dans votre espace.' };
+  const key = await renewWidgetKey(auth.organization.id, siteId);
+  if (!key) return { error: 'Le renouvellement de la clé widget est réservé aux offres Pro et Agence.' };
+  revalidatePath('/app', 'layout');
+  revalidatePath('/app/parametres');
+  revalidatePath('/app/widgets');
+  revalidatePath(`/app/sites/${siteId}`);
+  return { notice: 'Nouvelle clé widget générée. L’ancienne clé est invalidée.' };
 }
 
 export async function changePasswordAction(_prev: AccountFormState, formData: FormData): Promise<AccountFormState> {

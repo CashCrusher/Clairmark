@@ -22,6 +22,7 @@ import {
 } from '@/lib/clairmark/ai/analysis';
 import { validateJsonSchema, type JsonSchema } from '@/lib/clairmark/ai/schema';
 import type { AiPageReading, AuditOutcome, SiteDigest, WebSearchReport } from '@/lib/clairmark/domain';
+import { resetProviderStatesForTests } from '@/lib/clairmark/ai/state-store';
 import { EXAMPLE_OUTCOME } from '@/lib/clairmark/example';
 import {
   buildQueries,
@@ -306,6 +307,84 @@ describe('Réponses partielles et repli sur les règles seules', () => {
     expect(analysis.synthesis?.costliest.length).toBeGreaterThan(0);
     expect(analysis.angles).toHaveLength(5);
   });
+
+  it('chaîne réelle : Google en délai dépassé, OpenRouter (modèle par défaut actuel) rédige la synthèse, sans cooldown', async () => {
+    const outcome = outcomeWithDigest();
+    await resetProviderStatesForTests();
+    const env = {
+      CLAIRMARK_AI_POLLINATIONS: '0',
+      GOOGLE_AI_STUDIO_API_KEY: 'test-google',
+      OPENROUTER_API_KEY: 'test-openrouter',
+      OPENROUTER_MODEL: 'nvidia/nemotron-3.5-lightning:free',
+    } as unknown as NodeJS.ProcessEnv;
+    const seen: Array<{ url: string; body: Record<string, unknown> }> = [];
+    const fetchImpl = (async (input: RequestInfo | URL, init?: RequestInit) => {
+      const url = String(input);
+      let parsed: Record<string, unknown> = {};
+      try {
+        parsed = JSON.parse(String(init?.body ?? '{}')) as Record<string, unknown>;
+      } catch {
+        parsed = {};
+      }
+      seen.push({ url, body: parsed });
+      if (url.includes('generativelanguage')) {
+        return await new Promise<Response>((_, reject) => {
+          init?.signal?.addEventListener('abort', () => {
+            const error = new Error('aborted');
+            error.name = 'AbortError';
+            reject(error);
+          });
+        });
+      }
+      if (url.includes('openrouter')) {
+        return new Response(JSON.stringify({ choices: [{ message: { content: JSON.stringify(synthesisData(outcome)) } }] }), {
+          status: 200,
+          headers: { 'content-type': 'application/json' },
+        });
+      }
+      throw new Error(`fournisseur inattendu : ${url}`);
+    }) as typeof fetch;
+
+    const before = outcome.score;
+    const analysis = await analyzeOutcomeWithAi(outcome, {
+      env,
+      fetchImpl,
+      timeoutMs: 200,
+      skipWebResearch: true,
+      locale: 'en',
+    });
+    expect(analysis.status).toBe('ok');
+    if (analysis.status !== 'ok') return;
+    expect(analysis.provider).toBe('openrouter');
+    expect(analysis.model).toBe('google/gemma-4-31b-it:free');
+    expect(outcome.score).toBe(before);
+    const googleCall = seen.find((c) => c.url.includes('generativelanguage'));
+    // Le dernier appel OpenRouter est la synthèse (après les lectures de pages).
+    const openrouterCall = [...seen].reverse().find((c) => c.url.includes('openrouter'));
+    expect(googleCall?.body.model).toBe('gemini-3.5-flash-lite');
+    expect(openrouterCall?.body.model).toBe('google/gemma-4-31b-it:free');
+    // Effort de raisonnement réduit et exclu de la réponse pour un modèle à raisonnement.
+    expect(openrouterCall?.body.reasoning).toEqual({ effort: 'low', exclude: true });
+    expect(Number(openrouterCall?.body.max_tokens)).toBeGreaterThan(3900);
+    const synthesisLog = analysis.stageLogs?.find((l) => l.stage === 'synthese');
+    expect(synthesisLog).toBeDefined();
+    expect(synthesisLog?.attempts.map((a) => `${a.provider}:${a.ok}`)).toEqual(['google:false', 'openrouter:true']);
+    expect(synthesisLog?.attempts[0].error).toMatch(/Délai dépassé/);
+    expect((analysis.attemptNotes ?? []).join(' ')).toContain('synthese');
+    // Un délai dépassé n'a pas condamné Google : il n'est pas en cooldown, il passe
+    // simplement après le fournisseur sain (OpenRouter) au prochain appel.
+    const again = await analyzeOutcomeWithAi(outcome, {
+      env,
+      fetchImpl,
+      timeoutMs: 200,
+      skipPageReadings: true,
+      skipWebResearch: true,
+    });
+    expect(again.status).toBe('ok');
+    const synthAgain = again.status === 'ok' ? again.stageLogs?.find((l) => l.stage === 'synthese') : undefined;
+    expect(synthAgain?.attempts[0]?.provider).toBe('openrouter');
+    expect((synthAgain?.skipped ?? []).join(' ')).not.toMatch(/Google .* cooldown/);
+  });
 });
 
 describe('Recherche web enrichie (sources, dates, confiance, cache)', () => {
@@ -456,7 +535,11 @@ describe('Recherche web enrichie (sources, dates, confiance, cache)', () => {
     });
     expect(noise?.hits).toHaveLength(0);
     expect(noise?.unverified ?? []).toHaveLength(0);
-    expect(noise?.absent).toBe(true);
+    // Résultats hors sujet : recherche non concluante, jamais affirmée comme absence de preuve.
+    expect(noise?.inconclusive).toBe(true);
+    expect(noise?.absent).toBe(false);
+    expect(noise?.summary).toContain('non concluante');
+    expect(noise?.summary).not.toContain('Aucune trace publique');
   });
 
   it('met les recherches en cache pour ne pas refaire les mêmes requêtes', async () => {

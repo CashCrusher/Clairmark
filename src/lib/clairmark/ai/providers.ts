@@ -29,6 +29,8 @@ export interface ProviderConfig {
   /** Limites gratuites prudentes (requêtes/minute et /jour). */
   limits: { rpm: number; rpd: number };
   priority: number;
+  /** Délais par appel (ms) : appels courts (lecture, plan) et appels longs (synthèse). */
+  timeouts?: { short: number; long: number };
 }
 
 export interface ResolvedProvider {
@@ -36,9 +38,43 @@ export interface ResolvedProvider {
   endpoint: string;
   model: string;
   headers: Record<string, string>;
+  /** Modèle à raisonnement : réponse plus lente, budget de tokens plus large, effort réduit. */
+  reasoning?: boolean;
+  /** Paramètres ajoutés au corps de la requête (ex. effort de raisonnement OpenRouter). */
+  extraBody?: Record<string, unknown>;
+  /** Délais adaptés au fournisseur et au modèle. */
+  timeouts: { short: number; long: number };
+}
+
+/** Modèles openrouter gratuits retirés du catalogue : on bascule sur le modèle par défaut actuel. */
+const RETIRED_OPENROUTER_MODELS = new Set([
+  'meta-llama/llama-3.3-70b-instruct:free',
+  'qwen/qwen3-next-80b-a3b-instruct:free',
+  'mistralai/mistral-small-3.2-24b-instruct:free',
+  'deepseek/deepseek-chat-v3.1:free',
+  'qwen/qwen-2.5-72b-instruct:free',
+  'google/gemini-2.0-flash-exp:free',
+  'meta-llama/llama-4-maverick:free',
+  'meta-llama/llama-4-scout:free',
+]);
+
+/** Modèles à raisonnement connus pour respecter response_format (sortie JSON fiable). */
+const STRUCTURED_REASONING_MODELS = new Set([
+  'google/gemma-4-31b-it:free',
+  'google/gemma-4-26b-a4b-it:free',
+  'z-ai/glm-5.3:free',
+  'openrouter/free',
+]);
+
+/** Vrai si le modèle passe une partie de son budget en réflexion avant de répondre. */
+export function isReasoningModel(model: string): boolean {
+  const m = model.toLowerCase();
+  return /(nemotron|reasoning|reasoner|deepseek-r1|qwq|thinking|minimax|glm-|gemma-4|intellect|flint|particle-1|lfm-|(^|[\/-])o[134]([-.]|$))/.test(m);
 }
 
 const APP_REFERER = 'https://clairmark-beta.vercel.app';
+
+export const DEFAULT_PROVIDER_TIMEOUTS = { short: 12_000, long: 25_000 };
 
 function envValue(env: NodeJS.ProcessEnv, ...names: string[]): string {
   for (const name of names) {
@@ -58,6 +94,7 @@ export const PROVIDERS: ProviderConfig[] = [
     modelEnv: 'GOOGLE_AI_MODEL',
     limits: { rpm: 10, rpd: 200 },
     priority: 10,
+    timeouts: { short: 8_000, long: 25_000 },
   },
   {
     id: 'groq',
@@ -94,7 +131,8 @@ export const PROVIDERS: ProviderConfig[] = [
     label: 'OpenRouter',
     noKey: false,
     envKeys: ['OPENROUTER_API_KEY'],
-    defaultModel: 'meta-llama/llama-3.3-70b-instruct:free',
+    // Modèle gratuit actuel qui accepte response_format (JSON). Surcharge : OPENROUTER_MODEL.
+    defaultModel: 'google/gemma-4-31b-it:free',
     modelEnv: 'OPENROUTER_MODEL',
     limits: { rpm: 10, rpd: 100 },
     priority: 50,
@@ -138,6 +176,7 @@ export const PROVIDERS: ProviderConfig[] = [
     modelEnv: 'POLLINATIONS_MODEL',
     limits: { rpm: 2, rpd: 40 },
     priority: 90,
+    timeouts: { short: 25_000, long: 35_000 },
   },
 ];
 
@@ -200,6 +239,7 @@ export function resolveProvider(config: ProviderConfig, env: NodeJS.ProcessEnv =
         endpoint: 'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions',
         model: googleModel,
         headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${key}` },
+        timeouts: config.timeouts ?? DEFAULT_PROVIDER_TIMEOUTS,
       };
     }
     case 'groq': {
@@ -209,6 +249,7 @@ export function resolveProvider(config: ProviderConfig, env: NodeJS.ProcessEnv =
         endpoint: 'https://api.groq.com/openai/v1/chat/completions',
         model,
         headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${env.GROQ_API_KEY}` },
+        timeouts: config.timeouts ?? DEFAULT_PROVIDER_TIMEOUTS,
       };
     }
     case 'cerebras': {
@@ -218,6 +259,7 @@ export function resolveProvider(config: ProviderConfig, env: NodeJS.ProcessEnv =
         endpoint: 'https://api.cerebras.ai/v1/chat/completions',
         model,
         headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${env.CEREBRAS_API_KEY}` },
+        timeouts: config.timeouts ?? DEFAULT_PROVIDER_TIMEOUTS,
       };
     }
     case 'mistral': {
@@ -227,20 +269,33 @@ export function resolveProvider(config: ProviderConfig, env: NodeJS.ProcessEnv =
         endpoint: 'https://api.mistral.ai/v1/chat/completions',
         model,
         headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${env.MISTRAL_API_KEY}` },
+        timeouts: config.timeouts ?? DEFAULT_PROVIDER_TIMEOUTS,
       };
     }
     case 'openrouter': {
       if (!env.OPENROUTER_API_KEY) return null;
+      let openrouterModel = model;
+      // Un modèle retiré du catalogue ou un modèle à raisonnement sans sortie JSON fiable
+      // (ex. nvidia/nemotron-3.5-lightning:free) ne convient pas : on prend le défaut actuel.
+      if (RETIRED_OPENROUTER_MODELS.has(openrouterModel)) openrouterModel = config.defaultModel;
+      if (isReasoningModel(openrouterModel) && !STRUCTURED_REASONING_MODELS.has(openrouterModel)) {
+        openrouterModel = config.defaultModel;
+      }
+      const reasoning = isReasoningModel(openrouterModel);
       return {
         config,
         endpoint: 'https://openrouter.ai/api/v1/chat/completions',
-        model,
+        model: openrouterModel,
         headers: {
           'Content-Type': 'application/json',
           Authorization: `Bearer ${env.OPENROUTER_API_KEY}`,
           'HTTP-Referer': appUrl,
           'X-Title': 'Clairmark',
         },
+        ...(reasoning
+          ? { reasoning: true, extraBody: { reasoning: { effort: 'low', exclude: true } } }
+          : {}),
+        timeouts: reasoning ? { short: 18_000, long: 38_000 } : { short: 15_000, long: 30_000 },
       };
     }
     case 'cloudflare': {
@@ -252,6 +307,7 @@ export function resolveProvider(config: ProviderConfig, env: NodeJS.ProcessEnv =
         endpoint: `https://api.cloudflare.com/client/v4/accounts/${encodeURIComponent(account)}/ai/v1/chat/completions`,
         model,
         headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+        timeouts: config.timeouts ?? DEFAULT_PROVIDER_TIMEOUTS,
       };
     }
     case 'cohere': {
@@ -261,6 +317,7 @@ export function resolveProvider(config: ProviderConfig, env: NodeJS.ProcessEnv =
         endpoint: 'https://api.cohere.ai/compatibility/v1/chat/completions',
         model,
         headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${env.COHERE_API_KEY}` },
+        timeouts: config.timeouts ?? DEFAULT_PROVIDER_TIMEOUTS,
       };
     }
     case 'huggingface': {
@@ -271,6 +328,7 @@ export function resolveProvider(config: ProviderConfig, env: NodeJS.ProcessEnv =
         endpoint: 'https://router.huggingface.co/v1/chat/completions',
         model,
         headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${key}` },
+        timeouts: config.timeouts ?? DEFAULT_PROVIDER_TIMEOUTS,
       };
     }
     case 'pollinations': {
@@ -285,6 +343,7 @@ export function resolveProvider(config: ProviderConfig, env: NodeJS.ProcessEnv =
         endpoint: 'https://text.pollinations.ai/openai',
         model,
         headers,
+        timeouts: config.timeouts ?? DEFAULT_PROVIDER_TIMEOUTS,
       };
     }
   }

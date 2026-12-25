@@ -296,6 +296,18 @@ export async function AiAnalysisPanel({
         </div>
         <p className="cm-small cm-muted">
           {reason} {t("Le score, les constats et les preuves restent ceux du moteur de règles.")}{' '}</p>
+        {!hideDiagnostics && (analysis?.attemptNotes?.length ?? 0) > 0 ? (
+          <details className="cm-small" data-testid="ai-diagnostics">
+            <summary>{t("Diagnostic interne (fournisseurs, échecs)")}</summary>
+            <ul className="cm-web-queries">
+              {(analysis?.attemptNotes ?? []).map((note, index) => (
+                <li key={index}>
+                  <code>{note}</code>
+                </li>
+              ))}
+            </ul>
+          </details>
+        ) : null}
       </section>
     );
   }
@@ -308,6 +320,18 @@ export async function AiAnalysisPanel({
           {analysis.providerLabel} {t("· modèle")}{' '}<code>{analysis.model}</code> · {formatDuration(analysis.durationMs, t)}
         </span>
       </div>
+      {!hideDiagnostics && (analysis.attemptNotes?.length ?? 0) > 0 ? (
+        <details className="cm-small" data-testid="ai-diagnostics">
+          <summary>{t("Diagnostic interne (fournisseurs, échecs)")}</summary>
+          <ul className="cm-web-queries">
+            {(analysis.attemptNotes ?? []).map((note, index) => (
+              <li key={index}>
+                <code>{note}</code>
+              </li>
+            ))}
+          </ul>
+        </details>
+      ) : null}
       <div className="cm-stack" style={{ gap: 6 }}>
         <h2 id="analyse-ia-titre" className="cm-h3">
           {t("Lecture qualitative et plan personnalisé")}{' '}</h2>

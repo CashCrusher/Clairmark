@@ -253,8 +253,12 @@ describe('Recherche en ligne gratuite (étape 16)', () => {
     expect(report.summary).toContain('vérifiée');
 
     const transportEmpty = (async (input: RequestInfo | URL) => {
-      if (String(input).includes('bing.com/search')) {
+      const url = String(input);
+      if (url.includes('bing.com/search')) {
         return new Response(rss(''), { status: 200, headers: { 'content-type': 'application/rss+xml' } });
+      }
+      if (url.includes('hn.algolia.com')) {
+        return new Response(JSON.stringify({ hits: [] }), { status: 200, headers: { 'content-type': 'application/json' } });
       }
       return new Response('nope', { status: 404 });
     }) as typeof fetch;
@@ -267,11 +271,13 @@ describe('Recherche en ligne gratuite (étape 16)', () => {
     });
     expect(empty).not.toBeNull();
     if (!empty) return;
-    expect(empty.absent).toBe(true);
+    // Flux vide : on ne conclut pas à l'absence, la recherche est dite non concluante.
+    expect(empty.absent).toBe(false);
+    expect(empty.inconclusive).toBe(true);
     expect(empty.hits).toHaveLength(0);
     expect(empty.searchErrors).toHaveLength(0);
-    expect(empty.summary).toContain(`Aucune trace publique trouvée le ${formatFrenchDate(FIXED_NOW)}`);
-    expect(empty.summary).toContain('recherches');
+    expect(empty.summary).toContain(`Recherche en ligne non concluante le ${formatFrenchDate(FIXED_NOW)}`);
+    expect(empty.summary).not.toContain('Aucune trace publique trouvée');
   });
 });
 

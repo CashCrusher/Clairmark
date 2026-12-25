@@ -70,6 +70,12 @@ export async function ReportLimits({
       body: webSearch.searchErrors.slice(0, 4).join(' ; '),
     });
   }
+  if (webSearch && (webSearch.inconclusive || (webSearch.hits.length === 0 && webSearch.absent === false && webSearch.searchErrors.length === 0))) {
+    rows.push({
+      label: t("Recherche en ligne non concluante"),
+      body: t("Les sources gratuites interrogées n'ont pas renvoyé de résultat exploitable. Cela ne prouve pas l'absence de mentions en ligne."),
+    });
+  }
   if (unverified > 0) {
     rows.push({
       label: t('Liens web non confirmés ({n})', { n: unverified }),

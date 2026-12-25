@@ -3954,5 +3954,8 @@
   "Autre preuve": "ראיה אחרת",
   "Confiance élevée": "ביטחון גבוה",
   "Confiance moyenne": "ביטחון בינוני",
-  "Confiance faible": "ביטחון נמוך"
+  "Confiance faible": "ביטחון נמוך",
+  "Diagnostic interne (fournisseurs, échecs)": "אבחון פנימי (ספקים, כשלים)",
+  "Recherche en ligne non concluante": "חיפוש מקוון לא חד משמעי",
+  "Les sources gratuites interrogées n'ont pas renvoyé de résultat exploitable. Cela ne prouve pas l'absence de mentions en ligne.": "המקורות החינמיים שנבדקו לא החזירו תוצאה שמישה. זה לא מוכיח שאין אזכורים ברשת."
 }

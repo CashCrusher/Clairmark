@@ -45,6 +45,7 @@ export interface AttemptRecord {
   ok: boolean;
   httpStatus?: number;
   error?: string;
+  durationMs?: number;
 }
 
 export interface RouterCommonOptions {
@@ -66,6 +67,8 @@ export interface GenerateJsonOptions extends ChatCompletionOptions {
   schema: JsonSchema;
   /** Validation métier supplémentaire (références, score inchangé, etc.). */
   validate?: (data: unknown) => string[];
+  /** Nombre maximal de tentatives par fournisseur (1 ou 2, défaut 2). */
+  maxAttemptsPerProvider?: number;
 }
 
 export interface ProviderRef {
@@ -75,28 +78,48 @@ export interface ProviderRef {
 }
 
 export type ChatResult =
-  | { ok: true; content: string; provider: ProviderRef; attempts: AttemptRecord[]; durationMs: number }
+  | { ok: true; content: string; provider: ProviderRef; attempts: AttemptRecord[]; skipped?: string[]; durationMs: number }
   | {
       ok: false;
       reason: 'off' | 'all_failed' | 'timeout';
       error: string;
       attempts: AttemptRecord[];
+      skipped?: string[];
       durationMs: number;
     };
 
 export type GenerateJsonResult<T> =
-  | { ok: true; data: T; provider: ProviderRef; attempts: AttemptRecord[]; durationMs: number }
+  | { ok: true; data: T; provider: ProviderRef; attempts: AttemptRecord[]; skipped?: string[]; durationMs: number }
   | {
       ok: false;
       reason: 'off' | 'all_failed' | 'invalid_schema' | 'timeout';
       error: string;
       attempts: AttemptRecord[];
+      skipped?: string[];
       durationMs: number;
     };
 
-function defaultProviderTimeoutMs(): number {
+/** Surcharge globale facultative ; sinon chaque fournisseur a ses propres délais. */
+function configuredProviderTimeoutMs(): number | null {
   const n = Number(process.env.CLAIRMARK_AI_PROVIDER_TIMEOUT_MS);
-  return Number.isFinite(n) && n >= 1000 ? n : 28_000;
+  return Number.isFinite(n) && n >= 1000 ? n : null;
+}
+
+/**
+ * Délai d'un appel : celui du fournisseur, borné pour laisser une part du budget
+ * total aux fournisseurs de secours (sinon le premier fournisseur lent mange tout).
+ */
+function callTimeoutMs(base: number, remaining: number, othersAfter: number): number {
+  const reserve = Math.max(0, othersAfter) * 3_000;
+  const fair = Math.max(1_500, remaining - reserve);
+  return Math.max(300, Math.min(base, fair, Math.max(300, remaining - 300)));
+}
+
+function providerBaseTimeout(opts: GenerateJsonOptions | ChatCompletionOptions, resolved: ResolvedProvider, maxTokens: number): number {
+  if (opts.timeoutMs) return opts.timeoutMs;
+  const envOverride = configuredProviderTimeoutMs();
+  if (envOverride) return envOverride;
+  return maxTokens >= 2500 ? resolved.timeouts.long : resolved.timeouts.short;
 }
 
 function defaultTotalTimeoutMs(): number {
@@ -141,13 +164,11 @@ function friendlyHttpError(status: number, body: string): string {
 
 function cooldownFor(status: number, headers: Headers | undefined, now: Date): string | null {
   if (status === 429) return new Date(now.getTime() + retryAfterSeconds(headers, 60) * 1000).toISOString();
-  if (status === 402) {
-    const raw = headers?.get('retry-after') ?? '';
-    void raw;
-    return new Date(now.getTime() + retryAfterSeconds(headers, 60) * 1000).toISOString();
-  }
-  if (status >= 500) return new Date(now.getTime() + 60_000).toISOString();
-  if (status === 401 || status === 403) return new Date(now.getTime() + 30 * 60_000).toISOString();
+  if (status === 402) return new Date(now.getTime() + retryAfterSeconds(headers, 60) * 1000).toISOString();
+  // Erreur serveur passagère : cooldown court pour ne pas condamner tout un audit.
+  if (status >= 500) return new Date(now.getTime() + 20_000).toISOString();
+  if (status === 401) return new Date(now.getTime() + 30 * 60_000).toISOString();
+  if (status === 403) return new Date(now.getTime() + 10 * 60_000).toISOString();
   return null;
 }
 
@@ -215,10 +236,12 @@ async function callProviderOnce(params: {
       method: 'POST',
       headers: provider.headers,
       body: JSON.stringify({
+        ...(provider.extraBody ?? {}),
         model: provider.model,
         messages,
         temperature,
-        max_tokens: maxTokens,
+        // Un modèle à raisonnement consomme des tokens avant sa réponse : marge de sécurité.
+        max_tokens: provider.reasoning ? Math.min(8_192, maxTokens + 1_200) : maxTokens,
         stream: false,
       }),
       signal: controller.signal,
@@ -255,11 +278,12 @@ async function callProviderOnce(params: {
     }
   } catch (error) {
     const aborted = timedOut || (error instanceof Error && error.name === 'AbortError');
+    // Délai dépassé ou réseau : échec transitoire. On ne pose pas de cooldown :
+    // le fournisseur passe simplement après les fournisseurs sains au prochain appel.
     result = {
       ok: false,
       error: aborted ? `Délai dépassé (${timeoutMs} ms).` : `Erreur réseau : ${error instanceof Error ? error.message : String(error)}`,
       timeout: aborted,
-      cooldownMs: aborted ? 20_000 : 15_000,
     };
   } finally {
     clearTimeout(timer);
@@ -311,7 +335,8 @@ async function prepareCandidates(
       nowDate,
     );
     if (state.cooldownUntil && new Date(state.cooldownUntil).getTime() > nowDate.getTime()) {
-      skipped.push(`${providerLabel(config)} : en cooldown`);
+      const rest = Math.max(1, Math.ceil((new Date(state.cooldownUntil).getTime() - nowDate.getTime()) / 1000));
+      skipped.push(`${providerLabel(config)} : en cooldown (${rest} s restantes)`);
       continue;
     }
     if (state.minuteCount >= config.limits.rpm) {
@@ -345,7 +370,6 @@ export async function chatCompletion(opts: ChatCompletionOptions): Promise<ChatR
   const started = now();
   const totalTimeout = opts.totalTimeoutMs ?? defaultTotalTimeoutMs();
   const deadline = started.getTime() + totalTimeout;
-  const perCallTimeout = opts.timeoutMs ?? defaultProviderTimeoutMs();
   const attempts: AttemptRecord[] = [];
   const { candidates, off, skipped } = await prepareCandidates(opts, now);
   if (off) {
@@ -359,12 +383,14 @@ export async function chatCompletion(opts: ChatCompletionOptions): Promise<ChatR
   }
 
   let lastError = skipped.length > 0 ? skipped.join(' ; ') : 'Aucun fournisseur disponible.';
-  for (const candidate of candidates) {
+  for (let ci = 0; ci < candidates.length; ci += 1) {
+    const candidate = candidates[ci];
     if (remainingMs(deadline, now) <= 300) {
       lastError = 'Délai total IA dépassé.';
       break;
     }
-    const timeout = Math.min(perCallTimeout, remainingMs(deadline, now));
+    const base = providerBaseTimeout(opts, candidate.resolved, opts.maxTokens ?? 1024);
+    const timeout = callTimeoutMs(base, remainingMs(deadline, now), candidates.length - ci - 1);
     const { result, state } = await callProviderOnce({
       provider: candidate.resolved,
       state: candidate.state,
@@ -395,6 +421,7 @@ export async function chatCompletion(opts: ChatCompletionOptions): Promise<ChatR
           model: candidate.resolved.model,
         },
         attempts,
+        skipped,
         durationMs: Math.max(0, now().getTime() - started.getTime()),
       };
     }
@@ -408,6 +435,7 @@ export async function chatCompletion(opts: ChatCompletionOptions): Promise<ChatR
     reason: timedOut ? 'timeout' : 'all_failed',
     error: lastError.slice(0, 300),
     attempts,
+    skipped,
     durationMs,
   };
 }
@@ -418,7 +446,6 @@ export async function generateJson<T>(opts: GenerateJsonOptions): Promise<Genera
   const started = now();
   const totalTimeout = opts.totalTimeoutMs ?? defaultTotalTimeoutMs();
   const deadline = started.getTime() + totalTimeout;
-  const perCallTimeout = opts.timeoutMs ?? defaultProviderTimeoutMs();
   const attempts: AttemptRecord[] = [];
   const { candidates, off, skipped } = await prepareCandidates(opts, now);
   if (off) {
@@ -427,41 +454,47 @@ export async function generateJson<T>(opts: GenerateJsonOptions): Promise<Genera
       reason: 'off',
       error: 'Analyse IA désactivée : aucun fournisseur configuré ou mode off.',
       attempts,
+      skipped,
       durationMs: Math.max(0, now().getTime() - started.getTime()),
     };
   }
 
+  const maxAttempts = Math.max(1, Math.min(2, opts.maxAttemptsPerProvider ?? 2));
+  const maxTokens = opts.maxTokens ?? 1600;
   let lastError = skipped.length > 0 ? skipped.join(' ; ') : 'Aucun fournisseur disponible.';
   let sawInvalidSchema = false;
 
-  for (const candidate of candidates) {
+  for (let ci = 0; ci < candidates.length; ci += 1) {
+    const candidate = candidates[ci];
     if (remainingMs(deadline, now) <= 300) {
       lastError = 'Délai total IA dépassé.';
       break;
     }
+    const othersAfter = candidates.length - ci - 1;
     let state = candidate.state;
     let messages = opts.messages;
-    let providerFailed = false;
-    for (let attempt = 1; attempt <= 2; attempt += 1) {
+    for (let attempt = 1; attempt <= maxAttempts; attempt += 1) {
       if (remainingMs(deadline, now) <= 300) {
         lastError = 'Délai total IA dépassé.';
-        providerFailed = true;
         break;
       }
       if (attempt > 1) {
         // Limite explicite : jamais plus de 2 tentatives sur un même fournisseur.
         state = refreshCounters(state, now());
         if (state.minuteCount >= candidate.resolved.config.limits.rpm || state.dayCount >= candidate.resolved.config.limits.rpd) {
+          skipped.push(`${candidate.resolved.config.label} : limite atteinte, pas de 2e tentative`);
           break;
         }
       }
-      const timeout = Math.min(perCallTimeout, remainingMs(deadline, now));
+      const base = providerBaseTimeout(opts, candidate.resolved, maxTokens);
+      const timeout = callTimeoutMs(base, remainingMs(deadline, now), othersAfter);
+      const callStarted = Date.now();
       const { result, state: nextState } = await callProviderOnce({
         provider: candidate.resolved,
         state,
         messages,
         temperature: opts.temperature ?? 0.2,
-        maxTokens: opts.maxTokens ?? 1600,
+        maxTokens,
         timeoutMs: timeout,
         fetchImpl,
         now,
@@ -475,24 +508,24 @@ export async function generateJson<T>(opts: GenerateJsonOptions): Promise<Genera
         ok: result.ok,
         httpStatus: result.status,
         error: result.error,
+        durationMs: Math.max(0, Date.now() - callStarted),
       });
       if (!result.ok || !result.content) {
         lastError = `${candidate.resolved.config.label} : ${result.error ?? 'échec'}`;
         if (attempt === 1 && (result.status === 429 || (result.status ?? 0) >= 500 || result.status === 402 || result.status === 401 || result.status === 403)) {
           // Cooldown déjà posé par callProviderOnce : bascule immédiate vers le suivant.
-          providerFailed = true;
           break;
         }
         if (attempt === 1 && result.timeout) {
-          providerFailed = true;
+          // Délai dépassé : inutile de réessayer le même fournisseur, on bascule.
           break;
         }
         if (attempt === 1 && result.status !== undefined) {
-          providerFailed = true;
           break;
         }
         // Erreur réseau ou réponse vide : une seule seconde tentative au maximum.
-        continue;
+        if (attempt < maxAttempts) continue;
+        break;
       }
 
       const parsed = extractJsonObject(result.content);
@@ -505,8 +538,10 @@ export async function generateJson<T>(opts: GenerateJsonOptions): Promise<Genera
         state.totalFailures += 1;
         state.updatedAt = now().toISOString();
         await persistState(state);
-        // Même règle de quota : pas de seconde tentative immédiate sur Pollinations (1 réponse / 45 s).
-        if (attempt === 1 && candidate.resolved.config.id !== 'pollinations') {
+        // Réessayer coûte cher (quota Pollinations, lenteur d'un modèle à raisonnement) :
+        // une seule seconde tentative, et seulement pour les appels longs ou rapides.
+        const canRetry = attempt < maxAttempts && candidate.resolved.config.id !== 'pollinations' && (!candidate.resolved.reasoning || maxTokens >= 2500);
+        if (canRetry) {
           messages = [
             ...opts.messages,
             { role: 'assistant', content: result.content.slice(0, 1500) },
@@ -518,7 +553,6 @@ export async function generateJson<T>(opts: GenerateJsonOptions): Promise<Genera
           ];
           continue;
         }
-        providerFailed = true;
         break;
       }
 
@@ -536,9 +570,8 @@ export async function generateJson<T>(opts: GenerateJsonOptions): Promise<Genera
         state.totalFailures += 1;
         state.updatedAt = now().toISOString();
         await persistState(state);
-        // Le fournisseur sans clé n'accepte qu'une réponse toutes les 45 s : une seconde
-        // tentative immédiate échouerait en 402. On bascule sans gaspiller le quota.
-        if (attempt === 1 && candidate.resolved.config.id !== 'pollinations') {
+        const canRetry = attempt < maxAttempts && candidate.resolved.config.id !== 'pollinations' && (!candidate.resolved.reasoning || maxTokens >= 2500);
+        if (canRetry) {
           messages = [
             ...opts.messages,
             { role: 'assistant', content: result.content.slice(0, 1500) },
@@ -549,7 +582,6 @@ export async function generateJson<T>(opts: GenerateJsonOptions): Promise<Genera
           ];
           continue;
         }
-        providerFailed = true;
         break;
       }
 
@@ -567,10 +599,10 @@ export async function generateJson<T>(opts: GenerateJsonOptions): Promise<Genera
           model: candidate.resolved.model,
         },
         attempts,
+        skipped,
         durationMs: Math.max(0, now().getTime() - started.getTime()),
       };
     }
-    void providerFailed;
   }
 
   const durationMs = Math.max(0, now().getTime() - started.getTime());
@@ -580,6 +612,7 @@ export async function generateJson<T>(opts: GenerateJsonOptions): Promise<Genera
     reason: timedOut ? 'timeout' : sawInvalidSchema ? 'invalid_schema' : 'all_failed',
     error: lastError.slice(0, 300),
     attempts,
+    skipped,
     durationMs,
   };
 }

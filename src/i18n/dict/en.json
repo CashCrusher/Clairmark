@@ -3954,5 +3954,8 @@
   "Autre preuve": "Other proof",
   "Confiance élevée": "High confidence",
   "Confiance moyenne": "Medium confidence",
-  "Confiance faible": "Low confidence"
+  "Confiance faible": "Low confidence",
+  "Diagnostic interne (fournisseurs, échecs)": "Internal diagnostic (providers, failures)",
+  "Recherche en ligne non concluante": "Inconclusive web search",
+  "Les sources gratuites interrogées n'ont pas renvoyé de résultat exploitable. Cela ne prouve pas l'absence de mentions en ligne.": "The free sources queried returned no usable result. This does not prove that no mention exists online."
 }

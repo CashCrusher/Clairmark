@@ -203,7 +203,7 @@ export interface WebSearchHit {
   title: string;
   snippet: string;
   /** Type de source d'après le domaine. */
-  platform: 'trustpilot' | 'g2' | 'capterra' | 'producthunt' | 'google' | 'appstore' | 'linkedin' | 'crunchbase' | 'wikipedia' | 'social' | 'presse' | 'mention';
+  platform: 'trustpilot' | 'g2' | 'capterra' | 'producthunt' | 'google' | 'appstore' | 'linkedin' | 'crunchbase' | 'wikipedia' | 'social' | 'forum' | 'presse' | 'mention';
   platformLabel: string;
   /** Statut HTTP de la page vérifiée (ou « erreur »). */
   httpStatus: number | 'erreur';
@@ -241,6 +241,18 @@ export interface WebSearchUnverified {
   reason: string;
 }
 
+/** État d'une source de recherche interrogée (moteur, plateforme, API). */
+export interface WebSearchProviderStatus {
+  id: 'bing' | 'hackernews' | 'rdap';
+  label: string;
+  /** `ok` : source interrogée ; `erreur` : source bloquée ou en échec ; `ignore` : non interrogée (limite de temps). */
+  status: 'ok' | 'erreur' | 'ignore';
+  /** Nombre de résultats bruts renvoyés par la source (avant filtrage d'identité). */
+  items: number;
+  /** Erreurs lisibles (HTTP, réseau, délai), sans secret. */
+  errors: string[];
+}
+
 export interface WebSearchReport {
   searchedAt: ISODate;
   brand: string;
@@ -250,6 +262,10 @@ export interface WebSearchReport {
   hits: WebSearchHit[];
   /** Vrai si aucune trace publique vérifiée n'a été trouvée. */
   absent: boolean;
+  /** Vrai si la recherche n'a pas permis de conclure (sources vides, bloquées ou hors sujet). */
+  inconclusive?: boolean;
+  /** Sources réellement interrogées et leur état. */
+  providers?: WebSearchProviderStatus[];
   /** Phrase prête à afficher (date + recherches faites, ou traces trouvées). */
   summary: string;
   /** Erreurs de recherche (moteur bloqué, délai) pour rester honnête. */
@@ -558,6 +574,31 @@ export interface AiActionItem {
   source: 'ia' | 'regles';
 }
 
+/** Une tentative de fournisseur IA, journalisée par étape (sans secret). */
+export interface AiStageAttempt {
+  provider: string;
+  model: string;
+  attempt: number;
+  ok: boolean;
+  httpStatus?: number;
+  error?: string;
+  durationMs?: number;
+}
+
+/** Journal d'une étape de l'analyse IA : tentatives, fournisseurs ignorés, durée. */
+export interface AiStageLog {
+  stage: 'lecture_page' | 'plan_requetes' | 'synthese';
+  /** Page lue ou cible de l'étape. */
+  target?: string;
+  startedAt: ISODate;
+  durationMs: number;
+  attempts: AiStageAttempt[];
+  /** Fournisseurs non appelés et pourquoi (cooldown, limite par minute, etc.). */
+  skipped: string[];
+  /** Erreur finale de l'étape si elle a échoué. */
+  error?: string;
+}
+
 export interface AiAnalysisOk {
   status: 'ok';
   provider: string;
@@ -589,6 +630,10 @@ export interface AiAnalysisOk {
   pageReadingFailures?: string[];
   /** Nombre de constats IA sans citation vérifiée : écartés et marqués non mesurés. */
   droppedUnsourced?: number;
+  /** Journal par étape : quel fournisseur a répondu, échoué ou été ignoré, et en combien de temps. */
+  stageLogs?: AiStageLog[];
+  /** Diagnostic interne agrégé (une ligne par tentative ou fournisseur ignoré). */
+  attemptNotes?: string[];
 }
 
 export interface AiAnalysisRulesOnly {
@@ -598,6 +643,8 @@ export interface AiAnalysisRulesOnly {
   reason: string;
   /** Diagnostic interne : ce que chaque fournisseur a répondu, sans secret. */
   attemptNotes?: string[];
+  /** Journal par étape : quel fournisseur a répondu, échoué ou été ignoré, et en combien de temps. */
+  stageLogs?: AiStageLog[];
 }
 
 export type AiAnalysis = AiAnalysisOk | AiAnalysisRulesOnly;

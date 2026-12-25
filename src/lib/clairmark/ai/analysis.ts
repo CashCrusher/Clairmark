@@ -14,6 +14,7 @@ import type {
   AiPillarInsight,
   AiProofFinding,
   AiQualitativeAnalysis,
+  AiStageLog,
   AiSynthesis,
   AiWebInsight,
   AiWebResearch,
@@ -1317,12 +1318,54 @@ function analysisBudgetMs(override?: number): number {
   return Number.isFinite(envValue) && envValue >= 5_000 ? envValue : 60_000;
 }
 
-function attemptNotesOf(result: unknown): string[] | undefined {
-  const attempts = (result as { attempts?: Array<{ provider: string; attempt: number; ok: boolean; httpStatus?: number; error?: string }> })?.attempts;
-  if (!Array.isArray(attempts) || attempts.length === 0) return undefined;
-  return attempts.map(
-    (a) => `${a.provider}#${a.attempt} ${a.ok ? 'ok' : 'échec'}${a.httpStatus ? ` HTTP ${a.httpStatus}` : ''}${a.error ? ` : ${String(a.error).slice(0, 180)}` : ''}`,
-  );
+interface ResultLike {
+  ok?: boolean;
+  provider?: { id: string; model: string };
+  attempts?: Array<{ provider: string; model?: string; attempt: number; ok: boolean; httpStatus?: number; error?: string; durationMs?: number }>;
+  skipped?: string[];
+  error?: string;
+}
+
+/** Journalise une étape : fournisseurs tentés, ignorés, durée, erreur finale. */
+function stageLogOf(stage: AiStageLog['stage'], target: string | undefined, startedAt: string, startedMs: number, result: unknown): AiStageLog {
+  const r = (result ?? {}) as ResultLike;
+  const attempts = Array.isArray(r.attempts)
+    ? r.attempts.map((a) => ({
+        provider: a.provider,
+        model: a.model ?? '',
+        attempt: a.attempt,
+        ok: a.ok,
+        ...(a.httpStatus !== undefined ? { httpStatus: a.httpStatus } : {}),
+        ...(a.error ? { error: String(a.error).slice(0, 220) } : {}),
+        ...(a.durationMs !== undefined ? { durationMs: a.durationMs } : {}),
+      }))
+    : [];
+  const skipped = Array.isArray(r.skipped) ? r.skipped.map((x) => String(x).slice(0, 200)) : [];
+  return {
+    stage,
+    ...(target ? { target } : {}),
+    startedAt,
+    durationMs: Math.max(0, Date.now() - startedMs),
+    attempts,
+    skipped,
+    ...(r.ok === false ? { error: String(r.error ?? 'échec').slice(0, 260) } : {}),
+  };
+}
+
+/** Diagnostic interne agrégé, lisible dans l'audit : une ligne par tentative et par fournisseur ignoré. */
+function attemptNotesFromLogs(logs: AiStageLog[]): string[] {
+  const notes: string[] = [];
+  for (const log of logs) {
+    const where = `${log.stage}${log.target ? ` ${clip(log.target, 80)}` : ''}`;
+    for (const a of log.attempts) {
+      notes.push(
+        `${where} · ${a.provider}#${a.attempt} ${a.ok ? 'ok' : 'échec'}${a.httpStatus ? ` HTTP ${a.httpStatus}` : ''}${a.durationMs !== undefined ? ` ${a.durationMs} ms` : ''}${a.error ? ` : ${String(a.error).slice(0, 180)}` : ''}`,
+      );
+    }
+    for (const reason of log.skipped) notes.push(`${where} · ${reason}`);
+    if (log.attempts.length === 0 && log.skipped.length === 0 && log.error) notes.push(`${where} · ${log.error}`);
+  }
+  return notes.slice(0, 40);
 }
 
 export async function analyzeOutcomeWithAi(outcome: AuditOutcome, opts: AnalyzeOptions = {}): Promise<AiAnalysis> {
@@ -1335,6 +1378,31 @@ export async function analyzeOutcomeWithAi(outcome: AuditOutcome, opts: AnalyzeO
   const runner = opts.generate ?? (generateJson as (o: GenerateJsonOptions) => Promise<GenerateJsonResult<unknown>>);
   const lost = rankLostCriteria(outcome);
   const pageReadingFailures: string[] = [];
+  const stageLogs: AiStageLog[] = [];
+  const logStage = (stage: AiStageLog['stage'], target: string | undefined, startedAt: string, startedMs: number, result: unknown): void => {
+    stageLogs.push(stageLogOf(stage, target, startedAt, startedMs, result));
+  };
+  const logger = (stage: AiStageLog['stage'], target?: string) => async (opts2: GenerateJsonOptions): Promise<GenerateJsonResult<unknown>> => {
+    const startedAt = nowFn().toISOString();
+    const startedMs = Date.now();
+    const result = await runner(opts2);
+    logStage(stage, target, startedAt, startedMs, result);
+    return result;
+  };
+  const rulesOnly = (reason: string, result?: unknown): AiAnalysisRulesOnly => {
+    const fb = rulesOnlyAnalysis(reason, Math.max(0, nowFn().getTime() - started), generatedAt);
+    if (result !== undefined) {
+      const extra = stageLogOf('synthese', undefined, generatedAt, Date.now(), result);
+      // Le résultat final est déjà journalisé par logger ; on n'ajoute que s'il manque.
+      if (stageLogs.length === 0) stageLogs.push(extra);
+    }
+    if (stageLogs.length > 0) {
+      fb.stageLogs = stageLogs;
+      const notes = attemptNotesFromLogs(stageLogs);
+      if (notes.length > 0) fb.attemptNotes = notes;
+    }
+    return fb;
+  };
   // Quota : le fournisseur sans clé (Pollinations) n'accepte qu'une réponse toutes les 45 s.
   // Dans ce cas on fait un seul appel (synthèse complète), sans lecture page par page ni recherche IA.
   const usingRealRouter = opts.generate === undefined;
@@ -1358,24 +1426,31 @@ export async function analyzeOutcomeWithAi(outcome: AuditOutcome, opts: AnalyzeO
     const total = opts.totalTimeoutMs ? Math.min(opts.totalTimeoutMs, left) : left;
     return baseCall({ ...extra, totalTimeoutMs: total });
   };
+  // Lecture des pages : phase bornée pour garder l'essentiel du budget à la synthèse.
+  const budgetMs = analysisBudgetMs(opts.analysisTimeoutMs);
+  const pagePhaseEnd = started + Math.min(18_000, Math.floor(budgetMs * 0.32));
 
   try {
     /* Étape 1 — lecture page par page des pages clés (accueil, tarifs, à propos, clients). */
     let pageReadings: AiPageReading[] = opts.pageReadings ?? [];
     if (!opts.skipPageReadings && !opts.pageReadings && !lowQuotaSingle && remaining() > 26_000) {
       const pages = selectPagesForReading(outcome);
-      for (const page of pages) {
-        // On garde au moins 20 s pour la synthèse finale.
-        if (remaining() < 26_000) {
-          for (const rest of pages.slice(pages.indexOf(page))) pageReadingFailures.push(rest.url);
+      for (let pi = 0; pi < pages.length; pi += 1) {
+        const page = pages[pi];
+        const pagePhaseLeft = pagePhaseEnd - Date.now();
+        // On garde au moins 24 s pour la synthèse finale, et chaque page reste courte.
+        if (remaining() < 24_000 || pagePhaseLeft < 1_500) {
+          for (const rest of pages.slice(pi)) pageReadingFailures.push(rest.url);
           break;
         }
-        const result = await runner(
+        const pageCallTotal = Math.min(10_000, pagePhaseLeft, Math.max(2_000, remaining() - 24_000));
+        const result = await logger('lecture_page', page.url)(
           budgetedCall({
             schema: AI_PAGE_READING_SCHEMA,
             messages: buildPageReadingMessages(page, outcome, locale),
             maxTokens: 1_300,
-            totalTimeoutMs: Math.min(Math.max(8_000, remaining() - 20_000), 18_000),
+            maxAttemptsPerProvider: 1,
+            totalTimeoutMs: pageCallTotal,
             validate: (data) => validatePageReadingData(data, page, outcome),
           }),
         );
@@ -1387,13 +1462,7 @@ export async function analyzeOutcomeWithAi(outcome: AuditOutcome, opts: AnalyzeO
           continue;
         }
         if (result.reason === 'off') {
-          return finalizeRulesOnly(
-            'Analyse IA désactivée (mode off ou aucun fournisseur configuré).',
-            started,
-            nowFn,
-            generatedAt,
-            result,
-          );
+          return rulesOnly('Analyse IA désactivée (mode off ou aucun fournisseur configuré).', result);
         }
         pageReadingFailures.push(page.url);
       }
@@ -1402,16 +1471,17 @@ export async function analyzeOutcomeWithAi(outcome: AuditOutcome, opts: AnalyzeO
     /* Étape 2 — recherche web complémentaire demandée par l'IA (hors score). */
     let webResearch: AiWebResearch | undefined = opts.webResearch;
     const web = outcome.webSearch;
-    if (!webResearch && !opts.skipWebResearch && !lowQuotaSingle && web && remaining() > 22_000) {
+    if (!webResearch && !opts.skipWebResearch && !lowQuotaSingle && web && remaining() > 20_000) {
       const brand = web.brand;
       const domain = web.domain;
-      const plan = await runner(
+      const plan = await logger('plan_requetes')(
         budgetedCall({
           schema: AI_QUERY_PLAN_SCHEMA,
           messages: buildQueryPlanMessages({ brand, domain, outcome, existingQueries: web.queries, locale }),
           maxTokens: 300,
           temperature: 0.1,
-          totalTimeoutMs: Math.min(Math.max(6_000, remaining() - 15_000), 10_000),
+          maxAttemptsPerProvider: 1,
+          totalTimeoutMs: Math.min(Math.max(3_000, remaining() - 20_000), 6_000),
           validate: (data) => validateQueryPlan(data, brand, domain, web.queries),
         }),
       );
@@ -1427,7 +1497,7 @@ export async function analyzeOutcomeWithAi(outcome: AuditOutcome, opts: AnalyzeO
             queries,
             now: nowFn(),
             // Date.now() réel : la recherche réseau borne ses délais sur l'horloge murale.
-            deadlineAt: Date.now() + Math.max(4_000, Math.min(remaining() - 12_000, 10_000)),
+            deadlineAt: Date.now() + Math.max(3_000, Math.min(remaining() - 14_000, 10_000)),
             fetchOpts: opts.webFetchOpts,
           }).catch((): AiWebResearch => ({
             searchedAt: nowFn().toISOString(),
@@ -1437,23 +1507,17 @@ export async function analyzeOutcomeWithAi(outcome: AuditOutcome, opts: AnalyzeO
           }));
         }
       } else if (plan.reason === 'off') {
-        return finalizeRulesOnly(
-          'Analyse IA désactivée (mode off ou aucun fournisseur configuré).',
-          started,
-          nowFn,
-          generatedAt,
-          plan,
-        );
+        return rulesOnly('Analyse IA désactivée (mode off ou aucun fournisseur configuré).', plan);
       }
       // Échec de la recherche complémentaire : ce n'est pas bloquant, la limite sera affichée.
     }
 
     /* Étape 3 — synthèse structurée (score inchangé). */
     if (remaining() < 3_000 && opts.generate === undefined) {
-      return rulesOnlyAnalysis('Délai total de l’analyse IA atteint avant la rédaction du rapport ; seules les règles sont utilisées.', Date.now() - started, generatedAt);
+      return rulesOnly('Délai total de l’analyse IA atteint avant la rédaction du rapport ; seules les règles sont utilisées.');
     }
     const messages = buildAnalysisMessages(outcome, lost, locale, { pageReadings, webResearch });
-    const result = await runner(
+    const result = await logger('synthese')(
       budgetedCall({
         schema: AI_ANALYSIS_SCHEMA,
         messages,
@@ -1506,10 +1570,7 @@ export async function analyzeOutcomeWithAi(outcome: AuditOutcome, opts: AnalyzeO
       } else {
         reason = `Aucun fournisseur IA n’a répondu : ${result.error}`;
       }
-      const fallback = rulesOnlyAnalysis(reason, elapsed, generatedAt);
-      const notes = attemptNotesOf(result);
-      if (notes) fallback.attemptNotes = notes;
-      return fallback;
+      return rulesOnly(reason, result);
     }
 
     const raw = result.data as RawAiAnalysis;
@@ -1560,26 +1621,11 @@ export async function analyzeOutcomeWithAi(outcome: AuditOutcome, opts: AnalyzeO
       ...(webResearch ? { webResearch } : {}),
       ...(pageReadingFailures.length > 0 ? { pageReadingFailures } : {}),
       ...(typeof raw.__dropped === 'number' && raw.__dropped > 0 ? { droppedUnsourced: raw.__dropped } : {}),
+      ...(stageLogs.length > 0 ? { stageLogs } : {}),
+      ...(attemptNotesFromLogs(stageLogs).length > 0 ? { attemptNotes: attemptNotesFromLogs(stageLogs) } : {}),
     };
     return analysis;
   } catch (error) {
-    return rulesOnlyAnalysis(
-      `Erreur interne pendant l’analyse IA : ${error instanceof Error ? error.message : String(error)}`,
-      Math.max(0, nowFn().getTime() - started),
-      generatedAt,
-    );
+    return rulesOnly(`Erreur interne pendant l’analyse IA : ${error instanceof Error ? error.message : String(error)}`);
   }
-}
-
-function finalizeRulesOnly(
-  reason: string,
-  started: number,
-  nowFn: () => Date,
-  generatedAt: string,
-  rawResult: unknown,
-): AiAnalysisRulesOnly {
-  const fallback = rulesOnlyAnalysis(reason, Math.max(0, nowFn().getTime() - started), generatedAt);
-  const notes = attemptNotesOf(rawResult);
-  if (notes) fallback.attemptNotes = notes;
-  return fallback;
 }

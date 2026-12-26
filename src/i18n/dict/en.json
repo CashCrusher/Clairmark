@@ -110,6 +110,8 @@
   "Offres payantes : Pro 19 € HT / mois et Agence 79 € HT / mois. HT, TVA ajoutée au paiement. Paiement sécurisé par Whop, résiliable, sans engagement.": "Paid offers: Pro €19 excluding VAT/month and Agency €79 excluding VAT/month. Excl. VAT, VAT added to payment. Secure payment by Whop, cancellable, without obligation.",
   "Abonnement géré par Whop, résiliable, sans engagement. Prix hors taxes, TVA ajoutée par Whop au paiement.": "Subscription managed by Whop, cancellable, without obligation. Price excluding taxes, VAT added by Whop to payment.",
   "Audité le": "Audited on",
+  "SCORE CERTIFIÉ": "CERTIFIED SCORE",
+  "Audité ✓": "Audited ✓",
   "Évolution": "Evolution",
   "Courbe des scores : ${points.map((p) => ": "Score curve: ${points.map((p) =>",
   "le site n’a pas pu être analysé.": "the site could not be analyzed.",

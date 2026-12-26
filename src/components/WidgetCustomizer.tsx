@@ -3,6 +3,7 @@
 import { useT } from '@/i18n/client';
 import { useState, useEffect, useRef, useCallback, useTransition } from 'react';
 import { CopyCodeButton } from './AppForms';
+import { BadgeFormatPicker } from './BadgeFormatPicker';
 import type { WidgetConfig } from '@/lib/clairmark/domain';
 import { updateWidgetConfigAction } from '@/lib/clairmark/server/site-actions';
 import { widgetSnippet } from '@/lib/clairmark/widget-embed';
@@ -17,6 +18,7 @@ interface Props {
   siteId?: string;
   csrf?: string;
   initialConfig?: WidgetConfig | null;
+  badge?: { auditId: string; reportUrl: string; domain: string; score: number; date: string; stale?: boolean } | null;
   // Alias pour compatibilité avec d'éventuels noms de prop.
   initial?: WidgetConfig | null;
   widgetConfig?: WidgetConfig | null;
@@ -26,7 +28,7 @@ interface Props {
 const COLORS = ['#0E8C87', '#FF6B5A', '#1F3A5F', '#7C3AED', '#111827'];
 const BACKGROUNDS = ['transparent', '#FFFFFF', '#0E1F1F', '#F6FBFA'];
 
-export function WidgetCustomizer({ mode, appUrl, locale, widgetKey, embed, isPaid, siteId, csrf, initialConfig, initial, widgetConfig, config }: Props) {
+export function WidgetCustomizer({ mode, appUrl, locale, widgetKey, embed, isPaid, siteId, csrf, initialConfig, initial, widgetConfig, config, badge }: Props) {
   const t = useT();
   const resolvedInitial = initialConfig ?? initial ?? widgetConfig ?? config ?? null;
   const [theme, setTheme] = useState<'auto' | 'light' | 'dark'>(resolvedInitial?.theme ?? 'auto');
@@ -166,6 +168,21 @@ export function WidgetCustomizer({ mode, appUrl, locale, widgetKey, embed, isPai
           </code>
           <CopyCodeButton code={code} />
         </>
+      ) : null}
+      {badge ? (
+        <div className="cm-stack" style={{ gap: 8 }} data-testid="widget-badge-format">
+          <h3 className="cm-h3">{t('Format du badge')}</h3>
+          <BadgeFormatPicker
+            appUrl={appUrl}
+            auditId={badge.auditId}
+            reportUrl={badge.reportUrl}
+            domain={badge.domain}
+            score={badge.score}
+            date={badge.date}
+            stale={badge.stale}
+            locale={locale}
+          />
+        </div>
       ) : null}
     </div>
   );

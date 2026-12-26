@@ -2,12 +2,13 @@ import { getI18n } from '@/i18n/server';
 import type { Metadata } from 'next';
 import { LocalizedLink as Link } from '@/components/LocalizedLink';
 import { CopyCodeButton } from '@/components/AppForms';
+import { BadgeFormatPicker } from '@/components/BadgeFormatPicker';
 import { badgeIframeSnippet } from '@/lib/clairmark/badge-embed';
 import { widgetSnippet } from '@/lib/clairmark/widget-embed';
 import { getAuthContext } from '@/lib/clairmark/auth/session';
 import { getEnv } from '@/lib/clairmark/env';
 import { widgetModeForPlan } from '@/lib/clairmark/report-access';
-import { formatAuditDate } from '@/lib/clairmark/scoring';
+import { BADGE_REFRESH_DAYS, formatAuditDate } from '@/lib/clairmark/scoring';
 import { outcomeFromDetails } from '@/lib/clairmark/server/report-data';
 import {
   getOrgPlan,
@@ -44,6 +45,7 @@ export default async function AppWidgetsPage({ searchParams }: { searchParams: P
   let badgeIframe = '';
   let previewAuditId: string | null = null;
   let previewDate = '';
+  let previewBadge: { score: number; reportUrl: string; stale: boolean } | null = null;
   if (selected) {
     const detail = await getSiteDetailForOrg(auth.organization.id, selected.site.id);
     const latest = detail?.latest ?? null;
@@ -63,13 +65,17 @@ export default async function AppWidgetsPage({ searchParams }: { searchParams: P
         widgetCode = widgetSnippet({ appUrl, widgetKey, locale, config: selected.site.widgetConfig ?? null });
       }
       if (outcome) {
+        const previewReportUrl = `${appUrl}/rapport/${detail?.reportId ?? latest.id}`;
+        const previewStale = Math.floor((Date.now() - new Date(latest.completedAt ?? latest.createdAt).getTime()) / 86_400_000) > BADGE_REFRESH_DAYS;
+        previewBadge = { score: outcome.score, reportUrl: previewReportUrl, stale: previewStale };
         badgeIframe = badgeIframeSnippet({
           appUrl,
           auditId: latest.id,
-          reportUrl: `${appUrl}/rapport/${detail?.reportId ?? latest.id}`,
+          reportUrl: previewReportUrl,
           domain: selected.site.domain,
           score: outcome.score,
           date: previewDate,
+          stale: previewStale,
           lang: locale,
         });
         if (!isPaid) widgetCode = badgeIframe;
@@ -188,16 +194,17 @@ export default async function AppWidgetsPage({ searchParams }: { searchParams: P
                     </p>
                   ) : null}
                 </div>
-                {previewAuditId ? (
-                  <div className="cm-widget-preview-frame">
-                    <iframe
-                      src={`${appUrl}/badge/${previewAuditId}/embed`}
-                      title={t('Aperçu du badge Clairmark')}
-                      className="cm-widget-frame"
-                      loading="lazy"
-                      sandbox="allow-scripts allow-same-origin allow-popups"
-                    />
-                  </div>
+                {previewAuditId && previewBadge ? (
+                  <BadgeFormatPicker
+                    appUrl={appUrl}
+                    auditId={previewAuditId}
+                    reportUrl={previewBadge.reportUrl}
+                    domain={selected.site.domain}
+                    score={previewBadge.score}
+                    date={previewDate}
+                    stale={previewBadge.stale}
+                    locale={locale}
+                  />
                 ) : (
                   <p className="cm-small cm-muted">{t('L’aperçu s’affiche dès qu’un audit est terminé.')}</p>
                 )}

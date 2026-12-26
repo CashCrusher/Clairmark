@@ -5,6 +5,7 @@ import { BRAND, wordmarkWidth } from '@/lib/clairmark/brand/wordmark';
 import { getEnv } from '@/lib/clairmark/env';
 import { BADGE_REFRESH_DAYS, formatAuditDate } from '@/lib/clairmark/scoring';
 import { getBadgeEmbedData } from '@/lib/clairmark/storage/repo';
+import { parseBadgeFormat, renderBadgeFormat } from '@/lib/clairmark/badge-formats';
 
 /**
  * Badge intégré en iframe sur un site client.
@@ -64,6 +65,7 @@ export async function GET(request: Request, context: { params: Promise<{ id: str
   const score = Math.max(0, Math.min(100, Math.round(details.audit.score ?? 0)));
   const lang = parseLang(url.searchParams.get('lang'));
   const dark = url.searchParams.get('theme') === 'dark';
+  const format = parseBadgeFormat(url.searchParams.get('format'));
   const auditedAtIso = audit.completedAt ?? audit.createdAt;
   const date = formatAuditDate(auditedAtIso);
   const stale = Math.floor((Date.now() - new Date(auditedAtIso).getTime()) / 86_400_000) > BADGE_REFRESH_DAYS;
@@ -90,6 +92,13 @@ export async function GET(request: Request, context: { params: Promise<{ id: str
     date,
     stale: stale ? translate(lang, ', à actualiser') : '',
   });
+
+  // Nouveaux formats (?format=laurier-clair, etc.). Sans paramètre ou format
+  // inconnu : bannière actuelle, strictement inchangée ci-dessous.
+  if (format !== 'banniere') {
+    const html = renderBadgeFormat({ format, score, domain, date, stale, href, aria, docTitle, lang, dark });
+    return new Response(html, { status: 200, headers: EMBED_HEADERS });
+  }
 
   const css = `
 @font-face{font-family:"Badge Inter";src:url("/fonts/InterDisplay-SemiBold.woff2") format("woff2");font-weight:600;font-style:normal;font-display:swap}

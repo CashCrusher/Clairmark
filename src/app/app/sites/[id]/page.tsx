@@ -16,7 +16,7 @@ import { GRID_LABEL } from '@/lib/clairmark/grid-v4';
 import { compareAuditFindings, scoreHistory } from '@/lib/clairmark/history';
 import { badgeDownloadUrls, badgeIframeSnippet } from '@/lib/clairmark/badge-embed';
 import { widgetSnippet } from '@/lib/clairmark/widget-embed';
-import { effortLabel, formatAuditDate } from '@/lib/clairmark/scoring';
+import { BADGE_REFRESH_DAYS, effortLabel, formatAuditDate } from '@/lib/clairmark/scoring';
 import { widgetModeForPlan } from '@/lib/clairmark/report-access';
 import { buildLinkedInCertificationUrl } from '@/lib/clairmark/share';
 import { fixForCriterion, outcomeFromDetails } from '@/lib/clairmark/server/report-data';
@@ -117,6 +117,12 @@ export default async function AppSitePage({ params }: { params: Promise<{ id: st
   const date = latest ? formatAuditDate(latest.completedAt ?? latest.createdAt) : '';
   const appUrl = getEnv().appUrl;
   const reportUrl = reportId ? `${appUrl}/rapport/${reportId}` : '';
+  const badgeStale = latest
+    ? Math.floor((Date.now() - new Date(latest.completedAt ?? latest.createdAt).getTime()) / 86_400_000) > BADGE_REFRESH_DAYS
+    : false;
+  const badgePicker = latest && outcome && reportUrl
+    ? { auditId: latest.id, reportUrl, domain: site.domain, score: outcome.score, date, stale: badgeStale }
+    : null;
   const embed =
     latest && outcome
       ? badgeIframeSnippet({
@@ -126,6 +132,7 @@ export default async function AppSitePage({ params }: { params: Promise<{ id: st
           domain: site.domain,
           score: outcome.score,
           date,
+          stale: badgeStale,
           lang: locale,
         })
       : '';
@@ -490,7 +497,7 @@ export default async function AppSitePage({ params }: { params: Promise<{ id: st
             <p className="cm-small cm-muted">
               {t("La clé actuelle est")}{' '}<code className="cm-inline-code">{widgetKey}</code>{' '}{t("Renouveler l’invalide l’ancienne.")}{' '}
             </p>
-            <WidgetCustomizer mode="auto" appUrl={appUrl} locale={locale} widgetKey={widgetKey} isPaid={isPaid} siteId={site.id} csrf={csrf} initialConfig={site.widgetConfig ?? null} widgetConfig={site.widgetConfig ?? null} />
+            <WidgetCustomizer mode="auto" appUrl={appUrl} locale={locale} widgetKey={widgetKey} isPaid={isPaid} siteId={site.id} csrf={csrf} initialConfig={site.widgetConfig ?? null} widgetConfig={site.widgetConfig ?? null} badge={badgePicker} />
           </>
         ) : embed ? (
           <>

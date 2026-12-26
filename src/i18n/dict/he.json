@@ -110,6 +110,8 @@
   "Offres payantes : Pro 19 € HT / mois et Agence 79 € HT / mois. HT, TVA ajoutée au paiement. Paiement sécurisé par Whop, résiliable, sans engagement.": "הצעות בתשלום: פרו 19 יורו לא כולל מע\"מ לחודש וסוכנות 79 יורו לא כולל מע\"מ לחודש. לא כולל מע\"מ, מע\"מ נוסף לתשלום. תשלום מאובטח על ידי Whop, ניתן לביטול, ללא התחייבות.",
   "Abonnement géré par Whop, résiliable, sans engagement. Prix hors taxes, TVA ajoutée par Whop au paiement.": "מנוי בניהול Whop, ניתן לביטול, ללא התחייבות. המחיר לא כולל מיסים, מע\"מ נוסף על ידי Whop לתשלום.",
   "Audité le": "נבדק ב-",
+  "SCORE CERTIFIÉ": "ציון מאומת",
+  "Audité ✓": "נבדק ✓",
   "Évolution": "אבולוציה",
   "Courbe des scores : ${points.map((p) => ": "עקומת ציון: ${points.map((p) =>",
   "le site n’a pas pu être analysé.": "לא ניתן לנתח את האתר.",

@@ -1,4 +1,5 @@
 import { badgeSvgWidth } from './badge-svg';
+import { badgeFormatMeta, type BadgeFormatId } from './badge-formats';
 import type { Locale } from '@/i18n/config';
 import { translate } from '@/i18n/translate';
 
@@ -29,13 +30,24 @@ function escapeAttr(value: string): string {
     .replace(/>/g, '&gt;');
 }
 
-export function badgeIframeSnippet(input: BadgeEmbedInput, theme: 'light' | 'dark' = 'light'): string {
+export function badgeIframeSnippet(
+  input: BadgeEmbedInput,
+  theme: 'light' | 'dark' = 'light',
+  format: BadgeFormatId = 'banniere',
+): string {
   const { appUrl, auditId, domain, score, date, stale } = input;
   const baseUrl = appUrl.replace(/\/+$/, '');
   const lang = input.lang ?? 'en';
-  const src = `${baseUrl}/badge/${auditId}/embed?theme=${theme}&lang=${lang}`;
+  const meta = badgeFormatMeta(format);
+  const isBanner = meta.id === 'banniere';
+  // La bannière actuelle garde son URL exacte (aucun paramètre format).
+  const src = isBanner
+    ? `${baseUrl}/badge/${auditId}/embed?theme=${theme}&lang=${lang}`
+    : `${baseUrl}/badge/${auditId}/embed?theme=${theme}&lang=${lang}&format=${meta.id}`;
+  const width = isBanner ? 560 : meta.width;
+  const height = isBanner ? BADGE_IFRAME_HEIGHT : meta.height;
   const title = translate(lang, 'Badge Clairmark — {domain} : {score}/100, audité le {date}{stale}', { domain, score, date, stale: stale ? translate(lang, ', à actualiser') : '' });
-  return `<iframe src="${escapeAttr(src)}" title="${escapeAttr(title)}" width="560" height="${BADGE_IFRAME_HEIGHT}" loading="lazy" scrolling="no" style="border:0;max-width:100%;height:${BADGE_IFRAME_HEIGHT}px;background:transparent;overflow:hidden" allowtransparency="true"></iframe>`;
+  return `<iframe src="${escapeAttr(src)}" title="${escapeAttr(title)}" width="${width}" height="${height}" loading="lazy" scrolling="no" style="border:0;max-width:100%;height:${height}px;background:transparent;overflow:hidden" allowtransparency="true"></iframe>`;
 }
 
 export function badgeImgSnippet(input: BadgeEmbedInput, theme: 'light' | 'dark' = 'light'): string {
